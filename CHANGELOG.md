@@ -11,6 +11,39 @@ The build id on every page is `<version>-<commit>`, written by
 
 ## [Unreleased]
 
+### Fixed
+- **The logo showed as an empty box.** Every header `<img>` offered
+  `veridellindo-round.svg` as its only `1x` srcset candidate, and that wrapper
+  referenced an external PNG. An SVG loaded through `<img>` runs in secure
+  static mode, where the browser refuses to fetch anything external, so the
+  mark rendered as nothing. Both SVG wrappers embed their pixels again, and the
+  header now offers a real raster ladder (`logo-96/192/384.png` at 1x/2x/3x).
+- **Nothing versioned the brand URLs.** `_headers` gives
+  `/assets/img/brand/*` a one-day cache and the filenames never change, so a
+  browser that had seen the previous mark kept it. `stamp:build` now stamps
+  `?v=<build>` onto every brand URL in every page, which is what makes a logo
+  replacement visible on the next load.
+- **The structured-data logo declared 512×512 but pointed at a 256px SVG.** It
+  points at `logo-512.png`, which is the size it claims.
+- `stampBrandUrls` first shipped with its regex in a module-level `const` above
+  the loops that call it, so the temporal dead zone threw and silently skipped
+  every page. The regex is built inside the function now.
+
+### Changed
+- **The chat has no character.** The botanical companion is gone: nine pose
+  assets deleted, the per-message avatar and its mood map removed, the welcome
+  illustration dropped and the welcome rebuilt as one column. The assistant is
+  identified by its name and signature line; the waiting state is three dots,
+  which report progress rather than a personality. The welcome copy no longer
+  promises a companion.
+- **The chat's action icons come from one set.** Listen, stop, copy, thumbs and
+  download carried their own inline `<svg>` strings and had drifted — the
+  download arrow at stroke 2, the stop square with a square corner, everything
+  else at 1.75 and round. `svgIcon()` is the only way to draw one now, and the
+  three remaining 2px strokes in the page markup were normalised.
+- `docs/DESIGN.md` records that a mascot must not come back.
+
+
 ### Changed
 - **The supplied hexagonal mark is the logo, everywhere.** `logo-master.png` is
   now the supplied artwork, cut from its white field and carried on a

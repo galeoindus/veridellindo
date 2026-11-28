@@ -1,3 +1,14 @@
+/* The chat interface carries no character.
+ *
+ * Amigo used to greet every reader with a botanical companion — nine pose
+ * assets, an avatar on every assistant turn and a mood map from request state
+ * to pose. The owner asked for it to go: the assistant is identified by name
+ * and a signature line now, and the waiting state is three dots, which report
+ * progress rather than a personality.
+ *
+ * These tests fail if the character creeps back in.
+ */
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -6,47 +17,48 @@ import { join } from 'node:path';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (path) => readFileSync(join(root, path), 'utf8');
-const poses = ['idle', 'wave', 'think', 'warm', 'celebrate', 'explain', 'welcome', 'listen', 'joy'];
 
-test('Amigo has a complete, optimized, transparent pose set', () => {
-  for (const pose of poses) {
-    const path = `assets/img/mascot/amigo-${pose}.webp`;
-    assert.ok(existsSync(join(root, path)), `${path} is missing`);
-    const bytes = readFileSync(join(root, path));
-    assert.equal(bytes.toString('ascii', 0, 4), 'RIFF', `${path} is not WebP`);
-    assert.equal(bytes.toString('ascii', 8, 12), 'WEBP', `${path} is not WebP`);
-    assert.ok(bytes.length < 100_000, `${path} is unexpectedly large`);
+test('no pose artwork ships any more', () => {
+  assert.equal(existsSync(join(root, 'assets/img/mascot')), false, 'the mascot folder is back');
+  for (const pose of ['idle', 'wave', 'think', 'warm', 'celebrate', 'explain', 'welcome', 'listen', 'joy']) {
+    assert.equal(
+      existsSync(join(root, `assets/img/mascot/amigo-${pose}.webp`)),
+      false,
+      `assets/img/mascot/amigo-${pose}.webp is back`,
+    );
   }
 });
 
-test('the front page carries no mascot: Amigo lives in the chat only', () => {
-  const home = read('assets/js/views/home.js');
-  assert.ok(!/amigo-home-welcome/.test(home), 'the home welcome card is back');
-  assert.ok(!/mascot\/amigo-/.test(home), 'the home page still references mascot art');
-  const css = read('assets/css/experience.css');
-  assert.ok(!/amigo-home/.test(css), 'dead home-mascot styles remain');
-});
-
-test('Amigo gives every assistant turn an avatar and maps request states to poses', () => {
+test('the chat application has no avatar, mood map or pose table', () => {
   const app = read('amigo/app.js');
-  assert.match(app, /className = "amigo-chat-avatar"/);
-  assert.match(app, /function setAmigoMood/);
-  assert.match(app, /thinking: "think", responding: "explain", done: "warm"/);
-  assert.match(app, /setAmigoMood\(bubWrap, "celebrate"\)/);
-  assert.match(app, /Hi, I’m Amigo!/);
+  assert.doesNotMatch(app, /AMIGO_ASSETS/, 'the pose table is back');
+  assert.doesNotMatch(app, /setAmigoMood/, 'the mood setter is back');
+  assert.doesNotMatch(app, /amigo-chat-avatar/, 'the per-message avatar is back');
+  assert.doesNotMatch(app, /img\/mascot/, 'the chat still loads mascot art');
+  assert.doesNotMatch(app, /class="who/, 'the empty author column is back');
 });
 
-test('the experience layer handles mobile layouts, reduced motion and wider article panels', () => {
+test('the chat stylesheet has no character rules left', () => {
+  for (const sheet of ['amigo/app.css', 'amigo/redesign.css', 'assets/css/experience.css']) {
+    const css = read(sheet);
+    assert.doesNotMatch(css, /amigo-chat-avatar/, `${sheet} still styles the avatar`);
+    assert.doesNotMatch(css, /amigo-chat-art/, `${sheet} still styles the illustration`);
+    assert.doesNotMatch(css, /\.amigo-who/, `${sheet} still styles the author column`);
+  }
+});
+
+test('the welcome still greets a first-time reader', () => {
+  const app = read('amigo/app.js');
+  assert.match(app, /Hi, I’m Amigo\./);
+  assert.match(app, /class="amigo-chat-welcome"/);
   const css = read('assets/css/experience.css');
-  assert.match(css, /@media \(max-width: 760px\)/);
-  assert.match(css, /@media \(max-width: 420px\)/);
-  assert.match(css, /prefers-reduced-motion: reduce/);
-  assert.match(css, /max-width: min\(100%, 860px\)/);
-  assert.match(css, /max-width: 82ch/);
-  assert.ok(css.includes('body.amigo-chat .msg.ai .bubble { flex: 1 1 0; min-width: 0; }'));
+  assert.match(css, /\.amigo-chat-welcome/);
+  // one column now that there is no picture beside it
+  assert.doesNotMatch(css, /amigo-chat-welcome[^}]*grid-template-columns/, 'the welcome is still a two-column grid');
 });
 
-test('the build stamp adds the shared experience stylesheet to future pages', () => {
-  const stamp = read('scripts/stamp-build.mjs');
-  assert.match(stamp, /experience\.css/);
+test('the waiting state is the dots, not a character', () => {
+  const app = read('amigo/app.js');
+  assert.match(app, /typing-dots/);
+  assert.doesNotMatch(app, /typing-mascot/);
 });

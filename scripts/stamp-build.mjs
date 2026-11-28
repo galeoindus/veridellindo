@@ -166,7 +166,7 @@ for (const file of await walk(ROOT)) {
   // a panel: it opens the page rather than growing a second chat inside the site.
   if (!standalone && !/amigo-launcher/.test(html) && /<\/body>/i.test(html)) {
     html = html.replace(/<\/body>/i, `  <a class="amigo-launcher" href="/amigo/" aria-label="Open Amigo, the assistant">
-    <img src="/assets/img/brand/logo-96.png" srcset="/assets/img/brand/veridellindo-round.svg 1x" alt="" width="24" height="24" loading="lazy" decoding="async">
+    <img src="/assets/img/brand/logo-96.png" srcset="/assets/img/brand/logo-96.png 1x, /assets/img/brand/logo-192.png 2x, /assets/img/brand/logo-384.png 3x" alt="" width="24" height="24" loading="lazy" decoding="async">
     <span>Amigo</span>
   </a>\n</body>`);
   }
@@ -222,6 +222,10 @@ for (const file of await walk(ROOT)) {
   // The footer prints the version inside a span, so "Veridellindo v5.0.0" alone
   // never matched it and the no-JS footer drifted a release behind.
   html = html.replace(/(id=["']appVersion["'][^>]*>v)\d+\.\d+\.\d+/gi, `$1${version}`);
+  // Compare the stamped result, not the intermediate one: a page whose only
+  // change is a brand `?v=` still has to be written, or a logo replacement
+  // waits for the next release to reach the browser.
+  html = stampBrandUrls(html);
   if (html !== before) {
     await writeFile(file, html);
     changed += 1;
@@ -336,7 +340,7 @@ for (const file of await walk(ROOT)) {
         bundles.set(name, { name, sheets, css });
       }
       html = html.replace(/(href="\/assets\/css\/bundle-[0-9a-f]+\.css)\?v=[^"]*"/, `$1?v=${build}"`);
-      await writeFile(file, html);
+      await writeFile(file, stampBrandUrls(html));
       bundledPages += 1;
     }
     continue;
@@ -366,8 +370,24 @@ for (const file of await walk(ROOT)) {
     return `  <link rel="stylesheet" href="/assets/css/${bundleName}?v=${build}">\n`;
   });
 
-  await writeFile(file, html);
+  await writeFile(file, stampBrandUrls(html));
   bundledPages += 1;
+}
+
+/* Brand image URLs carry `?v=`, and until now nothing moved them.
+ *
+ * `_headers` gives /assets/img/brand/* a one-day cache, on the reasoning that a
+ * logo change keeps the filename. That is exactly the case where the URL has to
+ * change: the mark was replaced and the browser kept showing the old one, so a
+ * reader reported a logo that "does not show". Every brand URL in every page is
+ * stamped with this build now, and the manifest below with it. */
+function stampBrandUrls(markup) {
+  // The regex is built here, not hoisted above the loops that call it: a
+  // module-level `const` is still in its temporal dead zone at that point and
+  // threw "Cannot access 'BRAND_URL' before initialization", which silently
+  // skipped the stamping of every page.
+  const brandUrl = /(\/assets\/img\/brand\/[A-Za-z0-9._-]+\.(?:png|svg|jpg|webp|ico))(?:\?v=[^"'\s,>]*)?/g;
+  return markup.replace(brandUrl, (_, url) => `${url}?v=${build}`);
 }
 
 // The manifest carries brand image URLs, and those files keep their names when

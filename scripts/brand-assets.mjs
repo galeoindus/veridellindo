@@ -95,16 +95,29 @@ icoSizes.forEach((size, i) => {
 });
 await writeFile(join(ROOT, 'favicon.ico'), Buffer.concat([header, ...payloads]));
 
-/* --- veridellindo-round.svg: the mark as one self-contained SVG -----------
-   The tab icon and the 1x entry of every brand-mark srcset point here. It used
-   to be a hand-embedded PNG of an older emblem — a blue circle with a lotus, a
-   star and an open book — so the icon in the tab was a different drawing from
-   the mark beside it. It is derived from the master now, like every other file. */
+/* --- the two SVG wrappers ------------------------------------------------
+   Both are used where an SVG is the whole document: the tab icon
+   (`<link rel="icon" type="image/svg+xml">`) and the 1x entry of a brand-mark
+   srcset. An SVG that is loaded through <img> or as a favicon runs in secure
+   static mode, and in that mode the browser refuses to fetch anything external
+   — so `<image href="logo-512.png">` renders as an empty box. The artwork is
+   therefore embedded, and these two files are the only place a copy of the
+   pixels lives. Keep them small: a 256px payload is sharp past 5x on a 48px
+   mark and keeps the file under 80 KB. */
+const embed = async (size) => (await mark(size)).toString('base64');
+
 await writeFile(join(BRAND, 'veridellindo-round.svg'), [
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">',
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">',
   '<title id="title">Veridellindo</title>',
   '<desc id="desc">A hexagonal emblem built from interlocking cubes in indigo, royal blue, cyan and teal.</desc>',
-  '<image href="logo-512.png" width="512" height="512" preserveAspectRatio="xMidYMid meet"/>',
+  `<image href="data:image/png;base64,${await embed(256)}" width="256" height="256" preserveAspectRatio="xMidYMid meet"/>`,
+  '</svg>',
+  '',
+].join('\n'));
+
+await writeFile(join(BRAND, 'favicon-mark.svg'), [
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Veridellindo">',
+  `<image href="data:image/png;base64,${await embed(192)}" width="64" height="64" preserveAspectRatio="xMidYMid meet"/>`,
   '</svg>',
   '',
 ].join('\n'));
@@ -148,4 +161,4 @@ const card = await sharp({
 await writeFile(join(BRAND, 'social-card.png'), card);
 
 process.stdout.write(`brand assets rebuilt from ${masterPath}\n`);
-process.stdout.write(`  mark field ${hex(field)} · 7 sizes · maskable · favicon.ico · round.svg · social-card.png\n`);
+process.stdout.write(`  mark field ${hex(field)} · 7 sizes · maskable · favicon.ico · 2 self-contained SVGs · social-card.png\n`);

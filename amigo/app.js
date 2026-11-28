@@ -56,21 +56,29 @@ const SKILLS = {"design-critique": {"icon": "🎨", "name": "Design Critique", "
  * keeps serving the previous artwork. */
 const BUILD_ID = (document.querySelector('meta[name="veridell-build"]') || {}).content || "";
 const AMIGO_BRAND_URI = "/assets/img/brand/logo-192.png" + (BUILD_ID ? "?v=" + BUILD_ID : "");
-const AMIGO_ASSETS = Object.freeze(Object.fromEntries(
-  ["idle", "wave", "think", "warm", "celebrate", "explain", "welcome", "listen", "joy"].map((pose) => [
-    pose, "/assets/img/mascot/amigo-" + pose + ".webp" + (BUILD_ID ? "?v=" + BUILD_ID : "")
-  ])
-));
 function darkNow(){ return document.body.classList.contains("dark"); }
-function setAmigoMood(target, mood){
-  const img = target && target.querySelector ? target.querySelector(".amigo-chat-avatar") : null;
-  if (!img) return;
-  const pose = Object.prototype.hasOwnProperty.call(AMIGO_ASSETS, mood) ? mood : "idle";
-  if (img.dataset.mood === pose) return;
-  img.dataset.mood = pose;
-  img.src = AMIGO_ASSETS[pose];
+
+/* The chat's own icon set — one stroke weight, one join, one place.
+ *
+ * These buttons used to carry their own inline <svg> strings, and they drifted:
+ * the download arrow was drawn at 2, the copy glyph at 1.75, the stop square
+ * with a plain corner while everything else was rounded. A caller now names the
+ * glyph and cannot get the geometry wrong. */
+const UI_ICONS = {
+  speaker: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+  stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5.5A2.5 2.5 0 0 1 3 12.5v-7A2.5 2.5 0 0 1 5.5 3h7A2.5 2.5 0 0 1 15 5.5V6"/>',
+  download: '<path d="M12 3.5v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 20.5h15"/>',
+  thumb: '<path d="M7 10.5v9.5"/><path d="M7 10.5 11 3.5a2 2 0 0 1 2.7 2.6L12.9 9h4.6a2 2 0 0 1 2 2.4l-1.3 6.4a2 2 0 0 1-2 1.6H7"/>',
+  globe: '<circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2"/><path d="M12 3.4a13.4 13.4 0 0 1 0 17.2 13.4 13.4 0 0 1 0-17.2Z"/>',
+};
+function svgIcon(name, extra){
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" '
+    + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    + (extra || UI_ICONS[name] || '') + '</svg>';
 }
-function dharmaHTML(){ return '<span class="typing-mascot" aria-label="Amigo is thinking"><i></i><i></i><i></i></span>'; }
+
+function dharmaHTML(){ return '<span class="typing-dots" aria-label="Amigo is thinking"><i></i><i></i><i></i></span>'; }
 
 const AMP = String.fromCharCode(38);
 const $ = s => document.querySelector(s);
@@ -571,13 +579,6 @@ function typeInto(bub, text, prefixHTML){
 function addMsg(role, text, opts){
   const wrap = document.createElement("div");
   wrap.className = "msg " + (role === "user" ? "me" : "ai");
-  if (role === "assistant"){
-    const who = document.createElement("div"); who.className = "who amigo-who"; who.setAttribute("aria-hidden", "true");
-    const avatar = document.createElement("img"); avatar.className = "amigo-chat-avatar";
-    avatar.src = AMIGO_ASSETS.idle; avatar.alt = ""; avatar.width = 72; avatar.height = 80;
-    avatar.decoding = "async"; avatar.loading = "lazy"; avatar.dataset.mood = "idle";
-    who.append(avatar); wrap.append(who);
-  }
   const bub = document.createElement("div"); bub.className = "bubble";
   if (opts && opts.typing){ bub.innerHTML = '<span class="typing">' + dharmaHTML()
     + '<span class="sr-only">Amigo is thinking</span></span>'; }
@@ -609,7 +610,7 @@ function resetSpeechButton(button){
   button.classList.remove("speaking");
   button.title = "Read this answer aloud";
   button.setAttribute("aria-label", "Read this answer aloud");
-  button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg> Listen';
+  button.innerHTML = svgIcon('speaker') + ' Listen';
 }
 function speechLanguageFor(text){
   const selected = String(settings.voiceLang || "auto");
@@ -652,7 +653,7 @@ function speakAnswer(value, button){
   activeSpeechButton = button;
   button.classList.add("speaking"); button.title = "Stop reading";
   button.setAttribute("aria-label", "Stop reading");
-  button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg> Stop';
+  button.innerHTML = svgIcon('stop') + ' Stop';
   utterance.onend = () => { resetSpeechButton(button); if (activeSpeechButton === button) activeSpeechButton = null; announce("Finished reading the answer."); };
   utterance.onerror = (event) => { resetSpeechButton(button); if (activeSpeechButton === button) activeSpeechButton = null; if (event && event.error !== "canceled" && event.error !== "interrupted") announce("Could not play speech on this device."); };
   try { synth.speak(utterance); announce("Reading the answer aloud."); }
@@ -664,14 +665,14 @@ function addCopy(wrap, text, withSpeech){
   const row = document.createElement("div"); row.className = "copyrow";
 
   const btn = document.createElement("button"); btn.className = "copybtn"; btn.type = "button"; btn.title = "Copy this message";
-  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5.5A2.5 2.5 0 0 1 3 12.5v-7A2.5 2.5 0 0 1 5.5 3h7A2.5 2.5 0 0 1 15 5.5V6"/></svg> Copy';
+  btn.innerHTML = svgIcon('copy') + ' Copy';
   btn.addEventListener("click", () => copyToClipboard(text, btn));
 
   if (withSpeech){
     const speak = document.createElement("button");
     speak.className = "copybtn speakbtn"; speak.type = "button";
     speak.title = "Read this answer aloud"; speak.setAttribute("aria-label", "Read this answer aloud");
-    speak.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg> Listen';
+    speak.innerHTML = svgIcon('speaker') + ' Listen';
     const supported = !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
     speak.disabled = !supported;
     if (!supported){ speak.title = "Speech playback is not supported in this browser"; speak.setAttribute("aria-label", speak.title); }
@@ -681,9 +682,9 @@ function addCopy(wrap, text, withSpeech){
 
   const thumbs = '<path d="M7 21V10.5l4.4-6.9A1.7 1.7 0 0 1 14.3 4.5V10h4.1a1.8 1.8 0 0 1 1.8 2.2l-1.2 6.2A2 2 0 0 1 17 21H7Z"/><path d="M7 10.5H4.6A1.6 1.6 0 0 0 3 12.1v7.3A1.6 1.6 0 0 0 4.6 21H7"/>';
   const up = document.createElement("button"); up.className = "copybtn vote"; up.type = "button"; up.title = "Good answer";
-  up.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + thumbs + '</svg>';
+  up.innerHTML = svgIcon('thumb', thumbs);
   const dn = document.createElement("button"); dn.className = "copybtn vote"; dn.type = "button"; dn.title = "Not helpful";
-  dn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(180 12 12)">' + thumbs + '</g></svg>';
+  dn.innerHTML = svgIcon('thumb', '<g transform="rotate(180 12 12)">' + thumbs + '</g>');
   up.addEventListener("click", () => { up.classList.toggle("on"); dn.classList.remove("on"); });
   dn.addEventListener("click", () => { dn.classList.toggle("on"); up.classList.remove("on"); });
 
@@ -702,7 +703,7 @@ function addImage(bub, src, prompt){
   t.textContent = "🎨 " + (prompt ? (prompt.length > 70 ? prompt.slice(0, 70) + "…" : prompt) : "image");
   const dl = document.createElement("a");
   dl.className = "dlbtn"; dl.href = src; dl.download = "amigo-image.jpg";
-  dl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4.5 20.5h15"/></svg> Download';
+  dl.innerHTML = svgIcon('download') + ' Download';
   cap.append(t); cap.append(dl);
   wrap.append(cap);
   bub.append(wrap);
@@ -716,10 +717,10 @@ function addSources(bub, groups){
   const btn = document.createElement("button"); btn.type = "button"; btn.className = "srcbtn";
   btn.title = "Show the sources this answer used";
   btn.innerHTML =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2"/><path d="M12 3.4a13.4 13.4 0 0 1 0 17.2 13.4 13.4 0 0 1 0-17.2Z"/></svg>' +
+    svgIcon('globe') +
     '<span class="srclabel">Web search</span>' +
     '<span class="srccount">' + total + ' result' + (total === 1 ? "" : "s") + ' \u00b7 ' + sites + ' source' + (sites === 1 ? "" : "s") + '</span>' +
-    '<svg class="srcchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+    '<svg class="srcchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
 
   const panel = document.createElement("div"); panel.className = "srcpanel";
   const meta = document.createElement("div");
@@ -831,7 +832,6 @@ function renderMsg(m){
     else {
       const rendered = addMsg(m.role, m.content, Object.keys(o).length ? o : null);
       if (m.role === "assistant"){
-        setAmigoMood(rendered.parentElement, m.image ? "celebrate" : "warm");
         addAmigoSignature(rendered, m.provider || "", m.model || "");
       }
     }
@@ -853,11 +853,10 @@ function showHero(){
   const d = document.createElement("div"); d.className = "hero";
   d.innerHTML =
     '<section class="amigo-chat-welcome" aria-labelledby="amigoChatGreeting">' +
-      '<figure class="amigo-chat-art"><img src="' + AMIGO_ASSETS.welcome + '" alt="Amigo, the leaf companion, waving" width="367" height="403" decoding="async" fetchpriority="high"></figure>' +
-      '<div class="amigo-chat-copy"><span class="amigo-chat-label">YOUR CURIOUS LITTLE COMPANION</span>' +
-        '<h2 id="amigoChatGreeting">Hi, I’m Amigo!</h2>' +
-        '<p>I’m here to help ideas take root. Ask me to write, research, explain, plan or simply think something through with you.</p>' +
-        '<span class="amigo-chat-note">Every good question can grow into something wonderful.</span></div>' +
+      '<div class="amigo-chat-copy"><span class="amigo-chat-label">EVERY ANSWER, WITH ITS SOURCE</span>' +
+        '<h2 id="amigoChatGreeting">Hi, I’m Amigo.</h2>' +
+        '<p>Ask me to research something, draft a piece of writing, explain a topic or plan a piece of work — and I will show you where the answer came from.</p>' +
+        '<span class="amigo-chat-note">Live sources, cited as we go.</span></div>' +
     '</section>' +
     (workerBase() ? '' : '<div class="worker-note">Using this site\'s own endpoint. <button type="button" data-open-settings="1">Open settings</button></div>') +
     '<div class="gcards">' +
@@ -989,15 +988,13 @@ function selectedAiRoute(){
  * idle → thinking → responding → done | stopped | error. Only this object holds
  * the controller, so Stop always aborts the request that is actually running and
  * a late reply cannot land in a different conversation. */
-const REQUEST = { state: "idle", id: 0, controller: null, chatId: null, startedAt: 0, mascotWrap: null };
+const REQUEST = { state: "idle", id: 0, controller: null, chatId: null, startedAt: 0 };
 
 function nextRequestId(){ REQUEST.id += 1; return REQUEST.id; }
 function isCurrentRequest(id){ return REQUEST.id === id; }
 
 function setRequestState(state){
   REQUEST.state = state;
-  const moods = { thinking: "think", responding: "explain", done: "warm", stopped: "listen", error: "listen", idle: "idle" };
-  setAmigoMood(REQUEST.mascotWrap, moods[state] || "idle");
   const stopEl = document.getElementById("stop");
   if (stopEl) stopEl.hidden = !(state === "thinking" || state === "responding");
   if (state === "thinking") announce("Amigo is thinking");
@@ -1120,10 +1117,9 @@ function engineLabel(provider, model){
 function addAmigoSignature(bub, provider, model){
   if (!bub || bub.querySelector(".amigo-signature")) return;
   const row = document.createElement("div"); row.className = "amigo-signature";
-  const img = document.createElement("img"); img.src = AMIGO_ASSETS.wave; img.alt = ""; img.loading = "lazy"; img.decoding = "async";
   const name = document.createElement("span"); name.className = "amigo-name"; name.textContent = "Amigo";
   const label = document.createElement("span"); label.className = "engine-label"; label.textContent = engineLabel(provider, model);
-  row.append(img, name, label); bub.append(row);
+  row.append(name, label); bub.append(row);
 }
 
 /* ---------------- connectors & deep search ---------------- */
@@ -1442,26 +1438,23 @@ async function send(){
 
   announce("Amigo is thinking");
   const bub = addMsg("assistant", "", { typing: true });
-  const bubWrap = bub.parentElement; REQUEST.mascotWrap = bubWrap;
-  if (bubWrap){ bubWrap.classList.add("answering"); setAmigoMood(bubWrap, "think"); }
+  const bubWrap = bub.parentElement;
+  if (bubWrap) bubWrap.classList.add("answering");
 
   /* image generation: if the user wants a picture (or 🎨 is on), draw it and stop here */
   if (!!settings.imageMode || wantsImage(text)){
     bub.innerHTML = '<span class="searching">' + dharmaHTML() + ' 🎨 Drawing your image…</span>';
-    setAmigoMood(bubWrap, "think");
     try {
       const src = await genImage(text);
       const cap = "🎨 Here is your image.";
       bub.innerHTML = mdLite(cap);
       addImage(bub, src, text);
-      setAmigoMood(bubWrap, "celebrate");
       addAmigoSignature(bub, "workers-ai", "@cf/black-forest-labs/flux-1-schnell");
       if (bubWrap) addCopy(bubWrap, text, false);
       curHistory().push({ role: "assistant", content: cap, image: src, imagePrompt: text, provider: "workers-ai", model: "@cf/black-forest-labs/flux-1-schnell" });
       histSave();
     } catch(err){
       bub.classList.add("err");
-      setAmigoMood(bubWrap, "listen");
       bub.textContent = "⚠️ " + (err && err.message ? err.message : "Image generation failed.");
       const rb = document.createElement("button");
       rb.className = "retrybtn"; rb.textContent = "↻ Try again";
@@ -1481,7 +1474,6 @@ async function send(){
     const deep = !!settings.deepSearch;
     if (deep || wantsWeather(text) || wantsGithub(text) || wantsTrends(text) || wantsLive(text) || settings.liveMode || /https?:\/\//.test(text)){
       bub.innerHTML = '<span class="searching">' + dharmaHTML() + ' Researching live sources…</span>';
-      setAmigoMood(bubWrap, "think");
       sources = await runConnectors(text, deep);
       if (!sources) bub.innerHTML = '<span class="typing">' + dharmaHTML()
             + '<span class="sr-only">Amigo is responding</span></span>';
@@ -2632,7 +2624,7 @@ $("#btnTest").addEventListener("click", async () => {
   syncLiveBtn();
   renderAttBar();
   sideListRender();
-  const _bl = $("#brandLogo"); if (_bl) { _bl.src = AMIGO_BRAND_URI; _bl.srcset = "/assets/img/brand/veridellindo-round.svg 1x"; }
+  const _bl = $("#brandLogo"); if (_bl) { _bl.src = AMIGO_BRAND_URI; _bl.srcset = "/assets/img/brand/logo-96.png 1x, /assets/img/brand/logo-192.png 2x, /assets/img/brand/logo-384.png 3x"; }
   renderAll();
   updateEngineStatus();
   inputEl.focus();

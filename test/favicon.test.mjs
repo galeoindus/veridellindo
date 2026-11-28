@@ -30,10 +30,15 @@ test('the supplied brand mark exists at every declared size', () => {
   assert.ok(existsSync(new URL('favicon.ico', ROOT)));
 });
 
-test('the favicon SVG uses the supplied brand artwork', () => {
+test('the favicon SVG uses the supplied brand artwork, and carries it inline', () => {
   const svg = read('assets/img/brand/favicon-mark.svg');
   assert.match(svg, /viewBox="0 0 64 64"/, 'the vector wrapper is not square');
-  assert.match(svg, /<image[^>]+href="favicon-mark-192\.png"/, 'the SVG does not reuse the supplied favicon PNG');
+  // An SVG loaded as a favicon runs in secure static mode, and the browser will
+  // not fetch anything external from it — `<image href="favicon-mark-192.png">`
+  // rendered as an empty box. The pixels have to be inside the file.
+  assert.match(svg, /<image[^>]+href="data:image\/png;base64,[A-Za-z0-9+/=]{100,}"/,
+    'the favicon SVG does not carry its artwork inline');
+  assert.ok(!/<image[^>]+href="(?!data:)/.test(svg), 'the favicon SVG points at an external file, which cannot load');
   assert.ok(!/<path/.test(svg), 'the favicon must not quietly fall back to the retired V mark');
 });
 

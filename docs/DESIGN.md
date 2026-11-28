@@ -19,16 +19,12 @@ and social preview. Every raster is generated from that one master by
 `npm run brand-assets`; never hand-export a second drawing of it, and never
 replace the brand mark with the mascot.
 
-**The companion character.** Veri is the assistant's friendly botanical spirit:
-a translucent green/teal seed body, two leaf sprouts, large expressive eyes,
-small organic hands and feet. Veri is deliberately neither a robot nor a human.
-Use the transparent pose assets in `assets/img/mascot/` for the home welcome,
-Amigo's empty state, assistant message avatars and request moods. Keep the colour
-family and silhouette consistent; do not distort or crop the leaves, hands or
-feet. Poses are idle, wave, think, warm, celebrate, explain, welcome, listen and
-joy. The CSS motion is gentle and decorative only; text/state must still explain
-what the assistant is doing. The original Veridellindo mark remains the product
-identity and the companion must never replace it in the header, favicon or PWA.
+**No character.** Amigo used to greet readers with a botanical companion: nine
+pose assets, an avatar on every assistant turn and a mood map from request
+state to pose. It is gone, by the owner's decision — the chat identifies the
+assistant with its name and a signature line, and the waiting state is three
+dots, which report progress rather than a personality. Do not reintroduce a
+mascot, a pose set or an avatar column.
 
 **The tile.** The mark's own gradient is the visual anchor: indigo through
 royal blue into blue, on the surfaces that carry text. Use it sparingly for

@@ -18,5 +18,9 @@ document.addEventListener('error', (event) => {
   image.dataset.failedSrc = image.currentSrc || image.src || '';
   image.dataset.fallbackApplied = 'true';
   image.classList.add('image-fallback');
-  image.src = '/assets/img/image-fallback.svg';
+  // /assets/img/* is served immutable for a year, so the placeholder needs the
+  // build in its URL: without it a returning reader kept the previous artwork
+  // until the cache expired. The stamp is on every page's <head>.
+  const build = (document.querySelector('meta[name="veridell-build"]') || {}).content || '';
+  image.src = '/assets/img/image-fallback.svg' + (build ? '?v=' + build : '');
 }, true);

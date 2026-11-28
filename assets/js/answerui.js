@@ -235,13 +235,13 @@ export function scopeNote(text) {
 }
 
 const FEEDBACK = [
-  { id: 'helpful', emoji: '👍', label: 'helpful', note: 'What was useful?' },
-  { id: 'unclear', emoji: '🤔', label: 'unclear', note: 'What was confusing?' },
-  { id: 'wrong', emoji: '🐞', label: 'wrong', note: 'What looks wrong?' },
-  { id: 'idea', emoji: '💡', label: 'idea', note: 'What would you add?' },
+  { id: 'helpful', glyph: 'thumbUp', label: 'helpful', note: 'What was useful?' },
+  { id: 'unclear', glyph: 'help', label: 'unclear', note: 'What was confusing?' },
+  { id: 'wrong', glyph: 'bug', label: 'wrong', note: 'What looks wrong?' },
+  { id: 'idea', glyph: 'bulb', label: 'idea', note: 'What would you add?' },
 ];
 
-/** The emoji feedback row. Nothing leaves the device until you press send. */
+/** The feedback row. Nothing leaves the device until you press send. */
 export function feedback(ctx, key) {
   const wrap = el('div', { class: 'feedback' });
   wrap.append(el('div', { class: 'panel-head', text: t('feedback') }));
@@ -267,7 +267,7 @@ export function feedback(ctx, key) {
   for (const item of FEEDBACK) {
     const btn = el('button', {
       type: 'button', class: 'fb-btn', 'aria-pressed': 'false',
-      html: `<span class="fb-emoji" aria-hidden="true">${item.emoji}</span><span>${esc(t(`fb_${item.label}`))}</span>`,
+      html: `<span class="fb-emoji" aria-hidden="true">${icon(item.glyph, 'width="18" height="18"')}</span><span>${esc(t(`fb_${item.label}`))}</span>`,
     });
     btn.addEventListener('click', () => {
       chosen = item;

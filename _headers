@@ -95,6 +95,21 @@
 /assets/h/*
   Cache-Control: public, max-age=31536000, immutable
 
+# The Amigo chat surface: same rule as the shared code above. These four files
+# carry no ?v= query of their own, so they must revalidate rather than sit in a
+# browser cache while the page moves on.
+/amigo/app.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/amigo/boot.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/amigo/app.css
+  Cache-Control: public, max-age=0, must-revalidate
+
+/amigo/redesign.css
+  Cache-Control: public, max-age=0, must-revalidate
+
 # ══════════════════════════════════════════════════════════════════════════
 # Never stored: the worker, the build stamp, the API
 # ══════════════════════════════════════════════════════════════════════════

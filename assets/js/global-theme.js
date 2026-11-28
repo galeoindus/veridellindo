@@ -183,6 +183,11 @@
   }
   function addPreferencesControl() {
     if (document.getElementById('im-preferences')) return;
+    // The Amigo chat page already carries its own theme and settings controls in
+    // its header. Adding the site-wide preferences button there appended a
+    // second gear beside the first and pushed the icon row to five, so the two
+    // controls that looked alike did different things.
+    if (document.body.classList.contains('amigo-chat') || document.getElementById('btnSet')) return;
     const host = visibleControl()?.parentElement
       || document.querySelector('.topbar-actions')
       || document.querySelector('.topbar-inner')
@@ -199,7 +204,7 @@
     button.setAttribute('aria-expanded', 'false');
     button.setAttribute('aria-controls', 'im-preferences-panel');
     button.title = preferenceLabels.title;
-    button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.11 2.28 L13.89 2.28 L13.54 4.86 L15.95 5.86 L17.54 3.79 L20.21 6.46 L18.14 8.05 L19.14 10.46 L21.72 10.11 L21.72 13.89 L19.14 13.54 L18.14 15.95 L20.21 17.54 L17.54 20.21 L15.95 18.14 L13.54 19.14 L13.89 21.72 L10.11 21.72 L10.46 19.14 L8.05 18.14 L6.46 20.21 L3.79 17.54 L5.86 15.95 L4.86 13.54 L2.28 13.89 L2.28 10.11 L4.86 10.46 L5.86 8.05 L3.79 6.46 L6.46 3.79 L8.05 5.86 L10.46 4.86 Z"/><circle cx="12" cy="12" r="3.1"/></svg>';
+    button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l1.7-1.3-1.9-3.3-2 .8a7.7 7.7 0 0 0-2.6-1.5L14.3 3h-3.8l-.3 2.2a7.7 7.7 0 0 0-2.6 1.5l-2-.8-1.9 3.3 1.7 1.3a7.7 7.7 0 0 0 0 3l-1.7 1.3 1.9 3.3 2-.8a7.7 7.7 0 0 0 2.6 1.5l.3 2.2h3.8l.3-2.2a7.7 7.7 0 0 0 2.6-1.5l2 .8 1.9-3.3z"/></svg>';
     host.append(button);
 
     const panel = document.createElement('section');

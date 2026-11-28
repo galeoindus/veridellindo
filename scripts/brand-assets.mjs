@@ -93,7 +93,11 @@ icoSizes.forEach((size, i) => {
   header.writeUInt32LE(offset, p + 12);                 // payload offset
   offset += payloads[i].length;
 });
-await writeFile(join(ROOT, 'favicon.ico'), Buffer.concat([header, ...payloads]));
+const ico = Buffer.concat([header, ...payloads]);
+await writeFile(join(ROOT, 'favicon.ico'), ico);
+// The old lotus mark was still sitting at /assets/favicon.ico; keep that path
+// serving the current mark so no bookmarked tab icon shows the retired logo.
+await writeFile(join(ROOT, 'assets', 'favicon.ico'), ico);
 
 /* --- the two SVG wrappers ------------------------------------------------
    Both are used where an SVG is the whole document: the tab icon

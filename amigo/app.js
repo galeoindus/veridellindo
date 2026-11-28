@@ -2,47 +2,124 @@
 
 /* Modern line icons, drawn inline. The emoji that used to sit in these slots
  * rendered differently on every platform and looked dated beside the rest of the
- * interface; these inherit the text colour and stay sharp at any size. */
+ * interface; these inherit the text colour and stay sharp at any size.
+ *
+ * One geometry throughout: a 24 x 24 grid, a 1.75 stroke, round caps and joins,
+ * and shapes kept inside the 2.5–21.5 safe area so a row of them reads as one
+ * family. Every skill gets its own drawing — two skills that shared a glyph were
+ * indistinguishable at 18 px, which is what made the picker feel broken. */
+const ICON_DRAW = {
+  palette: '<path d="M12 3.2a8.8 8.8 0 0 0 0 17.6c1.1 0 1.9-.8 1.9-1.9 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8h2.1a4.6 4.6 0 0 0 4.6-4.6c0-3.9-4.2-6.9-9.4-6.9Z"/><circle cx="7.9" cy="10.4" r="1.15"/><circle cx="11.4" cy="7.6" r="1.15"/><circle cx="15.4" cy="9.2" r="1.15"/>',
+  mic: '<rect x="9.2" y="2.8" width="5.6" height="10.4" rx="2.8"/><path d="M5.6 11.4a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.8v3.4"/><path d="M8.6 21.2h6.8"/>',
+  screen: '<rect x="3" y="4" width="18" height="12.4" rx="2.4"/><path d="M12 16.4v3.2"/><path d="M8.4 19.6h7.2"/>',
+  wand: '<rect x="3.4" y="3.4" width="7.2" height="7.2" rx="2"/><rect x="3.4" y="13.4" width="7.2" height="7.2" rx="2"/><path d="M17 3.2v6.4M13.8 6.4h6.4"/><path d="M17 13.6v7.2M13.4 17.2h7.2"/>',
+  trend: '<path d="m4.4 16 4.8-4.8 3.4 3.4 5.4-5.4"/><path d="M14.6 9.2h4.4v4.4"/><path d="M4 20.4h16"/>',
+  funnel: '<path d="M3.6 4.6h16.8l-6.4 7.6v6.2l-4 2.2v-8.4z"/>',
+  percent: '<path d="M6.4 17.6 17.6 6.4"/><circle cx="8.2" cy="8.2" r="2.5"/><circle cx="15.8" cy="15.8" r="2.5"/>',
+  bars: '<path d="M4.2 20.2v-6.6M9.4 20.2V7.6M14.6 20.2v-4.6M19.8 20.2V4.4"/>',
+  folder: '<path d="M3.6 7.4a2.2 2.2 0 0 1 2.2-2.2h3.3l2 2.6h6.9a2.2 2.2 0 0 1 2.2 2.2v7.4a2.2 2.2 0 0 1-2.2 2.2H5.8a2.2 2.2 0 0 1-2.2-2.2z"/>',
+  series: '<path d="M3.8 3.8v16.4h16.4"/><path d="m6.8 15.4 3.6-4.2 3 2.6 4.6-6"/>',
+  compass: '<circle cx="12" cy="12" r="8.6"/><path d="m15.4 8.6-2 5.4-5.4 2 2-5.4z"/>',
+  shield: '<path d="M12 3.4 5.2 6.2v5.6c0 4 2.8 7.2 6.8 8.8 4-1.6 6.8-4.8 6.8-8.8V6.2z"/><path d="m9.2 12 2.1 2.1 4-4"/>',
+  book: '<path d="M4.4 5.4a2.2 2.2 0 0 1 2.2-2.2h11.2a1.8 1.8 0 0 1 1.8 1.8v13.6a2.4 2.4 0 0 1-2.4 2.4H6.6a2.2 2.2 0 0 1-2.2-2.2z"/><path d="M8 3.4v17.4"/>',
+  network: '<circle cx="12" cy="5.4" r="2.4"/><circle cx="5.4" cy="17.6" r="2.4"/><circle cx="18.6" cy="17.6" r="2.4"/><path d="m10.7 7.5-4 7.9M13.3 7.5l4 7.9M7.8 17.6h8.4"/>',
+  dashboard: '<rect x="3.4" y="4" width="17.2" height="16" rx="2.6"/><path d="M3.4 9.4h17.2M9.8 9.4V20"/>',
+  changelog: '<path d="M6 3.4h7.2L18.4 8.6V20.6H6z"/><path d="M13.2 3.4v5.2h5.2"/><path d="M9 12.6h6M9 16.2h4"/>',
+  layers: '<path d="m12 3.4 8.4 4.4-8.4 4.4-8.4-4.4z"/><path d="m3.6 12.1 8.4 4.4 8.4-4.4"/><path d="m3.6 16.2 8.4 4.4 8.4-4.4"/>',
+  brand: '<rect x="3.4" y="3.4" width="17.2" height="17.2" rx="4.4"/><path d="m12 7 1.5 3.9 3.9 1.5-3.9 1.5L12 17.8l-1.5-3.9L6.6 12.4l3.9-1.5z"/>',
+  diagnose: '<circle cx="10.6" cy="10.6" r="6.6"/><path d="m19.4 19.4-4.6-4.6"/><path d="M8.2 10.6h4.8M10.6 8.2v4.8"/>',
+  image: '<rect x="3.4" y="4.4" width="17.2" height="15.2" rx="2.8"/><path d="m3.4 15.6 4.4-4 3.2 3 2.6-2.4 6.8 6.2"/><circle cx="8.6" cy="9" r="1.5"/>',
+  bell: '<path d="M3.2 19.6h17.6"/><path d="M4.8 19.6c3.8 0 2.4-11.4 7.2-11.4s3.4 11.4 7.2 11.4"/>',
+  database: '<ellipse cx="12" cy="6.2" rx="7.4" ry="2.9"/><path d="M4.6 6.2v11.6c0 1.6 3.3 2.9 7.4 2.9s7.4-1.3 7.4-2.9V6.2"/><path d="M4.6 12c0 1.6 3.3 2.9 7.4 2.9s7.4-1.3 7.4-2.9"/>',
+  eye: '<path d="M2.6 12S6 5.8 12 5.8 21.4 12 21.4 12 18 18.2 12 18.2 2.6 12 2.6 12Z"/><circle cx="12" cy="12" r="2.8"/>',
+  pie: '<circle cx="12" cy="12" r="8.6"/><path d="M12 3.4v8.6h8.6"/><path d="m12 12-6.1 5.9"/>',
+  slides: '<rect x="3.4" y="4.4" width="17.2" height="15.2" rx="2.6"/><path d="M3.4 9.4h17.2"/><path d="M8.4 4.4v5M15.6 4.4v5"/>',
+  code: '<rect x="3.4" y="4.4" width="17.2" height="15.2" rx="2.6"/><path d="M3.4 9.2h17.2"/><path d="m9.4 12.8-2.2 2.2 2.2 2.2"/><path d="m14.6 12.8 2.2 2.2-2.2 2.2"/>',
+  pen: '<path d="M12.8 20.6H6.4a1.9 1.9 0 0 1-1.9-1.9V5.3a1.9 1.9 0 0 1 1.9-1.9h6.9l3.3 3.3v4.5"/><path d="m14.4 20.6 5.2-5.2a1.9 1.9 0 0 0-2.7-2.7l-5.2 5.2-.6 2.7z"/>',
+  export: '<path d="M6.4 3.4h7.4l4.8 4.8v12.4H6.4z"/><path d="M13.8 3.4v4.8h4.8"/><path d="M12 11.8v5.4M9.7 14.9l2.3 2.3 2.3-2.3"/>',
+  table: '<rect x="3.4" y="4.4" width="17.2" height="15.2" rx="2.6"/><path d="M3.4 9.6h17.2M3.4 14.8h17.2M9.4 9.6v10M15 9.6v10"/>',
+  chat: '<path d="M4.2 11.6a7.8 7.8 0 0 1 15.6 0c0 4.3-3.5 7.8-7.8 7.8-1 0-2-.2-2.9-.6l-3.9 1.5 1.2-3.4a7.8 7.8 0 0 1-2.2-5.3Z"/>',
+  flask: '<path d="M9.4 3.4h5.2M10.4 3.4v6.2l-4.4 7.8a1.8 1.8 0 0 0 1.6 2.7h8.8a1.8 1.8 0 0 0 1.6-2.7l-4.4-7.8V3.4"/><path d="M7.4 14.4h9.2"/>',
+  globe: '<circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2"/><path d="M12 3.4c2.2 2.3 3.4 5.3 3.4 8.6s-1.2 6.3-3.4 8.6c-2.2-2.3-3.4-5.3-3.4-8.6s1.2-6.3 3.4-8.6Z"/>',
+  film: '<rect x="3.4" y="4.4" width="17.2" height="15.2" rx="2.4"/><path d="M8 4.4v15.2M16 4.4v15.2"/>',
+  trash: '<path d="M4.4 7.2h15.2"/><path d="M9.4 7.2V5.4h5.2v1.8"/><path d="m6.6 7.2 1 12.4h8.8l1-12.4"/><path d="M10.4 10.6v5.6M13.6 10.6v5.6"/>',
+};
+
 const ICON_PATHS = {
-  /* one line icon per emoji the skill data uses, so nothing falls back to a
-     glyph the phone cannot draw (which rendered as an empty box) */
-  "\u{1F3A8}": '<path d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 0-5H13a2 2 0 0 1 0-4h4a4 4 0 0 0 4-4 5 5 0 0 0-5-5Z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="12" cy="7.5" r="1"/>',
-  "\u{1F4CA}": '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
-  "\u{1F4C8}": '<path d="M3 17l6-6 4 3 7-8M17 6h4v4"/>',
-  "\u{1F3AC}": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 9 18-4M8 5l2 4M14 4l2 4"/>',
-  "\u{1F39E}\uFE0F": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 9 18-4M8 5l2 4M14 4l2 4"/>',
-  "\u{1F4FD}\uFE0F": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 9 18-4M8 5l2 4M14 4l2 4"/>',
-  "\u{1F4FA}": '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="m8 3 4 3 4-3"/>',
-  "\u2705": '<path d="m4 12.5 5 5L20 6.5"/>',
-  "\u{1F4AC}": '<path d="M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/>',
-  "\u270D\uFE0F": '<path d="M4 20h4L20 8l-4-4L4 16z"/><path d="m14 6 4 4"/>',
-  "\u{1F4DD}": '<path d="M4 20h4L20 8l-4-4L4 16z"/><path d="m14 6 4 4"/>',
-  "\u{1F4C4}": '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>',
-  "\u{1F4D6}": '<path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 3v18"/>',
-  "\u{1F4D7}": '<path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 3v18"/>',
-  "\u{1F50D}": '<circle cx="11" cy="11" r="6.5"/><path d="m19.5 19.5-4-4"/>',
-  "\u{1F50E}": '<circle cx="11" cy="11" r="6.5"/><path d="m19.5 19.5-4-4"/>',
-  "\u{1F9ED}": '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
-  "\u{1F5C2}\uFE0F": '<path d="M3 7h6l2 2h10v10H3z"/><path d="M3 7V5h6l2 2"/>',
-  "\u{1F5C4}\uFE0F": '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
-  "\u{1F6E0}\uFE0F": '<path d="M14 6a3 3 0 1 0 4 4l-9 9-4-4z"/><path d="m3 21 3-3"/>',
-  "\u{1F9E9}": '<path d="M9 3h6v3a2 2 0 1 0 4 0h2v6h-3a2 2 0 1 0 0 4h3v6H9v-3a2 2 0 1 0-4 0H3V9h3a2 2 0 1 0 0-4H3V3h6z"/>',
-  "\u{1F5A5}\uFE0F": '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/>',
-  "\u{1F5BC}\uFE0F": '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 17 5-4 4 3 3-2 4 3"/>',
-  "\u{1F310}": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18"/>',
-  "\u{1F578}\uFE0F": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18"/>',
-  "\u{1F3D7}\uFE0F": '<path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/>',
-  "\u{1F3B2}": '<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="15" cy="9" r="1"/>',
-  "\u{1F3A4}": '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
-  "\u{1F5CC}\uFE0F": '<path d="M4 20h4L20 8l-4-4L4 16z"/><path d="m14 6 4 4"/>',
-  "\u{1F58C}\uFE0F": '<path d="M4 20h4L20 8l-4-4L4 16z"/><path d="m14 6 4 4"/>',
-  "\u{1F4D0}": '<path d="M4 20 20 4M8 4h4M4 8v4M16 20h4M20 16v4"/>',
-  "\u23F1\uFE0F": '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
-  "\u{1F9EA}": '<path d="M9 3h6v5l4 9a3 3 0 0 1-2.7 4H7.7A3 3 0 0 1 5 17l4-9z"/><path d="M7.5 14h9"/>',
-  "\u{1FA9E}": '<rect x="5" y="3" width="14" height="18" rx="7"/><path d="M12 7v6"/>',
+  "\u{1F3A8}": ICON_DRAW.palette,
+  "\u{1F4CA}": ICON_DRAW.bars,
+  "\u{1F4C8}": ICON_DRAW.trend,
+  "\u{1F3AC}": ICON_DRAW.film,
+  "\u{1F39E}\uFE0F": ICON_DRAW.film,
+  "\u{1F4FD}\uFE0F": ICON_DRAW.screen,
+  "\u{1F4FA}": ICON_DRAW.dashboard,
+  "\u2705": ICON_DRAW.shield,
+  "\u{1F4AC}": ICON_DRAW.chat,
+  "\u270D\uFE0F": ICON_DRAW.pen,
+  "\u{1F4DD}": ICON_DRAW.changelog,
+  "\u{1F4C4}": ICON_DRAW.export,
+  "\u{1F9EA}": ICON_DRAW.flask,
+  "\u{1F310}": ICON_DRAW.globe,
+  "\u{1F6E0}\uFE0F": ICON_DRAW.wand,
+  "\u{1F50D}": ICON_DRAW.diagnose,
+  "\u{1F50E}": ICON_DRAW.diagnose,
+  "\u{1F4D0}": ICON_DRAW.percent,
+  "\u{1F5C2}\uFE0F": ICON_DRAW.folder,
+  "\u23F1\uFE0F": ICON_DRAW.series,
+  "\u{1F9ED}": ICON_DRAW.compass,
+  "\u{1F4D6}": ICON_DRAW.book,
+  "\u{1F578}\uFE0F": ICON_DRAW.network,
+  "\u{1F3D7}\uFE0F": ICON_DRAW.layers,
+  "\u{1F58C}\uFE0F": ICON_DRAW.brand,
+  "\u{1F5BC}\uFE0F": ICON_DRAW.image,
+  "\u{1F3B2}": ICON_DRAW.bell,
+  "\u{1F5C4}\uFE0F": ICON_DRAW.database,
+  "\u{1FA9E}": ICON_DRAW.eye,
+  "\u{1F9E9}": ICON_DRAW.pie,
+  "\u{1F5A5}\uFE0F": ICON_DRAW.code,
+  "\u{1F4D7}": ICON_DRAW.table,
+  "\u{1F3A4}": ICON_DRAW.mic,
+};
+
+/* Skills carry an emoji in their data, but the id is the better key: two skills
+ * can share a glyph, and a reader should be able to tell them apart in the
+ * picker. Each one below has its own drawing. */
+const SKILL_ICONS = {
+  "design-critique": ICON_DRAW.palette,
+  "presentation-agent": ICON_DRAW.mic,
+  "pptx-master": ICON_DRAW.screen,
+  "skill-creator": ICON_DRAW.wand,
+  "mixpanel-analyst": ICON_DRAW.trend,
+  "product-analytics": ICON_DRAW.funnel,
+  "metric-reasoning": ICON_DRAW.percent,
+  "descriptive-stats": ICON_DRAW.bars,
+  "file-organizer": ICON_DRAW.folder,
+  "time-series": ICON_DRAW.series,
+  "analytical-planning": ICON_DRAW.compass,
+  "analysis-validation": ICON_DRAW.shield,
+  "data-dictionary": ICON_DRAW.book,
+  "schema-crawler": ICON_DRAW.network,
+  "dashboard-design": ICON_DRAW.dashboard,
+  "changelog": ICON_DRAW.changelog,
+  "deck-standards": ICON_DRAW.layers,
+  "brand-pptx": ICON_DRAW.brand,
+  "root-cause": ICON_DRAW.diagnose,
+  "visualization": ICON_DRAW.image,
+  "stat-inference": ICON_DRAW.bell,
+  "metabase": ICON_DRAW.database,
+  "ui-critique": ICON_DRAW.eye,
+  "segmentation": ICON_DRAW.pie,
+  "sarvam-presentation": ICON_DRAW.slides,
+  "sarvam-html-presentation": ICON_DRAW.code,
+  "sarvam-doc-coauthoring": ICON_DRAW.pen,
+  "sarvam-pdf": ICON_DRAW.export,
+  "sarvam-xlsx": ICON_DRAW.table,
+  "sarvam-slides": ICON_DRAW.film,
+  "assistant": ICON_DRAW.chat,
 };
 function iconFor(value, size){
-  const d = ICON_PATHS[String(value || "").trim()] || ICON_PATHS["\u{1F4AC}"];
+  const key = String(value || "").trim();
+  const d = SKILL_ICONS[key] || ICON_PATHS[key] || ICON_PATHS["\u{1F4AC}"];
   const px = size || 18;
   return '<svg class="ic" viewBox="0 0 24 24" width="' + px + '" height="' + px + '" fill="none" '
     + 'stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" '
@@ -700,7 +777,8 @@ function addImage(bub, src, prompt){
   wrap.append(img);
   const cap = document.createElement("div"); cap.className = "imgcap";
   const t = document.createElement("span");
-  t.textContent = "🎨 " + (prompt ? (prompt.length > 70 ? prompt.slice(0, 70) + "…" : prompt) : "image");
+  t.innerHTML = svgIcon('image') + '<span></span>';
+  t.lastChild.textContent = prompt ? (prompt.length > 70 ? prompt.slice(0, 70) + "…" : prompt) : "image";
   const dl = document.createElement("a");
   dl.className = "dlbtn"; dl.href = src; dl.download = "amigo-image.jpg";
   dl.innerHTML = svgIcon('download') + ' Download';
@@ -828,7 +906,7 @@ function renderMsg(m){
     if (m.sources) o.sources = m.sources;
     if (m.image){ o.image = m.image; o.prompt = m.imagePrompt; }
     if (m.attachments && m.attachments.length) o.attachments = m.attachments;
-    if (m.imageDropped) addMsg(m.role, "🎨 (image not saved — browser storage was full)", null);
+    if (m.imageDropped) addMsg(m.role, "(image not saved — browser storage was full)", null);
     else {
       const rendered = addMsg(m.role, m.content, Object.keys(o).length ? o : null);
       if (m.role === "assistant"){
@@ -1443,10 +1521,10 @@ async function send(){
 
   /* image generation: if the user wants a picture (or 🎨 is on), draw it and stop here */
   if (!!settings.imageMode || wantsImage(text)){
-    bub.innerHTML = '<span class="searching">' + dharmaHTML() + ' 🎨 Drawing your image…</span>';
+    bub.innerHTML = '<span class="searching">' + dharmaHTML() + ' Drawing your image…</span>';
     try {
       const src = await genImage(text);
-      const cap = "🎨 Here is your image.";
+      const cap = "Here is your image.";
       bub.innerHTML = mdLite(cap);
       addImage(bub, src, text);
       addAmigoSignature(bub, "workers-ai", "@cf/black-forest-labs/flux-1-schnell");
@@ -2472,7 +2550,7 @@ async function autoTitle(id){
 }
 function skillChipHTML(){
   const sk = SKILLS[curSkill]; if (!sk) return "";
-  return '<div class="skillchip"><span class="scicon">' + iconFor(sk.icon) + '</span><span>' +
+  return '<div class="skillchip"><span class="scicon">' + iconFor(curSkill) + '</span><span>' +
     esc(sk.name || "") + "</span></div>";
 }
 function sideListRender(){
@@ -2514,11 +2592,12 @@ function chatListRender(){
     const sk = SKILLS[id] || {}, n = (_histories[id] || []).length;
     const row = document.createElement("div"); row.className = "chatrow";
     const nm = document.createElement("div"); nm.className = "cn";
-    nm.innerHTML = (sk.icon ? iconFor(sk.icon, 16) + " " : "") + (sk.name || id);
+    nm.innerHTML = iconFor(id, 16) + " " + (sk.name || id);
     const ct = document.createElement("div"); ct.className = "cc";
     ct.textContent = n + (n === 1 ? " msg" : " msgs");
     const del = document.createElement("button");
-    del.className = "cdel"; del.title = "Delete this chat"; del.textContent = "🗑";
+    del.className = "cdel"; del.title = "Delete this chat"; del.setAttribute("aria-label", "Delete this chat");
+    del.innerHTML = svgIcon('trash');
     del.addEventListener("click", () => deleteChat(id));
     row.append(nm, ct, del); box.append(row);
   });

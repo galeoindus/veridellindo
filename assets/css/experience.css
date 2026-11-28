@@ -67,6 +67,10 @@ body.dark.amigo-chat .amigo-signature .amigo-name { color: #9dbaff; }
   body.amigo-chat .amigo-chat-note { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
+  /* The launcher's float and the card entrances are decoration. Readers who ask
+     for less motion get the page without them. */
+  .amigo-launcher { animation: none !important; }
+  .app-main, .app-rail { scroll-behavior: auto !important; }
 }
 @media (prefers-reduced-transparency: reduce) {
 }
@@ -91,4 +95,13 @@ body.dark.amigo-chat .amigo-signature .amigo-name { color: #9dbaff; }
   background: transparent;
   box-shadow: none;
   outline: none;
+}
+
+/* ── nothing hides under the floating button ─────────────────────────────────
+   On a phone the Amigo launcher and the fixed bottom bar sit on top of the last
+   rows of a page: the answer-depth chips ended up under the button and could
+   not be scrolled clear. Reserve both heights at the end of the content. */
+@media (max-width: 760px) {
+  body.has-bottom-nav .app-main { padding-bottom: 96px; }
+  body.has-bottom-nav .site-foot { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
 }

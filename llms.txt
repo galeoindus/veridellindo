@@ -12,8 +12,10 @@ or as guaranteed source-verified claims unless the response displays evidence.
 
 ## Where the data goes
 
-- Search, article and Wikidata requests go from the visitor's browser to the
-  public Wikimedia APIs. Those APIs need no key.
+- Search, article and Wikidata requests go through this site's own `/api/wiki`
+  endpoint, which reads the public Wikimedia APIs server-side and caches the
+  answer at the edge. Those APIs need no key. A visitor's browser does not call
+  Wikimedia directly.
 - Amigo messages and the conversation context needed for a reply are sent to
   the site's `/api/chat` Pages Function and then to the AI provider configured
   for that deployment. Provider processing is governed by that provider's terms.

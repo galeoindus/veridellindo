@@ -148,6 +148,10 @@ const UI_ICONS = {
   download: '<path d="M12 3.5v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 20.5h15"/>',
   thumb: '<path d="M7 10.5v9.5"/><path d="M7 10.5 11 3.5a2 2 0 0 1 2.7 2.6L12.9 9h4.6a2 2 0 0 1 2 2.4l-1.3 6.4a2 2 0 0 1-2 1.6H7"/>',
   globe: '<circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2"/><path d="M12 3.4a13.4 13.4 0 0 1 0 17.2 13.4 13.4 0 0 1 0-17.2Z"/>',
+  /* These two were missing, so `svgIcon('trash')` drew an empty <svg>: every
+     delete button on the page — the drawer row, the settings list — was blank. */
+  trash: ICON_DRAW.trash,
+  image: '<rect x="3.4" y="4.4" width="17.2" height="15.2" rx="2.6"/><circle cx="8.8" cy="9.6" r="1.6"/><path d="m4.4 17.4 4.6-4.6 3.2 3.2 3-3 4.4 4.4"/>',
 };
 function svgIcon(name, extra){
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" '
@@ -155,22 +159,6 @@ function svgIcon(name, extra){
     + (extra || UI_ICONS[name] || '') + '</svg>';
 }
 
-/* The brand mark, as the chat's templates need it.
- *
- * The fox character is gone at the owner's request: it was removed from every
- * page, from the header, from the sidebar rows and from every chat state. What
- * identifies Amigo now is its name, its signature line and the site's own
- * hexagonal mark — small, never a large illustration. `mascotHtml` and
- * `mascotUrl` survive as the two names the rest of this file calls, so no
- * template can reintroduce a character by accident. */
-function mascotHtml(state, size){
-  const px = Number(size) || 22;
-  return '<img class="brand-mark brand-mark--inline" src="' + AMIGO_BRAND_URI + '" width="' + px + '" height="' + px +
-    '" alt="" loading="lazy" decoding="async" draggable="false">';
-}
-function mascotUrl(state){
-  return AMIGO_BRAND_URI;
-}
 
 function dharmaHTML(){ return '<span class="typing-dots" aria-label="Amigo is thinking"><i></i><i></i><i></i></span>'; }
 
@@ -273,6 +261,22 @@ async function idbGet(key){
     request.onsuccess = () => resolve(request.result || null);
     request.onerror = () => reject(request.error);
   });
+}
+
+/* Deleting has to reach every place a conversation is kept. The history is
+ * written to IndexedDB and mirrored into localStorage, and `migrateHistory`
+ * reads IndexedDB first — so a delete that only cleared the mirror came back
+ * on the next load. This is the missing half. */
+async function idbDelete(key){
+  try {
+    const db = await idbOpen();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, "readwrite");
+      tx.objectStore(IDB_STORE).delete(key);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error || new Error("IndexedDB delete failed"));
+    });
+  } catch(e){ noteError(e, "silent path"); return false; }
 }
 
 async function idbPut(key, value){
@@ -2750,6 +2754,7 @@ function sideListRender(){
     const open = document.createElement("button");
     open.type = "button";
     open.className = "sopen";
+    if (id === curSkill) open.setAttribute("aria-current", "true");
     open.innerHTML = '<span class="si"><img class="triMark" alt="" src="' + AMIGO_BRAND_URI + '"></span><span class="sn">' + esc(chatTitle(id)) + '</span>';
     open.addEventListener("click", () => openChat(id));
     /* Deleting belongs where the chats are, not two taps away in Settings. */
@@ -2819,17 +2824,24 @@ function chatListRender(){
     Object.keys(SKILLS).forEach(id => {
       _histories[id] = [];
       try { localStorage.removeItem(hKey(id)); } catch(e){ noteError(e, "silent path"); }
+      try { localStorage.removeItem(titleKey(id)); } catch(e){ noteError(e, "silent path"); }
+      idbDelete(hKey(id));
     });
     dataState = null; renderAll(); chatListRender();
   });
   box.append(all);
   sideListRender();
 }
-function deleteChat(id){
-  const sk = SKILLS[id] || {};
-  if (!confirm('Delete the chat "' + (sk.name || id) + '"? This cannot be undone.')) return;
+async function deleteChat(id){
+  const title = chatTitle(id);
+  if (!confirm('Delete the chat "' + title + '"? This cannot be undone.')) return;
   _histories[id] = [];
+  /* Both stores, or the chat returns on the next load. */
   try { localStorage.removeItem(hKey(id)); } catch(e){ noteError(e, "silent path"); }
+  /* The auto-title is a separate key; left behind, the next chat in this skill
+     inherited the deleted one's name and could never be renamed. */
+  try { localStorage.removeItem(titleKey(id)); } catch(e){ noteError(e, "silent path"); }
+  await idbDelete(hKey(id));
   if (id === curSkill){ dataState = null; renderAll(); }
   chatListRender();
 }
@@ -2882,7 +2894,13 @@ $("#btnTest").addEventListener("click", async () => {
   /* the synchronous local copy paints the page immediately; the database then
      becomes the source of truth, and the migration runs for each skill */
   for (const id of Object.keys(SKILLS)) {
-    historyRefresh(id).then(() => { try { sideListRender(); } catch(e){ noteError(e, "silent path"); } });
+    historyRefresh(id).then(() => {
+      try { sideListRender(); } catch(e){ noteError(e, "silent path"); }
+      /* The pane was painted from the empty localStorage mirror before the
+         database answered, so a reader who reloaded saw the welcome screen with
+         their chat sitting in the drawer. Repaint once the real history is in. */
+      try { if (id === curSkill) { dataState = null; renderAll(); } } catch(e){ noteError(e, "silent path"); }
+    });
   }
   /* one-time repair: write the de-duplicated history back so old repeats stay gone */
   for (const id of Object.keys(SKILLS)){

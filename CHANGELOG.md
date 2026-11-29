@@ -11,6 +11,35 @@ The build id on every page is `<version>-<commit>`, written by
 
 ## [Unreleased]
 
+### Fixed
+- **A deleted chat came back after a reload.** History is written to IndexedDB
+  and mirrored into localStorage, and deleting only cleared the mirror — the
+  database still held the conversation and `migrateHistory` read it straight
+  back. Deleting now removes both stores and the auto-title key, and asks about
+  the chat by its own title instead of the skill's name.
+- **A saved chat was not repainted on reload.** The pane was drawn from the
+  empty localStorage mirror before the database answered, so a reader saw the
+  welcome screen with their chat sitting in the drawer. The refresh repaints the
+  conversation once the real history is in.
+- **Every delete button was blank.** `svgIcon('trash')` and `svgIcon('image')`
+  named glyphs the icon table did not have, so both drew an empty `<svg>`.
+- **Every drawer row painted a 192px logo.** A stray unterminated selector
+  (`.searching .searching`) swallowed the rule that sizes the row mark.
+- **The main app still called Wikipedia first.** `assets/js/wiki-proxy.js` was
+  source-first, so the CORS errors and the robots.txt refusals survived on the
+  reading pages even after the chat was fixed. It now reads through `/api/wiki`
+  first and only tries the source if the reader fails; a 429 from the reader is
+  passed through as the answer.
+- **Ten sitemap image entries and every article figure pointed at
+  `thumb.wikimedia.org`**, a host Wikimedia does not serve. They point at
+  `upload.wikimedia.org`.
+- **Article pages carried no breadcrumb data** and their `Article` node had no
+  `mainEntityOfPage` and no publisher logo. Both are there now, matching the
+  breadcrumb the page already showed.
+- `_headers` still advertised the deleted `/assets/mascot/*` cache block,
+  `llms.txt` still described the old direct-to-Wikimedia route, and the help and
+  how-it-works descriptions still said "veridell".
+
 ### Removed
 - **The fox.** Amigo's origami character is gone from every page, the chat
   header, the sidebar rows, the welcome, the waiting bubble, the error line and

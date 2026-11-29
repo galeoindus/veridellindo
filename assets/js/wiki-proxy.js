@@ -67,20 +67,26 @@ export function proxyUrl(raw) {
 }
 
 /**
- * `fetch` for a Wikimedia read: the source first, our own origin when the
- * source refuses this client. An abort is the caller's decision and is never
- * retried; any other failure gets exactly one second attempt, through the
- * proxy, so a client the source turns away still gets its answer.
+ * `fetch` for a Wikimedia read: our own origin first.
+ *
+ * This used to try the source first and fall back to the proxy, which meant a
+ * browser refused every call with a CORS error and Google's render was refused
+ * by Wikipedia's robots.txt before the fallback ran — the two things URL
+ * Inspection reported. Same origin has neither problem: no preflight, no
+ * robots.txt refusal, and one edge-cached answer for everyone. The source is
+ * only tried if our own reader fails.
  */
 export async function fetchSource(url, init) {
   const proxied = proxyUrl(url);
   if (proxied === url) return fetch(url, init);
   try {
-    return await fetch(url, init);
+    const response = await fetch(proxied, init);
+    /* Any answer from our own reader is the answer — a 429 included, which the
+       caller has its own message for. Only a 502/503 means the reader's own
+       upstream failed, and only then is the source worth a second try. */
+    if (response && response.status !== 502 && response.status !== 503) return response;
   } catch (err) {
     if (err && err.name === 'AbortError') throw err;
-    /* A CORS refusal, a blocked-by-robots refusal and a network that cannot
-     * reach Wikipedia all arrive here as the same rejected promise. */
-    return fetch(proxied, init);
   }
+  return fetch(url, init);
 }

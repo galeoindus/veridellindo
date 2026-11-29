@@ -227,7 +227,7 @@ body:not(.dark) .copybtn.vote.on{color:#1a73e8}
   border:none; border-radius:9px; background:transparent; color:var(--muted); cursor:pointer; opacity:.72}
 .srow .sdel svg{width:15px; height:15px}
 .srow .sdel:hover, .srow .sdel:focus-visible{opacity:1; color:#b3261e; background:rgba(179,38,30,.10)}
-@media (hover:hover){ .srow .sdel{opacity:0} .srow:hover .sdel, .srow .sdel:focus-visible{opacity:.85} }
+@media (hover:hover){ .srow .sdel{opacity:.55} .srow:hover .sdel, .srow .sdel:focus-visible{opacity:1} }
 .sEmpty{font-size:.8rem; color:var(--muted); padding:10px 12px}
 .sFoot{border-top:1px solid var(--line); padding-top:10px}.scrim{display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:var(--z-scrim, 40)}
 #btnMenu{display:none}
@@ -507,7 +507,7 @@ header{padding:8px 2px 10px; gap:8px; border-bottom:1px solid var(--line)}
 @keyframes dfflip{0%,50%{transform:rotateY(0)} 70%{transform:rotateY(180deg)} 90%,100%{transform:rotateY(360deg)}}
 .typing{padding:2px 0}
 .searching{gap:11px; font-size:.86rem; color:var(--muted)}
-.searching .searching /* Triveni, ahead of every saved chat: it flips once as it appears */
+/* Triveni, ahead of every saved chat: it flips once as it appears */
 .triMark{width:16px; height:16px; object-fit:contain; flex:none;
   animation:triflip .95s cubic-bezier(.34,1.28,.5,1) 1 both}
 @keyframes triflip{0%{transform:rotateY(-180deg) scale(.55); opacity:0}

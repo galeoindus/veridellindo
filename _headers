@@ -92,11 +92,6 @@
 
 # the same policy for content-hashed filenames, if they are ever adopted
 # (app.9f2c1a.js and friends) — those can never collide at all
-# The mascot artwork: versioned by ?v= like every brand image, so a day at
-# the edge is safe and a release changes the address.
-/assets/mascot/*
-  Cache-Control: public, max-age=86400
-
 /assets/h/*
   Cache-Control: public, max-age=31536000, immutable
 

@@ -103,7 +103,7 @@ test('a provider that is not Wikimedia has no proxy address', () => {
   }
 });
 
-test('a reader’s browser still reads the source directly', async () => {
+test('a Wikimedia read goes to our own origin, not to the source', async () => {
   const realFetch = globalThis.fetch;
   const seen = [];
   globalThis.fetch = async (url) => {
@@ -114,19 +114,20 @@ test('a reader’s browser still reads the source directly', async () => {
     const target = 'https://en.wikipedia.org/w/api.php?action=query';
     const res = await fetchSource(target, {});
     assert.equal(res.status, 200);
-    assert.deepEqual(seen, [target], 'the proxy must not be touched when the source answers');
+    /* The browser never makes the cross-origin call: that call is the CORS
+       error in the console and the robots.txt refusal in Google's render. */
+    assert.deepEqual(seen, [`/api/wiki?u=${encodeURIComponent(target)}`]);
   } finally {
     globalThis.fetch = realFetch;
   }
 });
 
-test('a client the source refuses is read through the proxy', async () => {
+test('the source is only read when our own reader fails', async () => {
   const realFetch = globalThis.fetch;
   const seen = [];
   globalThis.fetch = async (url) => {
     seen.push(String(url));
-    /* What Googlebot sees: the source refuses the call outright. */
-    if (String(url).startsWith('https://')) throw new TypeError('Failed to fetch');
+    if (String(url).startsWith('/api/wiki')) throw new TypeError('Failed to fetch');
     return { ok: true, status: 200, json: async () => ({ ok: true }) };
   };
   try {
@@ -134,14 +135,14 @@ test('a client the source refuses is read through the proxy', async () => {
     const res = await fetchSource(target, {});
     assert.equal(res.status, 200);
     assert.equal(seen.length, 2);
-    assert.equal(seen[0], target);
-    assert.equal(seen[1], `/api/wiki?u=${encodeURIComponent(target)}`);
+    assert.equal(seen[0], `/api/wiki?u=${encodeURIComponent(target)}`);
+    assert.equal(seen[1], target);
   } finally {
     globalThis.fetch = realFetch;
   }
 });
 
-test('a rate limit from the source is the answer, not a reason to retry', async () => {
+test('a rate limit is the answer, not a reason to retry', async () => {
   const realFetch = globalThis.fetch;
   let calls = 0;
   globalThis.fetch = async () => { calls += 1; return { ok: false, status: 429 }; };

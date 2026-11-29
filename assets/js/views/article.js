@@ -755,6 +755,7 @@ function actionControls(ctx, state) {
       id, title: data.title, lang, url: articleHref(data.title, lang),
       extract: clamp(root.querySelector('p')?.textContent || '', 160),
     });
+    if (saved === null) { toast(t('saveFailed')); return; }
     save.innerHTML = `${icon('bookmark')}<span>${esc(saved ? t('savedOnDevice') : t('bookmarks'))}</span>`;
     save.classList.toggle('is-on', saved);
     toast(saved ? t('savedOnDevice') : t('removedFromSaved'));
@@ -768,7 +769,10 @@ function actionControls(ctx, state) {
 
   const share = el('button', { type: 'button', class: 'btn btn-ghost', html: `${icon('share')}<span>${esc(t('share'))}</span>` });
   share.addEventListener('click', async () => {
-    const url = `${location.origin}${location.pathname}${articleHref(data.title, lang)}`;
+    // Built from the hash, not the path: a cold load of a shared
+    // /articles/<slug>/ page has not rewritten the path yet, so prefixing the
+    // pathname produced /articles/Ashoka/#/article/Ashoka?lang=en.
+    const url = `${location.origin}/${articleHref(data.title, lang)}`;
     if (navigator.share) { try { await navigator.share({ title: data.title, url }); } catch { /* cancelled */ } }
     else { try { await navigator.clipboard.writeText(url); toast(t('linkCopied')); } catch { /* ignore */ } }
   });

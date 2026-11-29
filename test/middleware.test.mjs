@@ -23,12 +23,17 @@ test('API responses receive explicit security and no-store headers', async () =>
   assert.equal(await response.text(), '{"ok":true}');
 });
 
-test('HTML Function responses are not cached and retain page marker', async () => {
+test('HTML Function responses revalidate and keep the back/forward cache', async () => {
   const original = new Response('<!doctype html><title>Hi</title>', {
     headers: { 'content-type': 'text/html; charset=utf-8' },
   });
   const response = await onRequest(contextFor('https://example.com/special', original));
-  assert.match(response.headers.get('cache-control'), /no-store/);
+  // `no-cache` means "check before using", which is always fresh and still lets
+  // the browser keep the page for Back. `no-store` — what this header used to
+  // say — told the browser to throw the document away and switched bfcache off,
+  // which is the opposite of the decision `_headers` documents for HTML.
+  assert.match(response.headers.get('cache-control'), /no-cache/);
+  assert.doesNotMatch(response.headers.get('cache-control'), /no-store/);
   assert.equal(response.headers.get('x-veridellindo-page'), 'function');
   assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
 });

@@ -76,7 +76,11 @@ export function toggleBookmark(item) {
   // Keep what is written and what is announced the same list, or a view
   // renders a bookmark that was never saved.
   const next = [{ ...item, savedAt: Date.now() }, ...list].slice(0, 500);
-  write(STORAGE_KEYS.bookmarks, next);
+  // A full quota or private mode makes `write` fail. Reporting success anyway
+  // put "Saved on this device" on a bookmark that was gone after a reload.
+  // `null` is not "removed": it is "this browser refused to store it", and the
+  // views must say that instead of "Removed from Saved".
+  if (!write(STORAGE_KEYS.bookmarks, next)) return null;
   emit('bookmarks', next);
   return true;
 }

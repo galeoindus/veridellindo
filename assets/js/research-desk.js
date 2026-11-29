@@ -266,6 +266,9 @@ import { answerFor, toMarkdown } from './research-answer.js';
       currentAnswer = null;
       try { currentAnswer = await answerFor(currentResults, query, prefs.language); }
       catch { currentAnswer = null; }
+      // Answer composition is a second await. A search cancelled during it, or
+      // replaced by a newer one, must not save and render here.
+      if (controller.signal.aborted || requestController !== controller) return;
       saveSearch(query, prefs.language, currentResults.length, data.searchedAt);
       view = 'search';
       welcome.hidden = true; resultsView.hidden = false; libraryView.hidden = true; historyView.hidden = true;
@@ -273,6 +276,10 @@ import { answerFor, toMarkdown } from './research-answer.js';
       toastMessage(currentResults.length ? `Found ${currentResults.length} source${currentResults.length === 1 ? '' : 's'}.` : 'No matching articles found.');
       const scrollContainer = $('[data-main-scroll]'); scrollContainer.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error) {
+      // Aborting the *previous* search lands here after a newer one has already
+      // put its own "Searching Wikipedia" panel up. Without this, the old
+      // request's abort replaced the new panel with "Search cancelled".
+      if (requestController !== controller) return;
       if (error?.name === 'AbortError') {
         resultsList.innerHTML = `<div class="no-results"><span class="no-results-icon">${icons.search}</span><h3>Search cancelled</h3><p>Your search was stopped. No answer was generated and no request is still running.</p><button type="button" data-action="retry">Try again ↗</button></div>`;
         $('[data-results-count]').textContent = 'Cancelled';
@@ -281,9 +288,14 @@ import { answerFor, toMarkdown } from './research-answer.js';
         $('[data-results-count]').textContent = 'Connection error';
       }
     } finally {
-      if (requestController === controller) requestController = null;
-      pending = false;
-      $('[data-results-heading]').textContent = 'Search results';
+      // `pending` belongs to the request that is still running, not to the one
+      // that just ended: clearing it here let a third search start without
+      // aborting the second.
+      if (requestController === controller) {
+        requestController = null;
+        pending = false;
+        $('[data-results-heading]').textContent = 'Search results';
+      }
     }
   }
   function saveSource(source) {

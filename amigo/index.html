@@ -116,8 +116,8 @@
 <div class="scrim" id="scrim"></div>
 
 <div class="overlay" id="overlay">
-  <div class="modal">
-    <h2><svg class="modal-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9"/><path d="M18.5 6H20"/><circle cx="15.5" cy="6" r="2.2"/><path d="M4 12h3"/><path d="M12.5 12H20"/><circle cx="9.5" cy="12" r="2.2"/><path d="M4 18h9"/><path d="M18.5 18H20"/><circle cx="15.5" cy="18" r="2.2"/></svg>Settings</h2>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <h2 id="settingsTitle"><svg class="modal-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9"/><path d="M18.5 6H20"/><circle cx="15.5" cy="6" r="2.2"/><path d="M4 12h3"/><path d="M12.5 12H20"/><circle cx="9.5" cy="12" r="2.2"/><path d="M4 18h9"/><path d="M18.5 18H20"/><circle cx="15.5" cy="18" r="2.2"/></svg>Settings</h2>
     <p class="sub">Your chat history stays in this browser. AI provider secrets stay on Cloudflare.</p>
 
     <div class="field" id="fWorker">
@@ -150,10 +150,10 @@
     </div>
 
     <div class="field" id="fConn">
-      <label>Optional search connectors</label>
-      <input type="text" id="inGKey" placeholder="Google API key — only if you want real Google Search">
-      <input type="text" id="inGCx" placeholder="Google search-engine ID (cx) — used with the key" style="margin-top:7px">
-      <input type="text" id="inGhTok" placeholder="GitHub token — optional, only for higher limits" style="margin-top:7px">
+      <span class="field-label" id="connLabel">Optional search connectors</span>
+      <input type="text" id="inGKey" aria-labelledby="connLabel" placeholder="Google API key — only if you want real Google Search">
+      <input type="text" id="inGCx" aria-labelledby="connLabel" placeholder="Google search-engine ID (cx) — used with the key" style="margin-top:7px">
+      <input type="text" id="inGhTok" aria-labelledby="connLabel" placeholder="GitHub token — optional, only for higher limits" style="margin-top:7px">
       <div class="hint">Built in: Wikipedia, Wikidata, DuckDuckGo, Stack Overflow, Hacker News, GDELT world news, Open Library, Crossref, OpenAlex, GitHub, weather and trending topics. Google Search and GitHub higher limits are optional. Image generation is served by Cloudflare Workers AI.</div>
     </div>
 

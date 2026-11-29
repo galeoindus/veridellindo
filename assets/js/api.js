@@ -14,7 +14,7 @@
  * in one place.
  */
 
-import { cleanUrl } from './ui.js';
+import { cleanUrl, stripTags } from './ui.js';
 
 // {project} lets the same client read Wikipedia's sister projects — Wikiquote,
 // Wikisource, Wikinews and the rest — which share the API shape exactly.
@@ -200,7 +200,11 @@ export async function search(lang, query, { limit = 12, signal } = {}) {
   const data = await get(url, { ttl: TTL.search, signal });
   return (data.query?.search || []).map((row) => ({
     title: row.title,
-    snippet: row.snippet || '',
+    // `snippet` arrives as MediaWiki markup with <span class="searchmatch">
+    // around each hit. It is rendered as text, so the tags were showing up
+    // literally whenever a row fell back to it (no summary, or summaries
+    // failed). Strip them here, where the markup enters the app.
+    snippet: stripTags(row.snippet || ''),
     wordcount: row.wordcount || 0,
     timestamp: row.timestamp || '',
   }));
@@ -448,6 +452,59 @@ export async function featured(lang, date = new Date(), { signal } = {}) {
     };
   } catch {
     return { article: null, mostread: [], image: null };
+  }
+}
+
+/**
+ * The day's picture, with everything the licence requires to travel with it.
+ *
+ * `featured()` returns the image as a page (title, extract, thumb) because the
+ * rest of the site only ever needed a picture; a picture of the day needs the
+ * photographer, the licence and the file page, or publishing it breaks the
+ * terms it is published under. So this reads the same feed — `get()` caches by
+ * URL, so asking twice costs one request — and keeps those fields.
+ *
+ * The image URL matters as much as the credit. The feed's own thumbnail is
+ * 960px wide at most, which is soft in a wide band on a phone with a dense
+ * screen, while the original can be 8000px and ten megabytes. `Special:FilePath`
+ * renders the size we ask for, on demand, and redirects to it; `fallback` is
+ * the feed's own thumbnail, used if that render fails (an SVG, a TIFF, a file
+ * the thumbnailer refuses).
+ */
+export async function pictureOfDay(lang, date = new Date(), { signal } = {}) {
+  const datePath = featuredDatePath(date);
+  try {
+    const data = await get(restUrl(lang, `/feed/featured/${datePath}`), { ttl: TTL.feed, signal });
+    const image = data.image;
+    if (!image) return null;
+    const thumb = image.thumbnail || null;
+    const full = image.image || null;
+    if (!thumb?.source && !full?.source) return null;
+
+    // The file name, for Special:FilePath. `title` is "File:Name.jpg".
+    const fileTitle = String(image.title || '').replace(/^File:/i, '').replace(/_/g, ' ').trim();
+    const ratio = thumb?.width && thumb?.height ? thumb.width / thumb.height : 0;
+    const renderWidth = 1280;
+    const render = fileTitle
+      ? `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(fileTitle)}?width=${renderWidth}`
+      : cleanUrl(full?.source || thumb?.source || '');
+
+    return {
+      title: fileTitle.replace(/\.[a-z0-9]{2,5}$/i, ''),
+      description: stripTags(image.description?.text || ''),
+      src: render,
+      fallback: cleanUrl(thumb?.source || full?.source || ''),
+      width: renderWidth,
+      height: ratio ? Math.round(renderWidth / ratio) : 0,
+      page: image.file_page || '',
+      artist: stripTags(image.artist?.text || ''),
+      credit: stripTags(image.credit?.text || ''),
+      license: image.license ? { type: String(image.license.type || ''), url: image.license.url || '' } : null,
+      datePath,
+      lang,
+    };
+  } catch {
+    return null;
   }
 }
 

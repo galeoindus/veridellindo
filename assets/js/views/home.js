@@ -12,6 +12,7 @@ import { t } from '../i18n.js';
 import { SITE, CATEGORIES, QUICK_CHIPS, EXAMPLE_PROMPTS, ASK_CHIPS } from '../config.js';
 import { sectionHead, bandHead, card, qCard, catCard, skeletonGrid, rowCta } from '../components.js';
 import { composerForm, depthControl, chipRow, attachSuggest } from '../composer.js';
+import { potdSection } from '../potd.js';
 
 const POPULAR = [
   { question: 'Who was Ashoka?', title: 'Ashoka', tag: 'History' },
@@ -26,6 +27,9 @@ export async function renderHome(ctx) {
   dash.append(actions());
   dash.append(nudge(ctx));
   dash.append(aotdMount(ctx));
+  // The day's picture sits under the article of the day: both are "today",
+  // and the photograph is the one place on the page that is not text.
+  dash.append(potdSection(ctx));
   dash.append(questionsMount(ctx));
   dash.append(categories());
   dash.append(howItWorks());
@@ -75,9 +79,13 @@ function hero(ctx) {
 
   // The clock is rendered client-side now, in the reader's own timezone,
   // instead of being frozen at whatever the page was captured.
-  ask.append(clockLine());
-  // Stop the timer as soon as the reader leaves home (F-17).
+  const clock = clockLine();
+  ask.append(clock);
+  // Stop the timer as soon as the reader leaves home (F-17) — and start it
+  // again if the reader comes back, because Back is served from the view cache
+  // and a cleared interval is never restarted on its own.
   ctx.onCleanup(() => clearInterval(clockLine._timer));
+  ctx.viewRestore = () => clock.restartClock();
   ask.append(depthControl(ctx));
   ask.append(chipRow(QUICK_CHIPS, { onPick: (value) => ctx.onSubmit(value) }));
   ask.append(el('ul', {
@@ -94,9 +102,15 @@ function clockLine() {
     const { time, day, zone } = clockParts(new Date());
     wrap.innerHTML = `<span class="hero-clock">${icon('clock')}<strong>${esc(time)}</strong><span>${esc(day)}${zone ? ` · ${esc(zone)}` : ''}</span></span>`;
   };
+  const restartClock = () => {
+    clearInterval(clockLine._timer);
+    clockLine._timer = setInterval(paint, 30000);
+  };
   paint();
-  clearInterval(clockLine._timer);
-  clockLine._timer = setInterval(paint, 30000);
+  restartClock();
+  // The router re-arms a cached page through this, the same way the article
+  // view re-arms its own hooks.
+  wrap.restartClock = () => { paint(); restartClock(); };
   return wrap;
 }
 

@@ -148,6 +148,11 @@ export function composerForm(ctx, { placeholderKey = 'askPlaceholder', autofocus
   // Enter submits, Shift+Enter is a newline, Escape clears the suggestions.
   textarea.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' && !event.shiftKey) {
+      // A highlighted suggestion owns Enter. `preventDefault` does not stop the
+      // second listener attachSuggest put on this same field, so without this
+      // one keypress submitted the typed fragment and then the suggestion —
+      // two navigations, and an extra entry in the back stack.
+      if (textarea.getAttribute('aria-activedescendant')) return;
       event.preventDefault();
       form.requestSubmit();
     }

@@ -54,7 +54,10 @@ function throttle(request) {
   const today = dayKey();
   if (day.key !== today) day = { key: today, count: 0 };
   if (day.count >= DAILY_LIMIT) {
-    return json({ error: 'daily_quota_reached', message: 'The daily image allowance is used up.' }, 429, { 'retry-after': '3600' });
+    // The counter resets at UTC midnight, so the wait is "until then", not an
+    // hour: a client honouring Retry-After would have retried all day.
+    const untilMidnight = Math.max(60, Math.ceil((Date.parse(`${today}T24:00:00Z`) - now) / 1000));
+    return json({ error: 'daily_quota_reached', message: 'The daily image allowance is used up.' }, 429, { 'retry-after': String(untilMidnight) });
   }
   const entry = callerHits.get(key) || { minute: [], last: 0 };
   entry.minute = entry.minute.filter((at) => now - at < 60_000);

@@ -5,11 +5,52 @@ const IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell";
 const MAX_REQUEST_CHARS = 16 * 1024 * 1024;
 const MAX_MESSAGES = 40;
 
-function allowedOrigin(origin, env) {
-  if (!origin) return true;
+/* A request with no `Origin` used to be allowed outright, which made the
+ * allow-list meaningless: `curl` sends no Origin, so any script on the internet
+ * could spend this Worker's Workers AI quota and its SERPAPI key. A browser
+ * always sends Origin on a cross-origin POST (and on a same-origin one), so a
+ * POST without one is not the app. GETs keep working without it, because a
+ * uptime monitor has no Origin either. */
+function allowedOrigin(origin, env, { requireOrigin = false } = {}) {
   const configured = String(env.ALLOWED_ORIGINS || "").split(",").map(x => x.trim()).filter(Boolean);
   if (!configured.length || configured.includes("*")) return true;
+  if (!origin) return !requireOrigin;
   return configured.includes(origin);
+}
+
+/* The three routes below cost money — Workers AI, OpenRouter, SerpAPI — and had
+ * no limit at all. This is the same guard `functions/api/image.js` uses: a
+ * per-caller minute window, a minimum gap between calls, and a daily cap. The
+ * counters live in one isolate, so they are a fast guard and not a global
+ * quota; put a Cloudflare WAF rate limit in front of the Worker for that. */
+const PER_MINUTE = 12;
+const MIN_GAP_MS = 1200;
+const DAILY_LIMIT = 400;
+const callerHits = new Map();
+let day = { key: "", count: 0 };
+
+function callerId(request) {
+  return request.headers.get("cf-connecting-ip")
+    || (request.headers.get("x-forwarded-for") || "").split(",")[0].trim()
+    || "unknown";
+}
+
+function throttle(request) {
+  const now = Date.now();
+  const today = new Date().toISOString().slice(0, 10);
+  if (day.key !== today) day = { key: today, count: 0 };
+  if (day.count >= DAILY_LIMIT) return { ok: false, retryAfter: 3600, reason: "The daily allowance for this Worker is used up." };
+  const key = callerId(request);
+  const entry = callerHits.get(key) || { minute: [], last: 0 };
+  entry.minute = entry.minute.filter((at) => now - at < 60_000);
+  if (entry.minute.length >= PER_MINUTE) return { ok: false, retryAfter: 60, reason: "That is a lot of requests in a minute." };
+  if (entry.last && now - entry.last < MIN_GAP_MS) return { ok: false, retryAfter: 2, reason: "One request at a time — give it a second." };
+  entry.last = now;
+  entry.minute.push(now);
+  if (callerHits.size > 2000) callerHits.clear();
+  callerHits.set(key, entry);
+  day.count += 1;
+  return { ok: true };
 }
 
 function corsHeaders(request, env) {
@@ -232,10 +273,23 @@ async function handleSearch(url, request, env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (!allowedOrigin(request.headers.get("Origin"), env)) {
+    const isPost = request.method === "POST";
+    if (!allowedOrigin(request.headers.get("Origin"), env, { requireOrigin: isPost })) {
       return json({ error: "Origin is not allowed. Add this app domain to ALLOWED_ORIGINS." }, 403, request, env);
     }
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(request, env) });
+
+    // Everything that spends a provider's quota goes through the guard first.
+    const metered = (isPost && (url.pathname === "/v1/chat/completions" || url.pathname === "/v1/images/generations"))
+      || (request.method === "GET" && url.pathname === "/api/search");
+    if (metered) {
+      const verdict = throttle(request);
+      if (!verdict.ok) {
+        const limited = json({ error: verdict.reason }, 429, request, env);
+        limited.headers.set("Retry-After", String(verdict.retryAfter));
+        return limited;
+      }
+    }
 
     if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/health")) {
       return json({

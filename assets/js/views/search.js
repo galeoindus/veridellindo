@@ -121,7 +121,10 @@ async function runSearch(ctx, mount, query) {
 
 /** One result: picture, source line, title, snippet. */
 function resultRow(hit, page, lang, rank) {
-  const row = el('a', { class: 'sres-row', href: articleHref(hit.title, lang), role: 'listitem' });
+  // The row is the link. Giving it role="listitem" replaced the link role
+  // with a list role, so a screen reader announced a list item that could
+  // not be followed; the list keeps its own role and the anchor keeps its.
+  const row = el('a', { class: 'sres-row', href: articleHref(hit.title, lang) });
 
   const thumb = el('span', { class: 'sres-thumb' });
   if (page.thumb?.src) {
@@ -145,7 +148,10 @@ function resultRow(hit, page, lang, rank) {
   if (blurb) body.append(el('span', { class: 'sres-snippet', text: clamp(blurb, 300) }));
   row.append(body);
 
-  return row;
+  // The list keeps its list semantics by wrapping the link, not by renaming it.
+  const item = el('div', { class: 'sres-item', role: 'listitem' });
+  item.append(row);
+  return item;
 }
 
 /** "Ask this instead" — the same query, answered rather than listed. */

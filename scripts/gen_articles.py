@@ -553,6 +553,9 @@ def page_html(art, related, article_map=None):
         "@context": "https://schema.org",
         "@type": "Article",
         "headline": art["title"],
+        # The lead picture, which is what a rich result needs and what the page
+        # already shows as its og:image.
+        "image": art["thumb"] or f"{ORIGIN}/assets/img/brand/og-card.png?v={BUILD}",
         "description": description,
         "url": canonical,
         "inLanguage": LANG,

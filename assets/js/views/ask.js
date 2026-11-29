@@ -107,6 +107,10 @@ async function load(ctx, mount, state, retry = 0) {
       return;
     }
     state.data = await ctx.api.article(state.lang, title);
+    // The reader may have left while the two round trips ran. Painting into a
+    // detached node throws their new page away, and `pushHistory` below would
+    // record a question they never saw — the article view already guards this.
+    if (!mount.isConnected) return;
     state.title = state.data.title;
     state.wikiUrl = `https://${state.lang}.wikipedia.org/wiki/${encodeURIComponent(state.data.title.replace(/ /g, '_'))}`;
     state.root = clean(state.data.html);
@@ -235,7 +239,10 @@ async function paint(ctx, mount, state) {
     }).catch(() => { /* the deterministic ranking already stands */ });
   }
 
-  loadRelated(ctx, mount, { title: answer.title, lang: state.lang });
+  // Carries the paint generation: a related lookup that resolves after the
+  // reader changed the answer depth would otherwise append a second
+  // "Related" grid under the freshly painted one.
+  loadRelated(ctx, mount, { title: answer.title, lang: state.lang, generation });
 }
 
 /* -------------------------------------------------------------- actions */
@@ -253,6 +260,7 @@ function articleActions(ctx, answer) {
       id, title: answer.title, question: answer.question, lang: answer.lang,
       url: articleHref(answer.title, answer.lang), extract: clamp(answer.leadText, 160),
     });
+    if (saved === null) { toast(t('saveFailed')); return; }
     saveBtn.innerHTML = `${icon('bookmark')}<span>${esc(saved ? t('saved') : t('bookmarks'))}</span>`;
     saveBtn.classList.toggle('is-on', saved);
     toast(saved ? t('savedOnDevice') : t('removedFromSaved'));
@@ -279,10 +287,11 @@ function articleActions(ctx, answer) {
   return actions;
 }
 
-async function loadRelated(ctx, mount, { title, lang }) {
+async function loadRelated(ctx, mount, { title, lang, generation }) {
+  const stale = () => (generation != null && generation !== paintGeneration) || !mount.isConnected;
   try {
     const related = await ctx.api.related(lang, title);
-    if (!related.length) return;
+    if (stale() || !related.length) return;
     const section = el('section', { class: 'sec' });
     section.append(sectionHead({ title: t('related'), more: searchHref(title, { lang }) }));
     const grid = el('div', { class: 'grid' });
@@ -290,6 +299,7 @@ async function loadRelated(ctx, mount, { title, lang }) {
     section.append(grid);
     mount.append(section);
   } catch { /* related is a bonus */ }
+  if (stale()) return;
   // The source cards are a bonus too: a failure here must not reject the
   // promise chain that rendered the answer.
   try { mountOpenSources(ctx, mount, title); } catch { /* no sources block */ }

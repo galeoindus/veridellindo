@@ -45,7 +45,17 @@ const BREAKER_MS = 45_000;
 const BREAKER_FAILURES = 3;
 
 const memo = new Map();
-const memoKey = (source, target, text) => `${source}\u0000${target}\u0000${text}`;
+/* One key function for the map and for the saved copy.
+ *
+ * The store wrote long keys hashed and read them back whole, so no passage
+ * longer than 120 characters — which is most paragraphs — was ever found in it
+ * after a reload: the same text went to the translator again, and the
+ * unreachable entries filled the 900-entry budget. Both sides go through this
+ * now, so what is written is what is looked up. */
+const memoKey = (source, target, text) => {
+  const key = `${source}\u0000${target}\u0000${text}`;
+  return key.length > 120 ? hashKey(key) : key;
+};
 
 /* -------------------------------------------------- the kept translations
  *
@@ -97,7 +107,8 @@ function saveStore() {
     // the order they were translated in.
     const entries = [...memo.entries()].slice(-STORE_MAX_ENTRIES);
     const out = {};
-    for (const [key, value] of entries) out[key.length > 120 ? hashKey(key) : key] = value;
+    // The keys are already the ones `memoKey` produced; store them as they are.
+    for (const [key, value] of entries) out[key] = value;
     localStorage.setItem(STORE_KEY, JSON.stringify(out));
   } catch { /* quota or private mode: the cache is a bonus, never a blocker */ }
 }

@@ -279,6 +279,7 @@ function paintWork(ctx, mount, record) {
   const save = el('button', { type: 'button', class: `btn btn-ghost${ctx.isBookmarked(key) ? ' is-on' : ''}`, html: `${icon('bookmark')}<span>${esc(ctx.isBookmarked(key) ? t('saved') : t('bookmarks'))}</span>` });
   save.addEventListener('click', () => {
     const saved = ctx.toggleBookmark({ id: key, title: record.title, lang: ctx.state.contentLang, url: workHref(record.source, record.id), extract: clamp(record.extract, 160) });
+    if (saved === null) { toast(t('saveFailed')); return; }
     save.innerHTML = `${icon('bookmark')}<span>${esc(saved ? t('savedOnDevice') : t('bookmarks'))}</span>`;
     save.classList.toggle('is-on', saved);
     toast(saved ? t('savedOnDevice') : t('removedFromSaved'));

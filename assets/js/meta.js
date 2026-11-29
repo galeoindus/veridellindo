@@ -86,6 +86,12 @@ export function updateRouteMetadata(route, content = {}) {
 
   const link = document.querySelector('link[rel="canonical"]');
   if (link) link.setAttribute('href', canonical);
+
+  // Article structured data belongs to the article and to nothing else. It used
+  // to be removed only when another article replaced it, so leaving an article
+  // for Home left <head> claiming to be that article — for a crawler or a link
+  // preview, the home page described someone else's page.
+  if (route.name !== 'article') document.getElementById('veridell-article-ld')?.remove();
 }
 
 /**

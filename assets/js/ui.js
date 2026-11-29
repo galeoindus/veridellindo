@@ -101,6 +101,24 @@ export function cleanUrl(url) {
   }
 }
 
+/**
+ * A URL that is safe to put in an `href`, or '' if it is not one.
+ *
+ * `cleanUrl` tidies a URL; it does not vet it, and it returns its input when
+ * parsing fails. Records from Crossref, OpenAlex, DOAJ and Gutenberg carry a
+ * URL written by someone else, and one of those can be `javascript:` — which in
+ * an `href` runs in this origin with this site's storage in reach.
+ */
+export function safeHttpUrl(value) {
+  if (!value) return '';
+  try {
+    const parsed = new URL(String(value), typeof location !== 'undefined' ? location.href : undefined);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.href : '';
+  } catch {
+    return '';
+  }
+}
+
 export function prefersReducedMotion() {
   // `matchMedia` is absent in a few embed and test environments; there, the
   // animation is simply allowed, which is the default behaviour.

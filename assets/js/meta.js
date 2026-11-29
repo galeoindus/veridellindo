@@ -101,10 +101,12 @@ export function updateRouteMetadata(route, content = {}) {
   setMeta('meta[name="twitter:title"]', 'content', title);
   setMeta('meta[name="twitter:description"]', 'content', description);
   setMeta('meta[name="twitter:url"]', 'content', shareUrl);
-  if (content.image) {
-    setMeta('meta[property="og:image"]', 'content', content.image);
-    setMeta('meta[name="twitter:image"]', 'content', content.image);
-  }
+  /* Written on every route, not only when there is one: an article's picture
+     stayed in the head after the reader left it, so sharing the home page
+     previewed the article they had just closed. */
+  const socialImage = content.image || `${SITE.origin}/assets/img/brand/social-card.png`;
+  setMeta('meta[property="og:image"]', 'content', socialImage);
+  setMeta('meta[name="twitter:image"]', 'content', socialImage);
 
   const link = document.querySelector('link[rel="canonical"]');
   if (link) link.setAttribute('href', canonical);

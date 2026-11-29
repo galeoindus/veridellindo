@@ -13,7 +13,7 @@
  *                         metadata as facts, and the source it came from
  */
 
-import { el, clamp, cleanUrl } from '../ui.js';
+import { el, clamp, cleanUrl, safeHttpUrl } from '../ui.js';
 import { icon } from '../icons.js';
 import { t } from '../i18n.js';
 import { sentences } from '../parse.js';
@@ -272,10 +272,13 @@ function paintWork(ctx, mount, record) {
   }
 
   const actions = el('div', { class: 'article-actions' });
-  actions.append(el('a', {
-    class: 'btn btn-primary', href: record.url, target: '_blank', rel: 'noopener noreferrer',
-    html: `${esc(t('openAt'))} ${esc(record.sourceName)} ↗`,
-  }));
+  const openUrl = safeHttpUrl(record.url);
+  if (openUrl) {
+    actions.append(el('a', {
+      class: 'btn btn-primary', href: openUrl, target: '_blank', rel: 'noopener noreferrer',
+      html: `${esc(t('openAt'))} ${esc(record.sourceName)} ↗`,
+    }));
+  }
   const save = el('button', { type: 'button', class: `btn btn-ghost${ctx.isBookmarked(key) ? ' is-on' : ''}`, html: `${icon('bookmark')}<span>${esc(ctx.isBookmarked(key) ? t('saved') : t('bookmarks'))}</span>` });
   save.addEventListener('click', () => {
     const saved = ctx.toggleBookmark({ id: key, title: record.title, lang: ctx.state.contentLang, url: workHref(record.source, record.id), extract: clamp(record.extract, 160) });
@@ -285,8 +288,9 @@ function paintWork(ctx, mount, record) {
     toast(saved ? t('savedOnDevice') : t('removedFromSaved'));
   });
   actions.append(save);
-  if (record.readUrl) {
-    actions.append(el('a', { class: 'btn btn-ghost', href: record.readUrl, target: '_blank', rel: 'noopener noreferrer', text: t('readOnline') }));
+  const readUrl = safeHttpUrl(record.readUrl);
+  if (readUrl) {
+    actions.append(el('a', { class: 'btn btn-ghost', href: readUrl, target: '_blank', rel: 'noopener noreferrer', text: t('readOnline') }));
   }
   mount.append(actions);
 

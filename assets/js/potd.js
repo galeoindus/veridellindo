@@ -14,7 +14,7 @@
  *   · It never shows an empty band. No feed, no section.
  */
 
-import { el, esc, clamp } from './ui.js';
+import { el, esc, clamp, safeHttpUrl } from './ui.js';
 import { t } from './i18n.js';
 
 const WIDTH = 1280;
@@ -98,7 +98,7 @@ async function load(ctx, mount) {
   const figure = el('figure', { class: 'potd-card' });
   const media = el('a', {
     class: 'potd-media',
-    href: picture.page || picture.src,
+    href: safeHttpUrl(picture.page) || safeHttpUrl(picture.src) || '#',
     target: '_blank',
     rel: 'noopener noreferrer',
     'aria-label': `${clamp(lead, 90)} — ${t('potdOpen')}`,
@@ -139,8 +139,9 @@ async function load(ctx, mount) {
     if (credit) creditLine.append(el('span', { text: `${t('potdCredit')} ${credit}` }));
     if (picture.license?.type) {
       creditLine.append(document.createTextNode(credit ? ' · ' : ''));
-      creditLine.append(picture.license.url
-        ? el('a', { href: picture.license.url, target: '_blank', rel: 'license noopener noreferrer', text: picture.license.type })
+      const licenceUrl = safeHttpUrl(picture.license.url);
+      creditLine.append(licenceUrl
+        ? el('a', { href: licenceUrl, target: '_blank', rel: 'license noopener noreferrer', text: picture.license.type })
         : el('span', { text: picture.license.type }));
     }
     caption.append(creditLine);

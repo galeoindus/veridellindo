@@ -13,12 +13,21 @@ let storageWorks = true;
 export function storageAvailable() { return storageWorks; }
 
 function read(key, fallback) {
+  let raw;
   try {
-    const raw = localStorage.getItem(key);
-    if (raw == null) return fallback;
+    raw = localStorage.getItem(key);
+  } catch {
+    // The store itself is blocked (private mode, a policy). That is the only
+    // failure that means "this browser is not saving data".
+    storageWorks = false;
+    return fallback;
+  }
+  if (raw == null) return fallback;
+  try {
     return JSON.parse(raw);
   } catch {
-    storageWorks = false;
+    // A hand-edited or half-written value is this key's problem, not the
+    // browser's: parsing failed, storage did not.
     return fallback;
   }
 }

@@ -314,11 +314,18 @@ function observeSections(topics, links, bar, idPrefix = 'topic') {
     paint();
   }, { rootMargin: '-90px 0px -60% 0px', threshold: 0 });
 
-  for (const topic of topics) {
-    const target = document.getElementById(`${idPrefix}-${topic.id}`);
-    if (target) observer.observe(target);
-  }
-  paint();
+  /* This runs while the contents panel is being built — one statement before
+     the article body is appended — so every getElementById here returned null
+     and the observer watched nothing: the meter sat at "0 of N · 0%" however
+     far the reader scrolled. The next frame has the sections. */
+  requestAnimationFrame(() => {
+    if (!bar.isConnected) return;
+    for (const topic of topics) {
+      const target = document.getElementById(`${idPrefix}-${topic.id}`);
+      if (target) observer.observe(target);
+    }
+    paint();
+  });
   return observer;
 }
 

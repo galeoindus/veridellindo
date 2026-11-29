@@ -156,6 +156,9 @@ async function paint(ctx, mount, state) {
       mode: 'ask',
     });
   } catch (err) {
+    // A newer paint may already have painted: its answer must not be replaced
+    // by this one's error box.
+    if (generation !== paintGeneration) return;
     mount.innerHTML = '';
     mount.append(errorBox(err, { query: state.question, searchHref: searchHref(state.question) }));
     return;
@@ -213,7 +216,7 @@ async function paint(ctx, mount, state) {
     lang: state.lang,
     title: answer.title,
     wikiUrl: answer.wikiUrl,
-    citations: state.root?.citations || [],
+    citations: answer.citations || [],
     project: 'wikipedia',
     revision: state.data?.revid ? { revid: state.data.revid } : null,
   }));

@@ -108,6 +108,7 @@ export async function onRequestGet({ request }) {
     if (hit) return hit;
   }
 
+  const probe = new URL(request.url).searchParams.get('probe') === '1';
   let upstream;
   try {
     upstream = await fetch(target, {
@@ -120,12 +121,14 @@ export async function onRequestGet({ request }) {
       signal: AbortSignal.timeout(TIMEOUT),
       cf: { cacheTtl: TTL, cacheEverything: true },
     });
-  } catch {
+  } catch (err) {
+    if (probe) return json({ probe: true, stage: 'fetch', name: String(err && err.name), message: String(err && err.message).slice(0, 200) }, 200);
     return json(
       { error: 'upstream_unreachable', message: 'The Wikimedia API did not answer in time.' },
       502,
     );
   }
+  if (probe) return json({ probe: true, stage: 'fetched', status: upstream.status, type: upstream.headers.get('content-type'), ua: USER_AGENT }, 200);
 
   if (!upstream.ok) {
     /* Pass the rate limit through as itself: the client has its own message for

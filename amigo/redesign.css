@@ -322,3 +322,9 @@ body.amigo-chat .hero .gcard:nth-child(4) { animation-delay: .12s; }
 body.amigo-chat .gcards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 body.amigo-chat .gcard { display: flex; width: 100%; }
 @media (max-width: 560px) { body.amigo-chat .gcards { grid-template-columns: 1fr; } }
+
+/* The drawer covers the conversation on a phone; the page behind it must not
+   scroll under the finger while it is open. */
+body.amigo-chat.drawer-open { overflow: hidden; }
+body.amigo-chat .sSearch { -webkit-appearance: none; appearance: none; }
+body.amigo-chat .sSearch::-webkit-search-cancel-button { -webkit-appearance: none; }

@@ -13,6 +13,13 @@ import { SOURCE_LIST } from '../sources.js';
 import { sectionHead, bandHead, card, catCard, skeletonGrid, errorBox, emptyState, toast } from '../components.js';
 import { articleHref, searchHref } from '../router.js';
 
+/* Brand artwork keeps its filename when the drawing changes and /assets/img/brand/*
+   is cached for a day, so every URL to it carries the build. The build id is on
+   the document the app is running in — the same stamp the HTML pages use. */
+const BRAND_BUILD = (typeof document !== 'undefined'
+  && document.querySelector('meta[name="veridell-build"]')?.content) || '';
+const brandAsset = (file) => `/assets/img/brand/${file}${BRAND_BUILD ? `?v=${BRAND_BUILD}` : ''}`;
+
 /* ------------------------------------------------------------------ explore */
 
 export async function renderExplore(ctx) {
@@ -495,7 +502,7 @@ const CREDIT_GROUPS = [
 
 const CREDIT_PEOPLE = [
   { name: 'Bhola Kumar', role: 'Project creator and maintainer. Responsible for product direction, design, code, writing, review and releases.', kind: 'Human maintainer', href: 'https://github.com/galeoindus', avatar: 'https://github.com/galeoindus.png?size=128', initials: 'BK' },
-  { name: 'Veridellindo project mark', role: 'The site’s own identity and visual system. This is the project mark, not a separate human contributor.', kind: 'Project identity', avatar: '/assets/img/brand/logo-96.png', initials: 'IM' },
+  { name: 'Veridellindo project mark', role: 'The site’s own identity and visual system. This is the project mark, not a separate human contributor.', kind: 'Project identity', avatar: brandAsset('logo-96.png'), initials: 'IM' },
   { name: 'GitHub Actions', role: 'Automates build stamping and deployment workflows when changes are pushed to the repository.', kind: 'Repository automation', href: 'https://github.com/features/actions', avatar: 'https://github.com/github-actions.png?size=128', initials: 'GA' },
   { name: 'Dependabot', role: 'Keeps dependency update proposals visible so project dependencies can be reviewed and maintained.', kind: 'Dependency automation', href: 'https://github.com/dependabot', avatar: 'https://github.com/dependabot.png?size=128', initials: 'DB' },
 ];
@@ -541,8 +548,8 @@ export function renderCredits() {
   // 384 file instead.
   const mark = el('img', {
     class: 'credit-identity-mark',
-    src: '/assets/img/brand/logo-192.png',
-    srcset: '/assets/img/brand/logo-96.png 96w, /assets/img/brand/logo-192.png 192w, /assets/img/brand/logo-384.png 384w',
+    src: brandAsset('logo-192.png'),
+    srcset: `${brandAsset('logo-96.png')} 96w, ${brandAsset('logo-192.png')} 192w, ${brandAsset('logo-384.png')} 384w`,
     sizes: '88px',
     alt: 'Veridellindo project logo',
     width: '88', height: '88', decoding: 'async',

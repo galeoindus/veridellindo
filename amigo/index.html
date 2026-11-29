@@ -57,11 +57,10 @@
     <a class="sBrand" href="/" title="Back to Veridellindo"><img src="/assets/img/brand/logo-96.png?v=6.11.13-8532c9a" alt="" width="26" height="26" decoding="async" srcset="/assets/img/brand/logo-96.png?v=6.11.13-8532c9a 1x, /assets/img/brand/logo-192.png?v=6.11.13-8532c9a 2x, /assets/img/brand/logo-384.png?v=6.11.13-8532c9a 3x"><span>Amigo</span></a>
     <button id="sideClose" class="hbtn" type="button" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
-  <input id="sideSearch" class="sSearch" type="text" placeholder="Search chats" autocomplete="off">
+  <label class="sr-only" for="sideSearch">Search your chats</label>
+  <input id="sideSearch" class="sSearch" type="search" placeholder="Search chats" aria-label="Search your chats" autocomplete="off" enterkeyhint="search">
   <button id="sideNew" class="sNew" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.5v13M5.5 12h13"/></svg><span>New chat</span></button>
   <div class="sList" id="sideList"></div>
-  <div class="sFoot">
-  </div>
 </aside>
 
 <div class="app">

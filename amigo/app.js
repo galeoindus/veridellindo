@@ -936,7 +936,6 @@ function showHero(){
         '<p>Ask me to research something, draft a piece of writing, explain a topic or plan a piece of work — and I will show you where the answer came from.</p>' +
         '<span class="amigo-chat-note">Live sources, cited as we go.</span></div>' +
     '</section>' +
-    (workerBase() ? '' : '<div class="worker-note">Using this site\'s own endpoint. <button type="button" data-open-settings="1">Open settings</button></div>') +
     '<div class="gcards">' +
       '<button class="gcard"><span class="gi">' + iconFor('\u{1F4AC}') + '</span><span class="gt">Ask me anything — writing, research or a quick decision</span></button>' +
       '<button class="gcard"><span class="gi">' + iconFor('\u{1F4CA}') + '</span><span class="gt">Analyze my data — funnel, trend or segments</span></button>' +
@@ -2426,9 +2425,16 @@ function setRailHidden(hidden) {
 
 $("#btnMenu").addEventListener("click", () => {
   if (desktopRail()) { setRailHidden(!document.body.classList.contains("rail-hidden")); return; }
-  const sd = $("#side"); if (sd) sd.classList.toggle("open");
-  const sc = $("#scrim"); if (sc) sc.classList.toggle("show", !!(sd && sd.classList.contains("open")));
+  const sd = $("#side"); if (!sd) return;
+  const open = !sd.classList.contains("open");
+  sd.classList.toggle("open", open);
+  const sc = $("#scrim"); if (sc) sc.classList.toggle("show", open);
+  document.body.classList.toggle("drawer-open", open);
   syncMenuBtn();
+  // Move into the drawer rather than leaving the focus on the button that is
+  // now behind the scrim.
+  const first = open ? sd.querySelector("#sideSearch") : $("#btnMenu");
+  if (first && typeof first.focus === "function") first.focus();
 });
 
 try {
@@ -2439,8 +2445,16 @@ window.addEventListener("resize", syncMenuBtn);
 $("#sideClose").addEventListener("click", closeDrawer);
 $("#sideSearch").addEventListener("input", sideListRender);
 $("#scrim").addEventListener("click", closeDrawer);
+// Escape is the expected way out of a drawer, and there was none: the key did
+// nothing and a keyboard user had to tab to the close button.
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" && event.key !== "Esc") return;
+  const sd = $("#side");
+  if (!sd || !sd.classList.contains("open")) return;
+  event.preventDefault();
+  closeDrawer();
+});
 $("#sideNew").addEventListener("click", () => { closeDrawer(); $("#btnNew").click(); });
-$("#sideSet")?.addEventListener("click", () => { closeDrawer(); $("#btnSet").click(); });
 $("#btnDeep").addEventListener("click", () => {
   settings.deepSearch = !settings.deepSearch;
   saveAllSettings(); syncDeepBtn();
@@ -2560,7 +2574,7 @@ function sideListRender(){
   let ids = Object.keys(SKILLS).filter(id => (_histories[id] || []).length > 0);
   if (q) ids = ids.filter(id => chatTitle(id).toLowerCase().includes(q));
   if (!ids.length){
-    box.innerHTML = '<div class="sEmpty">' + (q ? "No chats match that." : "No chats yet \u2014 start one below.") + '</div>';
+    box.innerHTML = '<div class="sEmpty">' + (q ? "No chats match that." : "No chats yet \u2014 start one with New chat.") + '</div>';
     return;
   }
   ids.forEach(id => {
@@ -2574,9 +2588,16 @@ function sideListRender(){
   });
 }
 function closeDrawer(){
-  const sd = $("#side"); if (sd) sd.classList.remove("open");
+  const sd = $("#side"); if (!sd) return;
+  const wasOpen = sd.classList.contains("open");
+  sd.classList.remove("open");
   const sc = $("#scrim"); if (sc) sc.classList.remove("show");
+  // The page behind the drawer must scroll again once it is closed.
+  document.body.classList.remove("drawer-open");
   if (typeof syncMenuBtn === "function") syncMenuBtn();
+  // Return the focus to the button that opened it, so a keyboard or switch
+  // reader is not dropped at the top of the document.
+  if (wasOpen) { const b = $("#btnMenu"); if (b && typeof b.focus === "function") b.focus(); }
 }
 function openChat(id){
   if (!_histories[id]) return;
@@ -2703,7 +2724,12 @@ $("#btnTest").addEventListener("click", async () => {
   syncLiveBtn();
   renderAttBar();
   sideListRender();
-  const _bl = $("#brandLogo"); if (_bl) { _bl.src = AMIGO_BRAND_URI; _bl.srcset = "/assets/img/brand/logo-96.png 1x, /assets/img/brand/logo-192.png 2x, /assets/img/brand/logo-384.png 3x"; }
+  const _bl = $("#brandLogo");
+  if (_bl) {
+    const v = BUILD_ID ? "?v=" + BUILD_ID : "";
+    _bl.src = AMIGO_BRAND_URI;
+    _bl.srcset = "/assets/img/brand/logo-96.png" + v + " 1x, /assets/img/brand/logo-192.png" + v + " 2x, /assets/img/brand/logo-384.png" + v + " 3x";
+  }
   renderAll();
   updateEngineStatus();
   inputEl.focus();

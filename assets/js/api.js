@@ -1,9 +1,12 @@
 /* Veridellindo — the Wikimedia client.
  *
- * Everything Veridellindo knows comes from the public Wikimedia APIs, called
- * straight from the browser (they send permissive CORS headers; the Action API
- * just needs `origin=*`). No keys and no proxy. Amigo uses the separate same-origin
- * Pages Function at /api/chat; this Wikimedia client does not call that endpoint.
+ * Everything Veridellindo knows comes from the public Wikimedia APIs. No keys.
+ *
+ * The reads go through the same-origin Pages Function at /api/wiki (see
+ * wiki-proxy.js for why): Wikipedia's robots.txt closes its API to every
+ * crawler, so a direct call is refused inside Google's render even though it
+ * works in a reader's browser. Same origin also means no CORS and one edge copy
+ * per answer. The direct call stays as the fallback where no Function exists.
  *
  *   Wikipedia Action API   search, parse, extracts, random, prefix search
  *   Wikipedia REST API     summaries, related, on-this-day, featured, pageviews
@@ -15,6 +18,7 @@
  */
 
 import { cleanUrl, stripTags } from './ui.js';
+import { fetchSource } from './wiki-proxy.js';
 
 // {project} lets the same client read Wikipedia's sister projects — Wikiquote,
 // Wikisource, Wikinews and the rest — which share the API shape exactly.
@@ -126,7 +130,7 @@ async function fetchJson(url, { as, retries, ttl, key, signal }) {
   let lastErr;
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
-      const res = await fetch(url, {
+      const res = await fetchSource(url, {
         signal,
         headers: { Accept: as === 'json' ? 'application/json' : 'text/html' },
         referrerPolicy: 'no-referrer',

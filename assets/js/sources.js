@@ -20,6 +20,7 @@
  */
 
 import { stripTags, cleanUrl } from './ui.js';
+import { fetchSource } from './wiki-proxy.js';
 
 const TIMEOUT = 9000;
 
@@ -29,7 +30,9 @@ async function getJson(url, { signal, as = 'json' } = {}) {
   const forward = () => controller.abort();
   if (signal) signal.addEventListener('abort', forward);
   try {
-    const res = await fetch(url, {
+    /* Wikimedia reads go through the same-origin /api/wiki proxy; every other
+     * provider is fetched directly, unchanged. */
+    const res = await fetchSource(url, {
       signal: controller.signal,
       headers: { Accept: as === 'json' ? 'application/json' : 'application/xml, text/xml' },
       referrerPolicy: 'no-referrer',

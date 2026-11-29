@@ -10,7 +10,13 @@
  * contents, then `prop=text&section=N` for the first sentence of the sections
  * that carry substance. The lead comes from the search result the desk
  * already has, so a search costs one extra request plus one per section.
+ *
+ * The reads go through this site's own /api/wiki proxy (wiki-proxy.js):
+ * Wikipedia's robots.txt closes its API to every crawler, so a direct call is
+ * refused inside Google's render.
  */
+
+import { fetchSource } from './wiki-proxy.js';
 
 const HOST = (lang) => `${lang}.wikipedia.org`;
 
@@ -69,7 +75,7 @@ async function api(language, params) {
   const url = new URL(`https://${HOST(language)}/w/api.php`);
   Object.entries({ action: 'parse', format: 'json', formatversion: '2', origin: '*', ...params })
     .forEach(([k, v]) => url.searchParams.set(k, String(v)));
-  const res = await fetch(url.href, { headers: { accept: 'application/json' } });
+  const res = await fetchSource(url.href, { headers: { accept: 'application/json' } });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const data = await res.json();
   if (data?.error) throw new Error(clean(data.error.info || 'The source returned an error.', 200));

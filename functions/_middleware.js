@@ -21,6 +21,10 @@ export async function onRequest(context) {
   const type = (response.headers.get('content-type') || '').toLowerCase();
   const pathname = new URL(context.request.url).pathname;
   const isApi = pathname.startsWith('/api/');
+  /* /api/wiki is a read-only Wikimedia proxy: the same answer for everyone and
+   * nothing personal in it, so it is the one API route the edge may keep. Every
+   * other /api/ route is a per-caller answer and must never be cached. */
+  const isSharedRead = pathname === '/api/wiki';
   const isHtml = type.includes('text/html');
   if (!isApi && !isHtml) return response;
 
@@ -33,8 +37,10 @@ export async function onRequest(context) {
   }
 
   if (isApi) {
-    headers.set('Cache-Control', 'no-store');
-    headers.set('CDN-Cache-Control', 'no-store');
+    if (!isSharedRead) {
+      headers.set('Cache-Control', 'no-store');
+      headers.set('CDN-Cache-Control', 'no-store');
+    }
     headers.set('X-Robots-Tag', 'noindex');
     if (!headers.has('Content-Security-Policy')) {
       headers.set('Content-Security-Policy', "default-src 'none'; base-uri 'none'; frame-ancestors 'none'");

@@ -11,6 +11,14 @@ Disallow: /functions/
 Disallow: /scripts/
 Disallow: /test/
 
+# The one API path a crawler is meant to read: the same-origin Wikimedia proxy
+# the pages call for their data. Wikipedia's own robots.txt closes its API to
+# every crawler (`Disallow: /w/`, `Disallow: /api/`), so a page that read it
+# directly arrived in Search with empty widgets — URL Inspection listed each
+# call as "Googlebot blocked by robots.txt". Reading it through this path is
+# what makes the render work, so it must stay open.
+Allow: /api/wiki
+
 # The app is one document served under many fragments (#/ask, #/article/…).
 # A fragment is never a separate URL to a crawler, so the crawlable surface is
 # the real directories: /, /articles/, /topics/, /questions/, /research/,

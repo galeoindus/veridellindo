@@ -1256,11 +1256,29 @@ function addAmigoSignature(bub, provider, model){
 /* ---------------- connectors & deep search ---------------- */
 const KEYLESS = { web: true, stack: true, hn: true, books: true, github: true, weather: true, trends: true };
 const getConn = () => Object.assign({}, DEFAULTS.connectors, settings.connectors || {}, KEYLESS);
+/* Wikimedia reads go through this site's own /api/wiki Function. Wikipedia's
+ * robots.txt closes its API to every crawler (`Disallow: /w/`, `Disallow:
+ * /api/`), so a direct call is refused inside Google's render — it looks fine
+ * in a reader's browser, which is why it was invisible. Our own robots.txt
+ * allows /api/wiki, and same origin means no CORS at all. Any other host is
+ * left exactly as it was. */
+const SOURCE_HOST = /^(?:[a-z0-9-]{2,20}\.)?(?:wikipedia|wiktionary|wikiquote|wikisource|wikinews|wikibooks|wikiversity|wikivoyage)\.org$/i;
+const SOURCE_FLAT = new Set(["wikidata.org", "www.wikidata.org", "commons.wikimedia.org", "wikimedia.org", "www.wikimedia.org"]);
+function sourceUrl(u){
+  try {
+    const url = new URL(u, location.href);
+    if (url.protocol !== "https:") return u;
+    const host = url.hostname.toLowerCase();
+    if (!SOURCE_HOST.test(host) && !SOURCE_FLAT.has(host)) return u;
+    if (!/^\/(?:w\/api\.php|api\.php|api\/rest_v1\/|w\/rest\.php\/)/.test(url.pathname)) return u;
+    return "/api/wiki?u=" + encodeURIComponent(url.href);
+  } catch(e){ return u; }
+}
 async function fetchJSON(url, opts, ms){
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), ms || 9000);
   try {
-    const r = await fetch(url, Object.assign({ signal: ctl.signal }, opts || {}));
+    const r = await fetch(sourceUrl(url), Object.assign({ signal: ctl.signal }, opts || {}));
     if (!r.ok) throw new Error("HTTP " + r.status);
     return await r.json();
   } finally { clearTimeout(t); }

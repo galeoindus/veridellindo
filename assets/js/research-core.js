@@ -1,7 +1,10 @@
 /*
  * Veridellindo public-source search core.
- * Browser-only: direct requests to Wikimedia's public API; no backend call, no AI model.
+ * Browser-only: Wikimedia's public API read through this site's own /api/wiki
+ * proxy (see wiki-proxy.js); no backend answer, no AI model.
  */
+import { fetchSource } from './wiki-proxy.js';
+
 const LANGUAGES = new Set(['en', 'hi', 'bn', 'ta', 'te', 'mr', 'gu', 'kn', 'ml', 'pa', 'ur', 'sa']);
 
 export function cleanText(value, max = 3000) {
@@ -47,7 +50,7 @@ function apiUrl(language, params) {
 }
 
 async function readJson(url, signal) {
-  const response = await fetch(url, { signal, headers: { Accept: 'application/json' }, credentials: 'omit' });
+  const response = await fetchSource(url, { signal, headers: { Accept: 'application/json' }, credentials: 'omit' });
   if (response.status === 429) throw new Error('The public source is receiving too many requests. Please wait a moment and try again.');
   if (!response.ok) throw new Error(`Wikipedia could not complete this search (HTTP ${response.status}).`);
   const data = await response.json();

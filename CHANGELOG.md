@@ -11,7 +11,24 @@ The build id on every page is `<version>-<commit>`, written by
 
 ## [Unreleased]
 
+### Removed
+- **The fox.** Amigo's origami character is gone from every page, the chat
+  header, the sidebar rows, the welcome, the waiting bubble, the error line and
+  the signature on each reply. The nine pose PNGs, `assets/js/mascot.js` and the
+  tests that pinned the artwork were deleted with it, and a test now fails if a
+  page, a stylesheet or the chat loads it again. The site's own hexagon marks
+  the assistant instead, at 22px in a launcher and 26px in the chat header.
+
 ### Fixed
+- **A wall of CORS errors in the console, and a wall of "Googlebot blocked by
+  robots.txt" in Search.** Every Wikimedia read went to `en.wikipedia.org` from
+  the page first and only fell back to `/api/wiki` when the browser refused it,
+  so the refusal was what the console and URL Inspection recorded. The read now
+  goes to `/api/wiki` first — same origin, no preflight, no robots.txt refusal —
+  and the source itself is only tried if our own reader fails.
+- **Deleting a chat lived two taps away.** Every row in the saved-chats drawer
+  now carries its own delete button, beside the chat it deletes, with the
+  settings list still there for anyone who looks for it there.
 - **The logo showed as an empty box.** Every header `<img>` offered
   `veridellindo-round.svg` as its only `1x` srcset candidate, and that wrapper
   referenced an external PNG. An SVG loaded through `<img>` runs in secure

@@ -337,29 +337,27 @@ body.amigo-chat .sitenote {
   color: var(--amigo-muted); font-size: .72rem; letter-spacing: .01em;
 }
 
-/* ── the mascot in the chat header ──────────────────────────────────────────
-   The brief asks for 38–44px here. `.star` was 34px on a phone and 38px on a
-   wide screen for the hexagon; the fox needs the top of that range and no
-   clipping — the previous rule set `overflow: hidden` and an 11px radius, which
-   would have cut the ears. */
+/* ── the brand mark in the chat header ──────────────────────────────────────
+   The fox used to sit here at 40–44px. The owner asked for it gone and for the
+   mark to be small, so the header carries the site's hexagon at 26px on the
+   same 40–44px disc it always had — the disc is the touch target, the mark
+   inside it is small. */
 body.amigo-chat .brand .star {
-  width: 44px;
-  height: 44px;
+  width: 34px;
+  height: 34px;
   padding: 0;
   border-radius: 0;
   overflow: visible;
-  /* The star used to paint a tinted gradient behind the hexagon. The fox
-     carries its own chip, so that square would read as a second, paler badge
-     behind a round one. */
   background: none;
   filter: none;
 }
-body.amigo-chat .brand .star img.mascot {
-  width: 100%;
-  height: 100%;
+body.amigo-chat .brand .star img {
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   animation: none;
 }
 @media (max-width: 480px) {
-  body.amigo-chat .brand .star { width: 40px; height: 40px; }
+  body.amigo-chat .brand .star { width: 30px; height: 30px; }
+  body.amigo-chat .brand .star img { width: 24px; height: 24px; }
 }

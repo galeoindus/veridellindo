@@ -155,16 +155,21 @@ function svgIcon(name, extra){
     + (extra || UI_ICONS[name] || '') + '</svg>';
 }
 
-/* The mascot, as the chat's templates need it: a string for innerHTML and the
-   URL for the one image built with DOM calls. mascot.js is loaded before this
-   file; if it is missing the chat still runs, just without the character. */
-function mascotHtml(state, size, variant, alt){
-  try { return window.VERIDELL_MASCOT.html(state, { size: size, variant: variant, alt: alt }); }
-  catch(e){ noteError(e, "mascot"); return ""; }
+/* The brand mark, as the chat's templates need it.
+ *
+ * The fox character is gone at the owner's request: it was removed from every
+ * page, from the header, from the sidebar rows and from every chat state. What
+ * identifies Amigo now is its name, its signature line and the site's own
+ * hexagonal mark — small, never a large illustration. `mascotHtml` and
+ * `mascotUrl` survive as the two names the rest of this file calls, so no
+ * template can reintroduce a character by accident. */
+function mascotHtml(state, size){
+  const px = Number(size) || 22;
+  return '<img class="brand-mark brand-mark--inline" src="' + AMIGO_BRAND_URI + '" width="' + px + '" height="' + px +
+    '" alt="" loading="lazy" decoding="async" draggable="false">';
 }
 function mascotUrl(state){
-  try { return window.VERIDELL_MASCOT.url(state); }
-  catch(e){ noteError(e, "mascot"); return "/assets/mascot/neutral.png"; }
+  return AMIGO_BRAND_URI;
 }
 
 function dharmaHTML(){ return '<span class="typing-dots" aria-label="Amigo is thinking"><i></i><i></i><i></i></span>'; }
@@ -669,7 +674,7 @@ function addMsg(role, text, opts){
   const wrap = document.createElement("div");
   wrap.className = "msg " + (role === "user" ? "me" : "ai");
   const bub = document.createElement("div"); bub.className = "bubble";
-  if (opts && opts.typing){ bub.innerHTML = '<span class="typing">' + mascotHtml('thinking', 46, 'chip')
+  if (opts && opts.typing){ bub.innerHTML = '<span class="typing">'
     + dharmaHTML() + '<span class="sr-only">Amigo is thinking</span></span>'; }
   else if (opts && opts.raw){ bub.textContent = text || ""; bub.style.whiteSpace = "pre-wrap"; }
   else { bub.innerHTML = mdLite(text); }
@@ -943,7 +948,6 @@ function showHero(){
   const d = document.createElement("div"); d.className = "hero";
   d.innerHTML =
     '<section class="amigo-chat-welcome" aria-labelledby="amigoChatGreeting">' +
-      '<div class="amigo-chat-figure">' + mascotHtml('happy', 132, 'figure', 'Amigo, a blue origami fox, waving hello') + '</div>' +
       '<div class="amigo-chat-copy"><span class="amigo-chat-label">EVERY ANSWER, WITH ITS SOURCE</span>' +
         '<h2 id="amigoChatGreeting">Hi, I’m Amigo.</h2>' +
         '<p>Ask me to research something, draft a piece of writing, explain a topic or plan a piece of work — and I will show you where the answer came from.</p>' +
@@ -1243,14 +1247,9 @@ function engineLabel(provider, model){
 function addAmigoSignature(bub, provider, model){
   if (!bub || bub.querySelector(".amigo-signature")) return;
   const row = document.createElement("div"); row.className = "amigo-signature";
-  const mark = document.createElement("img");
-  mark.className = "mascot mascot--chip mascot--signature";
-  mark.src = mascotUrl('neutral');
-  mark.width = 24; mark.height = 24;
-  mark.alt = ""; mark.loading = "lazy"; mark.decoding = "async";
   const name = document.createElement("span"); name.className = "amigo-name"; name.textContent = "Amigo";
   const label = document.createElement("span"); label.className = "engine-label"; label.textContent = engineLabel(provider, model);
-  row.append(mark, name, label); bub.append(row);
+  row.append(name, label); bub.append(row);
 }
 
 /* ---------------- connectors & deep search ---------------- */
@@ -1279,14 +1278,27 @@ async function fetchJSON(url, opts, ms){
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), ms || 9000);
   try {
+    const proxied = sourceUrl(url);
     let r;
-    try {
+    if (proxied !== url) {
+      /* Wikimedia reads go through this site's own /api/wiki first.
+       *
+       * Reading the source directly from the page is what put a wall of red in
+       * the console: the browser refuses the cross-origin call (CORS), and
+       * Google's render is refused outright by Wikipedia's robots.txt, which
+       * showed up in URL Inspection as "Googlebot blocked by robots.txt" for
+       * every one of these calls. Same origin has neither problem: no CORS
+       * preflight, no robots.txt refusal, one edge-cached answer for everyone.
+       * Only if our own reader fails do we try the source itself. */
+      try {
+        r = await fetch(proxied, Object.assign({ signal: ctl.signal }, opts || {}));
+        if (!r.ok) r = await fetch(url, Object.assign({ signal: ctl.signal }, opts || {}));
+      } catch (e) {
+        if (e && e.name === "AbortError") throw e;
+        r = await fetch(url, Object.assign({ signal: ctl.signal }, opts || {}));
+      }
+    } else {
       r = await fetch(url, Object.assign({ signal: ctl.signal }, opts || {}));
-    } catch (e) {
-      if (e && e.name === "AbortError") throw e;
-      /* The source refused this client — a crawler Wikipedia's robots.txt turns
-       * away — so read it through our own origin instead. */
-      r = await fetch(sourceUrl(url), Object.assign({ signal: ctl.signal }, opts || {}));
     }
     if (!r.ok) throw new Error("HTTP " + r.status);
     return await r.json();
@@ -1690,7 +1702,7 @@ async function send(){
   try {
     const deep = !!settings.deepSearch;
     if (deep || wantsWeather(text) || wantsGithub(text) || wantsTrends(text) || wantsLive(text) || settings.liveMode || /https?:\/\//.test(text)){
-      bub.innerHTML = '<span class="searching">' + mascotHtml('curious', 40, 'chip') + dharmaHTML() + ' Researching live sources…</span>';
+      bub.innerHTML = '<span class="searching">' + dharmaHTML() + ' Researching live sources…</span>';
       sources = await runConnectors(text, deep);
       if (!sources) bub.innerHTML = '<span class="typing">' + dharmaHTML()
             + '<span class="sr-only">Amigo is responding</span></span>';
@@ -1765,7 +1777,7 @@ async function send(){
     }
     setRequestState("error");
     bub.classList.add("err");
-    bub.innerHTML = '<span class="err-line">' + mascotHtml('apologetic', 44, 'chip')
+    bub.innerHTML = '<span class="err-line">'
       + '<span>' + esc(String(err && err.message ? err.message : "Something went wrong."))
       + '</span></span>'
       + '<span class="err-hint">Check the Cloudflare Worker URL, Worker deployment, AI binding and OpenRouter secret in Settings.</span>';
@@ -2733,12 +2745,22 @@ function sideListRender(){
     return;
   }
   ids.forEach(id => {
-    const sk = SKILLS[id] || {};
-    const row = document.createElement("button");
-    row.type = "button";
+    const row = document.createElement("div");
     row.className = "srow" + (id === curSkill ? " on" : "");
-    row.innerHTML = '<span class="si"><img class="triMark" alt="" src="' + AMIGO_BRAND_URI + '"></span><span class="sn">' + esc(chatTitle(id)) + '</span>';
-    row.addEventListener("click", () => openChat(id));
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "sopen";
+    open.innerHTML = '<span class="si"><img class="triMark" alt="" src="' + AMIGO_BRAND_URI + '"></span><span class="sn">' + esc(chatTitle(id)) + '</span>';
+    open.addEventListener("click", () => openChat(id));
+    /* Deleting belongs where the chats are, not two taps away in Settings. */
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "sdel";
+    del.title = "Delete this chat";
+    del.setAttribute("aria-label", "Delete the chat " + chatTitle(id));
+    del.innerHTML = svgIcon('trash');
+    del.addEventListener("click", event => { event.stopPropagation(); deleteChat(id); });
+    row.append(open, del);
     box.append(row);
   });
 }
@@ -2892,9 +2914,8 @@ $("#btnTest").addEventListener("click", async () => {
   syncLiveBtn();
   renderAttBar();
   sideListRender();
-  /* The header mark is the mascot now, and mascot.js owns its URL (it carries
-     the build id itself). This block used to point #brandLogo at the hexagon
-     artwork on every load, which would have overwritten the fox. */
+  /* The header mark is the site's own hexagon, at a small size — the character
+     that used to sit here is gone. */
   renderAll();
   updateEngineStatus();
   inputEl.focus();

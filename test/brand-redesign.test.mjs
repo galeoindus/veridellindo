@@ -35,13 +35,13 @@ test('the supplied Veridellindo logo is the shared source for site and chat bran
   assert.match(app, /AMIGO_BRAND_URI\s*=\s*"\/assets\/img\/brand\/logo-192\.png"/, 'chat application does not use the supplied brand asset');
 });
 
-/* The launcher shows the character now, not the hexagon.
+/* The launcher shows the brand mark now, not a character.
  *
- * The brand mark still identifies the site wherever the site names itself (the
- * topbar, the rail, the footer); the launcher is the doorway to Amigo, so it
- * carries Amigo. The mark inside it is the mascot, on its own light disc, which
- * is what stops a navy character disappearing into the blue pill. */
-test('every assistant launcher across root and article pages uses the supplied mascot', () => {
+ * The fox that used to fill this slot was removed from every page at the
+ * owner's request, and the mark that replaced it is deliberately small — an
+ * identifier, not an illustration. This test holds both halves of that: the
+ * launcher carries the site's own logo, and no page carries the fox. */
+test('every assistant launcher across root and article pages uses the small brand mark', () => {
   const pages = collectHtml();
   let launcherCount = 0;
   for (const page of pages) {
@@ -49,14 +49,16 @@ test('every assistant launcher across root and article pages uses the supplied m
     const launcher = html.match(/<a\s+class="amigo-launcher"[\s\S]*?<\/a>/i)?.[0];
     if (!launcher) continue;
     launcherCount += 1;
-    assert.match(launcher, /<img class="[^"]*mascot[^"]*" src="\/assets\/mascot\/happy\.png(?:\?v=[^"]*)?"/, `${page} launcher does not use the supplied mascot`);
-    assert.match(launcher, /width="44" height="44"/, `${page} launcher mascot must declare its size`);
+    assert.match(launcher, /<img class="launcher-mark" src="\/assets\/img\/brand\/logo-96\.png(?:\?v=[^"]*)?"/, `${page} launcher does not use the brand mark`);
+    assert.match(launcher, /width="22" height="22"/, `${page} launcher mark must be small and declare its size`);
+    assert.doesNotMatch(launcher, /mascot/, `${page} launcher still carries the removed character`);
     assert.doesNotMatch(launcher, /<svg/i, `${page} launcher still embeds the old bubble glyph`);
     assert.match(html, /brand-refresh\.css/, `${page} does not load the shared brand system`);
   }
   assert.ok(launcherCount >= 20, `expected site-wide launchers, found ${launcherCount}`);
   const chat = read('amigo/index.html');
   assert.doesNotMatch(chat, /id="gem"/, 'unused Gemini gradient remains in chat markup');
+  assert.doesNotMatch(chat, /assets\/mascot/, 'the chat page still loads the removed character');
 });
 
 test('article social cards use the generated supplied-logo card', () => {

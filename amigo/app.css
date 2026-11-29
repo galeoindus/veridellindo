@@ -211,12 +211,23 @@ body:not(.dark) .copybtn.vote.on{color:#1a73e8}
 .sSearch:focus{border-color:var(--line2)}
 .sSearch::placeholder{color:var(--muted)}
 .sList{flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:3px; margin-top:2px}
-.srow{display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; border:none; background:transparent;
-  color:var(--ink); font:inherit; font-size:.85rem; text-align:left; cursor:pointer; transition:background .14s}
+.srow{display:flex; align-items:center; gap:4px; padding:0 4px 0 0; border-radius:12px;
+  color:var(--ink); font-size:.85rem; transition:background .14s}
 .srow:hover{background:var(--hover)}
 .srow.on{background:var(--hover); font-weight:600}
-.srow .si{font-size:15px; display:flex; align-items:center}
+/* The row is two controls: the chat itself, and a delete that sits in the same
+   place as the chat, so deleting never means opening Settings first. */
+.srow .sopen{display:flex; align-items:center; gap:10px; flex:1 1 auto; min-width:0;
+  padding:10px 4px 10px 12px; border:none; background:transparent; color:inherit; font:inherit;
+  text-align:left; cursor:pointer; border-radius:12px}
+.srow .sopen:focus-visible{outline:2px solid var(--focus, #2f4bd8); outline-offset:-2px}
+.srow .si{display:flex; align-items:center; flex:0 0 auto}
 .srow .sn{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.srow .sdel{display:grid; place-items:center; flex:0 0 auto; width:28px; height:28px; padding:0;
+  border:none; border-radius:9px; background:transparent; color:var(--muted); cursor:pointer; opacity:.72}
+.srow .sdel svg{width:15px; height:15px}
+.srow .sdel:hover, .srow .sdel:focus-visible{opacity:1; color:#b3261e; background:rgba(179,38,30,.10)}
+@media (hover:hover){ .srow .sdel{opacity:0} .srow:hover .sdel, .srow .sdel:focus-visible{opacity:.85} }
 .sEmpty{font-size:.8rem; color:var(--muted); padding:10px 12px}
 .sFoot{border-top:1px solid var(--line); padding-top:10px}.scrim{display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:var(--z-scrim, 40)}
 #btnMenu{display:none}
@@ -497,7 +508,7 @@ header{padding:8px 2px 10px; gap:8px; border-bottom:1px solid var(--line)}
 .typing{padding:2px 0}
 .searching{gap:11px; font-size:.86rem; color:var(--muted)}
 .searching .searching /* Triveni, ahead of every saved chat: it flips once as it appears */
-.triMark{width:19px; height:19px; object-fit:contain; flex:none;
+.triMark{width:16px; height:16px; object-fit:contain; flex:none;
   animation:triflip .95s cubic-bezier(.34,1.28,.5,1) 1 both}
 @keyframes triflip{0%{transform:rotateY(-180deg) scale(.55); opacity:0}
   55%{opacity:1} 100%{transform:rotateY(0) scale(1); opacity:1}}
@@ -632,32 +643,18 @@ body.dark .msg.me .bubble{background:linear-gradient(140deg,rgba(72,76,140,.38),
   opacity: .72; font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .site-version .is-stale { color: #b45309; font-weight: 600; }
 
-/* The mascot is back, at the owner's request, and this is the note that keeps
-   it from being sliced again.
+/* The fox is gone again — this time for good, at the owner's request.
  *
- * It was removed once before; a later attempt at a welcome character was cut
- * across the top because the image carried `overflow: clip` and the float
- * animation lifted it past that edge. Two rules prevent a repeat:
+ * It had been removed once, brought back, and then grew to 132px in the
+ * welcome, 46px in the waiting bubble and a signature on every reply. The
+ * owner asked for it to leave every screen. What is left is the site's own
+ * hexagon, small (22–26px), and the typing dots, which report progress rather
+ * than a personality. Nothing in this sheet draws a character any more.
  *
- *   · no ancestor of a pose clips — `.brand .star` was `overflow: hidden` for
- *     the hexagon and is `visible` now (redesign.css), and the welcome wrapper
- *     never clips;
- *   · every pose keeps the artwork's own transparent margin (assets/mascot is
- *     cropped with 9% padding), so even a 4px float stays inside its box.
- *
- * The typing dots below are a progress indicator, not a character: the pose
- * sits beside them, never instead of them. */
+ * The three faults a phone screenshot showed are still fixed here: the welcome
+ * no longer clips, hover styling only applies where a pointer can hover, and a
+ * short screen keeps a clear strip under the last card. */
 
-/* ── the faults a phone screenshot showed ───────────────────────────────────
-   1. the welcome mascot was sliced across the top: the image carried
-      `overflow: clip` and the float animation lifted it 4px, so its own top
-      edge was cut off. The clip is gone and the wrapper keeps the room.
-   2. a tap left the hover background stuck on the button that was tapped,
-      which read as a white circle around Delete and Settings. Hover styling
-      now only applies where a pointer can actually hover.
-   3. on a short screen the welcome content was taller than the scroll area, so
-      the last prompt card sat under the composer. The hero padding shrinks on
-      short viewports and the scroll area keeps a clear strip at the bottom. */
 .hero .hstar img,
 .hero .hstar .lgimg { overflow: visible; }
 
@@ -971,26 +968,13 @@ body.dark .msg.me .bubble{background:linear-gradient(140deg,rgba(72,76,140,.38),
      sheet and owns `body.amigo-chat .brand .star` — the rules live there so they
      are not silently outranked here. */
 
-  /* Welcome: the fox above the greeting, centred, as the brief asks.
-     The panel's own layout belongs to experience.css (a block with centred
-     text), so this adds nothing to it — it only gives the figure its own
-     width, which a block-level box would otherwise take from the panel. */
-  .amigo-chat-figure { display: block; width: fit-content; margin: 0 auto 4px; }
-  .amigo-chat-figure .mascot { width: 132px; height: 132px; }
-
-  @media (max-width: 560px) {
-    .amigo-chat-figure .mascot { width: 104px; height: 104px; }
-  }
-
-  /* Inside a bubble the pose sits on the text's first line, not floating. */
+  /* Welcome: no figure above the greeting any more — the panel is one column
+     of words, as experience.css already lays it out. */
   .typing { gap: 10px; }
-  .typing .mascot,
-  .searching .mascot { align-self: center; }
   .searching { gap: 9px; }
 
-  /* The error message: the pose beside it, the message still in words. */
+  /* The error message: the words, and nothing standing beside them. */
   .err-line { display: flex; align-items: flex-start; gap: 10px; }
-  .err-line .mascot { flex: 0 0 auto; }
   .err-hint { display: block; margin-top: 8px; font-size: .82rem; color: var(--muted); }
 
   /* The signature row: the mark, the name, the engine. Its size belongs to

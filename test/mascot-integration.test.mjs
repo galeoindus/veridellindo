@@ -18,6 +18,17 @@ import { join } from 'node:path';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (path) => readFileSync(join(root, path), 'utf8');
 
+test('the fox never comes back to a page, a stylesheet or the chat', () => {
+  for (const page of ['index.html', '404.html', 'amigo/index.html', 'help/index.html', 'how-it-works/index.html']) {
+    assert.doesNotMatch(read(page), /assets\/mascot|mascot--/, `${page} still references the removed character`);
+  }
+  for (const sheet of ['amigo/app.css', 'amigo/redesign.css', 'assets/css/brand-refresh.css', 'assets/css/experience.css']) {
+    assert.doesNotMatch(read(sheet), /\.mascot/, `${sheet} still styles the removed character`);
+  }
+  assert.equal(existsSync(join(root, 'assets/mascot')), false, 'the mascot artwork folder is back');
+  assert.equal(existsSync(join(root, 'assets/js/mascot.js')), false, 'the mascot component is back');
+});
+
 test('no pose artwork ships any more', () => {
   assert.equal(existsSync(join(root, 'assets/img/mascot')), false, 'the mascot folder is back');
   for (const pose of ['idle', 'wave', 'think', 'warm', 'celebrate', 'explain', 'welcome', 'listen', 'joy']) {

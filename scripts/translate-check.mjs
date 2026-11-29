@@ -102,6 +102,20 @@ ws.on('message', async (raw) => {
   if (m.method !== 'Fetch.requestPaused') return;
   const { requestId, request } = m.params;
   const url = request.url;
+  /* The article's picture is a URL that only exists in the stub, so wherever
+     this runs it is either refused or answered 404 — and image-fallback.js then
+     rewrites the src, which the check reads as "the picture was lost". The
+     check is about the page's own work, so the picture is answered here with a
+     real 1x1 PNG and nothing outside this process is involved. */
+  if (/\.(png|jpe?g|webp|gif|svg)(\?|$)/i.test(url)) {
+    await send('Fetch.fulfillRequest', {
+      requestId,
+      responseCode: 200,
+      responseHeaders: [{ name: 'content-type', value: url.endsWith('.svg') ? 'image/svg+xml' : 'image/png' }],
+      body: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+    }).catch(() => {});
+    return;
+  }
   let body = null;
   if (/wikipedia\.org\/w\/api\.php/.test(url)) body = JSON.stringify(wikiPayload(url));
   else if (/translate\.googleapis\.com\/translate_a\/t/.test(url)) body = JSON.stringify(translatePayload(url));

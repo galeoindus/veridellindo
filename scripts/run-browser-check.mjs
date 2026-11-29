@@ -44,6 +44,19 @@ const server = createServer(async (req, res) => {
     if (path.endsWith('/')) path += 'index.html';
     const file = normalize(join(ROOT, path));
     if (!file.startsWith(ROOT)) { res.writeHead(403).end(); return; }
+    /* No Pages Function runs under this static server, and /api/* must say so.
+     *
+     * The SPA fallback below answers every missing path with index.html and a
+     * 200. When the Wikimedia proxy was first put in front of every read, that
+     * turned into a page of HTML where the client expected JSON, and every
+     * article in every browser check reported "the source could not be
+     * reached". Cloudflare Pages returns 404 for /api/* with no Function, which
+     * is the case the client's fallback exists for, so the preview does too. */
+    if (path.startsWith('/api/')) {
+      res.writeHead(404, { 'content-type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ error: 'no function in this preview' }));
+      return;
+    }
     let body;
     try {
       body = await readFile(file);

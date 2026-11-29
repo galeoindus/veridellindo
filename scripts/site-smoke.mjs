@@ -160,7 +160,12 @@ for (const route of routes) {
       len: main ? main.textContent.trim().length : 0,
     };
   })()`);
-  const bad = errors.filter((e) => !/favicon/i.test(e));
+  /* A missing resource is a network outcome, not a fault in the page, and this
+   * preview has no Pages Functions: /api/wiki answers 404 on purpose so the
+   * client's fallback runs. The static-page loop below has always filtered
+   * exactly this noise; the route loop did not, so every route that reads a
+   * source was reported as an error. Uncaught exceptions still count. */
+  const bad = errors.filter((e) => !/favicon|404|Failed to load resource/i.test(e));
   rows.push({ route, view: info.view, len: info.len, errors: bad });
 }
 

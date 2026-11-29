@@ -68,6 +68,34 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
   --green-soft:#182a22;
 }
 
+/* ── contrast, measured ─────────────────────────────────────────────────────
+   Seven labels were set in the accent teal or the muted grey on white or cream
+   and measured between 2.87:1 and 3.69:1 — under the 4.5:1 that body text needs.
+   The same labels in a darker ink measure 5.4:1 and 5.8:1, and the dark theme
+   keeps its own lighter pair so it does not go the other way. */
+.welcome-kicker,
+.compare-button,
+.selected-head h2 span,
+.segmented-options button { color: #0a6f83; }
+.search-footnote,
+.suggestion-label,
+.suggestion-arrow { color: #5c6259; }
+[data-theme=dark] .welcome-kicker,
+[data-theme=dark] .compare-button,
+[data-theme=dark] .selected-head h2 span,
+[data-theme=dark] .segmented-options button { color: #8fd9e6; }
+[data-theme=dark] .search-footnote,
+[data-theme=dark] .suggestion-label,
+[data-theme=dark] .suggestion-arrow { color: #b9bfb4; }
+
+/* The arrow was pinned to the top of a row that centres its children, so it sat
+   11px above the icon and the text it belongs to. */
+.suggestion-arrow { align-self: center; }
+
+/* The launcher is fixed over the bottom-right of every page; on this one it
+   landed on the composer's label at phone widths (98x19px of overlap). */
+.rc-composer-dock .rc-composer-label { max-width: calc(100% - 120px); }
+
 }
 @layer pages {
 /* ── research-morph.css ── */
@@ -1016,6 +1044,20 @@ textarea { line-height: 1.6; }
 a.skip-link {
   background: var(--primary);
   color: var(--on-primary);
+  /* Off-screen until focused, and here rather than in styles.css because that
+     sheet is not in every bundle: /research/ builds its bundle from a set that
+     leaves styles.css out, so the skip link sat in normal flow at the top of
+     the page — a visible blue chip that pushed the whole layout down. */
+  position: absolute;
+  left: -999px;
+  top: 0;
+  z-index: 99;
+  padding: 10px 16px;
+  border-radius: 0 0 var(--radius-sm) 0;
+}
+.skip-link:focus,
+a.skip-link:focus {
+  left: 0;
 }
 /* ── `hidden` means hidden ───────────────────────────────────────────────
    The clear button, the offline notice and a dozen other elements are hidden
@@ -2374,7 +2416,8 @@ section.dash-hero,
   padding: 14px 16px;
   background: var(--surface);
   border: 1px solid var(--border-2);
-  border-radius: 16px;
+  /* No radius here: the pill is 26px, set in the rounded block below, and an
+     equal-specificity rule further down made this 16px unreachable. */
   box-shadow: none;
   font-size: 16px;
   line-height: 1.5;

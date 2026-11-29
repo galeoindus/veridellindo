@@ -1450,6 +1450,22 @@ body::before { animation-duration: 34s, 46s; }
   .dash-action, .cat-card, .q-card, .howstep, .rail-card { animation: auto ease 0s 1 normal none running none; }
   .btn-primary, .depth-btn, .chip, .chip-btn, .mode-btn, .tab, .btn, .bottom-nav a, .dash-action, .q-card, .cat-card, .rail-card, .howstep { will-change: auto; }
 }
+/* ── contrast and reach, measured ───────────────────────────────────────────
+   `--accent-2` (#12aec8) is a fine accent and a poor body-text colour: as the
+   link colour inside article prose it measured 2.65:1 on white, over 2,000
+   links on one page. `--copper-deep` is the same family at 5.82:1. */
+.prose a,
+.qa-line a,
+.prose td a,
+.prose figcaption a { color: var(--copper-deep); }
+.prose a:hover,
+.qa-line a:hover { color: var(--accent); }
+
+/* Footer links were 18px tall with a 7px gap — under the 24x24 minimum target
+   a thumb needs. 6px of padding makes each one 30px tall without opening the
+   column out. */
+.foot-col a { display: block; padding: 6px 0; }
+.foot-col ul { gap: 1px; }
 
 }
 @layer components {
@@ -4678,6 +4694,20 @@ textarea { line-height: 1.6; }
 a.skip-link {
   background: var(--primary);
   color: var(--on-primary);
+  /* Off-screen until focused, and here rather than in styles.css because that
+     sheet is not in every bundle: /research/ builds its bundle from a set that
+     leaves styles.css out, so the skip link sat in normal flow at the top of
+     the page — a visible blue chip that pushed the whole layout down. */
+  position: absolute;
+  left: -999px;
+  top: 0;
+  z-index: 99;
+  padding: 10px 16px;
+  border-radius: 0 0 var(--radius-sm) 0;
+}
+.skip-link:focus,
+a.skip-link:focus {
+  left: 0;
 }
 /* ── `hidden` means hidden ───────────────────────────────────────────────
    The clear button, the offline notice and a dozen other elements are hidden
@@ -6036,7 +6066,8 @@ section.dash-hero,
   padding: 14px 16px;
   background: var(--surface);
   border: 1px solid var(--border-2);
-  border-radius: 16px;
+  /* No radius here: the pill is 26px, set in the rounded block below, and an
+     equal-specificity rule further down made this 16px unreachable. */
   box-shadow: none;
   font-size: 16px;
   line-height: 1.5;

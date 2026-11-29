@@ -286,6 +286,10 @@ const SHEET_LAYER = {
   'article-layout.css': 'layout',
   'preferences.css': 'pages',
   'experience.css': 'overrides',
+  // The brand sheet is an override too: it repaints marks and colours over the
+  // base sheets. It was missing here, so a page that linked it could not be
+  // bundled at all — `npm run articles` produced such pages and the stamp died.
+  'brand-refresh.css': 'overrides',
   'mobile.css': 'responsive',
   'responsive.css': 'responsive',
   'polish.css': 'utilities',

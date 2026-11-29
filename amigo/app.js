@@ -2490,7 +2490,9 @@ function syncMenuBtn() {
 
 function setRailHidden(hidden) {
   document.body.classList.toggle("rail-hidden", !!hidden);
-  try { localStorage.setItem("veridell.rail.hidden", hidden ? "1" : "0"); } catch {}
+  // A blocked or full store only means the rail forgets its state on the next
+  // load; the page itself is unaffected, so the failure is not worth a report.
+  try { localStorage.setItem("veridell.rail.hidden", hidden ? "1" : "0"); } catch { /* storage blocked */ }
   syncMenuBtn();
 }
 
@@ -2510,7 +2512,7 @@ $("#btnMenu").addEventListener("click", () => {
 
 try {
   if (localStorage.getItem("veridell.rail.hidden") === "1") document.body.classList.add("rail-hidden");
-} catch {}
+} catch { /* storage blocked: the rail simply starts open */ }
 syncMenuBtn();
 window.addEventListener("resize", syncMenuBtn);
 $("#sideClose").addEventListener("click", closeDrawer);

@@ -57,7 +57,10 @@ function payload(url) {
   return {};
 }
 
-const chrome = spawn('chromium', [
+// The browser is whatever CHROME_BIN says: CI installs Chromium through
+// Playwright and puts its path there, so a hard-coded `chromium` is ENOENT
+// in exactly the environment these checks are meant to gate.
+const chrome = spawn(process.env.CHROME_BIN || 'chromium', [
   '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
   `--remote-debugging-port=${PORT}`, '--window-size=1280,900', 'about:blank',
 ], { stdio: 'ignore' });

@@ -8,7 +8,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import vm from 'node:vm';
 
 const ROOT = new URL('..', import.meta.url);
@@ -154,6 +154,10 @@ test('every article the library lists is one the site publishes', () => {
   for (const item of library.items) {
     assert.ok(item.title && item.url, 'an article record is incomplete');
     assert.ok(item.summary || item.lead, `${item.title} has nothing to quote`);
+    // A record that points at a page the site does not publish is worse than no
+    // record: the matcher would quote it and the link would 404.
+    const page = new URL(`${item.url.replace(/^\//, '')}index.html`, ROOT);
+    assert.ok(existsSync(page), `${item.title} points at ${item.url}, which the site does not publish`);
   }
   const about = library.items.find((i) => /about this site/i.test(i.title));
   assert.ok(about, 'the library no longer carries the page about the site itself');

@@ -962,3 +962,12 @@ body.dark .msg.me .bubble{background:linear-gradient(140deg,rgba(72,76,140,.38),
   .brand .star, .hero .hstar { border-radius: 50%; overflow: hidden; }
   .brand .star img, .hero .hstar img, .lgimg { border-radius: 50%; object-fit: contain; }
 }
+
+/* ── one centre line in the composer ───────────────────────────────────────
+   The row is `align-items: flex-end`, the plus button is centred and the mic
+   and send are not, so three 44px controls sat 5.3px apart on two axes. They
+   share the textarea's centre line now. */
+@layer components {
+  body.amigo-chat .composer > .toolbtn,
+  body.amigo-chat .composer > #send { align-self: center; }
+}

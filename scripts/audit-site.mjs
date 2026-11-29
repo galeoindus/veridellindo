@@ -70,8 +70,23 @@ for (const file of htmlFiles) {
     if (inline[2].trim()) errors.push(`Inline executable script is blocked by the site's CSP: ${label}`);
   }
 
-  for (const match of html.matchAll(/\b(?:src|href)=["']([^"']+)["']/gi)) {
-    const value = match[1];
+  /* Every asset reference, in every shape the pages use one.
+   *
+   * The old scan read `src`/`href` and only when the value began `/assets/`. It
+   * therefore never saw a `srcset` candidate (so a dead 2× image passed), and
+   * never saw an absolute `https://veridellindo.pages.dev/assets/...` — which is
+   * exactly how og:image is written. A missing social card shipped green. */
+  const assetRefs = [];
+  for (const match of html.matchAll(/\b(?:src|href)=["']([^"']+)["']/gi)) assetRefs.push(match[1]);
+  for (const match of html.matchAll(/\bsrcset=["']([^"']+)["']/gi)) {
+    for (const candidate of match[1].split(',')) {
+      const url = candidate.trim().split(/\s+/)[0];
+      if (url) assetRefs.push(url);
+    }
+  }
+  for (const raw of assetRefs) {
+    // An absolute URL on this site's own origin is a local file too.
+    const value = raw.replace(/^https?:\/\/(?:veridellindo\.pages\.dev|local\.invalid)/i, '');
     if (!value.startsWith('/assets/')) continue;
     let url;
     try { url = new URL(value, 'https://local.invalid'); } catch { continue; }

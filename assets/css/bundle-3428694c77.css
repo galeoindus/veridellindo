@@ -311,6 +311,20 @@ textarea { line-height: 1.6; }
 a.skip-link {
   background: var(--primary);
   color: var(--on-primary);
+  /* Off-screen until focused, and here rather than in styles.css because that
+     sheet is not in every bundle: /research/ builds its bundle from a set that
+     leaves styles.css out, so the skip link sat in normal flow at the top of
+     the page — a visible blue chip that pushed the whole layout down. */
+  position: absolute;
+  left: -999px;
+  top: 0;
+  z-index: 99;
+  padding: 10px 16px;
+  border-radius: 0 0 var(--radius-sm) 0;
+}
+.skip-link:focus,
+a.skip-link:focus {
+  left: 0;
 }
 /* ── `hidden` means hidden ───────────────────────────────────────────────
    The clear button, the offline notice and a dozen other elements are hidden
@@ -1669,7 +1683,8 @@ section.dash-hero,
   padding: 14px 16px;
   background: var(--surface);
   border: 1px solid var(--border-2);
-  border-radius: 16px;
+  /* No radius here: the pill is 26px, set in the rounded block below, and an
+     equal-specificity rule further down made this 16px unreachable. */
   box-shadow: none;
   font-size: 16px;
   line-height: 1.5;

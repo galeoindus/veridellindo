@@ -175,7 +175,7 @@ with the Pages Function without explicitly changing the client endpoint.
 
 ```bash
 npm run verify:live        # post-deploy check against the deployed origin
-npm run smoke              # renders the shell in jsdom and asserts it boots
+npm run smoke              # loads every view in Chromium and asserts it boots
 ```
 
 If both pass and the browser still shows something wrong, the cause is almost

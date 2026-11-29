@@ -47,8 +47,10 @@ for (const file of js) {
   lines.forEach((line, index) => {
     const at = `${name}:${index + 1}`;
 
-    // a swallowed error is a bug you cannot see later
-    if (/\}\s*catch\s*\(\s*\w*\s*\)\s*\{\s*\}/.test(line)) {
+    // A swallowed error is a bug you cannot see later. The old pattern required
+    // a binding and a same-line body, so `catch {` with the body on the next
+    // line — the spelling this codebase uses — was invisible to it.
+    if (/\}\s*catch\s*(?:\([^)]*\))?\s*\{\s*\}/.test(line)) {
       problems.push(`${at} empty catch swallows the error`);
     }
 

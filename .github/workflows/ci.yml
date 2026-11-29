@@ -82,3 +82,7 @@ jobs:
       # sideways and a theme control that does nothing.
       - name: Site-wide sweep
         run: npm run check:site
+      # The other three were never run by CI at all, so "browser evidence as a
+      # gate" gated two of six. All of them now honour CHROME_BIN.
+      - name: Back navigation, translation and interaction
+        run: npm run check:browser

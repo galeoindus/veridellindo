@@ -86,6 +86,22 @@ function fetchedHosts() {
     for (const m of source.matchAll(/(?:fetch|fetchJSON)\(\s*([A-Za-z_$][\w$]*)/g)) {
       for (const host of constants.get(m[1]) || []) hosts.add(host);
     }
+    // fetch(`${NEWS_API}/v1/...`) — a host inside a template literal, which the
+    // three patterns above all miss. So do the other three ways a page opens a
+    // connection: a WebSocket, an EventSource and a sendBeacon.
+    // The FIRST interpolation only: `[^`$]*` stops at the `$`, so
+    // `${NEWS_API}/v1?q=${q}` yields NEWS_API and not the last variable in it.
+    for (const m of source.matchAll(/(?:fetch|fetchJSON)\(\s*`[^`$]*\$\{\s*([A-Za-z_$][\w$]*)/g)) {
+      for (const host of constants.get(m[1]) || []) hosts.add(host);
+    }
+    // A socket or a beacon, with the URL either named or written out.
+    for (const m of source.matchAll(/(?:WebSocket|EventSource|sendBeacon)\(\s*(?:'|")(https:\/\/[^'"`]+)/g)) {
+      const host = m[1].match(/^https:\/\/[a-z0-9.-]+/i);
+      if (host) hosts.add(host[0].toLowerCase());
+    }
+    for (const m of source.matchAll(/(?:WebSocket|EventSource|sendBeacon)\(\s*(?:`[^`$]*\$\{\s*)?([A-Za-z_$][\w$]*)/g)) {
+      for (const host of constants.get(m[1]) || []) hosts.add(host);
+    }
   }
   return [...hosts].sort();
 }

@@ -16,6 +16,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import time
 import urllib.parse
 import urllib.request
@@ -458,6 +459,8 @@ HEAD = """<!DOCTYPE html>
   <link rel="stylesheet" href="/assets/css/styles.css?v={version}">
   <link rel="stylesheet" href="/assets/css/app.css?v={version}">
   <link rel="stylesheet" href="/assets/css/responsive.css?v={version}">
+  <link rel="stylesheet" href="/assets/css/refine.css?v={version}">
+  <link rel="stylesheet" href="/assets/css/brand-refresh.css?v={version}">
   <script type="application/ld+json">{jsonld}</script>
 </head>
 <body>
@@ -555,7 +558,7 @@ def page_html(art, related, article_map=None):
         "headline": art["title"],
         # The lead picture, which is what a rich result needs and what the page
         # already shows as its og:image.
-        "image": art["thumb"] or f"{ORIGIN}/assets/img/brand/og-card.png?v={BUILD}",
+        "image": art["thumb"] or f"{ORIGIN}/assets/img/brand/social-card.png?v={BUILD}",
         "description": description,
         "url": canonical,
         "inLanguage": LANG,
@@ -577,7 +580,7 @@ def page_html(art, related, article_map=None):
         title_enc=urllib.parse.quote(art["title"]),
         wikiUrl=art["wikiUrl"],
         jsonld=jsonld,
-        imageUrl=html.escape(art["thumb"], quote=True) if art["thumb"] else f"{ORIGIN}/assets/img/brand/og-card.png?v={BUILD}",
+        imageUrl=html.escape(art["thumb"], quote=True) if art["thumb"] else f"{ORIGIN}/assets/img/brand/social-card.png?v={BUILD}",
         version=VERSION,
         build=BUILD,
     )]
@@ -849,6 +852,17 @@ def main():
         write_page(os.path.join(out_dir, "index.html"), dedupe_images(page_html(art, related, built)))
     print(f"wrote {len(built)} article pages")
 
+    # A run that could not read some topics must not rewrite the index: it would
+    # replace every card, and every link into the pages, with the ones it managed
+    # to build — silently, with exit code 0. The pages it did build are written;
+    # the index and the sitemap wait for a complete run.
+    missing = [topic for topic in TOPICS if slug(topic) not in {slug(t) for t in built}]
+    if missing:
+        print(f"  ! incomplete run — {len(built)} of {len(TOPICS)} topics; "
+              f"articles/index.html and sitemap.xml left as they are")
+        print("    missing: " + ", ".join(missing))
+        sys.exit(1)
+
     # sitemap.xml belongs to scripts/gen-sitemap.mjs: it discovers every page
     # that exists, dates each one from git and classifies it. This script used
     # to write its own copy — every URL weekly/0.7, no <lastmod> — which threw
@@ -885,11 +899,11 @@ def main():
   <meta property="og:url" content="{ORIGIN}/articles/">
   <meta property="og:site_name" content="Veridellindo">
   <meta property="og:locale" content="en_IN">
-  <meta property="og:image" content="{ORIGIN}/assets/img/brand/og-card.png?v={BUILD}">
+  <meta property="og:image" content="{ORIGIN}/assets/img/brand/social-card.png?v={BUILD}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Articles — Veridellindo">
   <meta name="twitter:description" content="Thirteen curated Veridellindo article pages with images, quick facts, cited sections and references. Search opens the full live Wikipedia catalogue.">
-  <meta name="twitter:image" content="{ORIGIN}/assets/img/brand/og-card.png?v={BUILD}">
+  <meta name="twitter:image" content="{ORIGIN}/assets/img/brand/social-card.png?v={BUILD}">
   <meta name="theme-color" content="#101713">
   <link rel="icon" href="/assets/img/brand/logo-48.png?v={BUILD}" sizes="48x48" type="image/png">
   <link rel="icon" href="/assets/img/brand/logo-192.png?v={BUILD}" sizes="192x192" type="image/png">
@@ -901,6 +915,8 @@ def main():
   <link rel="stylesheet" href="/assets/css/styles.css?v={VERSION}">
   <link rel="stylesheet" href="/assets/css/app.css?v={VERSION}">
   <link rel="stylesheet" href="/assets/css/responsive.css?v={VERSION}">
+  <link rel="stylesheet" href="/assets/css/refine.css?v={VERSION}">
+  <link rel="stylesheet" href="/assets/css/brand-refresh.css?v={VERSION}">
   <script type="application/ld+json">
   {{"@context":"https://schema.org","@type":"CollectionPage","name":"Articles — Veridellindo","url":"{ORIGIN}/articles/"}}
   </script>

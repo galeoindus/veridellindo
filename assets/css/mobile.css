@@ -608,7 +608,8 @@ section.dash-hero,
   padding: 14px 16px;
   background: var(--surface);
   border: 1px solid var(--border-2);
-  border-radius: 16px;
+  /* No radius here: the pill is 26px, set in the rounded block below, and an
+     equal-specificity rule further down made this 16px unreachable. */
   box-shadow: none;
   font-size: 16px;
   line-height: 1.5;

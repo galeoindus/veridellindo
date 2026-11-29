@@ -40,7 +40,10 @@ for (const { name, html } of pages) {
   test(`${name}: the reference count shown matches the list rendered`, () => {
     const shown = html.match(/<span class="more">(\d+)<\/span>/);
     const rendered = new Set([...html.matchAll(/id="ref-(\d+)"/g)].map((m) => m[1])).size;
-    if (shown) assert.equal(rendered, Number(shown[1]), 'the "more" count must match the list');
+    // Without the count on the page there is nothing to compare, and `if (shown)`
+    // made this test pass having asserted nothing at all.
+    assert.ok(shown, 'the reference count is missing from the page');
+    assert.equal(rendered, Number(shown[1]), 'the "more" count must match the list');
   });
 
   test(`${name}: the meta description is a whole phrase, not a sliced word`, () => {

@@ -14,6 +14,8 @@ import html
 import json
 import os
 import re
+import shutil
+import subprocess
 import time
 import urllib.parse
 import urllib.request
@@ -27,6 +29,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # NameError before it wrote a single page.
 with open(os.path.join(ROOT, "package.json"), encoding="utf-8") as _pkg:
     VERSION = json.load(_pkg)["version"]
+
+# The value that fills every `?v=` in the templates. scripts/stamp-build.mjs
+# rewrites those to `<version>-<commit>` on a release; before it runs, the
+# release number is a valid stamp. This name was missing entirely, so
+# `HEAD.format(...)` died with KeyError: 'build' — after the output file had
+# already been opened for writing, which truncated the article page it was
+# about to fill in.
+BUILD = VERSION
 
 # The article body reads the way the breakdown reads: one point per sentence.
 # Kept inline so each generated page stays standalone.
@@ -564,8 +574,9 @@ def page_html(art, related, article_map=None):
         title_enc=urllib.parse.quote(art["title"]),
         wikiUrl=art["wikiUrl"],
         jsonld=jsonld,
-        imageUrl=html.escape(art["thumb"], quote=True) if art["thumb"] else f"{ORIGIN}/assets/img/brand/og-card.png?v={build}",
+        imageUrl=html.escape(art["thumb"], quote=True) if art["thumb"] else f"{ORIGIN}/assets/img/brand/og-card.png?v={BUILD}",
         version=VERSION,
+        build=BUILD,
     )]
 
     if art["thumb"]:
@@ -798,6 +809,21 @@ def dedupe_images(html_text):
     return restore_svg_case(str(soup))
 
 
+def write_page(path, text):
+    """Render the page first, then write it in one move.
+
+    The old code opened the destination for writing and formatted the template
+    inside the `write` call. A template error therefore left a zero-byte page
+    behind — which is how one run of this script emptied
+    articles/Chandrayaan-3/index.html before it raised.
+    """
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = f"{path}.tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        fh.write(text)
+    os.replace(tmp, path)
+
+
 def main():
     built = {}
     for i, topic in enumerate(TOPICS):
@@ -817,23 +843,19 @@ def main():
     for title, art in built.items():
         related = [t for t in titles if t != title][:3]
         out_dir = os.path.join(ROOT, "articles", slug(title))
-        os.makedirs(out_dir, exist_ok=True)
-        with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as fh:
-            fh.write(dedupe_images(page_html(art, related, built)))
+        write_page(os.path.join(out_dir, "index.html"), dedupe_images(page_html(art, related, built)))
     print(f"wrote {len(built)} article pages")
 
-    # A sitemap that includes them.
-    urls = [f"{ORIGIN}/", f"{ORIGIN}/articles/", f"{ORIGIN}/topics/", f"{ORIGIN}/questions/",
-            f"{ORIGIN}/how-it-works/", f"{ORIGIN}/help/"]
-    urls += [f"{ORIGIN}/articles/{slug(t)}/" for t in titles]
-    entries = "\n".join(f"  <url>\n    <loc>{u}</loc>\n    <changefreq>weekly</changefreq>\n"
-                        f"    <priority>{'1.0' if u.endswith('/') and u.count('/') == 3 else '0.7'}</priority>\n  </url>"
-                        for u in urls)
-    with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as fh:
-        fh.write('<?xml version="1.0" encoding="UTF-8"?>\n'
-                 '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                 f"{entries}\n</urlset>\n")
-    print("sitemap.xml updated")
+    # sitemap.xml belongs to scripts/gen-sitemap.mjs: it discovers every page
+    # that exists, dates each one from git and classifies it. This script used
+    # to write its own copy — every URL weekly/0.7, no <lastmod> — which threw
+    # all of that away the moment the articles were rebuilt. Delegate instead.
+    sitemap_js = os.path.join(ROOT, "scripts", "gen-sitemap.mjs")
+    if shutil.which("node") and os.path.exists(sitemap_js):
+        subprocess.run(["node", sitemap_js], cwd=ROOT, check=False)
+        print("sitemap.xml refreshed by scripts/gen-sitemap.mjs")
+    else:
+        print("  ! node not found — run `node scripts/gen-sitemap.mjs` to refresh sitemap.xml")
 
     # A crawlable index of the static articles.
     cards = "".join(
@@ -860,18 +882,18 @@ def main():
   <meta property="og:url" content="{ORIGIN}/articles/">
   <meta property="og:site_name" content="Veridellindo">
   <meta property="og:locale" content="en_IN">
-  <meta property="og:image" content="{ORIGIN}/assets/img/brand/og-card.png?v={build}">
+  <meta property="og:image" content="{ORIGIN}/assets/img/brand/og-card.png?v={BUILD}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Articles — Veridellindo">
   <meta name="twitter:description" content="Thirteen curated Veridellindo article pages with images, quick facts, cited sections and references. Search opens the full live Wikipedia catalogue.">
-  <meta name="twitter:image" content="{ORIGIN}/assets/img/brand/og-card.png?v={build}">
+  <meta name="twitter:image" content="{ORIGIN}/assets/img/brand/og-card.png?v={BUILD}">
   <meta name="theme-color" content="#101713">
-  <link rel="icon" href="/assets/img/brand/logo-48.png?v={build}" sizes="48x48" type="image/png">
-  <link rel="icon" href="/assets/img/brand/logo-192.png?v={build}" sizes="192x192" type="image/png">
-  <link rel="icon" type="image/png" sizes="48x48" href="/assets/img/brand/favicon-mark-48.png?v={build}">
-  <link rel="icon" type="image/png" sizes="96x96" href="/assets/img/brand/favicon-mark-96.png?v={build}">
-  <link rel="icon" type="image/png" sizes="192x192" href="/assets/img/brand/favicon-mark-192.png?v={build}">
-  <link rel="apple-touch-icon" href="/assets/img/brand/logo-180.png?v={build}">
+  <link rel="icon" href="/assets/img/brand/logo-48.png?v={BUILD}" sizes="48x48" type="image/png">
+  <link rel="icon" href="/assets/img/brand/logo-192.png?v={BUILD}" sizes="192x192" type="image/png">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/img/brand/favicon-mark-48.png?v={BUILD}">
+  <link rel="icon" type="image/png" sizes="96x96" href="/assets/img/brand/favicon-mark-96.png?v={BUILD}">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/img/brand/favicon-mark-192.png?v={BUILD}">
+  <link rel="apple-touch-icon" href="/assets/img/brand/logo-180.png?v={BUILD}">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Lora:ital,wght@0,500;0,600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
   <link rel="stylesheet" href="/assets/css/styles.css?v={VERSION}">
   <link rel="stylesheet" href="/assets/css/app.css?v={VERSION}">
@@ -884,7 +906,7 @@ def main():
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="grain" aria-hidden="true"></div>
   <header class="topbar"><div class="topbar-inner">
-    <a class="brand" href="/#/"><img src="/assets/img/brand/logo-96.png?v={build}" alt="" width="26" height="26" decoding="async"><span class="brand-text"><strong>Veridellindo</strong><small>Understand a question. Follow the evidence.</small></span></a>
+    <a class="brand" href="/#/"><img src="/assets/img/brand/logo-96.png?v={BUILD}" alt="" width="26" height="26" decoding="async"><span class="brand-text"><strong>Veridellindo</strong><small>Understand a question. Follow the evidence.</small></span></a>
 {NAV}
   </div></header>
   <main id="main" class="wrap" tabindex="-1">
@@ -898,9 +920,7 @@ def main():
 {cards}    </div>
 {FOOT.format(wikiUrl=f"https://{LANG}.wikipedia.org/", lang=LANG, version=VERSION, points=POINTS_SCRIPT)}
 """
-    os.makedirs(os.path.join(ROOT, "articles"), exist_ok=True)
-    with open(os.path.join(ROOT, "articles", "index.html"), "w", encoding="utf-8") as fh:
-        fh.write(index)
+    write_page(os.path.join(ROOT, "articles", "index.html"), index)
     print("articles/index.html written")
 
 

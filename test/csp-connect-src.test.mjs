@@ -29,20 +29,75 @@ function walk(dir, out = []) {
 }
 
 /** The connect-src directive of the site's Content-Security-Policy. */
-function connectSrc() {
+function directive(name) {
   const headers = readFileSync(join(ROOT, '_headers'), 'utf8');
   const policy = (headers.match(/^\s*Content-Security-Policy:\s*(.+)$/m) || [])[1] || '';
-  const directive = (policy.match(/(?:^|;\s*)connect-src\s+([^;]+)/) || [])[1] || '';
-  return directive.trim().split(/\s+/).filter(Boolean);
+  const value = (policy.match(new RegExp(`(?:^|;\\s*)${name}\\s+([^;]+)`)) || [])[1] || '';
+  return value.trim().split(/\s+/).filter(Boolean);
 }
 
-/** Hosts a client module fetches directly, as `https://host`. */
+const connectSrc = () => directive('connect-src');
+
+/** Client modules, as file paths. */
+function clientFiles() {
+  return [...walk(join(ROOT, 'assets', 'js')), ...walk(join(ROOT, 'amigo'))];
+}
+
+/**
+ * Hosts bound to a name first and fetched second.
+ *
+ * `const u = "https://api.gdeltproject.org/…"; await fetchJSON(u)` puts the
+ * host nowhere near the `fetch` call, so a check that only reads
+ * `fetch("https://…")` never saw it — which is how four hosts the app calls
+ * on every news, Stack Overflow and Google-search lookup stayed out of the
+ * policy and were blocked in production without a word.
+ */
+function urlConstants(source) {
+  const map = new Map();
+  const re = /(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(\[[^\]]*\]|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`[^`]*`)/g;
+  for (const m of source.matchAll(re)) {
+    const hosts = [...m[2].matchAll(/https:\/\/[a-z0-9.-]+/gi)].map((h) => h[0].toLowerCase());
+    if (!hosts.length) continue;
+    // One short name (`u`, `url`) is reused by several functions in the same
+    // file, so collect every host bound to the name rather than the last one.
+    if (!map.has(m[1])) map.set(m[1], new Set());
+    for (const host of hosts) map.get(m[1]).add(host);
+  }
+  return map;
+}
+
+/** Hosts a client module fetches directly, as `https://host` — literal or via a named constant. */
 function fetchedHosts() {
   const hosts = new Set();
-  for (const file of [...walk(join(ROOT, 'assets', 'js')), ...walk(join(ROOT, 'amigo'))]) {
+  for (const file of clientFiles()) {
     const source = readFileSync(file, 'utf8');
+    const constants = urlConstants(source);
+    // `for (const px of proxies) … fetch(px + url)` — the loop variable stands
+    // for every host in the list it walks.
+    for (const m of source.matchAll(/for\s*\(\s*const\s+([A-Za-z_$][\w$]*)\s+of\s+([A-Za-z_$][\w$]*)\s*\)/g)) {
+      const hosts = constants.get(m[2]);
+      if (hosts) constants.set(m[1], new Set(hosts));
+    }
+    // fetch("https://host"), fetchJSON(`https://host`)
     for (const m of source.matchAll(/(?:fetch|fetchJSON)\(\s*[`'"](https:\/\/[a-z0-9.-]+)/gi)) {
       hosts.add(m[1].toLowerCase());
+    }
+    // fetch(u), fetchJSON(u), fetch(px + encodeURIComponent(url))
+    for (const m of source.matchAll(/(?:fetch|fetchJSON)\(\s*([A-Za-z_$][\w$]*)/g)) {
+      for (const host of constants.get(m[1]) || []) hosts.add(host);
+    }
+  }
+  return [...hosts].sort();
+}
+
+/** Hosts loaded as a script or a worker — a different directive from connect-src. */
+function loadedHosts() {
+  const hosts = new Set();
+  for (const file of clientFiles()) {
+    const source = readFileSync(file, 'utf8');
+    const constants = urlConstants(source);
+    for (const m of source.matchAll(/(?:\.src\s*=|workerSrc\s*=)\s*([A-Za-z_$][\w$]*)\s*\+/g)) {
+      for (const host of constants.get(m[1]) || []) hosts.add(host);
     }
   }
   return [...hosts].sort();
@@ -83,4 +138,29 @@ test('the research providers Amigo calls are named explicitly', () => {
   ]) {
     assert.ok(covered(origin, allowed), `${origin} is missing from connect-src`);
   }
+});
+
+/* A host held in a constant is as blocked as a literal one. The connectors this
+   catches — GDELT news, Stack Overflow, Google Custom Search and the two public
+   CORS proxies used to read a page — all fetch through a named URL, so the
+   literal-only check above reported a clean policy while every one of those
+   lookups died at the browser. */
+test('hosts fetched through a constant are allowed too', () => {
+  const allowed = connectSrc();
+  const missing = fetchedHosts().filter((origin) => !covered(origin, allowed));
+  assert.deepEqual(missing, [], `these fetch targets are blocked by the site's own CSP: ${missing.join(', ')}`);
+});
+
+/* pdf.js is pulled from a CDN only when a PDF is attached, and its worker is a
+   second script from the same origin. script-src and worker-src decide whether
+   either one is allowed to load at all. */
+test('every script or worker the client loads is allowed', () => {
+  const script = directive('script-src');
+  const worker = [...directive('worker-src'), ...directive('child-src')];
+  const hosts = loadedHosts();
+  assert.ok(hosts.length > 0, 'found no dynamically loaded script host — the check has drifted');
+  const missingScript = hosts.filter((origin) => !covered(origin, script));
+  const missingWorker = hosts.filter((origin) => !covered(origin, worker));
+  assert.deepEqual(missingScript, [], `script-src blocks: ${missingScript.join(', ')}`);
+  assert.deepEqual(missingWorker, [], `worker-src blocks: ${missingWorker.join(', ')}`);
 });

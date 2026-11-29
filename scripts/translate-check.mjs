@@ -1,4 +1,4 @@
-/* Browser test: does the Translate tab translate the whole article?
+/* Browser test: does the translate action translate the whole article?
  *
  * Both the Wikimedia API and the translate endpoint are answered from canned
  * payloads (CDP `Fetch`), so the test measures the page's own work rather
@@ -123,7 +123,11 @@ ws.on('message', async (raw) => {
 
 const ev = async (expr) => {
   const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true });
-  if (r.exceptionDetails) throw new Error(r.exceptionDetails.text || 'eval failed');
+  if (r.exceptionDetails) {
+    // `text` is only ever "Uncaught"; the description carries the real message
+    // and the line it came from, which is what makes a failure readable.
+    throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text || 'eval failed');
+  }
   return r.result.value;
 };
 
@@ -154,46 +158,53 @@ const before = await ev(`(() => {
 })()`);
 console.log('before:', JSON.stringify(before));
 
-// Open the Translate tab and run it.
-await ev(`[...document.querySelectorAll('.tabs .tab')].find(t => t.textContent.trim() === 'Translate')?.click()`);
-await sleep(300);
-const tabOpen = await ev(`!document.querySelector('#tab-panel-tr').hidden`);
-console.log('translate tab opens:', tabOpen);
+/* Open the translate action. Translation stopped being a tab when the reader
+   became one continuous page: it is a button under the article that opens the
+   panel in place (#article-translate). The check still looked for the old
+   #tab-panel-tr, so it threw on the first read and reported nothing at all. */
+const opened = await ev(`(() => {
+  const btn = [...document.querySelectorAll('.article-actions button')]
+    .find((b) => /Translate/i.test(b.textContent));
+  if (!btn) return 'no Translate button';
+  btn.click();
+  return 'clicked';
+})()`);
+console.log('translate action:', opened);
 
-// One step now: choosing a language starts the translation. There is no
-// second button to press — the panel opens on the languages themselves, so
-// the check presses the Hindi button. It used to look for a `#trLang` select,
-// which the panel stopped having when it became one press; the check then
-// silently did nothing and reported a failure against working code.
+let gridOpen = false;
+for (let i = 0; i < 40; i += 1) {
+  await sleep(200);
+  gridOpen = await ev(`Boolean(document.querySelector('#article-translate .tr-lang'))`);
+  if (gridOpen) break;
+}
+console.log('language grid opens:', gridOpen);
+
+// One step: choosing a language starts the translation.
 const pressed = await ev(`(() => {
-  const panel = document.querySelector('#tab-panel-tr');
-  if (!panel) return 'no panel';
-  const btn = panel.querySelector('.tr-lang[data-code="hi"]')
-    || [...panel.querySelectorAll('.tr-lang')].find((b) => (b.textContent || '').includes('हि'));
+  const btn = document.querySelector('#article-translate .tr-lang[data-code="hi"]');
   if (!btn) return 'no language button';
   btn.click();
-  return 'pressed ' + (btn.dataset.code || 'hi');
+  return 'pressed hi';
 })()`);
 console.log('language chosen:', pressed);
 
 let done = false;
-for (let i = 0; i < 40; i += 1) {
+for (let i = 0; i < 60; i += 1) {
   await sleep(400);
-  done = await ev(`Boolean(document.querySelector('#tab-panel-tr .tr-body .tr-note'))`);
+  done = await ev(`Boolean(document.querySelector('#article-translate .translated-article'))`);
   if (done) break;
 }
 
 const after = await ev(`(() => {
-  const out = document.querySelector('#tab-panel-tr .tr-body');
-  const clone = out.querySelector('.panel-wide') || out;
+  const root = document.querySelector('#article-translate');
+  const marked = root.querySelector('.translated-article') || root;
+  const clone = marked.querySelector('.panel-wide') || marked;
   const original = document.querySelector('#tab-panel-full .panel-wide');
   // The language and direction live on the translated block itself, which is
-  // what assistive technology reads. The check used to look for them on the
-  // wrapper, where they were never set.
-  const marked = out.querySelector('.translated-article') || out;
+  // what assistive technology reads.
   return {
-    translated: out.textContent.includes('HI:'),
-    status: document.querySelector('#tab-panel-tr .tr-status')?.textContent || '',
+    translated: marked.textContent.includes('HI:'),
+    status: root.querySelector('.tr-status')?.textContent || '',
     dir: marked.getAttribute('dir'),
     lang: marked.getAttribute('lang'),
     figures: clone.querySelectorAll('figure').length,
@@ -204,16 +215,15 @@ const after = await ev(`(() => {
     tables: clone.querySelectorAll('table').length,
     headings: clone.querySelectorAll('h2').length,
     imgSrcKept: (clone.querySelector('img')?.getAttribute('src') || '').includes('Rocket.jpg'),
-    sample: clone.textContent.replace(/\\s+/g,' ').slice(0, 110),
+    sample: marked.textContent.replace(/\\s+/g,' ').slice(0, 110),
     originalUntouched: original.textContent.includes('HI:') === false,
   };
 })()`);
 console.log('after:', JSON.stringify(after, null, 1));
 
-// The Translate tab now translates the *English original* by default (the
-// report's F-05), resolved through the article's interlanguage links, so the
-// structure of the result comes from that article rather than from the panel
-// on screen. What must still hold is that the pictures, tables and layout
+// The panel translates the *English original* by default (the report's F-05),
+// resolved through the article's interlanguage links, so the structure of the
+// result comes from that article rather than from the panel on screen. What must still hold is that the pictures, tables and layout
 // survive the translation and that the page the reader was on is untouched.
 const pass = after.translated
   && after.dir === 'ltr'

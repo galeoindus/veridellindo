@@ -26,7 +26,11 @@ const ORIGIN = process.env.SITE_ORIGIN || 'https://veridellindo.pages.dev';
 /** Page classes: how often the content changes, and how much it matters. */
 const CLASSES = [
   { test: (p) => p === '/', changefreq: 'daily', priority: '1.0' },
-  { test: (p) => p === '/chat/', changefreq: 'weekly', priority: '0.9' },
+  // The assistant has lived at /amigo/ since 6.7.0; /chat/ is a 301 to the
+  // front page and has no page of its own. This rule still named the retired
+  // route, so the one page the site is built around fell through to the
+  // default class below — monthly, priority 0.5.
+  { test: (p) => p === '/amigo/', changefreq: 'weekly', priority: '0.9' },
   { test: (p) => p.startsWith('/articles/') && p !== '/articles/', changefreq: 'monthly', priority: '0.8' },
   { test: (p) => p === '/articles/', changefreq: 'weekly', priority: '0.8' },
   { test: (p) => ['/topics/', '/questions/', '/research/'].includes(p), changefreq: 'weekly', priority: '0.7' },

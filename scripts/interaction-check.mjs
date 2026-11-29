@@ -14,6 +14,12 @@
  * Both need a real browser and a stubbed network, so they run under chromium
  * over the DevTools protocol. Run with:
  *   node scripts/interaction-check.mjs      (needs a server on :4173)
+ *
+ * The first case used to drive /chat/, the three-tab research page that was
+ * retired in 6.7.0 — /chat/ is a 301 to the front page now, so the check found
+ * no #prompt, threw on the first line and proved nothing. The chat is /amigo/
+ * (composer #input, bubbles .msg.me / .msg.ai); the question is the same one:
+ * one question typed once must appear once.
  */
 import { spawn } from 'node:child_process';
 import WebSocket from 'ws';
@@ -66,6 +72,14 @@ function wikiPayload(url) {
   return {};
 }
 
+/* Amigo posts to /api/chat and accepts either an SSE stream or one JSON body;
+   this is the plain-JSON shape it falls back to. */
+const CHAT = {
+  choices: [{ message: { content: 'A short test answer about the test page.' } }],
+  provider: 'workers-ai',
+  model: 'test',
+};
+
 const ANSWER = {
   answer: '## Topic\nThis is the answer body about the test page.\n\nMore detail [1].',
   sources: [{ n: 1, title: 'Test page', url: 'https://en.wikipedia.org/wiki/Test_page', cited: true }],
@@ -117,6 +131,7 @@ ws.on('message', async (raw) => {
   const url = request.url;
   let body = null;
   if (/wikipedia\.org\/w\/api\.php/.test(url)) body = JSON.stringify(wikiPayload(url));
+  else if (/\/api\/chat/.test(url)) body = JSON.stringify(CHAT);
   else if (/\/api\/ask/.test(url)) body = JSON.stringify(ANSWER);
   if (body != null) {
     await send('Fetch.fulfillRequest', {
@@ -150,17 +165,24 @@ await send('Fetch.enable', {
 
 const results = [];
 
-/* ── 1. Regenerate must not duplicate the question ─────────────────────── */
-await send('Page.navigate', { url: `${BASE}/chat/` }).catch(() => {});
+/* ── 1. One question, typed once, appears once ─────────────────────────── */
+await send('Page.navigate', { url: `${BASE}/amigo/` }).catch(() => {});
 await sleep(2500);
-await ev(`(() => { const p = document.getElementById('prompt'); p.value = 'what is the test page'; document.getElementById('send').click(); })()`);
-await sleep(3000);
-const before = await ev(`({ q: document.querySelectorAll('#thread .q').length, a: document.querySelectorAll('#thread .a').length })`);
-await ev(`(() => { const b = [...document.querySelectorAll('.a-actions button')].find(x => /Regenerate/i.test(x.textContent)); b && b.click(); })()`);
-await sleep(3000);
-const after = await ev(`({ q: document.querySelectorAll('#thread .q').length, a: document.querySelectorAll('#thread .a').length })`);
-results.push(['regenerate: question bubbles', `${before.q} -> ${after.q}`, before.q === 1 && after.q === 1 ? 'PASS' : 'FAIL']);
-results.push(['regenerate: one answer', `${before.a} -> ${after.a}`, after.a === 1 ? 'PASS' : 'FAIL']);
+await ev(`(() => {
+  const p = document.getElementById('input');
+  if (!p) throw new Error('no composer on /amigo/');
+  p.value = 'what is the test page';
+  document.getElementById('send').click();
+})()`);
+await sleep(3500);
+const bubbles = await ev(`({
+  q: document.querySelectorAll('.msg.me').length,
+  a: document.querySelectorAll('.msg.ai').length,
+  text: (document.querySelector('.msg.ai .bubble')?.textContent || '').slice(0, 40),
+})`);
+results.push(['one send: question bubbles', String(bubbles.q), bubbles.q === 1 ? 'PASS' : 'FAIL']);
+results.push(['one send: answer bubbles', String(bubbles.a), bubbles.a === 1 ? 'PASS' : 'FAIL']);
+results.push(['answer rendered', bubbles.text.trim().slice(0, 20), /test answer/i.test(bubbles.text) ? 'PASS' : 'FAIL']);
 
 /* ── 2. Bookmarks must not come back stale from the view cache ─────────── */
 // The chat is a page of its own with no hash router, so this half has to load

@@ -15,7 +15,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readTarget } from '../functions/api/wiki.js';
+import { readTarget, onRequestGet } from '../functions/api/wiki.js';
 import { proxyUrl, fetchSource } from '../assets/js/wiki-proxy.js';
 
 /* ── the Function's allowlist ─────────────────────────────────────────────── */
@@ -62,8 +62,30 @@ test('the proxy refuses an address longer than a real one', () => {
   assert.equal(readTarget(long), '');
 });
 
-/* ── the client ──────────────────────────────────────────────────────────── */
+test('the proxy names itself to Wikimedia, which refuses an anonymous client', async () => {
+  /* Wikimedia answers 403 "Please set a user-agent and respect our robot
+   * policy" when a request arrives without one, and a Worker's subrequest
+   * carries none by default. The first version of this Function was refused by
+   * every Wikimedia API because of it. */
+  const realFetch = globalThis.fetch;
+  let sent = null;
+  globalThis.fetch = async (url, init = {}) => {
+    sent = init.headers || {};
+    return new Response('{"ok":true}', { status: 200, headers: { 'content-type': 'application/json' } });
+  };
+  try {
+    const target = 'https://en.wikipedia.org/w/api.php?action=query';
+    const res = await onRequestGet({
+      request: new Request(`https://veridellindo.pages.dev/api/wiki?u=${encodeURIComponent(target)}`),
+    });
+    assert.equal(res.status, 200);
+    assert.match(String(sent['user-agent'] || ''), /Veridellindo/);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
 
+/* ── the client ──────────────────────────────────────────────────────────── */
 test('every Wikimedia read has a same-origin address to fall back to', () => {
   const target = 'https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&titles=Chess';
   assert.equal(proxyUrl(target), `/api/wiki?u=${encodeURIComponent(target)}`);

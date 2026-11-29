@@ -48,6 +48,13 @@ const MAX_BYTES = 3 * 1024 * 1024;
 const TTL = 300;          // seconds the edge may keep one answer
 const TIMEOUT = 8000;     // ms before the upstream is given up on
 
+/* Wikimedia's robot policy refuses a request that arrives without a
+ * User-Agent — it answers 403 "Please set a user-agent and respect our robot
+ * policy". A Worker's subrequest carries none by default, so the first version
+ * of this Function was refused by every Wikimedia API and surfaced as a 502.
+ * The policy asks for a name and a way to make contact; this is both. */
+const USER_AGENT = 'Veridellindo/1.0 (+https://veridellindo.pages.dev/; Wikimedia reader)';
+
 function json(body, status = 200, extra = {}) {
   return new Response(JSON.stringify(body), {
     status,
@@ -104,7 +111,12 @@ export async function onRequestGet({ request }) {
   let upstream;
   try {
     upstream = await fetch(target, {
-      headers: { accept: 'application/json' },
+      headers: {
+        accept: 'application/json',
+        'user-agent': USER_AGENT,
+        /* Wikimedia asks clients to say where the traffic comes from. */
+        'api-user-agent': USER_AGENT,
+      },
       signal: AbortSignal.timeout(TIMEOUT),
       cf: { cacheTtl: TTL, cacheEverything: true },
     });

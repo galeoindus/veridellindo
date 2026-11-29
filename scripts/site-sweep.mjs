@@ -70,6 +70,13 @@ ws.on('message', (raw) => {
   if (msg.method === 'Runtime.exceptionThrown') errors.push((msg.params.exceptionDetails?.exception?.description || '').split('\n')[0]);
   if (msg.method === 'Log.entryAdded' && msg.params.entry.level === 'error') {
     const text = String(msg.params.entry.text || '');
+    const from = String(msg.params.entry.url || '');
+    /* A preview has no Pages Functions, so `/api/*` answers 404 by design —
+       see run-browser-check.mjs, which does it on purpose. Since every
+       Wikimedia read now goes through `/api/wiki` first, a page that reads a
+       source on load logs one 404 here that no reader ever sees, because the
+       client falls back to the source. It is not a fault in the page. */
+    if (/\/api\//.test(from)) return;
     if (!/favicon|ERR_CERT|net::/i.test(text)) errors.push(text.slice(0, 120));
   }
   if (msg.id && waiting.has(msg.id)) {

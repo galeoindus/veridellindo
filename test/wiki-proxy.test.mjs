@@ -155,6 +155,25 @@ test('a rate limit is the answer, not a reason to retry', async () => {
   }
 });
 
+test('a preview with no Functions falls back to the source', async () => {
+  const realFetch = globalThis.fetch;
+  const seen = [];
+  globalThis.fetch = async (url) => {
+    seen.push(String(url));
+    if (String(url).startsWith('/api/wiki')) return { ok: false, status: 404 };
+    return { ok: true, status: 200 };
+  };
+  try {
+    const target = 'https://en.wikipedia.org/w/api.php?action=query';
+    const res = await fetchSource(target, {});
+    assert.equal(res.status, 200);
+    assert.equal(seen.length, 2);
+    assert.equal(seen[1], target);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
 test('an abort is the caller’s decision and is not retried', async () => {
   const realFetch = globalThis.fetch;
   let calls = 0;

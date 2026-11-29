@@ -81,10 +81,12 @@ export async function fetchSource(url, init) {
   if (proxied === url) return fetch(url, init);
   try {
     const response = await fetch(proxied, init);
-    /* Any answer from our own reader is the answer — a 429 included, which the
-       caller has its own message for. Only a 502/503 means the reader's own
-       upstream failed, and only then is the source worth a second try. */
-    if (response && response.status !== 502 && response.status !== 503) return response;
+    /* A 200 and a 429 are answers: the first is the read, the second is the
+       source's rate limit passed through, which the caller has its own message
+       for. Anything else means the reader itself is not there — a static
+       preview has no Functions, so `/api/wiki` answers 404 — and the source is
+       worth one try. */
+    if (response && (response.ok || response.status === 429)) return response;
   } catch (err) {
     if (err && err.name === 'AbortError') throw err;
   }

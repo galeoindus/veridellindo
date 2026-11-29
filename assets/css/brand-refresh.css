@@ -69,9 +69,26 @@ html[data-theme="light"] {
   --on-primary: #fff;
 }
 
-/* Preserve user-selected accent families; the mark itself remains unchanged. */
-html[data-accent="violet"] { --accent-2: #5b6fe0; }
-html[data-theme="dark"][data-accent="violet"] { --accent-2: #b9c8ff; }
+/* User-selected accent families. The mark itself never changes; the accent
+   family changes the interface's accent tokens only.
+ *
+ * These live here, unlayered and after the bundle, because that is where the
+ * cascade puts them in front of the base tokens above. They used to sit in
+ * preferences.css, inside the bundle layer, where the base `:root` block in
+ * this file overrode every one of them — so the setting appeared to work and
+ * changed nothing. Each foreground clears WCAG AA against the page surface it
+ * is used on. */
+html[data-accent="forest"] { --im-accent: #2f4bd8; --im-accent-soft: #e6ecfd; --forest: #2f4bd8; --forest-ink: #2f4bd8; --accent-2: #12aec8; }
+html[data-theme="dark"][data-accent="forest"] { --im-accent: #7ea6ff; --im-accent-soft: #16264a; --forest: #7ea6ff; --forest-ink: #a9c4ff; --accent-2: #4fd6e6; }
+
+html[data-accent="ocean"] { --im-accent: #175ba6; --im-accent-soft: #e3eefb; --forest: #175ba6; --forest-ink: #175ba6; --accent-2: #286db8; }
+html[data-theme="dark"][data-accent="ocean"] { --im-accent: #83baff; --im-accent-soft: #193753; --forest: #83baff; --forest-ink: #acd1ff; --accent-2: #acd1ff; }
+
+html[data-accent="violet"] { --im-accent: #65409b; --im-accent-soft: #eee7f8; --forest: #65409b; --forest-ink: #65409b; --accent-2: #7652aa; }
+html[data-theme="dark"][data-accent="violet"] { --im-accent: #c3a4ff; --im-accent-soft: #30234b; --forest: #c3a4ff; --forest-ink: #ddcaff; --accent-2: #ddcaff; }
+
+html[data-accent="amber"] { --im-accent: #94500e; --im-accent-soft: #f7eadb; --forest: #94500e; --forest-ink: #94500e; --accent-2: #a66018; }
+html[data-theme="dark"][data-accent="amber"] { --im-accent: #ffb979; --im-accent-soft: #3d2a1a; --forest: #ffb979; --forest-ink: #ffd2a8; --accent-2: #ffd2a8; }
 
 /* Reuse the provided logo in every shared assistant entry point. */
 .amigo-launcher {

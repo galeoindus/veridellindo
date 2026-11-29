@@ -323,6 +323,11 @@ function markNav(route) {
 
 /* ------------------------------------------------------------- header wiring */
 
+/* The interface-language toggle is a script mark, not a language code: "अ" for
+   Devanagari, "A" for Latin. It sits beside the Wikipedia-edition button, which
+   shows a code, and the two must not read the same. */
+const SCRIPT_GLYPH = { en: 'A', hi: '\u0905' };
+
 function updateLangButton() {
   const content = document.getElementById('langBtn');
   if (content) {
@@ -335,9 +340,12 @@ function updateLangButton() {
   }
   const ui = document.getElementById('uiLangBtn');
   if (ui) {
-    // Show the language you would switch TO, not the one you are in.
+    // Show the language you would switch TO, but as a script mark rather than a
+    // code: the Wikipedia-edition button beside it already reads "EN", so a
+    // second "EN" (which is what the interface toggle becomes once you are in
+    // Hindi) left two buttons that do different things looking identical.
     const other = UI_LANGS.find((l) => l.code !== ctx.state.uiLang) || UI_LANGS[0];
-    ui.textContent = other.short;
+    ui.textContent = SCRIPT_GLYPH[other.code] || other.short;
     ui.title = `${t('uiLangTitle')} — ${other.label}`;
     ui.setAttribute('aria-label', `${t('uiLangTitle')} — ${other.label}`);
   }

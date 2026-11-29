@@ -934,7 +934,7 @@ function showHero(){
       '<div class="amigo-chat-copy"><span class="amigo-chat-label">EVERY ANSWER, WITH ITS SOURCE</span>' +
         '<h2 id="amigoChatGreeting">Hi, I’m Amigo.</h2>' +
         '<p>Ask me to research something, draft a piece of writing, explain a topic or plan a piece of work — and I will show you where the answer came from.</p>' +
-        '<span class="amigo-chat-note">Live sources, cited as we go.</span></div>' +
+        '<span class="amigo-chat-note">Live sources, cited as we go. Ask about this site too — who built it, or which version you are on.</span></div>' +
     '</section>' +
     '<div class="gcards">' +
       '<button class="gcard"><span class="gi">' + iconFor('\u{1F4AC}') + '</span><span class="gt">Ask me anything — writing, research or a quick decision</span></button>' +
@@ -976,6 +976,27 @@ function updateEngineStatus(){
  * ever reading. */
 const SKILL_PROMPT_CACHE = Object.create(null);
 
+/* The site's own record of itself — assets/js/site-knowledge.js. It is loaded
+ * before this file, so a missing one is a build fault rather than a runtime
+ * surprise: the chat still answers, it just answers without the facts. */
+function siteFactsPrompt(){
+  try {
+    const site = window.VERIDELL_SITE;
+    return site && typeof site.prompt === "function" ? site.prompt() : "";
+  } catch(e){ noteError(e, "site facts"); return ""; }
+}
+
+/* A question about the site itself has one exact answer — the version number,
+ * the date, the repository — and a model asked the same question can round the
+ * number or invent a date. These are answered from the record, not from the
+ * model, and they read the same on a phone with no network. */
+function siteFactAnswer(text){
+  try {
+    const site = window.VERIDELL_SITE;
+    return site && typeof site.answer === "function" ? site.answer(text) : null;
+  } catch(e){ noteError(e, "site answer"); return null; }
+}
+
 async function loadSkillPrompt(id){
   const key = String(id || "assistant");
   if (SKILL_PROMPT_CACHE[key] !== undefined) return SKILL_PROMPT_CACHE[key];
@@ -1004,6 +1025,8 @@ async function buildSystemPrompt(){
   if (skillPrompt) sys += skillPrompt + "\n\n";
   sys += "Tone: warm, thoughtful, respectful and natural. Reply in the same language and script as the user.\n\n";
   sys += "Formatting rules (important): use clean, semantic Markdown. Start with the answer, not a greeting or preamble. For substantial answers, use a single clear level-2 heading (##) for each major section and level-3 headings (###) only for grouped subsections. Keep related points under the same heading; do not scatter repeated hashtags/headings or create a heading for every sentence. Use concise bullets for parallel points, numbered steps for sequences, fenced code blocks with a language label, and Markdown tables only when comparison or structured data benefits from a table. Keep paragraphs short, add whitespace between sections, and avoid unnecessary decoration. Preserve any stricter structure required by the active skill. Never output a wall of text.\n\n" + s.sys;
+  const siteFacts = siteFactsPrompt();
+  if (siteFacts) sys += "\n\n" + siteFacts;
   sys += "\n\nFinal presentation instruction: keep the answer visually and semantically organised. Use a small number of meaningful Markdown headings, group related hashtags or topics together, avoid repeated or isolated headings, and keep the heading hierarchy consistent. When an active skill requires a specific output structure, keep that structure while formatting it cleanly.";
   return sys;
 }
@@ -1451,11 +1474,43 @@ async function readUrl(url){
   }
   throw new Error("could not read that page");
 }
+/* This site's own published articles, from assets/data/library.json — the same
+ * fourteen records the library view reads. Fetched once per session and kept,
+ * because a reader asks several questions in a row. */
+let SITE_LIBRARY = null;
+async function siteLibrary(){
+  if (SITE_LIBRARY) return SITE_LIBRARY;
+  const data = await fetchJSON("/assets/data/library.json", { headers: { Accept: "application/json" } }, 9000);
+  SITE_LIBRARY = (data && Array.isArray(data.items)) ? data.items : [];
+  return SITE_LIBRARY;
+}
+async function siteArticleItems(q){
+  try {
+    const site = window.VERIDELL_SITE;
+    if (!site || typeof site.matchArticle !== "function") return [];
+    const hit = site.matchArticle(q, await siteLibrary());
+    if (!hit) return [];
+    const items = [{
+      title: hit.title + " — this site's own article",
+      text: String(hit.lead || hit.summary || "").slice(0, 900),
+      url: hit.url,
+    }];
+    (hit.sections || []).slice(0, 4).forEach(sec => {
+      if (!sec || !sec.h) return;
+      items.push({ title: sec.h, text: String(sec.p || "").slice(0, 600), url: hit.url });
+    });
+    return items;
+  } catch(e){ noteError(e, "site library"); return []; }
+}
+
 async function runConnectors(text, deep){
   const c = getConn();
   const q = String(text).slice(0, 220);
   const jobs = [];
   const add = (label, pr) => jobs.push(pr.then(items => (items && items.length) ? { label: label, items: items } : null).catch(() => null));
+  // The site's own articles first: when a reader asks about a topic this site
+  // has published, that page is the best source it has, and it costs nothing.
+  add("This site's own articles", siteArticleItems(q));
   if (deep){
     if (workerConfigured()) add("Google (SerpApi)", serpSearch(q));
     if (c.google && c.gkey && c.gcx) add("Google Search", googleSearch(q));
@@ -1542,6 +1597,22 @@ async function send(){
       setBusy(false); inputEl.focus();
     }
     scrollDown();
+    return;
+  }
+
+  /* A question about this site itself — who made it, when it started, which
+     version, the licence, the repository — is answered from the site's own
+     record. It is exact, it works with no network, and it cannot drift. */
+  const siteFact = (!atts.length && !settings.imageMode) ? siteFactAnswer(text) : null;
+  if (siteFact){
+    setRequestState("done");
+    bub.innerHTML = mdLite(siteFact.text) + '<div class="sitenote">Answered from this site\u2019s own records.</div>';
+    if (bubWrap) addCopy(bubWrap, siteFact.text, true);
+    curHistory().push({ role: "assistant", content: siteFact.text, provider: "site-records", model: "veridellindo" });
+    histSave();
+    if (curHistory().length <= 3) autoTitle(curSkill);
+    if (bubWrap) bubWrap.classList.remove("answering");
+    setBusy(false); inputEl.focus(); scrollDown();
     return;
   }
 

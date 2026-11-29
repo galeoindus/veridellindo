@@ -147,7 +147,10 @@
 # The tab icon itself. Chrome asks for this path directly, so it cannot carry a
 # version query; a short cache is the only way to keep it honest.
 /favicon.ico
-  Cache-Control: public, max-age=86400
+  # An hour, not a day: the tab icon is the one brand image that cannot carry a
+  # version query, and a reader who replaced the mark should not wait a day to
+  # see it in their tab.
+  Cache-Control: public, max-age=3600
   Content-Type: image/x-icon
 
 /manifest.webmanifest

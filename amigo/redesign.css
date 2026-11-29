@@ -328,3 +328,11 @@ body.amigo-chat .gcard { display: flex; width: 100%; }
 body.amigo-chat.drawer-open { overflow: hidden; }
 body.amigo-chat .sSearch { -webkit-appearance: none; appearance: none; }
 body.amigo-chat .sSearch::-webkit-search-cancel-button { -webkit-appearance: none; }
+
+/* The one-line note under an answer the site produced from its own records,
+   rather than from the model. It is the same note as the provider fallback,
+   in the same place, so a reader learns to read it as provenance. */
+body.amigo-chat .sitenote {
+  margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--amigo-line);
+  color: var(--amigo-muted); font-size: .72rem; letter-spacing: .01em;
+}

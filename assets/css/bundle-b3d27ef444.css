@@ -7057,35 +7057,13 @@ html[data-reading-width="wide"] {
 html[data-reading-scale="large"] { --im-reading-text-scale: 1.1; }
 html[data-reading-scale="larger"] { --im-reading-text-scale: 1.22; }
 
-/* Accessible accent families. Each foreground token clears WCAG AA contrast
-   against the default light and dark page surfaces; soft fills remain subtle. */
-html[data-accent="ocean"] {
-  --im-accent: #175ba6; --im-accent-soft: #e3eefb;
-  --forest: #175ba6; --forest-ink: #175ba6; --accent: var(--im-accent);
-  --primary: var(--im-accent); --focus: var(--im-accent); --accent-2: #286db8;
-}
-html[data-theme="dark"][data-accent="ocean"] {
-  --im-accent: #83baff; --im-accent-soft: #193753;
-  --forest: #83baff; --forest-ink: #acd1ff; --accent-2: #acd1ff;
-}
-html[data-accent="violet"] {
-  --im-accent: #65409b; --im-accent-soft: #eee7f8;
-  --forest: #65409b; --forest-ink: #65409b; --accent: var(--im-accent);
-  --primary: var(--im-accent); --focus: var(--im-accent); --accent-2: #7652aa;
-}
-html[data-theme="dark"][data-accent="violet"] {
-  --im-accent: #c3a4ff; --im-accent-soft: #30234b;
-  --forest: #c3a4ff; --forest-ink: #ddcaff; --accent-2: #ddcaff;
-}
-html[data-accent="amber"] {
-  --im-accent: #94500e; --im-accent-soft: #f7eadb;
-  --forest: #94500e; --forest-ink: #94500e; --accent: var(--im-accent);
-  --primary: var(--im-accent); --focus: var(--im-accent); --accent-2: #a66018;
-}
-html[data-theme="dark"][data-accent="amber"] {
-  --im-accent: #ffb979; --im-accent-soft: #3d2a1a;
-  --forest: #ffb979; --forest-ink: #ffd2a8; --accent-2: #ffd2a8;
-}
+/* Accent families live in brand-refresh.css, not here.
+ *
+ * They were written here, inside the layered bundle, and did nothing: the same
+ * tokens are declared by brand-refresh.css, which loads after the bundle and
+ * unlayered, and an unlayered rule beats every layered one whatever its
+ * specificity. A reader could pick Ocean, Violet or Amber and the page stayed
+ * indigo. One copy, in the file that wins, is the only version that works. */
 
 /* Article and chat content respond to a preference, not a fixed desktop width. */
 .article-grid > .panel,

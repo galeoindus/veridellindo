@@ -30,8 +30,8 @@ async function getJson(url, { signal, as = 'json' } = {}) {
   const forward = () => controller.abort();
   if (signal) signal.addEventListener('abort', forward);
   try {
-    /* Wikimedia reads go through the same-origin /api/wiki proxy; every other
-     * provider is fetched directly, unchanged. */
+    /* Wikimedia reads fall back to the same-origin /api/wiki proxy when the
+     * source refuses this client; every other provider is unchanged. */
     const res = await fetchSource(url, {
       signal: controller.signal,
       headers: { Accept: as === 'json' ? 'application/json' : 'application/xml, text/xml' },

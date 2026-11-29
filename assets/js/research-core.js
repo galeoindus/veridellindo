@@ -1,7 +1,8 @@
 /*
  * Veridellindo public-source search core.
- * Browser-only: Wikimedia's public API read through this site's own /api/wiki
- * proxy (see wiki-proxy.js); no backend answer, no AI model.
+ * Browser-only: Wikimedia's public API, with this site's own /api/wiki proxy as
+ * the fallback when the source refuses the client (see wiki-proxy.js); no
+ * backend answer, no AI model.
  */
 import { fetchSource } from './wiki-proxy.js';
 

@@ -2,11 +2,10 @@
  *
  * Everything Veridellindo knows comes from the public Wikimedia APIs. No keys.
  *
- * The reads go through the same-origin Pages Function at /api/wiki (see
- * wiki-proxy.js for why): Wikipedia's robots.txt closes its API to every
- * crawler, so a direct call is refused inside Google's render even though it
- * works in a reader's browser. Same origin also means no CORS and one edge copy
- * per answer. The direct call stays as the fallback where no Function exists.
+ * The reads are made against the source, with the same-origin Pages Function
+ * at /api/wiki as the fallback (see wiki-proxy.js for why): Wikipedia's
+ * robots.txt closes its API to every crawler, so a direct call is refused
+ * inside Google's render even though it works in a reader's browser.
  *
  *   Wikipedia Action API   search, parse, extracts, random, prefix search
  *   Wikipedia REST API     summaries, related, on-this-day, featured, pageviews

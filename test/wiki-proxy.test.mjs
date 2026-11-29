@@ -3,12 +3,14 @@
  * Why this matters. Wikipedia's robots.txt closes its API to every crawler
  * (`Disallow: /w/`, `Disallow: /api/`), so Googlebot refused every Wikimedia
  * call the pages made from the browser — URL Inspection listed them as
- * "Googlebot blocked by robots.txt" and the console as CORS failures. The
- * pages read through /api/wiki instead, which our own robots.txt allows.
+ * "Googlebot blocked by robots.txt" and the console as CORS failures. A client
+ * the source refuses reads the same address through /api/wiki instead, which
+ * our own robots.txt allows.
  *
- * Two things have to stay true for that to hold: the client must map every
- * Wikimedia read onto /api/wiki, and the Function must refuse to fetch anything
- * that is not a Wikimedia read on https — otherwise it is an open relay.
+ * Two things have to stay true for that to hold: the client must know how to
+ * reach the proxy for every Wikimedia read, and the Function must refuse to
+ * fetch anything that is not a Wikimedia read on https — otherwise it is an
+ * open relay.
  */
 
 import test from 'node:test';
@@ -62,12 +64,12 @@ test('the proxy refuses an address longer than a real one', () => {
 
 /* ── the client ──────────────────────────────────────────────────────────── */
 
-test('every Wikimedia read is mapped onto the same-origin proxy', () => {
+test('every Wikimedia read has a same-origin address to fall back to', () => {
   const target = 'https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&titles=Chess';
   assert.equal(proxyUrl(target), `/api/wiki?u=${encodeURIComponent(target)}`);
 });
 
-test('a provider that is not Wikimedia is left exactly as it was', () => {
+test('a provider that is not Wikimedia has no proxy address', () => {
   for (const target of [
     'https://gutendex.com/books?search=chess',
     'https://api.crossref.org/works?query=chess',
@@ -79,12 +81,30 @@ test('a provider that is not Wikimedia is left exactly as it was', () => {
   }
 });
 
-test('a missing proxy falls back to the source instead of failing', async () => {
+test('a reader’s browser still reads the source directly', async () => {
   const realFetch = globalThis.fetch;
   const seen = [];
   globalThis.fetch = async (url) => {
     seen.push(String(url));
-    if (String(url).startsWith('/api/wiki')) return { ok: false, status: 404 };
+    return { ok: true, status: 200 };
+  };
+  try {
+    const target = 'https://en.wikipedia.org/w/api.php?action=query';
+    const res = await fetchSource(target, {});
+    assert.equal(res.status, 200);
+    assert.deepEqual(seen, [target], 'the proxy must not be touched when the source answers');
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test('a client the source refuses is read through the proxy', async () => {
+  const realFetch = globalThis.fetch;
+  const seen = [];
+  globalThis.fetch = async (url) => {
+    seen.push(String(url));
+    /* What Googlebot sees: the source refuses the call outright. */
+    if (String(url).startsWith('https://')) throw new TypeError('Failed to fetch');
     return { ok: true, status: 200, json: async () => ({ ok: true }) };
   };
   try {
@@ -92,13 +112,14 @@ test('a missing proxy falls back to the source instead of failing', async () => 
     const res = await fetchSource(target, {});
     assert.equal(res.status, 200);
     assert.equal(seen.length, 2);
-    assert.equal(seen[1], target);
+    assert.equal(seen[0], target);
+    assert.equal(seen[1], `/api/wiki?u=${encodeURIComponent(target)}`);
   } finally {
     globalThis.fetch = realFetch;
   }
 });
 
-test('a rate limit from the proxy is passed on, not retried behind the reader’s back', async () => {
+test('a rate limit from the source is the answer, not a reason to retry', async () => {
   const realFetch = globalThis.fetch;
   let calls = 0;
   globalThis.fetch = async () => { calls += 1; return { ok: false, status: 429 }; };

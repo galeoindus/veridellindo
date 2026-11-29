@@ -1256,12 +1256,13 @@ function addAmigoSignature(bub, provider, model){
 /* ---------------- connectors & deep search ---------------- */
 const KEYLESS = { web: true, stack: true, hn: true, books: true, github: true, weather: true, trends: true };
 const getConn = () => Object.assign({}, DEFAULTS.connectors, settings.connectors || {}, KEYLESS);
-/* Wikimedia reads go through this site's own /api/wiki Function. Wikipedia's
- * robots.txt closes its API to every crawler (`Disallow: /w/`, `Disallow:
- * /api/`), so a direct call is refused inside Google's render — it looks fine
- * in a reader's browser, which is why it was invisible. Our own robots.txt
- * allows /api/wiki, and same origin means no CORS at all. Any other host is
- * left exactly as it was. */
+/* Wikimedia reads go through this site's own /api/wiki Function when the
+ * source refuses this client. Wikipedia's robots.txt closes its API to every
+ * crawler (`Disallow: /w/`, `Disallow: /api/`), so a direct call is refused
+ * inside Google's render — it looks fine in a reader's browser, which is why
+ * it was invisible. Our own robots.txt allows /api/wiki, and same origin means
+ * no CORS at all. A reader's browser still reads the source directly. Any
+ * other host is left exactly as it was. */
 const SOURCE_HOST = /^(?:[a-z0-9-]{2,20}\.)?(?:wikipedia|wiktionary|wikiquote|wikisource|wikinews|wikibooks|wikiversity|wikivoyage)\.org$/i;
 const SOURCE_FLAT = new Set(["wikidata.org", "www.wikidata.org", "commons.wikimedia.org", "wikimedia.org", "www.wikimedia.org"]);
 function sourceUrl(u){
@@ -1278,7 +1279,15 @@ async function fetchJSON(url, opts, ms){
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), ms || 9000);
   try {
-    const r = await fetch(sourceUrl(url), Object.assign({ signal: ctl.signal }, opts || {}));
+    let r;
+    try {
+      r = await fetch(url, Object.assign({ signal: ctl.signal }, opts || {}));
+    } catch (e) {
+      if (e && e.name === "AbortError") throw e;
+      /* The source refused this client — a crawler Wikipedia's robots.txt turns
+       * away — so read it through our own origin instead. */
+      r = await fetch(sourceUrl(url), Object.assign({ signal: ctl.signal }, opts || {}));
+    }
     if (!r.ok) throw new Error("HTTP " + r.status);
     return await r.json();
   } finally { clearTimeout(t); }

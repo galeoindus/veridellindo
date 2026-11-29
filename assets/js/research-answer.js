@@ -11,9 +11,9 @@
  * that carry substance. The lead comes from the search result the desk
  * already has, so a search costs one extra request plus one per section.
  *
- * The reads go through this site's own /api/wiki proxy (wiki-proxy.js):
- * Wikipedia's robots.txt closes its API to every crawler, so a direct call is
- * refused inside Google's render.
+ * The reads are made against the source, with this site's own /api/wiki proxy
+ * as the fallback (wiki-proxy.js): Wikipedia's robots.txt closes its API to
+ * every crawler, so a direct call is refused inside Google's render.
  */
 
 import { fetchSource } from './wiki-proxy.js';

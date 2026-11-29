@@ -1,4 +1,4 @@
-/* Veridellindo — reading Wikimedia through our own origin.
+/* Veridellindo — reading Wikimedia when the source turns the reader away.
  *
  * Wikipedia's robots.txt closes its API to every crawler:
  *
@@ -12,14 +12,16 @@
  * was never blocked, so the site looked fine and only Google saw a page whose
  * widgets had nothing in them.
  *
- * Every Wikimedia read now goes to /api/wiki (the Pages Function next to this
- * file), which our own robots.txt allows and which makes the call server-side.
- * Same origin means no CORS at all, and the Function keeps one edge copy per
- * answer.
+ * The fix is a fallback, not a reroute: read the source first, exactly as
+ * before, and when it refuses this client, read the same address through
+ * /api/wiki — the Pages Function next to this file, on our own origin, which
+ * our own robots.txt allows and which makes the Wikimedia call server-side
+ * where robots.txt does not apply.
  *
- * The direct URL stays as the fallback: a static preview — `python3 -m
- * http.server`, a file opened from disk — has no Functions, and the site has
- * always worked there.
+ * Order matters. A reader's browser reaches Wikipedia directly, so nothing
+ * about their page changes and no request goes through a Function. Only a
+ * client the source refuses — a crawler, a network that cannot reach Wikipedia
+ * — pays the second call.
  */
 
 /** Language subdomains of the Wikimedia projects: en, hi, zh-min-nan … */
@@ -65,27 +67,20 @@ export function proxyUrl(raw) {
 }
 
 /**
- * `fetch` for a Wikimedia read: through the proxy, straight at the source if
- * the proxy is not there. An abort is the caller's decision and is never
- * retried; everything else gets one fallback so a missing or broken Function
- * degrades to the behaviour the site had before.
+ * `fetch` for a Wikimedia read: the source first, our own origin when the
+ * source refuses this client. An abort is the caller's decision and is never
+ * retried; any other failure gets exactly one second attempt, through the
+ * proxy, so a client the source turns away still gets its answer.
  */
 export async function fetchSource(url, init) {
   const proxied = proxyUrl(url);
   if (proxied === url) return fetch(url, init);
-  let response;
   try {
-    response = await fetch(proxied, init);
+    return await fetch(url, init);
   } catch (err) {
     if (err && err.name === 'AbortError') throw err;
-    return fetch(url, init);
+    /* A CORS refusal, a blocked-by-robots refusal and a network that cannot
+     * reach Wikipedia all arrive here as the same rejected promise. */
+    return fetch(proxied, init);
   }
-  if (response.ok) return response;
-  /* 404/405/501: no Function at this address. 5xx: the Function is there but
-   * the upstream failed — the browser may still reach it directly. A 4xx from
-   * the proxy itself is a real answer (a bad target) and is passed through. */
-  if (response.status === 404 || response.status === 405 || response.status === 501 || response.status >= 500) {
-    return fetch(url, init);
-  }
-  return response;
 }

@@ -215,7 +215,7 @@ body:not(.dark) .copybtn.vote.on{color:#1a73e8}
   color:var(--ink); font:inherit; font-size:.85rem; text-align:left; cursor:pointer; transition:background .14s}
 .srow:hover{background:var(--hover)}
 .srow.on{background:var(--hover); font-weight:600}
-.srow .si{font-size:15px}
+.srow .si{font-size:15px; display:flex; align-items:center}
 .srow .sn{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .sEmpty{font-size:.8rem; color:var(--muted); padding:10px 12px}
 .sFoot{border-top:1px solid var(--line); padding-top:10px}
@@ -349,6 +349,9 @@ body.dark .overlay{background:rgba(0,0,0,.6)}
 .chatlist{display:flex; flex-direction:column; gap:8px}
 .chatrow{display:flex; align-items:center; gap:10px; padding:9px 12px; border:1px solid var(--line); border-radius:12px; background:var(--bg)}
 .chatrow .cn{flex:1; font-size:.82rem; font-weight:600; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+/* The chat's icon is an inline <svg> followed by text, so it sat on the text
+   baseline with the descender space below it and read a few pixels high. */
+.chatrow .cn svg{vertical-align:middle; margin-right:2px}
 .chatrow .cc{font-size:.72rem; color:var(--muted); white-space:nowrap}
 .chatrow .cdel{border:none; background:none; cursor:pointer; font-size:15px; color:var(--muted); padding:3px 5px; border-radius:8px; transition:.13s}
 .chatrow .cdel:hover{background:rgba(217,48,37,.12); color:var(--red)}

@@ -415,9 +415,14 @@ a.card { text-decoration: none; }
 
 .foot-brand .brand-mark { width: 38px; height: 38px; }
 
-.foot-brand strong { font-family: var(--font-head); font-size: 16px; }
-
 .foot-col strong { display: block; margin-bottom: 10px; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--faint); font-weight: 600; }
+
+/* The wordmark shares a flex row with the mark, and `.foot-col strong` also
+   matches it: that rule's 10px bottom margin is part of the item's box for
+   `align-items: center`, so the word was centred as if it were 10px taller
+   than it is and sat 5px above the middle of the mark beside it. The margin
+   belongs to the column headings above the link lists, not to this one. */
+.foot-brand strong { margin: 0; }
 
 .foot-col p { color: var(--muted); font-size: 13.5px; margin: 0px; max-width: 44ch; }
 

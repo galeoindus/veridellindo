@@ -390,7 +390,7 @@ function stampBrandUrls(markup) {
   // module-level `const` is still in its temporal dead zone at that point and
   // threw "Cannot access 'BRAND_URL' before initialization", which silently
   // skipped the stamping of every page.
-  const brandUrl = /(\/assets\/img\/brand\/[A-Za-z0-9._-]+\.(?:png|svg|jpg|webp|ico))(?:\?v=[^"'\s,>]*)?/g;
+  const brandUrl = /(\/assets\/(?:img\/brand|mascot)\/[A-Za-z0-9._-]+\.(?:png|svg|jpg|webp|ico))(?:\?v=[^"'\s,>]*)?/g;
   return markup.replace(brandUrl, (_, url) => `${url}?v=${build}`);
 }
 

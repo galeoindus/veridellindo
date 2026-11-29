@@ -632,8 +632,21 @@ body.dark .msg.me .bubble{background:linear-gradient(140deg,rgba(72,76,140,.38),
   opacity: .72; font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .site-version .is-stale { color: #b45309; font-weight: 600; }
 
-/* The mascot was removed from the chat interface on request. The typing dots
-   below are a progress indicator, not a character, and stay. */
+/* The mascot is back, at the owner's request, and this is the note that keeps
+   it from being sliced again.
+ *
+ * It was removed once before; a later attempt at a welcome character was cut
+ * across the top because the image carried `overflow: clip` and the float
+ * animation lifted it past that edge. Two rules prevent a repeat:
+ *
+ *   · no ancestor of a pose clips — `.brand .star` was `overflow: hidden` for
+ *     the hexagon and is `visible` now (redesign.css), and the welcome wrapper
+ *     never clips;
+ *   · every pose keeps the artwork's own transparent margin (assets/mascot is
+ *     cropped with 9% padding), so even a 4px float stays inside its box.
+ *
+ * The typing dots below are a progress indicator, not a character: the pose
+ * sits beside them, never instead of them. */
 
 /* ── the faults a phone screenshot showed ───────────────────────────────────
    1. the welcome mascot was sliced across the top: the image carried
@@ -942,4 +955,46 @@ body.dark .msg.me .bubble{background:linear-gradient(140deg,rgba(72,76,140,.38),
 @layer components {
   body.amigo-chat .composer > .toolbtn,
   body.amigo-chat .composer > #send { align-self: center; }
+}
+
+/* ── Amigo, the origami fox, in the chat ───────────────────────────────────
+   The artwork and its chip are styled in brand-refresh.css, which this page
+   loads. What lives here is placement only: the header mark, the welcome
+   figure, the poses inside a bubble, and the small mark on the signature.
+
+   Two rules matter more than the rest. `.brand .star` used to clip its child to
+   a circle (`overflow: hidden`), which would have cut the ears off the fox, so
+   that is lifted here. And the figure is sized in CSS but also carries width
+   and height attributes, so the page does not shift when it loads. */
+@layer pages {
+  /* The header mark itself is sized in redesign.css, which is loaded after this
+     sheet and owns `body.amigo-chat .brand .star` — the rules live there so they
+     are not silently outranked here. */
+
+  /* Welcome: the fox above the greeting, centred, as the brief asks.
+     The panel's own layout belongs to experience.css (a block with centred
+     text), so this adds nothing to it — it only gives the figure its own
+     width, which a block-level box would otherwise take from the panel. */
+  .amigo-chat-figure { display: block; width: fit-content; margin: 0 auto 4px; }
+  .amigo-chat-figure .mascot { width: 132px; height: 132px; }
+
+  @media (max-width: 560px) {
+    .amigo-chat-figure .mascot { width: 104px; height: 104px; }
+  }
+
+  /* Inside a bubble the pose sits on the text's first line, not floating. */
+  .typing { gap: 10px; }
+  .typing .mascot,
+  .searching .mascot { align-self: center; }
+  .searching { gap: 9px; }
+
+  /* The error message: the pose beside it, the message still in words. */
+  .err-line { display: flex; align-items: flex-start; gap: 10px; }
+  .err-line .mascot { flex: 0 0 auto; }
+  .err-hint { display: block; margin-top: 8px; font-size: .82rem; color: var(--muted); }
+
+  /* The signature row: the mark, the name, the engine. Its size belongs to
+     `.amigo-signature img` (30px, 26px on a phone), which already existed for
+     this slot — repeating it here only produced two competing values. */
+  .amigo-signature { display: flex; align-items: center; gap: 7px; }
 }

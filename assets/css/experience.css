@@ -23,7 +23,10 @@ body.dark.amigo-chat .amigo-chat-copy p { color: #a7b3cd; }
 .amigo-chat-note { display: inline-block; margin-top: 16px; color: #0a6f83; font-size: .75rem; font-weight: 750; }
 body.dark.amigo-chat .amigo-chat-note { color: #9ceaf5; }
 
-/* The assistant is identified by name, not by a character. */
+/* The assistant is identified by name AND by the character beside it: the name
+   carries the meaning, the fox carries the warmth. Nothing depends on the
+   picture — the name is always there, and the poses are decorative where the
+   text already says what the state is. */
 body.amigo-chat .msg.ai .bubble { flex: 1 1 0; min-width: 0; }
 body.amigo-chat .amigo-signature { gap: 7px; }
 body.amigo-chat .amigo-signature .amigo-name { color: #2f4bd8; }

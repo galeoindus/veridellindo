@@ -155,6 +155,18 @@ function svgIcon(name, extra){
     + (extra || UI_ICONS[name] || '') + '</svg>';
 }
 
+/* The mascot, as the chat's templates need it: a string for innerHTML and the
+   URL for the one image built with DOM calls. mascot.js is loaded before this
+   file; if it is missing the chat still runs, just without the character. */
+function mascotHtml(state, size, variant, alt){
+  try { return window.VERIDELL_MASCOT.html(state, { size: size, variant: variant, alt: alt }); }
+  catch(e){ noteError(e, "mascot"); return ""; }
+}
+function mascotUrl(state){
+  try { return window.VERIDELL_MASCOT.url(state); }
+  catch(e){ noteError(e, "mascot"); return "/assets/mascot/neutral.png"; }
+}
+
 function dharmaHTML(){ return '<span class="typing-dots" aria-label="Amigo is thinking"><i></i><i></i><i></i></span>'; }
 
 const AMP = String.fromCharCode(38);
@@ -657,8 +669,8 @@ function addMsg(role, text, opts){
   const wrap = document.createElement("div");
   wrap.className = "msg " + (role === "user" ? "me" : "ai");
   const bub = document.createElement("div"); bub.className = "bubble";
-  if (opts && opts.typing){ bub.innerHTML = '<span class="typing">' + dharmaHTML()
-    + '<span class="sr-only">Amigo is thinking</span></span>'; }
+  if (opts && opts.typing){ bub.innerHTML = '<span class="typing">' + mascotHtml('thinking', 46, 'chip')
+    + dharmaHTML() + '<span class="sr-only">Amigo is thinking</span></span>'; }
   else if (opts && opts.raw){ bub.textContent = text || ""; bub.style.whiteSpace = "pre-wrap"; }
   else { bub.innerHTML = mdLite(text); }
   if (opts && opts.attachments && opts.attachments.length) addMsgAtt(bub, opts.attachments);
@@ -931,6 +943,7 @@ function showHero(){
   const d = document.createElement("div"); d.className = "hero";
   d.innerHTML =
     '<section class="amigo-chat-welcome" aria-labelledby="amigoChatGreeting">' +
+      '<div class="amigo-chat-figure">' + mascotHtml('happy', 132, 'figure', 'Amigo, a blue origami fox, waving hello') + '</div>' +
       '<div class="amigo-chat-copy"><span class="amigo-chat-label">EVERY ANSWER, WITH ITS SOURCE</span>' +
         '<h2 id="amigoChatGreeting">Hi, I’m Amigo.</h2>' +
         '<p>Ask me to research something, draft a piece of writing, explain a topic or plan a piece of work — and I will show you where the answer came from.</p>' +
@@ -1064,6 +1077,16 @@ async function workerRequest(path, options){
   }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 150000);
+  /* A caller can hand in its own signal (the image path does), so the Stop
+     button aborts the request that is actually running. Without this the image
+     request owned a controller nobody could reach: the interface sat disabled
+     for up to 150 seconds with no working way out. */
+  const outer = (options && options.signal) || null;
+  const relay = () => controller.abort();
+  if (outer) {
+    if (outer.aborted) controller.abort();
+    else outer.addEventListener("abort", relay, { once: true });
+  }
   init.signal = controller.signal;
   try {
     const response = await fetch(target, init);
@@ -1075,7 +1098,10 @@ async function workerRequest(path, options){
   } catch(err){
     if (err && err.name === "AbortError") throw new Error("AI request timed out. Please try again.");
     throw err;
-  } finally { clearTimeout(timer); }
+  } finally {
+    clearTimeout(timer);
+    if (outer) outer.removeEventListener("abort", relay);
+  }
 }
 function selectedAiRoute(){
   const id = String(settings.aiModel || "auto");
@@ -1217,9 +1243,14 @@ function engineLabel(provider, model){
 function addAmigoSignature(bub, provider, model){
   if (!bub || bub.querySelector(".amigo-signature")) return;
   const row = document.createElement("div"); row.className = "amigo-signature";
+  const mark = document.createElement("img");
+  mark.className = "mascot mascot--chip mascot--signature";
+  mark.src = mascotUrl('neutral');
+  mark.width = 24; mark.height = 24;
+  mark.alt = ""; mark.loading = "lazy"; mark.decoding = "async";
   const name = document.createElement("span"); name.className = "amigo-name"; name.textContent = "Amigo";
   const label = document.createElement("span"); label.className = "engine-label"; label.textContent = engineLabel(provider, model);
-  row.append(name, label); bub.append(row);
+  row.append(mark, name, label); bub.append(row);
 }
 
 /* ---------------- connectors & deep search ---------------- */
@@ -1576,8 +1607,13 @@ async function send(){
   /* image generation: if the user wants a picture (or 🎨 is on), draw it and stop here */
   if (!!settings.imageMode || wantsImage(text)){
     bub.innerHTML = '<span class="searching">' + dharmaHTML() + ' Drawing your image…</span>';
+    // The image request used to bypass the request state entirely: no Stop
+    // button, and every control disabled until its own 150-second timeout.
+    const imageCtl = new AbortController();
+    REQUEST.controller = imageCtl;
+    setRequestState("thinking");
     try {
-      const src = await genImage(text);
+      const src = await genImage(text, imageCtl.signal);
       const cap = "Here is your image.";
       bub.innerHTML = mdLite(cap);
       addImage(bub, src, text);
@@ -1586,6 +1622,11 @@ async function send(){
       curHistory().push({ role: "assistant", content: cap, image: src, imagePrompt: text, provider: "workers-ai", model: "@cf/black-forest-labs/flux-1-schnell" });
       histSave();
     } catch(err){
+      if (err && (err.name === "AbortError" || imageCtl.signal.aborted)){
+        bub.classList.remove("err");
+        bub.innerHTML = '<div class="fallbacknote">Image stopped.</div>';
+        return;
+      }
       bub.classList.add("err");
       bub.textContent = "⚠️ " + (err && err.message ? err.message : "Image generation failed.");
       const rb = document.createElement("button");
@@ -1593,8 +1634,9 @@ async function send(){
       rb.onclick = () => { inputEl.value = text; send(); };
       bub.append(document.createElement("br")); bub.append(rb);
     } finally {
+      if (REQUEST.controller === imageCtl) REQUEST.controller = null;
       if (bubWrap) bubWrap.classList.remove("answering");
-      setBusy(false); inputEl.focus();
+      setBusy(false); setRequestState("idle"); inputEl.focus();
     }
     scrollDown();
     return;
@@ -1621,7 +1663,7 @@ async function send(){
   try {
     const deep = !!settings.deepSearch;
     if (deep || wantsWeather(text) || wantsGithub(text) || wantsTrends(text) || wantsLive(text) || settings.liveMode || /https?:\/\//.test(text)){
-      bub.innerHTML = '<span class="searching">' + dharmaHTML() + ' Researching live sources…</span>';
+      bub.innerHTML = '<span class="searching">' + mascotHtml('curious', 40, 'chip') + dharmaHTML() + ' Researching live sources…</span>';
       sources = await runConnectors(text, deep);
       if (!sources) bub.innerHTML = '<span class="typing">' + dharmaHTML()
             + '<span class="sr-only">Amigo is responding</span></span>';
@@ -1696,7 +1738,10 @@ async function send(){
     }
     setRequestState("error");
     bub.classList.add("err");
-    bub.textContent = "⚠️ " + (err && err.message ? err.message : "Something went wrong.") + "\n\nCheck the Cloudflare Worker URL, Worker deployment, AI binding and OpenRouter secret in Settings.";
+    bub.innerHTML = '<span class="err-line">' + mascotHtml('apologetic', 44, 'chip')
+      + '<span>' + esc(String(err && err.message ? err.message : "Something went wrong."))
+      + '</span></span>'
+      + '<span class="err-hint">Check the Cloudflare Worker URL, Worker deployment, AI binding and OpenRouter secret in Settings.</span>';
     const rb = document.createElement("button");
     rb.className = "retrybtn";
     rb.textContent = "↻ Try again";
@@ -1723,7 +1768,7 @@ function renderAttBar(){
   bar.innerHTML = "";
   _pending.forEach((a, i) => {
     const chip = document.createElement("span"); chip.className = "attchip";
-    if (a.kind === "image" && a.image){ const im = document.createElement("img"); im.src = a.image; chip.append(im); }
+    if (a.kind === "image" && a.image){ const im = document.createElement("img"); im.src = a.image; im.alt = a.name || "attached image"; chip.append(im); }
     const nm = document.createElement("span");
     nm.textContent = a.name + (a.kind === "unsupported" ? " — can't read this one" : "");
     chip.append(nm);
@@ -1733,7 +1778,10 @@ function renderAttBar(){
       chip.title = "Open " + a.name;
       chip.addEventListener("click", (ev) => { if (!ev.target.classList.contains("x")) window.open(opener, "_blank"); });
     }
-    const x = document.createElement("button"); x.type = "button"; x.className = "x"; x.textContent = "\u2715"; x.title = "Remove";
+    const x = document.createElement("button"); x.type = "button"; x.className = "x"; x.textContent = "\u2715";
+    x.title = "Remove " + a.name;
+    // A glyph is not a name: the button's whole label was "✕".
+    x.setAttribute("aria-label", "Remove " + a.name);
     x.addEventListener("click", () => { _pending.splice(i, 1); renderAttBar(); });
     chip.append(x); bar.append(chip);
   });
@@ -1890,8 +1938,8 @@ const wantsImage = t => {
     || /\b(image|picture|photo|poster|logo|illustration|thumbnail|wallpaper)\b[^.]{0,40}\b(of|for|showing|with|that)\b/i.test(s)
     || /(चित्र|तस्वीर|फ़ोटो|फोटो|पोस्टर|लोगो)\s*(बनाओ|बना|बनाइए|चाहिए|चाहिये)/.test(s);
 };
-async function genImage(prompt){
-  const data = await workerRequest("/v1/images/generations", { method: "POST", body: { prompt: String(prompt || "").slice(0, 1800) } });
+async function genImage(prompt, signal){
+  const data = await workerRequest("/v1/images/generations", { method: "POST", body: { prompt: String(prompt || "").slice(0, 1800) }, signal: signal });
   const src = data && (data.dataURI || data.image || (data.data && data.data[0] && data.data[0].url));
   if (!src) throw new Error("Cloudflare image generation returned no image.");
   return src;
@@ -2151,7 +2199,7 @@ function computeTrend(card){
   const pct = x => (x === null || x === undefined) ? "—" : ((x >= 0 ? "+" : "") + (x * 100).toFixed(1) + "%");
   const dir = slope > 0.0001 ? "up" : (slope < -0.0001 ? "down" : "flat");
   let html = '<div class="dhead">📈 Time Series — ' + esc(valC) + " by " + esc(dateC) + "</div><div class='dbody'>";
-  html += '<canvas class="tschart"></canvas>';
+  html += '<canvas class="tschart" role="img" aria-label="Trend of ' + esc(valC) + ' over ' + series.length + ' points; the table below lists every value."></canvas>';
   html += "<table><tr><th>What</th><th>Value</th></tr>";
   html += "<tr><td>Latest (" + last.d + ")</td><td>" + fmt(last.v) + "</td></tr>";
   html += "<tr><td>WoW (same weekday last week)</td><td>" + pct(wow) + "</td></tr>";
@@ -2252,7 +2300,7 @@ function computeSegments(card){
   const top = stats.slice(0, 12);
   const total = stats.reduce((a, s) => a + (aggVal(s) || 0), 0);
   let html = '<div class="dhead">🧩 Segments — ' + esc(agg) + " of " + esc(agg === "count" ? "rows" : valC) + " by " + esc(dimC) + "</div><div class='dbody'>";
-  html += '<canvas class="barchart"></canvas>';
+  html += '<canvas class="barchart" role="img" aria-label="' + top.length + ' segments by ' + esc(agg) + '; the table below lists every value."></canvas>';
   html += "<table><tr><th>Segment</th><th>n</th><th>" + (agg === "count" ? "count" : esc(valC) + " mean") + "</th><th>median</th><th>sum</th><th>share</th></tr>";
   top.forEach(s => {
     const av = aggVal(s);
@@ -2501,6 +2549,7 @@ $("#btnMenu").addEventListener("click", () => {
   const sd = $("#side"); if (!sd) return;
   const open = !sd.classList.contains("open");
   sd.classList.toggle("open", open);
+  setDrawerInert(!open);
   const sc = $("#scrim"); if (sc) sc.classList.toggle("show", open);
   document.body.classList.toggle("drawer-open", open);
   syncMenuBtn();
@@ -2514,7 +2563,13 @@ try {
   if (localStorage.getItem("veridell.rail.hidden") === "1") document.body.classList.add("rail-hidden");
 } catch { /* storage blocked: the rail simply starts open */ }
 syncMenuBtn();
-window.addEventListener("resize", syncMenuBtn);
+// A closed drawer starts inert, and a resize across the breakpoint has to undo
+// that: on a wide screen the same aside is the permanent rail and must be live.
+setDrawerInert(!($("#side") && $("#side").classList.contains("open")));
+window.addEventListener("resize", () => {
+  syncMenuBtn();
+  setDrawerInert(!($("#side") && $("#side").classList.contains("open")));
+});
 $("#sideClose").addEventListener("click", closeDrawer);
 $("#sideSearch").addEventListener("input", sideListRender);
 $("#scrim").addEventListener("click", closeDrawer);
@@ -2660,10 +2715,23 @@ function sideListRender(){
     box.append(row);
   });
 }
+/* The drawer is only moved off-canvas when it is closed, so its search box and
+ * its buttons stayed in the tab order and in the accessibility tree — a keyboard
+ * or screen-reader user walked into a panel they could not see. `inert` takes it
+ * out of both, and it is switched off again on a wide screen where the same
+ * aside is the permanent rail. */
+function setDrawerInert(inert){
+  const sd = $("#side"); if (!sd) return;
+  const wide = typeof matchMedia === "function" && matchMedia("(min-width: 861px)").matches;
+  if (inert && !wide) sd.setAttribute("inert", "");
+  else sd.removeAttribute("inert");
+}
+
 function closeDrawer(){
   const sd = $("#side"); if (!sd) return;
   const wasOpen = sd.classList.contains("open");
   sd.classList.remove("open");
+  setDrawerInert(true);
   const sc = $("#scrim"); if (sc) sc.classList.remove("show");
   // The page behind the drawer must scroll again once it is closed.
   document.body.classList.remove("drawer-open");
@@ -2797,12 +2865,9 @@ $("#btnTest").addEventListener("click", async () => {
   syncLiveBtn();
   renderAttBar();
   sideListRender();
-  const _bl = $("#brandLogo");
-  if (_bl) {
-    const v = BUILD_ID ? "?v=" + BUILD_ID : "";
-    _bl.src = AMIGO_BRAND_URI;
-    _bl.srcset = "/assets/img/brand/logo-96.png" + v + " 1x, /assets/img/brand/logo-192.png" + v + " 2x, /assets/img/brand/logo-384.png" + v + " 3x";
-  }
+  /* The header mark is the mascot now, and mascot.js owns its URL (it carries
+     the build id itself). This block used to point #brandLogo at the hexagon
+     artwork on every load, which would have overwritten the fox. */
   renderAll();
   updateEngineStatus();
   inputEl.focus();

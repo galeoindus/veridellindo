@@ -34,6 +34,7 @@
   "description": "The assistant interface on Veridellindo, answered by Cloudflare Workers AI through this site's own endpoint."
 }
 </script>
+  <link rel="preload" as="image" href="/assets/mascot/happy.png?v=6.11.20-a880fc0">
   <script src="/assets/js/image-fallback.js?v=6.11.20-a880fc0"></script>
   <link rel="stylesheet" href="/assets/css/bundle-3428694c77.css?v=6.11.20-a880fc0">
   <link rel="stylesheet" href="/assets/css/refine.css?v=6.11.20-a880fc0">
@@ -67,7 +68,7 @@
   <header>
     <button class="hbtn" id="btnMenu" type="button" title="Your chats" aria-label="Open saved chats" aria-controls="side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <div class="brand">
-      <div class="star"><img class="lgimg" id="brandLogo" alt="Veridellindo logo"></div>
+      <div class="star"><img class="mascot mascot--chip mascot--happy" id="brandLogo" src="/assets/mascot/happy.png?v=6.11.20-a880fc0" width="42" height="42" alt="" loading="eager" decoding="async"></div>
       <h1>Amigo</h1>
     </div>
     <span class="engine-status" id="engineStatus">Connect Cloudflare</span>
@@ -177,6 +178,7 @@
 
 <!-- The site's own record of itself: facts for the assistant, and the exact
      answers it gives about this site without calling a model. -->
+<script src="/assets/js/mascot.js?v=6.11.20-a880fc0"></script>
 <script src="/assets/js/site-knowledge.js?v=6.11.20-a880fc0"></script>
 <script src="/amigo/app.js"></script>
 <script src="/amigo/boot.js"></script>

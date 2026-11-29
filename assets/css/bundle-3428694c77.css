@@ -3334,10 +3334,7 @@ body.amigo-chat .empty-mark img {
 @keyframes card-rise {
   from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: translateY(0); }
-}
-
-.im-launcher .im-face { display: grid; place-items: center; width: 30px; height: 30px; flex: none; }
-.im-launcher .amigo { width: 30px; height: 30px; }
+}.im-launcher .amigo { width: 30px; height: 30px; }
 
 @media (prefers-reduced-motion: reduce) {
   .amigo, .amigo--welcome, .a-body.revealing .md, .src-cards > * { animation: none !important; }

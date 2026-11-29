@@ -96,6 +96,8 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
    landed on the composer's label at phone widths (98x19px of overlap). */
 .rc-composer-dock .rc-composer-label { max-width: calc(100% - 120px); }
 
+.main-footer a { display: inline-block; padding: 4px 0; }
+
 }
 @layer pages {
 /* ── research-morph.css ── */
@@ -4067,10 +4069,7 @@ body.amigo-chat .empty-mark img {
 @keyframes card-rise {
   from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: translateY(0); }
-}
-
-.im-launcher .im-face { display: grid; place-items: center; width: 30px; height: 30px; flex: none; }
-.im-launcher .amigo { width: 30px; height: 30px; }
+}.im-launcher .amigo { width: 30px; height: 30px; }
 
 @media (prefers-reduced-motion: reduce) {
   .amigo, .amigo--welcome, .a-body.revealing .md, .src-cards > * { animation: none !important; }
@@ -4558,18 +4557,6 @@ button:active:not(:disabled), .btn:active:not(:disabled) { transform: translateY
 
 /* The streaming caret: a quiet pulse at the end of the sentence being written,
    never a blinking block that fights the text. */
-.vd-caret {
-  display: inline-block;
-  width: 2px;
-  height: 1em;
-  margin-left: 2px;
-  vertical-align: -.15em;
-  border-radius: 1px;
-  background: currentColor;
-  opacity: .55;
-  animation: vd-caret 1s steps(2, start) infinite;
-}
-@keyframes vd-caret { 50% { opacity: 0; } }
 
 /* Answers arrive rather than appear. Short, and out of the way. */
 .vd-enter { animation: vd-enter var(--vd-slow) var(--vd-ease-out) both; }

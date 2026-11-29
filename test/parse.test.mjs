@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sentences, MIN_SENTENCE, routeHref } from '../assets/js/parse.js';
-import { slugify, unslug, pathFor, isRtl } from '../assets/js/meta.js';
+import { slugify, unslug, pathFor, appUrlFor, isRtl } from '../assets/js/meta.js';
 
 test('sentences splits on a full stop', () => {
   const out = sentences('The mission launched in July 2023. It landed near the lunar south pole.');
@@ -41,22 +41,33 @@ test('slugs round-trip without losing the title', () => {
 });
 
 test('only articles get a clean path, app state does not', () => {
-  assert.equal(pathFor({ name: 'article', params: { title: 'Chandrayaan-3' } }),
-    'https://veridellindo.pages.dev/articles/Chandrayaan-3/');
   assert.equal(pathFor({ name: 'home' }), 'https://veridellindo.pages.dev/');
   assert.equal(pathFor({ name: 'search', path: '/search', query: { q: 'x' } }), null,
     'a query-driven view has no canonical path of its own');
 });
 
-test('a title with ? or # keeps its whole slug in the canonical', () => {
+test('only an article that has a page of its own names one', () => {
+  // The list is generated from articles/*/ by scripts/stamp-build.mjs.
+  assert.equal(pathFor({ name: 'article', params: { title: 'Chandrayaan-3' } }),
+    'https://veridellindo.pages.dev/articles/Chandrayaan-3/');
+  assert.equal(pathFor({ name: 'article', params: { title: 'Indian independence movement' } }),
+    'https://veridellindo.pages.dev/articles/Indian_independence_movement/');
+  // An article the app can open but the site does not publish a page for: the
+  // canonical is the document that renders it, never a URL that 404s.
+  assert.equal(pathFor({ name: 'article', params: { title: 'Quantum mechanics' } }),
+    'https://veridellindo.pages.dev/');
+});
+
+test('a title with ? or # keeps its whole slug in the address', () => {
   // Unencoded, the browser reads these as a query and a fragment, and the
-  // canonical named a different article than the one on screen.
+  // address named a different article than the one on screen.
   for (const title of ['C# (programming language)', 'Who Are You? (album)']) {
-    const canonical = pathFor({ name: 'article', params: { title } });
-    const url = new URL(canonical);
-    assert.equal(url.search, '', `${title}: the title must not become a query`);
-    assert.equal(url.hash, '', `${title}: the title must not become a fragment`);
-    assert.equal(decodeURIComponent(url.pathname), `/articles/${slugify(title)}/`, title);
+    const shared = new URL(appUrlFor({ name: 'article', params: { title } }));
+    assert.equal(shared.search, '', `${title}: the share address must not gain a query`);
+    assert.equal(decodeURIComponent(shared.hash), `#/article/${slugify(title)}`, title);
+    // Neither is a published page, so neither claims one.
+    assert.equal(pathFor({ name: 'article', params: { title } }),
+      'https://veridellindo.pages.dev/', title);
   }
 });
 

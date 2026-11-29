@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* Repository-wide checks for HTML asset references, build IDs, worker syntax and secrets. */
 import { readdir, readFile, stat } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -98,6 +99,22 @@ for (const file of htmlFiles) {
     if (assetVersion && !buildPattern.test(assetVersion)) {
       errors.push(`Stale asset version in ${label}: ${url.pathname}?v=${assetVersion}`);
     }
+  }
+}
+
+/* A configured error reporter posts to a host the browser must be allowed to
+ * reach. Nothing checks that today, so turning on SENTRY_DSN would silently
+ * produce a blocked request — the exact failure error-report.js exists to fix. */
+const sentryDsn = String(process.env.SENTRY_DSN || '').trim();
+if (sentryDsn) {
+  const policy = (readFileSync(join(ROOT, '_headers'), 'utf8').match(/^\s*Content-Security-Policy:\s*(.+)$/m) || [])[1] || '';
+  const connect = ((policy.match(/(?:^|;\s*)connect-src\s+([^;]+)/) || [])[1] || '').trim().split(/\s+/);
+  const host = (() => { try { return new URL(sentryDsn).hostname; } catch { return ''; } })();
+  if (host && !connect.some((entry) => {
+    const value = entry.replace(/^https:\/\//, '');
+    return value === host || (value.startsWith('*.') && host.endsWith(value.slice(1)));
+  })) {
+    errors.push(`SENTRY_DSN is set but ${host} is not in connect-src — the report would be blocked`);
   }
 }
 

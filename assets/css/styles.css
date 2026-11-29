@@ -1460,3 +1460,7 @@ body::before { animation-duration: 34s, 46s; }
    column out. */
 .foot-col a { display: block; padding: 6px 0; }
 .foot-col ul { gap: 1px; }
+
+/* "View all →" and the footer's own links measured 20.6px and 17px tall — under
+   the 24x24 a thumb needs (WCAG 2.2 SC 2.5.8). A little padding, no redesign. */
+.rail-more { display: inline-block; padding: 4px 0; }

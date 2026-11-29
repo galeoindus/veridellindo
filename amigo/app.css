@@ -218,12 +218,7 @@ body:not(.dark) .copybtn.vote.on{color:#1a73e8}
 .srow .si{font-size:15px; display:flex; align-items:center}
 .srow .sn{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .sEmpty{font-size:.8rem; color:var(--muted); padding:10px 12px}
-.sFoot{border-top:1px solid var(--line); padding-top:10px}
-.sFootBtn{display:flex; align-items:center; gap:10px; width:100%; padding:10px 12px; border-radius:12px; border:none;
-  background:transparent; color:var(--ink); font:inherit; font-size:.86rem; cursor:pointer}
-.sFootBtn:hover{background:var(--hover)}
-.sFootBtn svg{width:17px; height:17px; color:var(--muted)}
-.scrim{display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:var(--z-scrim, 40)}
+.sFoot{border-top:1px solid var(--line); padding-top:10px}.scrim{display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:var(--z-scrim, 40)}
 #btnMenu{display:none}
 @media (max-width:860px){
   #side{position:fixed; left:0; top:0; bottom:0; z-index:var(--z-drawer, 50); width:266px; transform:translateX(-103%);
@@ -312,13 +307,9 @@ body:not(.dark) .copybtn.vote.on{color:#1a73e8}
 .barchart{width:100%; display:block; margin-bottom:10px}
 .abrow{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
 .abrow input{padding:8px 10px; border:1px solid var(--line2); border-radius:12px; font:inherit; font-size:.8rem; outline:none; background:var(--field); color:var(--ink); flex:1; min-width:110px}
-.setupbox{max-width:560px; margin:20px auto 0; background:var(--field); border:1px solid var(--line); border-radius:16px; padding:20px 22px 18px; text-align:center; box-shadow:0 2px 12px var(--ring)}
 #setupBtn{background:var(--btn); color:var(--btnink); border:none; border-radius:12px; padding:12px 26px; font:inherit; font-size:.92rem; font-weight:600; cursor:pointer; transition:.13s}
 #setupBtn:hover:not(:disabled){opacity:.86}
-#setupBtn:disabled{opacity:.5; cursor:wait}
-.setupbox .st{font-size:.9rem; font-weight:600; margin-bottom:4px}
-.setupbox .sd{font-size:.78rem; color:var(--muted); line-height:1.6; margin-bottom:14px}
-#setupMsg{font-size:.8rem; color:var(--muted); line-height:1.7; margin-top:12px; margin-bottom:6px; text-align:center}
+#setupBtn:disabled{opacity:.5; cursor:wait}#setupMsg{font-size:.8rem; color:var(--muted); line-height:1.7; margin-top:12px; margin-bottom:6px; text-align:center}
 #setupMsg.ok{color:var(--green); font-weight:600}
 #setupMsg.err{color:var(--red)}
 /* modal */
@@ -429,13 +420,7 @@ body{
 .sList{gap:2px}
 .chatrow{border-radius:22px; padding:10px 14px; font-size:.85rem}
 .chatrow:hover{background:var(--hover)}
-.sEmpty{font-size:.82rem; color:var(--muted); padding:10px 8px}
-.sFootBtn{border:none; background:transparent; border-radius:22px; padding:11px 14px; font:inherit; font-size:.85rem;
-  color:var(--ink); display:flex; align-items:center; gap:10px; cursor:pointer; transition:background .13s}
-.sFootBtn:hover{background:var(--hover)}
-.sFootBtn svg{width:18px; height:18px}
-
-/* ---- top bar ---- */
+.sEmpty{font-size:.82rem; color:var(--muted); padding:10px 8px}/* ---- top bar ---- */
 header{padding:8px 2px 10px; gap:8px; border-bottom:1px solid var(--line)}
 .brand .star{width:28px; height:28px}
 .brand h1{font-family:"Amigo",Roboto,serif; font-size:1.3rem; font-weight:400; letter-spacing:0; color:var(--ink)}
@@ -477,8 +462,6 @@ header{padding:8px 2px 10px; gap:8px; border-bottom:1px solid var(--line)}
 .gcard:hover{background:var(--hover)}
 .gcard .gi{font-size:15px; height:auto}
 .gcard .gt{font-size:.85rem; line-height:1.4}
-.setupbox{border:1px solid var(--line); border-radius:20px; padding:18px}
-
 /* ---- answers: full width, no avatar ---- */
 #chat{padding:22px 0 26px}
 .msg{margin-bottom:24px; gap:0}
@@ -508,27 +491,19 @@ header{padding:8px 2px 10px; gap:8px; border-bottom:1px solid var(--line)}
 @keyframes markSpin{to{transform:rotate(360deg)}}
 @keyframes markHue{to{filter:hue-rotate(360deg)}}
 /* Dharma Flow, shown while an answer is being written: no glow, just motion */
-.dhwrap{display:inline-flex; width:36px; height:36px; align-items:center; justify-content:center;
-  flex:none; vertical-align:middle; perspective:260px}
 .dfflip{display:inline-flex; animation:dfflip 5.4s cubic-bezier(.45,0,.25,1) infinite}
-.dflogo{width:30px; height:30px; object-fit:contain; animation:dfspin 2.7s linear infinite}
 @keyframes dfspin{to{transform:rotate(360deg)}}
 @keyframes dfflip{0%,50%{transform:rotateY(0)} 70%{transform:rotateY(180deg)} 90%,100%{transform:rotateY(360deg)}}
 .typing{padding:2px 0}
 .searching{gap:11px; font-size:.86rem; color:var(--muted)}
-.searching .dhwrap{width:26px; height:26px}
-.searching .dflogo{width:22px; height:22px}
-/* Triveni, ahead of every saved chat: it flips once as it appears */
+.searching .searching /* Triveni, ahead of every saved chat: it flips once as it appears */
 .triMark{width:19px; height:19px; object-fit:contain; flex:none;
   animation:triflip .95s cubic-bezier(.34,1.28,.5,1) 1 both}
 @keyframes triflip{0%{transform:rotateY(-180deg) scale(.55); opacity:0}
   55%{opacity:1} 100%{transform:rotateY(0) scale(1); opacity:1}}
 /* on the dark theme the deep navy parts of the marks would disappear into the page,
    so the whole mark is given a light rim and a gentle lift */
-body.dark .brand .star, body.dark .hero .hstar, body.dark .si, body.dark .dhwrap{
-  filter:brightness(.9) saturate(.95);
-}
-body.dark .sSearch::placeholder{color:#b3b8bd; opacity:1}
+body.dark .brand .star, body.dark .hero .hstar, body.dark .si, body.dark body.dark .sSearch::placeholder{color:#b3b8bd; opacity:1}
 body.dark .sarvline{color:#c4c7c5}
 body.dark .helpline{color:#9aa0a6}
 body.dark #input::placeholder{color:#9aa0a6; opacity:1}
@@ -622,10 +597,7 @@ body.dark .msg.me .bubble{background:linear-gradient(140deg,rgba(72,76,140,.38),
 .hero .hstar{width:128px;height:128px;margin:0 auto 12px;}
 .hero .hstar .lgimg{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 16px 26px rgba(88,90,220,.23));animation:amigoFloat 4.8s ease-in-out infinite;}
 .hero h2{font-size:clamp(1.7rem,3vw,2.35rem);font-weight:760;letter-spacing:-.05em;}
-.hero p{max-width:520px;margin:0 auto 23px;line-height:1.6;}
-.worker-note{max-width:540px;margin:0 auto 20px;padding:12px 15px;border:1px solid var(--line);border-radius:15px;background:var(--bubble);color:var(--muted);font-size:.82rem;line-height:1.5;}
-.worker-note button{border:0;background:none;color:var(--link);font:inherit;font-weight:750;cursor:pointer;text-decoration:underline;text-underline-offset:3px;}
-.amigo-signature{display:flex;align-items:center;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:.72rem;}
+.hero p{max-width:520px;margin:0 auto 23px;line-height:1.6;}.amigo-signature{display:flex;align-items:center;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:.72rem;}
 .amigo-signature img{width:30px;height:30px;object-fit:contain;border-radius:50%;filter:drop-shadow(0 4px 8px rgba(91,92,226,.18));animation:amigoArrive .55s cubic-bezier(.2,.8,.2,1) both;}
 .amigo-signature .amigo-name{font-weight:750;color:var(--ink);font-size:.76rem;}
 .amigo-signature .engine-label{margin-left:auto;border:1px solid var(--line);border-radius:999px;padding:4px 8px;white-space:nowrap;}

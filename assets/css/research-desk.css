@@ -87,3 +87,5 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 /* The launcher is fixed over the bottom-right of every page; on this one it
    landed on the composer's label at phone widths (98x19px of overlap). */
 .rc-composer-dock .rc-composer-label { max-width: calc(100% - 120px); }
+
+.main-footer a { display: inline-block; padding: 4px 0; }

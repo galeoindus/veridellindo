@@ -12,6 +12,7 @@
  */
 
 import { SITE } from './config.js';
+import { STATIC_ARTICLES } from './static-articles.js';
 
 const RTL_LANGS = new Set(['ur', 'ar', 'fa', 'he', 'sd', 'ks', 'dv', 'yi']);
 
@@ -22,9 +23,26 @@ export function pathFor(route) {
     // A Wikipedia title may contain `?` or `#` — "C# (programming language)" —
     // and unencoded the browser reads those as a query and a fragment, so the
     // canonical named a different article than the one on screen.
-    return `${SITE.origin}/articles/${encodeURIComponent(slugify(route.params.title))}/`;
+    const slug = slugify(route.params.title);
+    /* Only the curated articles have a page of their own under
+     * /articles/<slug>/; every other article the app can open — "Quantum
+     * mechanics", anything from a search — has none, and naming one made the
+     * canonical a 404. Those point at the app document, which is the page that
+     * actually renders them. The list is generated from the pages that exist. */
+    if (STATIC_ARTICLES.has(slug)) return `${SITE.origin}/articles/${encodeURIComponent(slug)}/`;
+    return `${SITE.origin}/`;
   }
   return null;
+}
+
+/** The address that renders this route, fragment and all — for sharing, not
+ *  for a canonical, which Google does not accept as a fragment (F-02). */
+export function appUrlFor(route) {
+  if (!route || route.name === 'home') return `${SITE.origin}/`;
+  if (route.name === 'article' && route.params?.title) {
+    return `${SITE.origin}/#/article/${encodeURIComponent(slugify(route.params.title))}`;
+  }
+  return `${SITE.origin}/#/${route.name}`;
 }
 
 /**
@@ -68,17 +86,21 @@ export function updateRouteMetadata(route, content = {}) {
   const title = content.title || titleFor(route);
   const description = (content.description || SITE.description).replace(/\s+/g, ' ').trim().slice(0, 158);
   const canonical = pathFor(route) || `${SITE.origin}/`;
+  // What a share card should link to is the address that renders this page,
+  // which for an in-app article is its fragment URL — not the canonical, which
+  // deliberately avoids fragments.
+  const shareUrl = appUrlFor(route);
   const type = content.type || (route.name === 'article' ? 'article' : 'website');
 
   document.title = title;
   setMeta('meta[name="description"]', 'content', description);
   setMeta('meta[property="og:title"]', 'content', title);
   setMeta('meta[property="og:description"]', 'content', description);
-  setMeta('meta[property="og:url"]', 'content', canonical);
+  setMeta('meta[property="og:url"]', 'content', shareUrl);
   setMeta('meta[property="og:type"]', 'content', type);
   setMeta('meta[name="twitter:title"]', 'content', title);
   setMeta('meta[name="twitter:description"]', 'content', description);
-  setMeta('meta[name="twitter:url"]', 'content', canonical);
+  setMeta('meta[name="twitter:url"]', 'content', shareUrl);
   if (content.image) {
     setMeta('meta[property="og:image"]', 'content', content.image);
     setMeta('meta[name="twitter:image"]', 'content', content.image);

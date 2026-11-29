@@ -69,18 +69,6 @@ button:active:not(:disabled), .btn:active:not(:disabled) { transform: translateY
 
 /* The streaming caret: a quiet pulse at the end of the sentence being written,
    never a blinking block that fights the text. */
-.vd-caret {
-  display: inline-block;
-  width: 2px;
-  height: 1em;
-  margin-left: 2px;
-  vertical-align: -.15em;
-  border-radius: 1px;
-  background: currentColor;
-  opacity: .55;
-  animation: vd-caret 1s steps(2, start) infinite;
-}
-@keyframes vd-caret { 50% { opacity: 0; } }
 
 /* Answers arrive rather than appear. Short, and out of the way. */
 .vd-enter { animation: vd-enter var(--vd-slow) var(--vd-ease-out) both; }

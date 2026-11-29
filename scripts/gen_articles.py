@@ -66,6 +66,24 @@ TOPICS = [
     "Ashoka", "Chandrayaan-2", "ISRO", "Photosynthesis", "World Wide Web",
 ]
 
+# Articles are related by subject, not by their position in TOPICS. Taking the
+# first three of the list gave an Ayurveda reader a lunar mission and a payments
+# network; this keeps the links inside a domain.
+GROUPS = {
+    "space": ["Chandrayaan-3", "Chandrayaan-2", "ISRO", "Black hole"],
+    "science": ["Photosynthesis", "Artificial intelligence", "World Wide Web", "Unified Payments Interface"],
+    "india": ["Ashoka", "Vedas", "Ayurveda", "Indian independence movement", "Chess"],
+}
+
+
+def related_titles(title, titles):
+    """Three siblings from the same subject group, else the old fallback."""
+    group = next((members for members in GROUPS.values() if title in members), None)
+    if not group:
+        return [t for t in titles if t != title][:3]
+    return [t for t in group if t != title][:3]
+
+
 DROP = [
     "script", "style", "link", "meta", "noscript",
     ".mw-editsection", ".mw-empty-elt", ".navbox", ".vertical-navbox",
@@ -847,7 +865,7 @@ def main():
 
     titles = list(built)
     for title, art in built.items():
-        related = [t for t in titles if t != title][:3]
+        related = related_titles(title, titles)
         out_dir = os.path.join(ROOT, "articles", slug(title))
         write_page(os.path.join(out_dir, "index.html"), dedupe_images(page_html(art, related, built)))
     print(f"wrote {len(built)} article pages")

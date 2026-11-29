@@ -18,19 +18,19 @@
   ],
   "icons": [
     {
-      "src": "assets/img/brand/veridellindo-round.svg?v=6.11.26-4725440",
+      "src": "assets/img/brand/veridellindo-round.svg?v=6.11.27-6c8cee4",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "assets/img/brand/logo-512.png?v=6.11.26-4725440",
+      "src": "assets/img/brand/logo-512.png?v=6.11.27-6c8cee4",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "assets/img/brand/logo-maskable-512.png?v=6.11.26-4725440",
+      "src": "assets/img/brand/logo-maskable-512.png?v=6.11.27-6c8cee4",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

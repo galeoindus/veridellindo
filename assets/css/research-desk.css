@@ -89,3 +89,11 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .rc-composer-dock .rc-composer-label { max-width: calc(100% - 120px); }
 
 .main-footer a { display: inline-block; padding: 4px 0; }
+
+/* A 16px width inherited the global `svg{height:18px}`, so these two icons were
+   drawn 16x18 against a 1:1 viewBox — an 11% vertical stretch. */
+.option-icon svg,
+.selected-empty-icon svg { width: 16px; height: 16px; }
+
+/* "Main site ↗" broke onto two lines at 1024 and left the arrow alone. */
+.site-link { white-space: nowrap; }

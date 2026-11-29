@@ -6,9 +6,9 @@
 @layer reset, tokens, base, components, layout, pages, responsive, utilities, overrides;
 @layer base {
 /* ── styles.css ── */
-:root { color-scheme: light dark; --ivory: #f5f0e6; --forest: #12224a; --charcoal: #101a33; --copper: #2f4bd8; --sage: #dbe7fa; --sand: #e9effb; --bg: var(--ivory); --surface: #fbf8f1; --surface-2: var(--sand); --text: var(--charcoal); --muted: #5c6259; --faint: #5b6258; --ok: #1f5c48; --warn: #8a4a24; --danger: #9b2c2c; --border: #e0d6c4; --border-2: #cfc3ac; --focus: var(--copper-ink); --primary: var(--forest); --accent: var(--copper); --copper-ink: #9a5636; --copper-deep: #0a6f83; --forest-ink: #12224a; --accent-2: #12aec8; --on-primary: #f7f4ec; --topbar-h: 62px; --radius-xl: 24px; --radius-lg: 20px; --radius: 16px; --radius-sm: 14px; --radius-xs: 12px; --shadow-sm: 0 1px 2px rgba(36, 40, 36, .06); --shadow: 0 1px 2px rgba(36, 40, 36, .05), 0 12px 28px -14px rgba(23, 59, 50, .22); --shadow-lg: 0 2px 6px rgba(36, 40, 36, .06), 0 34px 60px -30px rgba(23, 59, 50, .38); --maxw: 1200px; --font-head: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Tiro Devanagari Hindi', serif; --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Devanagari', 'Helvetica Neue', Arial, sans-serif; --mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; }
+:root { color-scheme: light dark; --ivory: #f5f0e6; --forest: #12224a; --charcoal: #101a33; --copper: #2f4bd8; --sage: #dbe7fa; --sand: #e9effb; --bg: var(--ivory); --surface: #fbf8f1; --surface-2: var(--sand); --text: var(--charcoal); --muted: #5c6259; --faint: #5b6258; --ok: #1f5c48; --warn: #8a4a24; --danger: #9b2c2c; --border: #e0d6c4; --border-2: #cfc3ac; --focus: var(--copper-ink); --primary: var(--forest); --accent: var(--copper); --copper-ink: #9a5636; --copper-deep: #0a6f83; --forest-ink: #12224a; --accent-2: #12aec8; --link: #0a6f83; --on-primary: #f7f4ec; --topbar-h: 62px; --radius-xl: 24px; --radius-lg: 20px; --radius: 16px; --radius-sm: 14px; --radius-xs: 12px; --shadow-sm: 0 1px 2px rgba(36, 40, 36, .06); --shadow: 0 1px 2px rgba(36, 40, 36, .05), 0 12px 28px -14px rgba(23, 59, 50, .22); --shadow-lg: 0 2px 6px rgba(36, 40, 36, .06), 0 34px 60px -30px rgba(23, 59, 50, .38); --maxw: 1200px; --font-head: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Tiro Devanagari Hindi', serif; --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Devanagari', 'Helvetica Neue', Arial, sans-serif; --mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; }
 
-[data-theme="dark"] { --bg: #101713; --surface: #1a2620; --surface-2: #21302a; --text: #ede8dd; --muted: #a9b0a6; --faint: #848c84; --ok: #7fc4a5; --warn: #e0a271; --danger: #f08a8a; --border: #2a382f; --border-2: #3a4a40; --primary: var(--sage); --accent: #d08a62; --copper-ink: #d08a62; --copper-deep: #8a4f24; --forest-ink: #a8d5c0; --accent-2: #7fb3a0; --on-primary: #101713; --shadow-sm: 0 1px 2px rgba(0, 0, 0, .4); --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 12px 28px -14px rgba(0, 0, 0, .7); --shadow-lg: 0 2px 6px rgba(0, 0, 0, .45), 0 34px 60px -30px rgba(0, 0, 0, .9); }
+[data-theme="dark"] { --bg: #101713; --surface: #1a2620; --surface-2: #21302a; --text: #ede8dd; --muted: #a9b0a6; --faint: #848c84; --ok: #7fc4a5; --warn: #e0a271; --danger: #f08a8a; --border: #2a382f; --border-2: #3a4a40; --primary: var(--sage); --accent: #d08a62; --copper-ink: #d08a62; --copper-deep: #8a4f24; --forest-ink: #a8d5c0; --accent-2: #7fb3a0; --link: #7fb3a0; --on-primary: #101713; --shadow-sm: 0 1px 2px rgba(0, 0, 0, .4); --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 12px 28px -14px rgba(0, 0, 0, .7); --shadow-lg: 0 2px 6px rgba(0, 0, 0, .45), 0 34px 60px -30px rgba(0, 0, 0, .9); }
 
 * { box-sizing: border-box; }
 
@@ -26,7 +26,10 @@ body::after { content: ""; position: fixed; inset: 0px; z-index: -1; pointer-eve
 
 [data-theme="dark"] .grain { mix-blend-mode: screen; opacity: 0.16; }
 
-a { color: var(--accent-2); text-decoration: none; }
+/* Body links were the accent teal: 2.59:1 on white, on every page that is not
+   an article (where `.prose a` was already corrected). `--link` is the darker
+   ink in light and sepia, and the lighter one the dark theme already used. */
+a { color: var(--link, var(--accent-2)); text-decoration: none; }
 
 a:hover { text-decoration: underline; }
 
@@ -606,7 +609,7 @@ a.card { text-decoration: none; }
 
 .prose pre { overflow-x: auto; max-width: 100%; }
 
-[data-theme="sepia"] { --focus: #a8642f; --aura-1: color-mix(in srgb, var(--sand) 42%, transparent); --aura-2: color-mix(in srgb, var(--copper) 14%, transparent); --aura-3: color-mix(in srgb, var(--sage) 20%, transparent); color-scheme: light; --bg: #f3e9d2; --surface: #faf3e2; --surface-2: #e9dcbd; --text: #3a3226; --muted: #675c48; --faint: #685c46; --border: #ddcfae; --border-2: #cdbb94; --primary: #3f4a34; --accent: #a8642f; --copper-ink: #8a4f24; --copper-deep: #0a6f83; --forest-ink: #12224a; --accent-2: #12aec8; --on-primary: #faf3e2; --shadow-sm: 0 1px 2px rgba(80, 62, 30, .07); --shadow: 0 1px 2px rgba(80, 62, 30, .06), 0 12px 28px -14px rgba(80, 62, 30, .25); --shadow-lg: 0 2px 6px rgba(80, 62, 30, .08), 0 34px 60px -30px rgba(80, 62, 30, .35); }
+[data-theme="sepia"] { --focus: #a8642f; --aura-1: color-mix(in srgb, var(--sand) 42%, transparent); --aura-2: color-mix(in srgb, var(--copper) 14%, transparent); --aura-3: color-mix(in srgb, var(--sage) 20%, transparent); color-scheme: light; --bg: #f3e9d2; --surface: #faf3e2; --surface-2: #e9dcbd; --text: #3a3226; --muted: #675c48; --faint: #685c46; --border: #ddcfae; --border-2: #cdbb94; --primary: #3f4a34; --accent: #a8642f; --copper-ink: #8a4f24; --copper-deep: #0a6f83; --forest-ink: #12224a; --accent-2: #12aec8; --link: #0a6f83; --on-primary: #faf3e2; --shadow-sm: 0 1px 2px rgba(80, 62, 30, .07); --shadow: 0 1px 2px rgba(80, 62, 30, .06), 0 12px 28px -14px rgba(80, 62, 30, .25); --shadow-lg: 0 2px 6px rgba(80, 62, 30, .08), 0 34px 60px -30px rgba(80, 62, 30, .35); }
 
 [data-theme="sepia"] .grain { mix-blend-mode: multiply; opacity: 0.22; }
 
@@ -4110,6 +4113,24 @@ html, body { max-width: 100%; overflow-x: hidden; }
 
   @media (max-width: 560px) {  }
 }
+
+/* ── the active pill was white on white ─────────────────────────────────────
+   `.dash-hero .depth-btn.is-active` sets `color: #fff`, and its background was
+   later replaced by a gradient of `--aura-1/--aura-2` — washes that are 16–37%
+   opaque, i.e. near-white. Measured 1.13:1: the label of the pressed control
+   was invisible in the light theme. The blue it was written for is the ground
+   again, and it keeps the white label. */
+.dash-hero .depth-btn.is-active,
+.dash-hero .depth-btn[aria-pressed="true"],
+.dash-hero .chip-btn.is-active { background: var(--clay-cta); }
+
+/* "Article of the day" sat white on the light end of a gradient: 2.17:1 at the
+   top of the range. One flat colour, 5.6:1. */
+.badge.accent, .badge.accent:hover { background: var(--copper-deep); }
+
+/* Breadcrumb links were 37x22.4 — under the 24px a thumb needs (WCAG 2.2
+   SC 2.5.8), and not inline in a sentence, so the exception does not apply. */
+.crumbs a { display: inline-flex; align-items: center; min-height: 24px; }
 
 }
 @layer pages {

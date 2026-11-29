@@ -4,6 +4,9 @@ import { answerFor, toMarkdown } from './research-answer.js';
 (() => {
   'use strict';
   const $ = (selector, root = document) => root.querySelector(selector);
+  /* `window.scrollTo({behavior:'smooth'})` ignores the CSS reduced-motion reset:
+     measured, it still animated for 247 ms with the preference set. */
+  const scrollBehavior = () => (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const STORE = 'veridell:public-research:v3';
   const PREFS = `${STORE}:prefs`;
@@ -115,7 +118,7 @@ import { answerFor, toMarkdown } from './research-answer.js';
     view = 'search';
     $$('[data-view]').forEach((button) => button.classList.toggle('is-active', button.dataset.view === 'search'));
     renderSelectedPanel(); renderLeftList();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
     queryInput.focus({ preventScroll: true });
   }
   function saveSearch(query, language, count, timestamp) {
@@ -274,7 +277,7 @@ import { answerFor, toMarkdown } from './research-answer.js';
       welcome.hidden = true; resultsView.hidden = false; libraryView.hidden = true; historyView.hidden = true;
       applySort();
       toastMessage(currentResults.length ? `Found ${currentResults.length} source${currentResults.length === 1 ? '' : 's'}.` : 'No matching articles found.');
-      const scrollContainer = $('[data-main-scroll]'); scrollContainer.scrollTo({ top: 0, behavior: 'smooth' });
+      const scrollContainer = $('[data-main-scroll]'); scrollContainer.scrollTo({ top: 0, behavior: scrollBehavior() });
     } catch (error) {
       // Aborting the *previous* search lands here after a newer one has already
       // put its own "Searching Wikipedia" panel up. Without this, the old

@@ -98,6 +98,14 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 
 .main-footer a { display: inline-block; padding: 4px 0; }
 
+/* A 16px width inherited the global `svg{height:18px}`, so these two icons were
+   drawn 16x18 against a 1:1 viewBox — an 11% vertical stretch. */
+.option-icon svg,
+.selected-empty-icon svg { width: 16px; height: 16px; }
+
+/* "Main site ↗" broke onto two lines at 1024 and left the arrow alone. */
+.site-link { white-space: nowrap; }
+
 }
 @layer pages {
 /* ── research-morph.css ── */
@@ -455,6 +463,10 @@ body {
   padding-bottom: 30px;
 }
 #research-app .welcome-kicker { letter-spacing: 1.15px; }
+/* The lockup is a flex row with `min-width: 0`; the mark had no `flex`, so at
+   320px it was squeezed to 24.5x48 — the logo painted at half width inside a
+   48px box. */
+#research-app .brand-lockup .brand-mark { flex: none; }
 #research-app .kicker-icon { border-radius: 10px; box-shadow: var(--rc-raised); }
 #research-app .welcome-block h1 {
   font-size: clamp(34px, 4.1vw, 51px);
@@ -590,7 +602,25 @@ body {
 }
 #research-app .source-verified { background: var(--green-soft); color: var(--green); }
 #research-app .results-bottom-note { display: none; }
-#research-app .search-footnote { color: var(--muted-2); }
+/* Measured on the rendered page: `--muted-2` on white is 3.69:1 at 9px, and the
+   accent teal on white is 3.62:1 at 8.5px. Both labels are below the 4.5:1 that
+   body text needs. The darker pair is declared here, with the same #id scope,
+   because a class-only rule in research-desk.css loses to these — it did, and
+   the labels stayed at the failing colour while the fix sat in the bundle. */
+#research-app .search-footnote { color: #5c6259; }
+#research-app .welcome-kicker { color: #0a6f83; }
+#research-app .suggestion-label,
+#research-app .suggestion-arrow { color: #5c6259; }
+#research-app .compare-button,
+#research-app .selected-head h2 span,
+#research-app .segmented-options button { color: #0a6f83; }
+[data-theme=dark] #research-app .search-footnote,
+[data-theme=dark] #research-app .suggestion-label,
+[data-theme=dark] #research-app .suggestion-arrow { color: #b9bfb4; }
+[data-theme=dark] #research-app .welcome-kicker,
+[data-theme=dark] #research-app .compare-button,
+[data-theme=dark] #research-app .selected-head h2 span,
+[data-theme=dark] #research-app .segmented-options button { color: #8fd9e6; }
 #research-app .suggestion-card { border-radius: 16px; box-shadow: var(--rc-raised); }
 #research-app .suggestion-card:hover { transform: translateY(-2px); box-shadow: 9px 10px 20px rgba(23, 59, 50, .10); }
 #research-app .honesty-note { border-radius: 14px; box-shadow: none; background: color-mix(in srgb, var(--green-soft) 52%, var(--panel)); }

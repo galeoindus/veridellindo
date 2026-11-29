@@ -17,6 +17,9 @@
  */
 import { translateFragment } from './article-translate.js';
 import { WORLD_LANGS, langRecord, isRtlLang } from './world-langs.js';
+/* `scrollIntoView({behavior:'smooth'})` ignores the CSS reduced-motion reset, so
+   the preference is read here instead. */
+const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* Wait for the document if it is still being parsed.
  *
@@ -188,7 +191,7 @@ function build(actions, body) {
       out.append(note, clone);
       status.textContent = `Translated — ${record.native}`;
       track.querySelector('span').style.width = '100%';
-      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      panel.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
     } catch (err) {
       status.textContent = err?.name === 'AbortError'
         ? 'Translation stopped.'

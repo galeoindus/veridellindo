@@ -998,3 +998,11 @@ body.dark .msg.me .bubble{background:linear-gradient(140deg,rgba(72,76,140,.38),
      this slot — repeating it here only produced two competing values. */
   .amigo-signature { display: flex; align-items: center; gap: 7px; }
 }
+
+/* The build stamp under the chat inherited `--muted` from the footer line and
+   measured 3.01:1 at 11px on the page's own tint. It is the one string a reader
+   is asked to quote when reporting a bug, so it is set in the ink colour. */
+@layer components {
+  .amigo-chat .sarvline .site-version { color: var(--ink); }
+  .amigo-chat .sarvline .site-version .is-stale { color: var(--red); }
+}

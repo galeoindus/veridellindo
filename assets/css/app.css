@@ -2634,3 +2634,21 @@ html, body { max-width: 100%; overflow-x: hidden; }
 
   @media (max-width: 560px) {  }
 }
+
+/* ── the active pill was white on white ─────────────────────────────────────
+   `.dash-hero .depth-btn.is-active` sets `color: #fff`, and its background was
+   later replaced by a gradient of `--aura-1/--aura-2` — washes that are 16–37%
+   opaque, i.e. near-white. Measured 1.13:1: the label of the pressed control
+   was invisible in the light theme. The blue it was written for is the ground
+   again, and it keeps the white label. */
+.dash-hero .depth-btn.is-active,
+.dash-hero .depth-btn[aria-pressed="true"],
+.dash-hero .chip-btn.is-active { background: var(--clay-cta); }
+
+/* "Article of the day" sat white on the light end of a gradient: 2.17:1 at the
+   top of the range. One flat colour, 5.6:1. */
+.badge.accent, .badge.accent:hover { background: var(--copper-deep); }
+
+/* Breadcrumb links were 37x22.4 — under the 24px a thumb needs (WCAG 2.2
+   SC 2.5.8), and not inline in a sentence, so the exception does not apply. */
+.crumbs a { display: inline-flex; align-items: center; min-height: 24px; }

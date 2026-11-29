@@ -23,7 +23,7 @@
  * sent for translation.
  */
 
-import { el, esc } from './ui.js';
+import { el, esc, prefersReducedMotion } from './ui.js';
 import { t } from './i18n.js';
 import { translateTexts } from './translate-provider.js';
 
@@ -102,7 +102,7 @@ export async function offerFullerTranslation(ctx, state) {
       if (failed) panel.append(el('p', { class: 'tr-partial', text: t('translatePartial', { count: String(failed) }) }));
 
       box.replaceWith(panel);
-      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      panel.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
     } catch {
       btn.disabled = false;
       status.textContent = t('translateFailed');

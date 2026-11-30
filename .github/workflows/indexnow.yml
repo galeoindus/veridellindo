@@ -17,6 +17,12 @@ on:
 permissions:
   contents: read
 
+# A push supersedes the ping that is still sleeping out its 90-second wait for
+# the older deploy; the newer run submits the newer sitemap.
+concurrency:
+  group: indexnow-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   ping:
     runs-on: ubuntu-latest

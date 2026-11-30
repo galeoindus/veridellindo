@@ -106,6 +106,12 @@ ws.on('message', async (raw) => {
   const { requestId, request } = m.params;
   const url = request.url;
   let body = null;
+  /* The client reads through the site's own /api/wiki first; answer it here so
+   * the smoke test measures the page, not the preview's missing Functions. */
+  if (/\/api\/wiki\?u=/.test(url)) {
+    const target = decodeURIComponent(new URL(url).searchParams.get('u') || '');
+    if (/wikipedia\.org\/w\/api\.php/.test(target)) body = JSON.stringify(payload(target));
+  }
   if (/wikipedia\.org\/w\/api\.php/.test(url)) body = JSON.stringify(payload(url));
   if (body != null) {
     await send('Fetch.fulfillRequest', {
@@ -135,6 +141,7 @@ await send('Fetch.enable', {
   patterns: [
     { urlPattern: 'https://*.wikipedia.org/*', requestStage: 'Request' },
     { urlPattern: 'https://www.wikidata.org/*', requestStage: 'Request' },
+    { urlPattern: 'http://127.0.0.1:4173/api/*', requestStage: 'Request' },
   ],
 });
 

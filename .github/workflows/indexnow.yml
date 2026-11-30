@@ -1,0 +1,33 @@
+# Tell Bing — and every other IndexNow engine — which URLs changed.
+#
+# Importing the site from Google Search Console gives Bing the property and the
+# sitemap, but not IndexNow: that needs a key file at the site root and a POST
+# naming the URLs. The key lives in `<key>.txt`, which is published as-is.
+#
+# It runs after a push to main, gives Cloudflare Pages a couple of minutes to
+# publish, and never fails the build: a search engine that is slow or refuses
+# the ping is not a broken release.
+name: indexnow
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '20'
+      - name: Give the Pages deploy a moment
+        run: sleep 90
+      - name: Submit the sitemap's URLs
+        run: node scripts/indexnow.mjs

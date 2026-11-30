@@ -115,6 +115,25 @@ ws.on('message', async (raw) => {
   // Answer the Wikimedia calls ourselves.
   if (msg.method === 'Fetch.requestPaused') {
     const { requestId, request } = msg.params;
+    /* Every Wikimedia read now goes through the site's own /api/wiki first, so
+     * the canned answers have to be served there too. Without this the check
+     * waited on a 404 from a preview that has no Functions, then on the
+     * fallback — which is how this job failed on the days the network was
+     * slow. One interception, one deterministic answer. */
+    const proxied = /\/api\/wiki\?u=/.test(request.url) ? decodeURIComponent(new URL(request.url).searchParams.get('u') || '') : '';
+    if (proxied && /wikipedia\.org\/w\/api\.php/.test(proxied)) {
+      const body = JSON.stringify(payloadFor(proxied));
+      await send('Fetch.fulfillRequest', {
+        requestId,
+        responseCode: 200,
+        responseHeaders: [
+          { name: 'content-type', value: 'application/json; charset=utf-8' },
+          { name: 'access-control-allow-origin', value: '*' },
+        ],
+        body: Buffer.from(body).toString('base64'),
+      });
+      return;
+    }
     if (/wikipedia\.org\/w\/api\.php/.test(request.url)) {
       const body = JSON.stringify(payloadFor(request.url));
       await send('Fetch.fulfillRequest', {
@@ -155,7 +174,12 @@ const evaluate = async (expression) => {
 await send('Page.enable');
 await send('Runtime.enable');
 await send('Network.enable');
-await send('Fetch.enable', { patterns: [{ urlPattern: 'https://*.wikipedia.org/*', requestStage: 'Request' }] });
+await send('Fetch.enable', {
+  patterns: [
+    { urlPattern: 'https://*.wikipedia.org/*', requestStage: 'Request' },
+    { urlPattern: 'http://127.0.0.1:4173/api/*', requestStage: 'Request' },
+  ],
+});
 
 const results = [];
 

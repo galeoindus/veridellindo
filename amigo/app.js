@@ -1135,6 +1135,10 @@ function setRequestState(state){
   else if (state === "responding") announce("Amigo is responding");
   else if (state === "stopped") announce("Response stopped");
   else if (state === "error") announce("Amigo could not answer");
+  /* The log is aria-live="off" so a half-written answer is never read out
+     mid-sentence, which left a screen-reader user with no word that the answer
+     had arrived. One line at the end says it did. */
+  else if (state === "done") announce("Amigo has answered");
 }
 
 function stopActiveRequest(){
@@ -2680,9 +2684,39 @@ function syncSettingsFields(){
   if (model) model.value = settings.aiModel || "auto";
   if (voice) voice.value = settings.voiceLang || "auto";
 }
-$("#btnSet").addEventListener("click", () => { syncSettingsFields(); chatListRender(); overlay.classList.add("open"); });
-$("#btnClose").addEventListener("click", () => overlay.classList.remove("open"));
-overlay.addEventListener("click", e => { if (e.target === overlay) overlay.classList.remove("open"); });
+/* The dialog declares aria-modal, so it has to behave like one: focus moves
+ * into it, Tab stays inside, Escape closes it, and focus goes back to the
+ * button that opened it. Before this, Tab walked out of the dialog into the
+ * page behind it while the dialog was still covering the screen. */
+let _overlayReturnFocus = null;
+function overlayFocusables(){
+  return [...overlay.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+    .filter(el => el.offsetParent !== null || el === document.activeElement);
+}
+function openOverlay(trigger){
+  _overlayReturnFocus = trigger || document.activeElement;
+  overlay.classList.add("open");
+  const first = overlayFocusables()[0];
+  if (first) first.focus();
+}
+function closeOverlay(){
+  overlay.classList.remove("open");
+  const back = _overlayReturnFocus;
+  _overlayReturnFocus = null;
+  if (back && typeof back.focus === "function") back.focus();
+}
+$("#btnSet").addEventListener("click", () => { syncSettingsFields(); chatListRender(); openOverlay(document.getElementById("btnSet")); });
+$("#btnClose").addEventListener("click", closeOverlay);
+overlay.addEventListener("keydown", event => {
+  if (event.key === "Escape"){ event.preventDefault(); closeOverlay(); return; }
+  if (event.key !== "Tab") return;
+  const items = overlayFocusables();
+  if (!items.length) return;
+  const first = items[0], last = items[items.length - 1];
+  if (event.shiftKey && document.activeElement === first){ event.preventDefault(); last.focus(); }
+  else if (!event.shiftKey && document.activeElement === last){ event.preventDefault(); first.focus(); }
+});
+overlay.addEventListener("click", e => { if (e.target === overlay) closeOverlay(); });
 $("#btnSave").addEventListener("click", () => {
   const _ib = $("#btnImg"); settings.imageMode = !!(_ib && _ib.classList.contains("on"));
   settings.workerUrl = $("#inWorkerUrl").value.trim().replace(/\/+$/, "");
@@ -2695,11 +2729,11 @@ $("#btnSave").addEventListener("click", () => {
     github: true, weather: true, trends: true, ghToken: $("#inGhTok").value.trim()
   };
   settings.skill = "auto";
-  saveAllSettings(); overlay.classList.remove("open"); updateEngineStatus();
+  saveAllSettings(); closeOverlay(); updateEngineStatus();
 });
 $("#btnClear").addEventListener("click", () => {
   if (confirm("This permanently deletes this skill's entire conversation. Are you sure?")){
-    _histories[curSkill] = []; histSave(); dataState = null; renderAll(); chatListRender(); overlay.classList.remove("open");
+    _histories[curSkill] = []; histSave(); dataState = null; renderAll(); chatListRender(); closeOverlay();
   }
 });
 

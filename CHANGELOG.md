@@ -12,6 +12,33 @@ The build id on every page is `<version>-<commit>`, written by
 ## [Unreleased]
 
 ### Fixed
+- **The browser checks were the CI failures.** Three of the five "Run failed"
+  emails were `ci / browser`, and two of those were the sweep counting a 404
+  from a preview that has no Functions. The deeper cause was that every browser
+  check still waited on a live Wikimedia read: `back-nav-check` and
+  `site-smoke` intercepted `wikipedia.org` but not `/api/wiki`, which is where
+  the client now reads from first, so each run depended on a 404, a fallback and
+  the network. Both now answer `/api/wiki` from the same canned payloads the
+  checks already carry, which is what makes them deterministic again.
+- **The settings dialog was not a dialog.** It declares `aria-modal="true"` but
+  opened without moving focus, let Tab walk out into the page behind it, and
+  ignored Escape. Focus now enters the dialog, Tab cycles inside it, Escape
+  closes it and focus returns to the button that opened it.
+- **A finished answer was never announced.** The conversation log is
+  `aria-live="off"` so half-written answers are not read out, which left a
+  screen-reader user with no word that the reply had arrived. The status region
+  says "Amigo has answered" when the request completes.
+- **The Android keyboard covered the composer.** The viewport meta now declares
+  `interactive-widget=resizes-content`, so the shell shrinks instead of hiding
+  the input behind the keyboard.
+
+### Added
+- **IndexNow.** A key file at the site root and `scripts/indexnow.mjs`, run by
+  the `indexnow` workflow after a push to main, tell Bing (and every other
+  IndexNow engine) which URLs changed. Importing the property from Search
+  Console covers ownership and the sitemap, but not IndexNow.
+
+### Fixed
 - **A deleted chat came back after a reload.** History is written to IndexedDB
   and mirrored into localStorage, and deleting only cleared the mirror — the
   database still held the conversation and `migrateHistory` read it straight

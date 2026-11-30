@@ -3,7 +3,7 @@
   "version": "6.11.27",
   "private": true,
   "type": "module",
-  "description": "Veridellindo — a privacy-first Wikimedia research and discovery platform with Amigo multi-turn AI conversation, cited answers and local chat history.",
+  "description": "Veridellindo \u2014 a privacy-first Wikimedia research and discovery platform with Amigo multi-turn AI conversation, cited answers and local chat history.",
   "homepage": "https://veridellindo.pages.dev/",
   "repository": {
     "type": "git",
@@ -42,7 +42,8 @@
     "test": "node --test",
     "test:core": "node --test test/*.test.mjs",
     "verify": "npm run check && npm run test",
-    "verify:live": "node scripts/post-deploy-check.mjs"
+    "verify:live": "node scripts/post-deploy-check.mjs",
+    "indexnow": "node scripts/indexnow.mjs"
   },
   "devDependencies": {
     "jsdom": "^29.1.1",

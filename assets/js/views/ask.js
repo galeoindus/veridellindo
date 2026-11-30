@@ -305,7 +305,9 @@ async function loadRelated(ctx, mount, { title, lang, generation }) {
   if (stale()) return;
   // The source cards are a bonus too: a failure here must not reject the
   // promise chain that rendered the answer.
-  try { mountOpenSources(ctx, mount, title); } catch { /* no sources block */ }
+  // mountOpenSources is async, so a synchronous try/catch could never see its
+  // failure. It never rejects today; say so rather than pretend to guard it.
+  mountOpenSources(ctx, mount, title).catch(() => { /* no sources block */ });
 }
 
 function esc(value) {

@@ -10,6 +10,11 @@ Allow: /
 Disallow: /functions/
 Disallow: /scripts/
 Disallow: /test/
+# These ship too: wrangler.toml publishes the repository root, and there is no
+# .assetsignore, so the audit documents and the standalone Worker source are
+# fetchable. They are not pages.
+Disallow: /docs/
+Disallow: /amigo-worker/
 
 # The one API path a crawler is meant to read: the same-origin Wikimedia proxy
 # the pages call for their data. Wikipedia's own robots.txt closes its API to

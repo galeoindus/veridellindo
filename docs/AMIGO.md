@@ -22,12 +22,10 @@ stylesheet still reads that class. `amigo/boot.js` does not own theme state.
 
 ## The character
 
-Six poses in `assets/img/amigo/`, one per state, never decoration on every
-message: `amigo-wave` (empty conversation), `amigo-think` (request pending),
-`amigo-insight` (answer carries evidence), `amigo-reading` (a document is being
-processed), `amigo-celebrate` (a meaningful completion), `amigo-help`
-(recoverable failure). Sizes follow the integration note: 128/108 px hero,
-48/40 status, 64/56 context.
+There is none. The mascot and its pose set were removed by the owner's
+decision; the chat identifies the assistant with its name and a signature
+line, and the waiting state is three dots. `test/mascot-integration.test.mjs`
+fails if a mascot is reintroduced. See `docs/DESIGN.md`, **No character**.
 
 ## CSS
 

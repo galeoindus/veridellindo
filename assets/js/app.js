@@ -226,7 +226,17 @@ function restoreView(route, key, main) {
   return true;
 }
 
+/* One render at a time, newest wins.
+ *
+ * The view function is async and the router does not await it, so two quick
+ * navigations used to interleave: the slower (usually the article fetch)
+ * resolved last and appended its page into an #main the newer render had
+ * already rebuilt — two pages on screen, and the context pointers aimed at the
+ * one that was no longer current. */
+let renderGeneration = 0;
+
 async function render(route, { fresh = false } = {}) {
+  const generation = ++renderGeneration;
   ctx.route = route;
   const key = router.routeKey(route);
   const main = document.getElementById('main');
@@ -253,11 +263,14 @@ async function render(route, { fresh = false } = {}) {
   let node = null;
   try {
     node = await view(route);
+    if (generation !== renderGeneration) return;   // a newer render owns #main
     if (node) main.append(node);
   } catch (err) {
+    if (generation !== renderGeneration) return;
     console.error('view failed', err);
     main.append(el('div', { class: 'wrap-narrow', html: `<div class="error-box"><p><strong>${t('errorTitle')}</strong> ${t('errorBody')}</p></div>` }));
   }
+  if (generation !== renderGeneration) return;
   // The contents button only means something where the open view actually
   // built a contents rail. Before this it stayed in the header on every page
   // and answered a press with a "no sections here" toast — a dead control.

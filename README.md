@@ -315,8 +315,10 @@ section and old ones are never rewritten.
   `config.js` and `assets/version.json`. `npm run check` fails if they disagree.
 - One name, in the package, the manifest, `wrangler.toml`, the canonical host
   and the meta tags. `test/identity.test.mjs` fails if a second one appears.
-- Every page carries a skip link that lands on an id that exists, a canonical
-  address and structured data. The same test checks all three, on all 22 pages.
+- All 22 pages carry a skip link that lands on an id that exists; the 21
+  indexable pages also carry a canonical address and structured data. The 404 is
+  the exception, because a missing page has no address to claim. The same test
+  checks all three and exempts the 404 by name.
 - Generated files — the four CSS bundles, `sitemap.xml`, `assets/version.json` —
   are written by scripts. A diff in one of them means a script ran, not that
   someone typed.

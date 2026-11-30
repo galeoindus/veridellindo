@@ -76,8 +76,16 @@ ws.on('message', (raw) => {
        Wikimedia read now goes through `/api/wiki` first, a page that reads a
        source on load logs one 404 here that no reader ever sees, because the
        client falls back to the source. It is not a fault in the page. */
-    if (/\/api\//.test(from)) return;
-    if (!/favicon|ERR_CERT|net::/i.test(text)) errors.push(text.slice(0, 120));
+    /* Only the one known preview 404 is excused: this static server has no
+       Pages Functions, so /api/* answers 404 by design and the client falls
+       back to the source. Every other /api/ or network error is a real fault
+       and used to be hidden by matching the whole path and all net:: codes. */
+    if (/\/api\/wiki/.test(from) && /404/.test(text)) return;
+    /* Only the two certificate failures a TLS-intercepting proxy produces are
+       excused; every other net:: code (ERR_FAILED, ERR_ABORTED, ERR_NAME_NOT
+       _RESOLVED) is a real fault and is reported. The old filter dropped all
+       net:: messages, so a missing asset or a dead request looked clean. */
+    if (!/favicon|ERR_CERT_/i.test(text)) errors.push(text.slice(0, 120));
   }
   if (msg.id && waiting.has(msg.id)) {
     const { res, rej } = waiting.get(msg.id); waiting.delete(msg.id);
@@ -115,13 +123,18 @@ for (const route of list) {
     const mains = document.querySelectorAll('main').length;
     const root = document.documentElement;
     const before = root.dataset.theme;
+    /* The control cycles auto -> light -> dark. In a browser that prefers
+       light, auto and light resolve to the same data-theme, so comparing the
+       resolved theme alone reported a working control as broken. Compare the
+       chosen mode as well. */
+    const beforeMode = root.dataset.themeMode;
     const btn = document.querySelector('#themeBtn,[data-action="theme"],[data-theme-toggle]');
     if (btn) btn.click();
     return new Promise((res) => setTimeout(() => res({
       dupes: [...new Set(dupes)].slice(0, 3),
       mains,
       overflow: root.scrollWidth - root.clientWidth,
-      themeChanged: before !== root.dataset.theme,
+      themeChanged: before !== root.dataset.theme || beforeMode !== root.dataset.themeMode,
       hasToggle: !!btn,
       title: (document.title || '').length
     }), 260));
@@ -133,6 +146,10 @@ for (const route of list) {
   if (info.mains !== 1) problems.push(`main landmarks: ${info.mains}`);
   if (info.overflow > 1) problems.push(`overflow ${info.overflow}px`);
   if (!info.hasToggle) problems.push('no theme control');
+  // The sweep clicked the control and computed themeChanged, then never looked
+  // at it — a theme control that does nothing passed as clean, which is the
+  // exact fault this job is advertised as catching.
+  if (info.hasToggle && !info.themeChanged) problems.push('theme control does nothing');
   if (!info.title) problems.push('no title');
 
   if (problems.length) failures += 1;

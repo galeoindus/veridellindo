@@ -188,7 +188,8 @@ body.dark .bubble a{color:#9db4ff}
   background:var(--hover); border:1px solid var(--line); border-radius:9px; padding:5px 11px; cursor:pointer;
   transition:background .14s, color .14s, transform .14s}
 .copybtn:hover{background:var(--line); color:var(--ink); transform:translateY(-1px)}
-.copybtn.ok{color:#188038; border-color:rgba(24,128,56,.35); background:rgba(24,128,56,.10)}
+.copybtn.ok{color:#146c2e; border-color:rgba(20,108,46,.35); background:rgba(24,128,56,.10)}
+body.dark .copybtn.ok{color:#81c995; border-color:rgba(129,201,149,.38); background:rgba(129,201,149,.12)}
 .copybtn svg{width:13px; height:13px}
 .copybtn.vote{padding:5px 9px}
 .copybtn.vote.on{background:rgba(66,133,244,.16); border-color:rgba(66,133,244,.45); color:#8ab4f8}
@@ -355,7 +356,9 @@ body.dark .overlay{background:rgba(0,0,0,.6)}
    baseline with the descender space below it and read a few pixels high. */
 .chatrow .cn svg{vertical-align:middle; margin-right:2px}
 .chatrow .cc{font-size:.72rem; color:var(--muted); white-space:nowrap}
-.chatrow .cdel{border:none; background:none; cursor:pointer; font-size:15px; color:var(--muted); padding:3px 5px; border-radius:8px; transition:.13s}
+.chatrow .cdel{border:none; background:none; cursor:pointer; font-size:15px; color:var(--muted); padding:3px 5px; border-radius:8px; transition:.13s;
+  /* 26x22 was under the 24x24 minimum target size (WCAG 2.2 SC 2.5.8). */
+  min-width:28px; min-height:28px; display:grid; place-items:center}
 .chatrow .cdel:hover{background:rgba(217,48,37,.12); color:var(--red)}
 .chatlist .empty{font-size:.78rem; color:var(--muted)}
 .delall{margin-top:2px; background:none; border:none; color:var(--red); font:inherit; font-size:.8rem; text-decoration:underline; cursor:pointer; padding:4px 0; align-self:flex-start}

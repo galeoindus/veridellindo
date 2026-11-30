@@ -829,10 +829,15 @@ function addSources(bub, groups){
   let shown = 0;
   groups.forEach(g => (g.items || []).forEach(it => {
     if (!it || !it.url || shown >= 12) return;
+    /* Provider results and persisted history, not our own markup: run the URL
+       through the same protocol guard every other outbound link uses, so a
+       javascript: or data: URL cannot become a live link. */
+    const href = safeExternalHref(it.url);
+    if (!href) return;
     shown++;
     const a2 = document.createElement("a");
-    a2.className = "src"; a2.href = it.url; a2.target = "_blank"; a2.rel = "noopener";
-    let host = ""; try { host = new URL(it.url).hostname.replace(/^www\./, ""); } catch(e){ noteError(e, "silent path"); }
+    a2.className = "src"; a2.href = href; a2.target = "_blank"; a2.rel = "noopener noreferrer";
+    let host = ""; try { host = new URL(href).hostname.replace(/^www\./, ""); } catch(e){ noteError(e, "silent path"); }
     const t = String(it.title || "source");
     a2.textContent = "\u{1F517} " + (t.length > 42 ? t.slice(0, 42) + "\u2026" : t) + (host ? " \u00b7 " + host : "");
     row.append(a2);
@@ -927,9 +932,17 @@ function renderMsg(m){
     if (m.sources) o.sources = m.sources;
     if (m.image){ o.image = m.image; o.prompt = m.imagePrompt; }
     if (m.attachments && m.attachments.length) o.attachments = m.attachments;
-    if (m.imageDropped) addMsg(m.role, "(image not saved — browser storage was full)", null);
-    else {
+    {
+      /* The image was stripped when the message was saved, but the text was
+         kept: render the text and append the note. Replacing the whole message
+         with the placeholder sentence lost the answer on reload. */
       const rendered = addMsg(m.role, m.content, Object.keys(o).length ? o : null);
+      if (m.imageDropped){
+        const note = document.createElement("div");
+        note.className = "fallbacknote";
+        note.textContent = "(image not saved — browser storage was full)";
+        rendered.append(note);
+      }
       if (m.role === "assistant"){
         addAmigoSignature(rendered, m.provider || "", m.model || "");
       }
@@ -1045,7 +1058,7 @@ async function buildSystemPrompt(){
   const skillPrompt = await loadSkillPrompt(curSkill);
   if (skillPrompt) sys += skillPrompt + "\n\n";
   sys += "Tone: warm, thoughtful, respectful and natural. Reply in the same language and script as the user.\n\n";
-  sys += "Formatting rules (important): use clean, semantic Markdown. Start with the answer, not a greeting or preamble. For substantial answers, use a single clear level-2 heading (##) for each major section and level-3 headings (###) only for grouped subsections. Keep related points under the same heading; do not scatter repeated hashtags/headings or create a heading for every sentence. Use concise bullets for parallel points, numbered steps for sequences, fenced code blocks with a language label, and Markdown tables only when comparison or structured data benefits from a table. Keep paragraphs short, add whitespace between sections, and avoid unnecessary decoration. Preserve any stricter structure required by the active skill. Never output a wall of text.\n\n" + s.sys;
+  sys += "Formatting rules (important): use clean, semantic Markdown. Start with the answer, not a greeting or preamble. For substantial answers, use a single clear level-2 heading (##) for each major section and level-3 headings (###) only for grouped subsections. Keep related points under the same heading; do not scatter repeated hashtags/headings or create a heading for every sentence. Use concise bullets for parallel points, numbered steps for sequences, fenced code blocks with a language label, and Markdown tables only when comparison or structured data benefits from a table. Keep paragraphs short, add whitespace between sections, and avoid unnecessary decoration. Preserve any stricter structure required by the active skill. Never output a wall of text.\n\n";
   const siteFacts = siteFactsPrompt();
   if (siteFacts) sys += "\n\n" + siteFacts;
   sys += "\n\nFinal presentation instruction: keep the answer visually and semantically organised. Use a small number of meaningful Markdown headings, group related hashtags or topics together, avoid repeated or isolated headings, and keep the heading hierarchy consistent. When an active skill requires a specific output structure, keep that structure while formatting it cleanly.";
@@ -1156,7 +1169,11 @@ async function streamAmigoAI(messages, onDelta){
   const requestId = nextRequestId();
   REQUEST.controller = controller;
   REQUEST.startedAt = Date.now();
-  const target = siteRoute("/v1/chat/completions") || "/api/chat";
+  /* Honour the Worker URL set in Settings, exactly as workerRequest() does for
+     /health, images and auto-titles. This line used to hard-code the site's own
+     route, so a custom Worker was used for everything except the actual chat. */
+  const chatPath = "/v1/chat/completions";
+  const target = workerBase() ? workerBase() + chatPath : siteRoute(chatPath);
   const response = await fetch(target, {
     method: "POST",
     headers: { "Content-Type": "application/json", "Accept": "text/event-stream" },
@@ -1204,7 +1221,12 @@ async function streamAmigoAI(messages, onDelta){
       if (!line) continue;
       let event;
       try { event = JSON.parse(line.slice(5).trim()); } catch(e){ continue; }
-      if (!isCurrentRequest(requestId)) break;   // superseded or cancelled
+      if (!isCurrentRequest(requestId)){
+        /* Abandon the whole response, not just this chunk of frames: `break`
+           left the outer loop reading a stream whose deltas are discarded. */
+        try { await reader.cancel(); } catch(e){ noteError(e, "silent path"); }
+        throw new DOMException("Aborted", "AbortError");
+      }
       if (event.type === "delta" && event.text){
         answer += event.text;
         if (onDelta) onDelta(answer);
@@ -1861,8 +1883,11 @@ function findBytes(hay, needle, from){
 async function inflateBytes(u8, fmt){
   const ds = new DecompressionStream(fmt);
   const w = ds.writable.getWriter();
-  try { w.write(u8); } catch(e){ noteError(e, "silent path"); }
-  try { w.close(); } catch(e){ noteError(e, "silent path"); }
+  /* write() and close() return promises, so a synchronous try/catch never saw
+     their rejection — and a byte slice that is not a valid deflate stream is the
+     normal case here, so every PDF block produced an unhandled rejection. */
+  try { await w.write(u8); await w.close(); }
+  catch(e){ noteError(e, "silent path"); return ""; }
   const rd = ds.readable.getReader(); const chunks = [];
   try {
     while (true){ const { done, value } = await rd.read(); if (done) break; if (value) chunks.push(value); }
@@ -2239,8 +2264,11 @@ function computeTrend(card){
   series.forEach((p, i) => { sx += i; sy += p.v; sxy += i * p.v; sxx += i * i; });
   const den = n * sxx - sx * sx;
   const slope = den !== 0 ? (n * sxy - sx * sy) / den : 0;
+  /* The card legend and the model-facing text both call this a 7-point median;
+     the window was four points, so the number never matched its label. */
+  const ROLL_WINDOW = 7;
   const roll = series.map((_, i) => {
-    const w = series.slice(Math.max(0, i - 3), i + 1).map(p => p.v).sort((a, b) => a - b);
+    const w = series.slice(Math.max(0, i - (ROLL_WINDOW - 1)), i + 1).map(p => p.v).sort((a, b) => a - b);
     return w[Math.floor((w.length - 1) / 2)];
   });
   const pct = x => (x === null || x === undefined) ? "—" : ((x >= 0 ? "+" : "") + (x * 100).toFixed(1) + "%");
@@ -2926,7 +2954,9 @@ $("#btnTest").addEventListener("click", async () => {
       settings = Object.assign({}, DEFAULTS, withSecrets(s));
     }
   } catch(e){ noteError(e, "silent path"); }
-  if (!SKILLS[settings.skill] && settings.skill !== "auto") settings.skill = "auto";
+  /* One statement, one intent: the skill is auto-selected on every load. The
+     line above it was dead — overwritten immediately — and read as if a saved
+     choice were being preserved. */
   settings.skill = "auto";
   // Cloudflare retired Llama 3.2 3B on 2026-11-20. Preserve an existing
   // explicit choice by migrating it to Cloudflare’s recommended replacement.

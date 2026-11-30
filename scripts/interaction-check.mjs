@@ -135,7 +135,11 @@ ws.on('message', async (raw) => {
   let body = null;
   if (/wikipedia\.org\/w\/api\.php/.test(url)) body = JSON.stringify(wikiPayload(url));
   else if (/\/api\/chat/.test(url)) body = JSON.stringify(CHAT);
-  else if (/\/api\/ask/.test(url)) body = JSON.stringify(ANSWER);
+  /* /api/ask never existed — the answer client posts to /api/answer, and that
+     Function returns the section ordering, not a written answer. Answering with
+     an empty ordering is what a deployment without the AI binding returns, so
+     the check still measures the page's own deterministic answer path. */
+  else if (/\/api\/answer/.test(url)) body = JSON.stringify({ ok: true, provider: 'workers-ai', model: 'test', sections: [] });
   if (body != null) {
     await send('Fetch.fulfillRequest', {
       requestId,

@@ -147,11 +147,14 @@ async function load(ctx, mount) {
     caption.append(creditLine);
   }
 
-  if (picture.page) {
+  // The other two links in this function already go through safeHttpUrl; this
+  // one put raw API data straight into href.
+  const pageHref = safeHttpUrl(picture.page);
+  if (pageHref) {
     caption.append(el('p', { class: 'potd-actions' }, [
       el('a', {
         class: 'btn btn-ghost btn-sm',
-        href: picture.page,
+        href: pageHref,
         target: '_blank',
         rel: 'noopener noreferrer',
         text: t('potdOpen'),

@@ -67,6 +67,35 @@ function corsHeaders(request, env) {
   };
 }
 
+/* Read a request body with a byte ceiling, rejecting before the whole payload
+ * is in memory. The handlers used to call request.text() first and compare the
+ * string length afterwards: a caller could push a body up to the Workers limit
+ * into memory before anything looked at it, and string length counts UTF-16
+ * units, so the effective cap was about double for non-ASCII input. */
+async function readTextLimited(request, maxBytes) {
+  const declared = Number(request.headers.get("content-length") || 0);
+  if (declared && declared > maxBytes) return { tooLarge: true };
+  if (!request.body) return { text: "" };
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) { await reader.cancel(); return { tooLarge: true }; }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  return { text: new TextDecoder().decode(bytes) };
+}
+
 function json(data, status, request, env) {
   return new Response(JSON.stringify(data), {
     status: status || 200,
@@ -186,8 +215,9 @@ async function runOpenRouter(env, messages, requestedModel, maxTokens, temperatu
 }
 
 async function handleChat(request, env) {
-  const raw = await request.text();
-  if (raw.length > MAX_REQUEST_CHARS) return json({ error: "Request is too large. Reduce the attached file or image size." }, 413, request, env);
+  const limited = await readTextLimited(request, MAX_REQUEST_CHARS);
+  if (limited.tooLarge) return json({ error: "Request is too large. Reduce the attached file or image size." }, 413, request, env);
+  const raw = limited.text;
   let body;
   try { body = JSON.parse(raw || "{}"); } catch (_) { return json({ error: "Invalid JSON request" }, 400, request, env); }
 
@@ -230,8 +260,9 @@ async function handleChat(request, env) {
 
 async function handleImage(request, env) {
   if (!env.AI || typeof env.AI.run !== "function") return json({ error: "Workers AI binding (AI) is not configured" }, 503, request, env);
-  const raw = await request.text();
-  if (raw.length > 12000) return json({ error: "Image prompt is too long" }, 413, request, env);
+  const limited = await readTextLimited(request, 12000);
+  if (limited.tooLarge) return json({ error: "Image prompt is too long" }, 413, request, env);
+  const raw = limited.text;
   let body;
   try { body = JSON.parse(raw || "{}"); } catch (_) { return json({ error: "Invalid JSON request" }, 400, request, env); }
   const prompt = String(body.prompt || "").trim().slice(0, 1800);

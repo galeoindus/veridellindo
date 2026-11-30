@@ -28,6 +28,8 @@
  * page just read.
  */
 
+import { createLimiter } from './_limit.js';
+
 const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 const FALLBACK_MODEL = '@cf/meta/llama-3.1-8b-instruct';
 
@@ -37,6 +39,13 @@ const MAX_SENTENCES = 40;
 const MAX_SENTENCE_CHARS = 400;
 const MAX_TOTAL_CHARS = 24_000;
 const MAX_QUESTION_CHARS = 160;
+
+/* This endpoint had no caller limit at all, while /api/chat and /api/image had
+ * one each: a script could post here and spend two Workers AI inferences per
+ * request with nothing counting. Same policy as the chat endpoint, from the
+ * shared counter in ./_limit.js. */
+const ANSWER_PER_MINUTE = 12;
+const overLimit = createLimiter({ windowMs: 60_000, limit: ANSWER_PER_MINUTE });
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -247,6 +256,14 @@ async function organise(env, messages) {
 
 export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return json({ ok: false, error: 'Cross-origin request refused' }, 403);
+  if (overLimit(request)) {
+    return json({ ok: false, error: 'Too many requests in a minute. Give it a moment.' }, 429);
+  }
+
+  const type = String(request.headers.get('content-type') || '').toLowerCase();
+  if (!type.includes('application/json')) {
+    return json({ ok: false, error: 'Body must be JSON' }, 415);
+  }
 
   const body = await readJsonLimited(request, MAX_BODY_BYTES);
   if (body.tooLarge) return json({ ok: false, error: 'Request too large' }, 413);

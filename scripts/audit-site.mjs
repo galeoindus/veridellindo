@@ -91,7 +91,10 @@ for (const file of htmlFiles) {
     if (!value.startsWith('/assets/')) continue;
     let url;
     try { url = new URL(value, 'https://local.invalid'); } catch { continue; }
-    const assetPath = resolve(ROOT, `.${decodeURIComponent(url.pathname)}`);
+    let assetName;
+    try { assetName = decodeURIComponent(url.pathname); }
+    catch { errors.push(`Malformed percent-escape in ${label}: ${url.pathname}`); continue; }
+    const assetPath = resolve(ROOT, `.${assetName}`);
     if (!assetPath.startsWith(ROOT + sep) && assetPath !== ROOT) continue;
     try { await stat(assetPath); }
     catch { errors.push(`Missing local asset: ${label} -> ${url.pathname}`); }
@@ -122,12 +125,15 @@ const envExample = await readFile(join(ROOT, '.env.example'), 'utf8').catch(() =
 for (const file of files.filter((item) => /(^|[\\/])\.env(?:\.|$)/.test(item) && !item.endsWith('.env.example'))) {
   errors.push(`Local environment secret file must not be tracked: ${relative(ROOT, file)}`);
 }
-for (let i = 1; i <= 6; i += 1) {
+/* The chat Function rotates twelve key slots (chat.js MAX_OPENROUTER_KEYS).
+   This loop used to stop at six, so deleting slots 7-12 passed the audit. */
+const OPENROUTER_KEY_SLOTS = 12;
+for (let i = 1; i <= OPENROUTER_KEY_SLOTS; i += 1) {
   if (!new RegExp(`^OPENROUTER_API_KEY_${i}=`, 'm').test(envExample)) errors.push(`.env.example missing OPENROUTER_API_KEY_${i}`);
 }
 for (const file of files.filter((item) => /\.(?:js|mjs|html|json|toml|ya?ml)$/.test(item))) {
   const source = await readFile(file, 'utf8').catch(() => '');
-  if (/sk-or-v1-[A-Za-z0-9_-]{20,}/.test(source) || /AIza[0-9A-Za-z_-]{20,}/.test(source) || /(?:OPENROUTER_API_KEY(?:_[1-6])?)\s*=\s*['"][^'"]{12,}['"]/.test(source)) {
+  if (/sk-or-v1-[A-Za-z0-9_-]{20,}/.test(source) || /AIza[0-9A-Za-z_-]{20,}/.test(source) || /(?:OPENROUTER_API_KEY(?:_(?:[1-9]|1[0-2]))?)\s*=\s*['"][^'"]{12,}['"]/.test(source)) {
     errors.push(`Possible API credential literal: ${relative(ROOT, file)}`);
   }
 }

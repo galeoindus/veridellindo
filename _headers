@@ -23,7 +23,7 @@
   Cross-Origin-Resource-Policy: same-origin
   X-Permitted-Cross-Domain-Policies: none
   Permissions-Policy: geolocation=(), camera=(), microphone=(self), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=(), interest-cohort=()
-  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; frame-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://static.cloudflareinsights.com; worker-src 'self' blob: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; child-src 'self' blob: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://upload.wikimedia.org https://thumb.wikimedia.org https://*.wikimedia.org https://*.wikipedia.org https://covers.openlibrary.org https://github.com https://avatars.githubusercontent.com https://openrouter.ai https://huggingface.co https://mymemory.translated.net; connect-src 'self' https://*.workers.dev http://127.0.0.1:11434 https://cloudflareinsights.com https://translate.googleapis.com https://api.mymemory.translated.net https://*.wikipedia.org https://*.wikiquote.org https://*.wikisource.org https://*.wikinews.org https://*.wikibooks.org https://*.wikiversity.org https://*.wikivoyage.org https://*.wiktionary.org https://www.wikidata.org https://commons.wikimedia.org https://wikimedia.org https://*.wikimedia.org https://gutendex.com https://openlibrary.org https://covers.openlibrary.org https://archive.org https://api.crossref.org https://api.openalex.org https://openalex.org https://www.ebi.ac.uk https://eutils.ncbi.nlm.nih.gov https://europepmc.org https://doaj.org https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://api.duckduckgo.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://api.github.com https://hn.algolia.com https://api.gdeltproject.org https://api.stackexchange.com https://www.googleapis.com https://api.allorigins.win https://corsproxy.io; manifest-src 'self'; media-src 'self' blob: https://upload.wikimedia.org; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; frame-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://static.cloudflareinsights.com; worker-src 'self' blob: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; child-src 'self' blob: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://upload.wikimedia.org https://thumb.wikimedia.org https://*.wikimedia.org https://*.wikipedia.org https://covers.openlibrary.org https://github.com https://avatars.githubusercontent.com https://openrouter.ai https://huggingface.co https://mymemory.translated.net; connect-src 'self' https://*.workers.dev https://cloudflareinsights.com https://translate.googleapis.com https://api.mymemory.translated.net https://*.wikipedia.org https://*.wikiquote.org https://*.wikisource.org https://*.wikinews.org https://*.wikibooks.org https://*.wikiversity.org https://*.wikivoyage.org https://*.wiktionary.org https://www.wikidata.org https://commons.wikimedia.org https://wikimedia.org https://*.wikimedia.org https://gutendex.com https://openlibrary.org https://covers.openlibrary.org https://archive.org https://api.crossref.org https://api.openalex.org https://openalex.org https://www.ebi.ac.uk https://eutils.ncbi.nlm.nih.gov https://europepmc.org https://doaj.org https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://api.duckduckgo.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://api.github.com https://hn.algolia.com https://api.gdeltproject.org https://api.stackexchange.com https://www.googleapis.com https://api.allorigins.win https://corsproxy.io; manifest-src 'self'; media-src 'self' blob: https://upload.wikimedia.org; upgrade-insecure-requests
 
 # ══════════════════════════════════════════════════════════════════════════
 # HTML — revalidate on every visit
@@ -39,11 +39,6 @@
 # left. `no-cache` alone is still always fresh — the conditional request sees
 # to that — and lets the browser keep the page it already has.
 /
-  Cache-Control: no-cache, must-revalidate, max-age=0
-  CDN-Cache-Control: no-store
-  Pragma: no-cache
-
-/index.html
   Cache-Control: no-cache, must-revalidate, max-age=0
   CDN-Cache-Control: no-store
   Pragma: no-cache
@@ -114,12 +109,6 @@
 # Never stored: the worker, the build stamp, the API
 # ══════════════════════════════════════════════════════════════════════════
 
-# directory entry points are HTML as well
-/articles/
-  Cache-Control: no-cache, must-revalidate, max-age=0
-  CDN-Cache-Control: no-store
-  Pragma: no-cache
-
 /assets/version.json
   Cache-Control: no-store, no-cache, must-revalidate, max-age=0
   CDN-Cache-Control: no-store
@@ -141,7 +130,12 @@
   Cache-Control: public, max-age=86400
 
 # Everything else under /assets/img is decorative and effectively fixed.
+# `! Cache-Control` detaches the brand rule above first: Pages joins a header
+# set by two matching rules into one comma-separated value, so without it the
+# icon got "max-age=86400, public, max-age=31536000, immutable" — a policy whose
+# first directive wins and whose intent was lost.
 /assets/img/*
+  ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 
 # The tab icon itself. Chrome asks for this path directly, so it cannot carry a

@@ -17,6 +17,11 @@ else exploit it before it is fixed.
 ## What is deliberately not here
 
 - No API key in the client. The model keys are Cloudflare secrets, server-side.
-- No third-party script. The content policy allows `script-src 'self'` only.
+- No third-party script on any page, except the two hosts the optional local
+  semantic-ranking library loads from. `script-src` is `'self'` plus
+  `cdn.jsdelivr.net` and `cdnjs.cloudflare.com` (transformers.js, loaded lazily
+  by `assets/js/rank.js`) and Cloudflare's own insights beacon. Everything the
+  site itself runs is same-origin. If that library is ever dropped, remove the
+  two hosts from `_headers` in the same change.
 - No `innerHTML` with model output: markdown is escaped first, then our own tags
   are introduced, and links are limited to http(s).

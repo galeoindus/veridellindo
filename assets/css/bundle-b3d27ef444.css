@@ -1112,7 +1112,7 @@ a.card:hover, .topic-card:hover { transform: translateY(-3px); box-shadow: var(-
 .dash-hero::after { content: ""; position: absolute; inset: 0px; z-index: -1; background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--accent) 12%, transparent) 0%, transparent 62%),
     radial-gradient(90% 70% at 100% 0%, color-mix(in srgb, var(--accent-2) 9%, transparent) 0%, transparent 58%); }
 
-.dash-hero-badge { align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 10%, var(--surface-2)); border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--border)); color: var(--accent-2); font-family: var(--font-body); font-size: 12px; font-weight: 600; letter-spacing: 0.02em; margin-bottom: 14px; }
+.dash-hero-badge { align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 10%, var(--surface-2)); border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--border)); color: var(--im-accent, var(--accent)); font-family: var(--font-body); font-size: 12px; font-weight: 600; letter-spacing: 0.02em; margin-bottom: 14px; }
 
 .dash-hero h1 { margin: 0px 0px 10px; color: var(--text); font-family: var(--font-display); font-size: clamp(30px, 4vw, 46px); line-height: 1.08; letter-spacing: -0.025em; max-width: 15ch; }
 
@@ -7278,7 +7278,9 @@ body.amigo-chat .thread { width: 100%; }
   width: 100%;
   min-height: 38px;
   padding: 7px 10px;
-  border: 1px solid var(--im-border-strong);
+  /* The old border was 1.35:1 against its own fill — no visible boundary at
+     all (WCAG 1.4.11 wants 3:1 for a control edge). */
+  border: 1px solid var(--im-muted);
   border-radius: 10px;
   background: var(--im-surface-2);
   color: var(--im-text);
@@ -7318,18 +7320,22 @@ body.amigo-chat .thread { width: 100%; }
 }
 
 /* Honour operating-system contrast settings and Windows High Contrast mode. */
+/* These declarations live inside a cascade layer, and brand-refresh.css
+   re-declares the same custom properties unlayered — which beats every layer,
+   so this block used to do nothing at all. !important is the one thing that
+   outranks an unlayered normal declaration; keep it on the tokens only. */
 @media (prefers-contrast: more) {
   :root {
-    --im-muted: #3e4d44;
-    --im-faint: #425047;
-    --im-border: #87978d;
-    --im-border-strong: #52645a;
+    --im-muted: #3e4d44 !important;
+    --im-faint: #425047 !important;
+    --im-border: #87978d !important;
+    --im-border-strong: #52645a !important;
   }
   html[data-theme="dark"] {
-    --im-muted: #d0dbd3;
-    --im-faint: #c5d1c9;
-    --im-border: #71877a;
-    --im-border-strong: #9aada1;
+    --im-muted: #d0dbd3 !important;
+    --im-faint: #c5d1c9 !important;
+    --im-border: #71877a !important;
+    --im-border-strong: #9aada1 !important;
   }
   button, input, textarea, select, a { text-decoration-thickness: max(1px, .08em); }
 }

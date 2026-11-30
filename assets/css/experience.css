@@ -90,9 +90,18 @@ body.dark.amigo-chat .amigo-signature .amigo-name { color: #9dbaff; }
   box-shadow: none;
   outline: none;
 }
-[role="search"] :is(input, textarea):focus,
-[role="search"] :is(input, textarea):focus-visible,
-[role="search"] :is(input, textarea):focus-within {
+/* The card's border alone was the only cue, and it measured 2.35:1 — under the
+   3:1 a focus indicator needs. Keep the field flat, but give the keyboard
+   reader a ring that is actually visible. */
+[role="search"] :is(input, textarea):focus-visible {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: 2px solid var(--im-accent, #2f4bd8);
+  outline-offset: 3px;
+}
+[role="search"] :is(input, textarea):focus:not(:focus-visible) {
   border: 0;
   border-radius: 0;
   background: transparent;

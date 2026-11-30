@@ -10,11 +10,12 @@
  *   npm run release minor     # 5.20.0 -> 5.21.0
  *   npm run release major     # 5.20.0 -> 6.0.0
  */
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile, rename } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
-import { join } from 'node:path';
+import { join, resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const pkgPath = join(ROOT, 'package.json');
 const lockPath = join(ROOT, 'package-lock.json');
 const pkg = JSON.parse(await readFile(pkgPath, 'utf8'));
@@ -38,10 +39,23 @@ const next = `${major}.${minor}.${patch}`;
 pkg.version = next;
 lock.version = next;
 if (lock.packages?.['']) lock.packages[''].version = next;
-await Promise.all([
-  writeFile(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`),
-  writeFile(lockPath, `${JSON.stringify(lock, null, 2)}\n`),
-]);
+/* Two files that must agree, written one after the other through a temp file
+ * and a rename. They used to be written concurrently in one Promise.all, so a
+ * failure in the second left package.json bumped and package-lock.json behind,
+ * and the release workflow then committed the mismatched pair to main. */
+async function writeJsonAtomic(path, value) {
+  const tmp = `${path}.tmp`;
+  await writeFile(tmp, `${JSON.stringify(value, null, 2)}\n`);
+  await rename(tmp, path);
+}
+await writeJsonAtomic(pkgPath, pkg);
+await writeJsonAtomic(lockPath, lock);
+
+const checkPkg = JSON.parse(await readFile(pkgPath, 'utf8'));
+const checkLock = JSON.parse(await readFile(lockPath, 'utf8'));
+if (checkPkg.version !== next || checkLock.version !== next || checkLock.packages?.['']?.version !== next) {
+  throw new Error(`version files disagree after the bump (${checkPkg.version} / ${checkLock.version})`);
+}
 
 // Propagate the new version into config.js, every page and version.json.
 execFileSync('node', [join(ROOT, 'scripts/stamp-build.mjs')], { cwd: ROOT, stdio: 'inherit' });

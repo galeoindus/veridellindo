@@ -36,6 +36,10 @@ test('every active request carries an id', () => {
 });
 
 test('a late frame from a superseded request is dropped', () => {
-  assert.match(app, /if \(!isCurrentRequest\(requestId\)\) break/);
+  /* This used to assert `break`, which only abandoned the current chunk of
+     parsed frames: the outer read loop kept draining a response whose deltas
+     were discarded. The check now cancels the reader and aborts the read. */
+  assert.match(app, /if \(!isCurrentRequest\(requestId\)\)\{/);
+  assert.match(app, /await reader\.cancel\(\)/);
   assert.match(app, /REQUEST\.id \+= 1;\s+\/\/ invalidate/);
 });

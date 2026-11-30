@@ -132,15 +132,15 @@ list into the dashboard once — and that is what `cloudflare.env.example` is fo
 **The file.** `cloudflare.env.example` holds only `NAME=value` lines and no
 comments, on purpose: the dashboard's bulk editor imports every line it is
 given as a variable, so a `#` line becomes a variable called `#…`. Copy the
-whole file, fill in the six keys, paste.
+whole file, fill in the twelve numbered keys, paste.
 
 **Where it goes.**
 
-1. Cloudflare dashboard → Workers & Pages → **veridell** → Settings →
+1. Cloudflare dashboard → Workers & Pages → **veridellindo** → Settings →
    Variables and Secrets.
 2. Use **Bulk edit** (or *Import .env*) and paste the filled file.
-3. The four `OPENROUTER_API_KEY_*` lines are credentials. Cloudflare adds bulk
-   lines as **Plaintext** by default — change those four to **Secret**, or add
+3. The twelve `OPENROUTER_API_KEY_*` lines are credentials. Cloudflare adds bulk
+   lines as **Plaintext** by default — change those twelve to **Secret**, or add
    them one at a time with *Add → Secret*. A plaintext key is readable by anyone
    who can open the project settings.
 4. Save, then redeploy. Variables set after a deployment do not reach the build
@@ -149,9 +149,9 @@ whole file, fill in the six keys, paste.
 **By CLI, if you prefer.** This sets one secret at a time and needs no file:
 
 ```bash
-npx wrangler pages secret put OPENROUTER_API_KEY_1 --project-name veridell
-npx wrangler pages secret put OPENROUTER_API_KEY_2 --project-name veridell
-# … through _6
+npx wrangler pages secret put OPENROUTER_API_KEY_1 --project-name veridellindo
+npx wrangler pages secret put OPENROUTER_API_KEY_2 --project-name veridellindo
+# … through _12
 ```
 
 The current Pages Function uses the `AI` binding and optional OpenRouter keys.

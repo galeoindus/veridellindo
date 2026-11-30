@@ -8,10 +8,11 @@
  */
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, dirname, normalize, relative } from 'node:path';
+import { join, dirname, normalize, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const problems = [];
 
 function walk(dir) {

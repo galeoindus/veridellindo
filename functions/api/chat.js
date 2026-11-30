@@ -19,6 +19,8 @@
  * Nothing about the caller is stored, and no key ever reaches the browser.
  */
 
+import { createLimiter } from './_limit.js';
+
 const WORKERS_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 const WORKERS_SMALL = '@cf/google/gemma-4-26b-a4b-it';
 const WORKERS_VISION = '@cf/meta/llama-4-scout-17b-16e-instruct';
@@ -296,29 +298,13 @@ async function runOpenRouter(env, messages, maxTokens, temperature, request) {
  * The same-origin check stops ordinary cross-site browser requests, but a
  * script outside a browser can omit the Origin header entirely. These counters
  * are per isolate — a fast local guard, not a global quota. A Cloudflare WAF
- * rate limit in front of /api/* is still required for real traffic. */
+ * rate limit in front of /api/* is still required for real traffic.
+ *
+ * The counter itself lives in ./_limit.js so /api/answer cannot drift away from
+ * it: this endpoint had a limit, that one had none. */
 const CHAT_WINDOW_MS = 60_000;
 const CHAT_PER_MINUTE = 12;
-const chatHits = new Map();
-
-function callerKey(request) {
-  // The first entry of X-Forwarded-For is the caller; the rest are proxies.
-  // The whole header was used as the bucket key, so a client could send its own
-  // chain and get a fresh allowance with every request.
-  return request.headers.get('cf-connecting-ip')
-    || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-    || 'unknown';
-}
-
-function overLimit(request) {
-  const key = callerKey(request);
-  const now = Date.now();
-  const recent = (chatHits.get(key) || []).filter((t) => now - t < CHAT_WINDOW_MS);
-  recent.push(now);
-  chatHits.set(key, recent);
-  if (chatHits.size > 5000) chatHits.clear();   // bounded memory
-  return recent.length > CHAT_PER_MINUTE;
-}
+const overLimit = createLimiter({ windowMs: CHAT_WINDOW_MS, limit: CHAT_PER_MINUTE });
 
 /* ── the handler ────────────────────────────────────────────────────────── */
 

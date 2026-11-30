@@ -7,8 +7,8 @@ Product: Veridellindo — every answer, with its source
 
 **The name.** *Veridellindo* — from *veri-* (true) and *-dell* (a small valley, a
 sheltered place). A quiet place where things are checked. The product is
-Veridellindo; the conversational assistant is Amigo; its botanical companion
-character is Veri. Veri is a mascot, not a second product or a replacement name.
+Veridellindo; the conversational assistant is Amigo. There is no mascot: see
+**No character** below.
 
 **The mark.** The supplied Veridellindo logo is a hexagonal emblem built from
 interlocking cubes: indigo and royal blue on the left, cyan and teal on the
@@ -105,7 +105,6 @@ Article text, source citations, tables, infoboxes and answer bodies should use s
 
 - `assets/css/design-system.css`: final shared visual token and multimorphism layer.
 - `assets/css/experience.css`: shared Veri welcome/chat styles, reduced-motion fallback and the controlled article-width enhancement.
-- `assets/img/mascot/`: nine transparent Veri pose assets plus their usage contract.
 - `assets/js/global-theme.js`: single theme controller, localStorage persistence, system preference handling and cross-tab synchronization.
 - `assets/js/theme.js`: home-only reading comfort and reading-progress behaviours; it delegates theme state globally.
 - `scripts/stamp-build.mjs`: installs the shared CSS/JS on every HTML entry point and cache-busts them during each release.

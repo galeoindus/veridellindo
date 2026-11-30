@@ -39,14 +39,6 @@ with open(os.path.join(ROOT, "package.json"), encoding="utf-8") as _pkg:
 # about to fill in.
 BUILD = VERSION
 
-# The article body reads the way the breakdown reads: one point per sentence.
-# Kept inline so each generated page stays standalone.
-POINTS_STYLE = '''
-    .points-prose { margin: 0 0 18px; padding-left: 22px; display: grid; gap: 8px; }
-    .points-prose > li { line-height: 1.62; max-width: 72ch; }
-    .points-prose > li::marker { color: var(--copper, #b46a45); }
-'''
-
 # The sentence-splitting used to be an inline <script>, which the site's
 # Content-Security-Policy blocks (script-src 'self'). It now lives in
 # assets/js/article-points.js and is loaded as a module like every other
@@ -129,7 +121,14 @@ def api(params):
 
 
 def slug(title):
-    return title.strip().replace(" ", "_")
+    """A URL segment, not the title with its spaces swapped.
+
+    A title containing "/" or ".." used to write outside articles/ and produce a
+    path that no URL could address, because only spaces were replaced."""
+    value = re.sub(r"[^A-Za-z0-9._-]+", "_", str(title).strip()).strip("._")
+    if not value or value in {".", ".."}:
+        raise SystemExit("Topic title has no usable URL slug: %r" % (title,))
+    return value
 
 
 # Words a sentence should not end on when it is cut short: a snippet closing
@@ -459,6 +458,7 @@ HEAD = """<!DOCTYPE html>
   <title>{title} — Veridellindo</title>
   <meta name="description" content="{description}">
   <link rel="canonical" href="{canonical}">
+  <link rel="manifest" href="/manifest.webmanifest">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <meta name="theme-color" content="#101713">
   <meta property="og:type" content="article">

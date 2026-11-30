@@ -178,6 +178,12 @@ export function onChange(fn) {
 }
 
 function dispatch() {
+  /* A bare fragment that names an element is a skip link or an in-page anchor,
+     not a route. "#main" used to fall through every pattern and render the
+     notfound view over the home page — pressing "Skip to content" replaced the
+     page it was meant to skip to. */
+  const bare = window.location.hash;
+  if (/^#[A-Za-z][\w:.-]*$/.test(bare) && document.getElementById(bare.slice(1))) return;
   // Landing on /articles/<slug> and then navigating in-app leaves the old path
   // in front of the new fragment; drop it so the URL stays tidy.
   if (window.location.hash && window.location.hash.length > 1 && parsePath()) {

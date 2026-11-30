@@ -154,7 +154,15 @@ ws.on('message', async (raw) => {
 
   if (counting && msg.method === 'Network.requestWillBeSent') {
     const url = msg.params?.request?.url || '';
-    if (/wikipedia\.org/.test(url)) wikiRequestsWhileCounting += 1;
+    /* Every Wikimedia read now goes through this site's own /api/wiki?u=…
+       proxy, so counting only *.wikipedia.org/ made the "nothing was fetched"
+       half of the verdict a constant true. Count both shapes — but only reads
+       of article content: the ambient widgets (most-read, featured picture)
+       load on their own schedule and are not the page being rebuilt. */
+    const target = /\/api\/wiki\?u=/.test(url)
+      ? decodeURIComponent(new URL(url).searchParams.get('u') || '')
+      : url;
+    if (/action=parse|\/api\/rest_v1\/page\//.test(target)) wikiRequestsWhileCounting += 1;
   }
 });
 

@@ -101,7 +101,9 @@ body.amigo-chat .thread { width: 100%; }
   width: 100%;
   min-height: 38px;
   padding: 7px 10px;
-  border: 1px solid var(--im-border-strong);
+  /* The old border was 1.35:1 against its own fill — no visible boundary at
+     all (WCAG 1.4.11 wants 3:1 for a control edge). */
+  border: 1px solid var(--im-muted);
   border-radius: 10px;
   background: var(--im-surface-2);
   color: var(--im-text);
@@ -141,18 +143,22 @@ body.amigo-chat .thread { width: 100%; }
 }
 
 /* Honour operating-system contrast settings and Windows High Contrast mode. */
+/* These declarations live inside a cascade layer, and brand-refresh.css
+   re-declares the same custom properties unlayered — which beats every layer,
+   so this block used to do nothing at all. !important is the one thing that
+   outranks an unlayered normal declaration; keep it on the tokens only. */
 @media (prefers-contrast: more) {
   :root {
-    --im-muted: #3e4d44;
-    --im-faint: #425047;
-    --im-border: #87978d;
-    --im-border-strong: #52645a;
+    --im-muted: #3e4d44 !important;
+    --im-faint: #425047 !important;
+    --im-border: #87978d !important;
+    --im-border-strong: #52645a !important;
   }
   html[data-theme="dark"] {
-    --im-muted: #d0dbd3;
-    --im-faint: #c5d1c9;
-    --im-border: #71877a;
-    --im-border-strong: #9aada1;
+    --im-muted: #d0dbd3 !important;
+    --im-faint: #c5d1c9 !important;
+    --im-border: #71877a !important;
+    --im-border-strong: #9aada1 !important;
   }
   button, input, textarea, select, a { text-decoration-thickness: max(1px, .08em); }
 }

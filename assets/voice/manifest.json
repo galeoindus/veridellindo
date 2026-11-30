@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "model": null,
+  "sampleRate": 24000,
+  "note": "No custom voice is installed. The site speaks with the reader's own system voice, chosen per language by assets/js/voice-engine.js. When a quantised ONNX voice exists, put its file here, set \"model\" to its path and follow docs/VOICE.md."
+}

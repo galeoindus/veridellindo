@@ -703,6 +703,21 @@ function copyToClipboard(text, btn){
   else fallback();
 }
 let activeSpeechButton = null;
+let listenMode = false;      // once a reader presses Listen, answers speak as they arrive
+let voiceStream = null;      // the writer for the answer that is streaming right now
+let voiceWired = false;
+
+/* The voice engine lives in ES modules (assets/js/voice-engine.js), which this
+   classic script cannot import. voice-amigo.js loads them and publishes one
+   object here; until it has, speech simply is not offered. */
+function voiceApi(){
+  return (typeof window !== "undefined" && window.AmigoVoice) ? window.AmigoVoice : null;
+}
+function voiceEngine(){
+  const api = voiceApi();
+  return api && api.engine ? api.engine : null;
+}
+
 function resetSpeechButton(button){
   if (!button) return;
   button.classList.remove("speaking");
@@ -710,6 +725,15 @@ function resetSpeechButton(button){
   button.setAttribute("aria-label", "Read this answer aloud");
   button.innerHTML = svgIcon('speaker') + ' Listen';
 }
+function setSpeechButton(button, speaking){
+  if (!button) return;
+  if (!speaking) { resetSpeechButton(button); return; }
+  button.classList.add("speaking");
+  button.title = "Stop reading";
+  button.setAttribute("aria-label", "Stop reading");
+  button.innerHTML = svgIcon('stop') + ' Stop';
+}
+
 function speechLanguageFor(text){
   const selected = String(settings.voiceLang || "auto");
   if (selected && selected !== "auto") return selected;
@@ -722,40 +746,75 @@ function speechLanguageFor(text){
   const device = (navigator.languages && navigator.languages[0]) || navigator.language || "";
   return /^hi/i.test(device) ? "hi-IN" : "en-IN";
 }
-function speechPlainText(value){
-  return String(value || "")
-    .replace(/```[\s\S]*?```/g, " code block ")
-    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-    .replace(/^\s{0,3}#{1,6}\s*/gm, "")
-    .replace(/[>*_`~|]/g, " ")
-    .replace(/\s+/g, " ").trim();
+
+/* One subscription for the whole page: whatever the engine does, the button and
+   the announcement follow it. The engine speaks sentence by sentence, so the
+   button must not be reset between sentences — only when the queue empties. */
+function wireVoice(){
+  const engine = voiceEngine();
+  if (!engine || voiceWired) return;
+  voiceWired = true;
+  engine.on((event) => {
+    if (event.type === "state" && event.state === "idle"){
+      if (activeSpeechButton) setSpeechButton(activeSpeechButton, false);
+      activeSpeechButton = null;
+      return;
+    }
+    if (event.type === "done"){ announce("Finished reading the answer."); return; }
+    if (event.type === "error"){
+      if (activeSpeechButton) setSpeechButton(activeSpeechButton, false);
+      activeSpeechButton = null;
+      listenMode = false;
+      if (event.reason === "unsupported") announce("Speech playback is not supported in this browser.");
+      else if (event.reason !== "empty") announce("Could not play speech on this device.");
+    }
+  });
 }
+document.addEventListener("amigo:voice-ready", wireVoice);
+
 function speakAnswer(value, button){
-  const synth = window.speechSynthesis;
-  if (!synth || !window.SpeechSynthesisUtterance){ announce("Speech playback is not supported in this browser."); return; }
-  if (activeSpeechButton === button && synth.speaking){
-    synth.cancel(); resetSpeechButton(button); activeSpeechButton = null; announce("Stopped reading."); return;
+  wireVoice();
+  const engine = voiceEngine();
+  if (!engine || !engine.supported){ announce("Speech playback is not supported in this browser."); return; }
+  // A second press is Stop, wherever it comes from.
+  if (engine.state !== "idle"){
+    engine.stop();
+    listenMode = false;
+    if (voiceStream){ voiceStream = null; }
+    if (activeSpeechButton) setSpeechButton(activeSpeechButton, false);
+    activeSpeechButton = null;
+    announce("Stopped reading.");
+    return;
   }
-  if (activeSpeechButton) resetSpeechButton(activeSpeechButton);
-  synth.cancel();
-  const text = speechPlainText(value);
-  if (!text){ announce("There is no text to read."); return; }
-  const lang = speechLanguageFor(text);
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = lang; utterance.rate = 1; utterance.pitch = 1; utterance.volume = 1;
-  const voices = synth.getVoices ? synth.getVoices() : [];
-  const voice = voices.find(v => String(v.lang || "").toLowerCase() === lang.toLowerCase())
-    || voices.find(v => String(v.lang || "").toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()));
-  if (voice) utterance.voice = voice;
+  if (activeSpeechButton && activeSpeechButton !== button) setSpeechButton(activeSpeechButton, false);
   activeSpeechButton = button;
-  button.classList.add("speaking"); button.title = "Stop reading";
-  button.setAttribute("aria-label", "Stop reading");
-  button.innerHTML = svgIcon('stop') + ' Stop';
-  utterance.onend = () => { resetSpeechButton(button); if (activeSpeechButton === button) activeSpeechButton = null; announce("Finished reading the answer."); };
-  utterance.onerror = (event) => { resetSpeechButton(button); if (activeSpeechButton === button) activeSpeechButton = null; if (event && event.error !== "canceled" && event.error !== "interrupted") announce("Could not play speech on this device."); };
-  try { synth.speak(utterance); announce("Reading the answer aloud."); }
-  catch (err){ noteError(err, "speech playback"); resetSpeechButton(button); activeSpeechButton = null; announce("Could not start speech playback."); }
+  listenMode = true;
+  setSpeechButton(button, true);
+  announce("Reading the answer aloud.");
+  // The engine cleans the text, picks a voice per sentence and keeps the pauses.
+  engine.speak(value);
+}
+
+/* Called once per answer that arrives while the reader is listening: the engine
+   speaks each sentence as it is finished instead of waiting for the last one. */
+function startVoiceStream(){
+  if (!listenMode) return;
+  const engine = voiceEngine();
+  if (!engine || !engine.supported) return;
+  engine.stop();
+  voiceStream = engine.stream();
+  if (activeSpeechButton) setSpeechButton(activeSpeechButton, true);
+}
+
+function feedVoiceStream(text){
+  if (voiceStream) voiceStream.push(text);
+}
+
+function endVoiceStream(finalText){
+  if (!voiceStream) return;
+  if (finalText) voiceStream.push(finalText);
+  voiceStream.end();
+  voiceStream = null;
 }
 
 function addCopy(wrap, text, withSpeech){
@@ -1057,7 +1116,7 @@ async function buildSystemPrompt(){
   // the skill prompt is fetched here, once, and cached
   const skillPrompt = await loadSkillPrompt(curSkill);
   if (skillPrompt) sys += skillPrompt + "\n\n";
-  sys += "Tone: warm, thoughtful, respectful and natural. Reply in the same language and script as the user.\n\n";
+  sys += "How to sound: like a well-read friend who happens to be good at explaining things, not like a manual. Write the way you would say it out loud — contractions, short sentences, the occasional aside. Vary the length; a three-word sentence after a long one is what makes writing feel human. Answer the question in the first line, then give the detail that earns it. Never open with 'Certainly', 'Great question', 'As an AI' or a restatement of the question, and never close with 'I hope this helps' or an offer to do more unless that really is the next useful step. Use 'I' when it is your judgement; say plainly when you are unsure or when the sources disagree, and do not pad a short answer into a long one. Match the reader's language and script exactly — Hindi in Devanagari, English, or the Hinglish mix they used — and never translate their own words back at them. Keep numbers, names and dates exactly as the source gives them.\n\n";
   sys += "Formatting rules (important): use clean, semantic Markdown. Start with the answer, not a greeting or preamble. For substantial answers, use a single clear level-2 heading (##) for each major section and level-3 headings (###) only for grouped subsections. Keep related points under the same heading; do not scatter repeated hashtags/headings or create a heading for every sentence. Use concise bullets for parallel points, numbered steps for sequences, fenced code blocks with a language label, and Markdown tables only when comparison or structured data benefits from a table. Keep paragraphs short, add whitespace between sections, and avoid unnecessary decoration. Preserve any stricter structure required by the active skill. Never output a wall of text.\n\n";
   const siteFacts = siteFactsPrompt();
   if (siteFacts) sys += "\n\n" + siteFacts;
@@ -1763,12 +1822,17 @@ async function send(){
   let fallbackReason = "";
   try {
     setRequestState("thinking");
+    /* If the reader has already pressed Listen, this answer is spoken as it
+       arrives rather than after it lands. startVoiceStream() clears the
+       previous answer out of the queue first. */
+    startVoiceStream();
     const result = await streamAmigoAI(msgs, (text) => {
       // deltas render as they arrive; the typing placeholder is replaced by the
       // first real token rather than waiting for the whole answer
       setRequestState("responding");
       partial = text;
       bub.innerHTML = mdLite(text);
+      feedVoiceStream(text);
       scrollDown(false);
     });
     reply = result.reply;
@@ -1780,6 +1844,7 @@ async function send(){
     // a single payload look like a progressive stream, which the contract says
     // it is not, and it kept long answers unreadable for seconds.
     bub.innerHTML = mdLite(reply) + _chip;
+    endVoiceStream(reply);
     setRequestState("done");
     if (fallbackReason){
       const fn = document.createElement("div"); fn.className = "fallbacknote";

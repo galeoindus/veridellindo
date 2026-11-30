@@ -2423,7 +2423,19 @@ function computeAB(card){
   html += "<tr><td>Significant at α=0.05</td><td>" + (sig ? "हाँ ✅" : "नहीं ❌") + "</td></tr></table>";
   html += '<div class="fnote">Two-proportion z-test (pooled), Wald 95% CI। Browser में computed — AI इसी पर बात करेगा।</div></div>';
   let text = "[Browser data analysis — A/B two-proportion z-test: control " + c + "/" + cn + " (" + (pc*100).toFixed(2) + "%), treatment " + t + "/" + tn + " (" + (pt*100).toFixed(2) + "%). Absolute lift " + pct(absLift) + ", relative lift " + (relLift === null ? "—" : pct(relLift)) + ", Wald 95% CI on difference [" + pct(ci[0]) + ", " + pct(ci[1]) + "], z=" + z.toFixed(3) + ", two-sided p=" + pv.toFixed(4) + ", significant at 0.05: " + (sig ? "yes" : "no") + "]";
-  pushDataCard(ds, text);
+  // An A/B test is typed in, not read from an uploaded file, so the record it
+  // leaves in the conversation describes the two arms themselves. Passing a
+  // variable that did not exist here (the file's `ds`) threw a ReferenceError
+  // on Calculate, so the result card never appeared and the numbers never
+  // reached the model.
+  pushDataCard({
+    fileName: "A/B test",
+    cols: ["group", "successes", "n", "rate"],
+    rows: [
+      { group: "control", successes: c, n: cn, rate: (pc * 100).toFixed(2) + "%" },
+      { group: "treatment", successes: t, n: tn, rate: (pt * 100).toFixed(2) + "%" },
+    ],
+  }, text);
   const rcard = document.createElement("div"); rcard.className = "datacard"; rcard.innerHTML = html;
   chatEl.append(rcard);
   scrollDown();

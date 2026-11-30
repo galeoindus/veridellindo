@@ -68,7 +68,10 @@ function throttle(request) {
   }
   if (entry.minute.length >= PER_CALLER_MINUTE) {
     callerHits.set(key, entry);
-    return json({ error: 'rate_limited', message: 'That is a lot of pictures in a minute.' }, 429, { 'retry-after': '60' });
+    // The oldest picture in the minute is the one that has to age out first,
+    // so the wait is measured from it rather than a flat minute.
+    const wait = Math.max(1, Math.ceil((entry.minute[0] + 60_000 - now) / 1000));
+    return json({ error: 'rate_limited', message: 'That is a lot of pictures in a minute.' }, 429, { 'retry-after': String(wait) });
   }
   entry.minute.push(now);
   entry.last = now;

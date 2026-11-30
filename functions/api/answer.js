@@ -47,13 +47,17 @@ const MAX_QUESTION_CHARS = 160;
 const ANSWER_PER_MINUTE = 12;
 const overLimit = createLimiter({ windowMs: 60_000, limit: ANSWER_PER_MINUTE });
 
-function json(body, status = 200) {
+function json(body, status = 200, extra = {}) {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
       'content-type': 'application/json; charset=utf-8',
       'cache-control': 'no-store',
       'x-content-type-options': 'nosniff',
+      // Retry-After on a 429, and anything else a caller needs to send. The
+      // chat endpoint grew this third argument first; without it here, this
+      // endpoint's 429 told the client to wait and never said how long.
+      ...extra,
     },
   });
 }
@@ -257,7 +261,9 @@ async function organise(env, messages) {
 export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return json({ ok: false, error: 'Cross-origin request refused' }, 403);
   if (overLimit(request)) {
-    return json({ ok: false, error: 'Too many requests in a minute. Give it a moment.' }, 429);
+    return json({ ok: false, error: 'Too many requests in a minute. Give it a moment.' }, 429, {
+      'retry-after': String(overLimit.retryAfter(request)),
+    });
   }
 
   const type = String(request.headers.get('content-type') || '').toLowerCase();

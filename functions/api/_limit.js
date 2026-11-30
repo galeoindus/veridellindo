@@ -34,7 +34,7 @@ export function callerKey(request) {
 export function createLimiter({ windowMs, limit, maxKeys = 5000 }) {
   const hits = new Map();
 
-  return function overLimit(request) {
+  function overLimit(request) {
     const key = callerKey(request);
     const now = Date.now();
     const recent = (hits.get(key) || []).filter((t) => now - t < windowMs);
@@ -55,5 +55,23 @@ export function createLimiter({ windowMs, limit, maxKeys = 5000 }) {
     }
 
     return recent.length > limit;
+  }
+
+  /**
+   * How long the caller should wait, in whole seconds.
+   *
+   * A 429 used to carry a fixed `Retry-After: 60` whether the window had 58
+   * seconds left or one, so a client that honoured the header sat idle for a
+   * minute when a second would have done. The oldest request in the caller's
+   * window is the one that has to expire first, so the wait is measured from
+   * it. Never zero: a 429 that says "wait 0 seconds" invites a hot retry loop.
+   */
+  overLimit.retryAfter = function retryAfter(request) {
+    const recent = hits.get(callerKey(request));
+    if (!recent || !recent.length) return 0;
+    const waitMs = recent[0] + windowMs - Date.now();
+    return Math.max(1, Math.ceil(waitMs / 1000));
   };
+
+  return overLimit;
 }

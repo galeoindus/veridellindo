@@ -312,7 +312,7 @@ export async function onRequestPost({ request, env = {} }) {
   if (!sameOrigin(request)) return json({ error: 'forbidden_origin' }, 403);
   if (overLimit(request)) {
     return json({ error: 'rate_limited', message: 'Too many messages in a minute. Give it a moment.' },
-      429, { 'retry-after': '60' });
+      429, { 'retry-after': String(overLimit.retryAfter(request)) });
   }
 
   const type = String(request.headers.get('content-type') || '').toLowerCase();

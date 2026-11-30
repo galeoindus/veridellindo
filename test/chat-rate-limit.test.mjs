@@ -39,6 +39,46 @@ test('the thirteenth message in a minute is refused with a Retry-After', async (
   assert.equal(last.headers.get('retry-after'), '60', 'the client must be told how long to wait');
 });
 
+test('the Retry-After is a whole number of seconds inside the window', async () => {
+  const ip = '203.0.113.11';
+  let last = null;
+  for (let i = 0; i < 13; i += 1) last = await post(ip);
+  const wait = Number(last.headers.get('retry-after'));
+  assert.ok(Number.isInteger(wait), 'a Retry-After must be whole seconds');
+  assert.ok(wait >= 1 && wait <= 60, `the wait must be inside the 60s window, got ${wait}`);
+});
+
+test('a caller that waits is told a shorter time than one refused at the window start', async () => {
+  // The same bucket, refused twice: the second refusal comes after the burst
+  // has aged a little, so a fixed 60 would be a lie the client pays for.
+  const ip = '203.0.113.12';
+  let first = null;
+  for (let i = 0; i < 13; i += 1) first = await post(ip);
+  await new Promise((resolve) => setTimeout(resolve, 1100));
+  const second = await post(ip);
+  const a = Number(first.headers.get('retry-after'));
+  const b = Number(second.headers.get('retry-after'));
+  assert.equal(second.status, 429);
+  assert.ok(b < a, `the wait should shrink as the window empties (${a} then ${b})`);
+});
+
+test('/api/answer refuses with the same Retry-After contract', async () => {
+  const { onRequestPost: answerPost } = await import('../functions/api/answer.js');
+  const send = () => answerPost({
+    request: new Request('https://veridellindo.pages.dev/api/answer', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.13' },
+      body: JSON.stringify({ question: 'q', sections: [] }),
+    }),
+    env: {},
+  });
+  let last = null;
+  for (let i = 0; i < 13; i += 1) last = await send();
+  assert.equal(last.status, 429, 'the answer endpoint must limit its caller too');
+  const wait = Number(last.headers.get('retry-after'));
+  assert.ok(wait >= 1 && wait <= 60, `the answer 429 must say how long to wait, got ${wait}`);
+});
+
 test('two callers do not share one allowance', async () => {
   let status = 0;
   for (let i = 0; i < 13; i += 1) status = (await post('198.51.100.4')).status;

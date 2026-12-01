@@ -1,3 +1,11 @@
+# Corrective release audit — 1 December 2026 (v6.11.35)
+
+The uploaded source archive was reviewed across pages, shared modules, CSS layers, Amigo chat persistence, the Pages API, the standalone Worker, tests, scripts and deployment configuration. The principal defects were image payloads being discarded above 250,000 characters, a race between IndexedDB hydration and new chat actions, unawaited/out-of-order history writes, a 256 KiB chat endpoint cap that contradicted the 8 MiB file picker, and a Worker limiter that cleared every caller entry at once. These are corrected and regression-tested in this release.
+
+The full finding-by-finding report, scope and honest verification limitations are in [AUDIT-2026-12-01-6.11.35.md](AUDIT-2026-12-01-6.11.35.md). The mobile CSS still has 45 `!important` rules; no visual rewrite was made without screenshot regression evidence.
+
+---
+
 # Independent audit — 14 November 2026 (v6.4.0)
 
 Scope: the fourteen findings of the external repository audit, applied in one

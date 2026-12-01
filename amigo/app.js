@@ -263,10 +263,9 @@ async function idbGet(key){
   });
 }
 
-/* Deleting has to reach every place a conversation is kept. The history is
- * written to IndexedDB and mirrored into localStorage, and `migrateHistory`
- * reads IndexedDB first — so a delete that only cleared the mirror came back
- * on the next load. This is the missing half. */
+/* Deleting has to reach every place a conversation is kept. IndexedDB is the
+ * full-fidelity source of truth; localStorage is only a small legacy/text-only
+ * fallback, so deletes clear both or the chat can return after a reload. */
 async function idbDelete(key){
   try {
     const db = await idbOpen();
@@ -286,6 +285,7 @@ async function idbPut(key, value){
     tx.objectStore(IDB_STORE).put(value, key);
     tx.oncomplete = () => resolve(true);
     tx.onerror = () => reject(tx.error || new Error("IndexedDB write failed"));
+    tx.onabort = () => reject(tx.error || new Error("IndexedDB write was aborted"));
   });
 }
 
@@ -295,12 +295,12 @@ let _storageWarned = false;
 function storageProblem(message){
   if (_storageWarned) return;
   _storageWarned = true;
-  announce("Conversations could not be saved on this device.");
+  announce("This conversation could not be fully saved on this device.");
   try {
     const note = document.createElement("div");
     note.className = "fallbacknote";
-    note.textContent = "This conversation could not be saved on this device: " + message
-      + " — export anything you need to keep.";
+    note.textContent = "This conversation could not be fully saved on this device: " + message
+      + " — export anything you need to keep before leaving.";
     const host = document.querySelector("#chatMessages") || document.querySelector("#chat");
     if (host) host.append(note);
   } catch(e){ noteError(e, "silent path"); }
@@ -333,34 +333,105 @@ function histLoad(id){
   try { const h = JSON.parse(localStorage.getItem(hKey(id)) || "[]"); return dedupeHistory(Array.isArray(h) ? h : []); }
   catch(e){ return []; }
 }
-function histSave(){
-  try {
-    const h = curHistory().slice(-80).map(m => {
-      if (m && typeof m.image === "string" && m.image.length > 250000){
-        const c = Object.assign({}, m); delete c.image; c.imageDropped = true; return c;
-      }
-      if (m && Array.isArray(m.attachments) && m.attachments.length){
-        const c = Object.assign({}, m);
-        c.attachments = m.attachments.map(a => {
-          const b = Object.assign({}, a);
-          delete b.url;                                   /* the raw file stays in this session only */
-          if (b.image && b.image.length > 250000) b.image = null;
-          return b;
-        });
-        return c;
-      }
-      return m;
-    });
-    idbPut(hKey(curSkill), h).catch((err) => {
-      // keep the local copy as a fallback, but tell the reader it happened
-      try { localStorage.setItem(hKey(curSkill), JSON.stringify(h)); } catch(e){ noteError(e, "silent path"); }
-      storageProblem(err && err.message ? err.message : "storage error");
-    });
-  } catch(e){ noteError(e, "silent path"); }
-  try { sideListRender(); } catch(e){ noteError(e, "silent path"); }
+
+/* Keep full image data in IndexedDB. Only transient file URLs are omitted; they
+ * point at raw PDF/text payloads that are not needed to render a saved message. */
+function historyForStorage(source){
+  return (Array.isArray(source) ? source : []).slice(-80).map(m => {
+    if (!m || typeof m !== "object") return m;
+    const copy = Object.assign({}, m);
+    if (Array.isArray(m.attachments)){
+      copy.attachments = m.attachments.map(a => {
+        const attachment = Object.assign({}, a);
+        delete attachment.url;
+        return attachment;
+      });
+    }
+    return copy;
+  });
 }
+
+/* localStorage is a last-resort, small text-only fallback. Never put large
+ * base64 media into it: its per-origin quota is tiny compared with IndexedDB. */
+function historyForLocalFallback(source){
+  return historyForStorage(source).map(m => {
+    if (!m || typeof m !== "object") return m;
+    const copy = Object.assign({}, m);
+    if (typeof copy.image === "string" && copy.image.startsWith("data:image/")){
+      delete copy.image;
+      copy.imageDropped = true;
+      copy.imageDroppedReason = "IndexedDB failed; the text-only localStorage fallback cannot hold image data";
+    }
+    if (Array.isArray(copy.attachments)){
+      copy.attachments = copy.attachments.map(a => {
+        const attachment = Object.assign({}, a);
+        if (attachment.kind === "image" && typeof attachment.image === "string"){
+          delete attachment.image;
+          attachment.imageDropped = true;
+          attachment.imageDroppedReason = "IndexedDB failed; the text-only localStorage fallback cannot hold image data";
+        }
+        return attachment;
+      });
+    }
+    return copy;
+  });
+}
+
+let _historyWrites = new Map();
+function histSave(){
+  const key = hKey(curSkill);
+  let snapshot;
+  try { snapshot = historyForStorage(curHistory()); }
+  catch(e){ noteError(e, "silent path"); return Promise.resolve(false); }
+
+  /* Serialize writes for each skill. A slow earlier transaction must not land
+   * after a newer snapshot and restore an older version of the conversation. */
+  const previous = _historyWrites.get(key) || Promise.resolve();
+  const task = previous.catch(() => false).then(async () => {
+    try {
+      await idbPut(key, snapshot);
+      try { localStorage.removeItem(key); } catch(e){ noteError(e, "silent path"); }
+      return true;
+    } catch(err){
+      let fallbackSaved = false;
+      try {
+        localStorage.setItem(key, JSON.stringify(historyForLocalFallback(snapshot)));
+        fallbackSaved = true;
+      } catch(e){ noteError(e, "silent path"); }
+      storageProblem(fallbackSaved
+        ? "IndexedDB failed. A limited text-only fallback was saved; images and large attachments may not survive a reload."
+        : "IndexedDB and the limited text-only browser fallback both failed.");
+      noteError(err, "history storage");
+      return false;
+    }
+  }).catch(err => {
+    noteError(err, "history storage");
+    storageProblem("The browser could not complete the history save.");
+    return false;
+  });
+  _historyWrites.set(key, task);
+  task.finally(() => { if (_historyWrites.get(key) === task) _historyWrites.delete(key); });
+  try { sideListRender(); } catch(e){ noteError(e, "silent path"); }
+  return task;
+}
+
+let _persistRequest = null;
+function requestStoragePersistence(){
+  if (_persistRequest) return _persistRequest;
+  _persistRequest = (async () => {
+    try {
+      const storage = typeof navigator !== "undefined" ? navigator.storage : null;
+      if (!storage || typeof storage.persist !== "function") return false;
+      if (typeof storage.persisted === "function" && await storage.persisted()) return true;
+      return !!(await storage.persist());
+    } catch(e){ noteError(e, "storage persistence request"); return false; }
+  })();
+  return _persistRequest;
+}
+
 let _histories = {};
-function curHistory(){ return _histories[curSkill]; }
+let historyReady = Promise.resolve();
+function curHistory(){ return _histories[curSkill] || (_histories[curSkill] = []); }
 /* Long-lived user credentials are not written to browser storage. IndexedDB and
  * localStorage are origin storage, not a vault: anything here is readable by any
  * script on this origin and survives on the device. Personal tokens stay in
@@ -996,10 +1067,15 @@ function renderMsg(m){
          kept: render the text and append the note. Replacing the whole message
          with the placeholder sentence lost the answer on reload. */
       const rendered = addMsg(m.role, m.content, Object.keys(o).length ? o : null);
-      if (m.imageDropped){
+      const imageWasDropped = !!m.imageDropped
+        || (Array.isArray(m.attachments) && m.attachments.some(a => a && a.imageDropped));
+      if (imageWasDropped){
         const note = document.createElement("div");
         note.className = "fallbacknote";
-        note.textContent = "(image not saved — browser storage was full)";
+        const fallbackReason = m.imageDroppedReason || ((m.attachments || []).find(a => a && a.imageDroppedReason) || {}).imageDroppedReason;
+        note.textContent = fallbackReason
+          ? "(image not saved: " + fallbackReason + "; keep or export it before leaving this device)"
+          : "(this older saved message does not contain its original image; media omitted by an earlier release cannot be restored)";
         rendered.append(note);
       }
       if (m.role === "assistant"){
@@ -1711,7 +1787,15 @@ function setBusy(b){ busy = b; sendEl.disabled = b; inputEl.disabled = b; $("#at
 
 async function send(){
   const text = inputEl.value.trim();
-  if ((!text && !_pending.length) || busy) return;
+  const atts = _pending.slice();
+  if ((!text && !atts.length) || busy) return;
+  /* The IndexedDB read/migration must finish before we append. Otherwise a
+   * fast first message can save an empty local cache over an older conversation. */
+  setBusy(true);
+  void requestStoragePersistence();
+  _pending = []; renderAttBar();
+  try { await historyReady; }
+  catch(e){ noteError(e, "history initialisation"); }
   if (settings.skill === "auto" && curHistory().length === 0){
     curSkill = routeSkill(text);
     updateHeader();
@@ -1722,10 +1806,8 @@ async function send(){
   const _last = _h[_h.length - 1];
   const isRetry = !!(_last && _last.role === "user" && String(_last.content).trim() === text);
   if (_h.length === 0) chatEl.innerHTML = "";
-  const atts = _pending.slice();
-  _pending = []; renderAttBar();
   if (!isRetry){ _h.push({ role: "user", content: text || "Please look at what I attached.", attachments: atts.length ? atts : undefined }); addMsg("user", text || "Please look at what I attached.", atts.length ? { attachments: atts } : null); }
-  histSave(); setBusy(true); scrollDown(true);
+  await histSave(); setBusy(true); scrollDown(true);
 
   announce("Amigo is thinking");
   const bub = addMsg("assistant", "", { typing: true });
@@ -1748,7 +1830,7 @@ async function send(){
       addAmigoSignature(bub, "workers-ai", "@cf/black-forest-labs/flux-1-schnell");
       if (bubWrap) addCopy(bubWrap, text, false);
       curHistory().push({ role: "assistant", content: cap, image: src, imagePrompt: text, provider: "workers-ai", model: "@cf/black-forest-labs/flux-1-schnell" });
-      histSave();
+      await histSave();
     } catch(err){
       if (err && (err.name === "AbortError" || imageCtl.signal.aborted)){
         bub.classList.remove("err");
@@ -1779,7 +1861,7 @@ async function send(){
     bub.innerHTML = mdLite(siteFact.text) + '<div class="sitenote">Answered from this site\u2019s own records.</div>';
     if (bubWrap) addCopy(bubWrap, siteFact.text, true);
     curHistory().push({ role: "assistant", content: siteFact.text, provider: "site-records", model: "veridellindo" });
-    histSave();
+    await histSave();
     if (curHistory().length <= 3) autoTitle(curSkill);
     if (bubWrap) bubWrap.classList.remove("answering");
     setBusy(false); inputEl.focus(); scrollDown();
@@ -1798,18 +1880,40 @@ async function send(){
     }
   } catch(e){ sources = null; }
   const sys = (await buildSystemPrompt()) + researchBlock(sources);
+  const modelHistory = curHistory().slice(-30);
+  const selectedModelImages = new Set();
+  let modelImageChars = 0;
+  let modelImageCount = 0;
+  const MODEL_IMAGE_LIMIT = 4;
+  const MODEL_IMAGE_CHARS = 5 * 1024 * 1024;
+  /* Choose the newest images first. Older photos remain visible in the local
+   * transcript, but are not resent on every turn once the context budget fills. */
+  for (let i = modelHistory.length - 1; i >= 0; i--){
+    const attachments = modelHistory[i] && Array.isArray(modelHistory[i].attachments) ? modelHistory[i].attachments : [];
+    for (let j = attachments.length - 1; j >= 0; j--){
+      const a = attachments[j];
+      if (!a || a.kind !== "image" || typeof a.image !== "string") continue;
+      if (modelImageCount >= MODEL_IMAGE_LIMIT || modelImageChars + a.image.length > MODEL_IMAGE_CHARS) continue;
+      selectedModelImages.add(i + ":" + j);
+      modelImageChars += a.image.length;
+      modelImageCount++;
+    }
+  }
   const msgs = [{ role: "system", content: sys }].concat(
-    curHistory().slice(-30).map(m => {
+    modelHistory.map((m, i) => {
       if (m.kind === "data") return { role: "user", content: m.content };
       let c = m.content || "";
-      (m.attachments || []).forEach(a => {
+      const imageParts = [];
+      (m.attachments || []).forEach((a, j) => {
         if (a.kind === "text") c += "\n\n--- File: " + a.name + " ---\n" + a.text;
         else if (a.kind === "unsupported") c += "\n\n[The user attached " + a.name + ", which could not be read in the browser — say so honestly if it matters.]";
+        else if (a.kind === "image" && a.image){
+          if (selectedModelImages.has(i + ":" + j)) imageParts.push({ type: "image_url", image_url: { url: a.image } });
+          else c += "\n\n[An earlier image remains visible in this chat, but was omitted from the current AI request to keep its size within limits.]";
+        }
       });
-      const imgs = (m.attachments || []).filter(a => a.kind === "image" && a.image);
-      if (imgs.length){
-        const parts = [{ type: "text", text: c || "Please look at this image." }];
-        imgs.forEach(a => parts.push({ type: "image_url", image_url: { url: a.image } }));
+      if (imageParts.length){
+        const parts = [{ type: "text", text: c || "Please look at this image." }, ...imageParts];
         return { role: m.role, content: parts };
       }
       return { role: m.role, content: c };
@@ -1856,7 +1960,7 @@ async function send(){
     if (bubWrap) addCopy(bubWrap, reply, true);
     if (curHistory().length <= 3) autoTitle(curSkill);
     curHistory().push({ role: "assistant", content: reply, sources: sources || null, provider: usedProvider, model: usedModel });
-    histSave();
+    await histSave();
   } catch(err){
     if (err && err.name === "AbortError"){
       // stopped by the reader: keep whatever arrived, say so, do not shout error
@@ -1866,7 +1970,7 @@ async function send(){
       bub.innerHTML = (kept ? mdLite(kept) : "")
         + '<div class="fallbacknote">Response stopped.</div>';
       if (kept) curHistory().push({ role: "assistant", content: kept, sources: sources || null, provider: usedProvider, model: usedModel });
-      histSave();
+      await histSave();
       setBusy(false); setRequestState("idle"); inputEl.focus();
       return;
     }
@@ -2137,8 +2241,9 @@ function analyze(rows, cols){
 function loadCSVFile(file){
   if (file.size > 5*1024*1024){ alert("फ़ाइल बहुत बड़ी है (5MB तक ही)।"); return; }
   const fr = new FileReader();
-  fr.onload = () => {
+  fr.onload = async () => {
     try {
+      await historyReady;
       const raw = parseCSV(String(fr.result));
       if (raw.length < 2) throw new Error("CSV में data rows नहीं मिले।");
       const header = raw[0].map((h,i) => (h || "col"+(i+1)).trim());
@@ -2163,7 +2268,7 @@ function loadCSVFile(file){
           rows: dataState.rows.slice(0, 200).map((row) => dataState.cols.map((c) => String(row[c] ?? "")))
         }
       });
-      histSave();
+      await histSave();
       renderAll();
     } catch(err){ alert("CSV पढ़ने में दिक़्क़त: " + err.message); }
   };
@@ -2770,11 +2875,12 @@ document.addEventListener("click", e => {
   if (e.target && e.target.id === "abGo") computeAB(e.target.closest(".datacard"));
 });
 
-$("#btnNew").addEventListener("click", () => {
+$("#btnNew").addEventListener("click", async () => {
   if (busy) return;
+  await historyReady;
   const h = curHistory();
   if (h.length && !confirm("Start a new chat? The current conversation will be cleared.")) return;
-  _histories[curSkill] = []; histSave(); dataState = null;
+  _histories[curSkill] = []; await histSave(); dataState = null;
   if (settings.skill === "auto") curSkill = "assistant";
   updateHeader(); renderAll();
 });
@@ -2836,9 +2942,10 @@ $("#btnSave").addEventListener("click", () => {
   settings.skill = "auto";
   saveAllSettings(); closeOverlay(); updateEngineStatus();
 });
-$("#btnClear").addEventListener("click", () => {
+$("#btnClear").addEventListener("click", async () => {
+  await historyReady;
   if (confirm("This permanently deletes this skill's entire conversation. Are you sure?")){
-    _histories[curSkill] = []; histSave(); dataState = null; renderAll(); chatListRender(); closeOverlay();
+    _histories[curSkill] = []; await histSave(); dataState = null; renderAll(); chatListRender(); closeOverlay();
   }
 });
 
@@ -2933,7 +3040,8 @@ function closeDrawer(){
   // reader is not dropped at the top of the document.
   if (wasOpen) { const b = $("#btnMenu"); if (b && typeof b.focus === "function") b.focus(); }
 }
-function openChat(id){
+async function openChat(id){
+  await historyReady;
   if (!_histories[id]) return;
   curSkill = id; settings.skill = id; saveAllSettings();
   dataState = null; updateHeader(); renderAll(); chatListRender(); closeDrawer();
@@ -2958,20 +3066,22 @@ function chatListRender(){
   });
   const all = document.createElement("button");
   all.className = "delall"; all.textContent = "Delete all chats";
-  all.addEventListener("click", () => {
+  all.addEventListener("click", async () => {
+    await historyReady;
     if (!confirm("Delete ALL saved chats? This cannot be undone.")) return;
-    Object.keys(SKILLS).forEach(id => {
+    await Promise.all(Object.keys(SKILLS).map(async id => {
       _histories[id] = [];
       try { localStorage.removeItem(hKey(id)); } catch(e){ noteError(e, "silent path"); }
       try { localStorage.removeItem(titleKey(id)); } catch(e){ noteError(e, "silent path"); }
-      idbDelete(hKey(id));
-    });
+      await idbDelete(hKey(id));
+    }));
     dataState = null; renderAll(); chatListRender();
   });
   box.append(all);
   sideListRender();
 }
 async function deleteChat(id){
+  await historyReady;
   const title = chatTitle(id);
   if (!confirm('Delete the chat "' + title + '"? This cannot be undone.')) return;
   _histories[id] = [];
@@ -3031,42 +3141,42 @@ $("#btnTest").addEventListener("click", async () => {
   ["apiKey", "apiKeys", "openrouterKey", "openRouterKey", "provider", "baseUrl", "model"].forEach(k => { try { delete settings[k]; } catch(e){ noteError(e, "silent path"); } });
   try { localStorage.setItem("amigo2_settings", JSON.stringify(stripSecrets(settings))); } catch(e){ noteError(e, "silent path"); }
   curSkill = "assistant";
-  for (const id of Object.keys(SKILLS)) _histories[id] = histLoad(id);
-  /* the synchronous local copy paints the page immediately; the database then
-     becomes the source of truth, and the migration runs for each skill */
-  for (const id of Object.keys(SKILLS)) {
-    historyRefresh(id).then(() => {
-      try { sideListRender(); } catch(e){ noteError(e, "silent path"); }
-      /* The pane was painted from the empty localStorage mirror before the
-         database answered, so a reader who reloaded saw the welcome screen with
-         their chat sitting in the drawer. Repaint once the real history is in. */
-      try { if (id === curSkill) { dataState = null; renderAll(); } } catch(e){ noteError(e, "silent path"); }
-    });
-  }
-  /* one-time repair: write the de-duplicated history back so old repeats stay gone */
-  for (const id of Object.keys(SKILLS)){
+  const historyIds = Object.keys(SKILLS);
+  /* Paint the local snapshot synchronously, then block mutations until every
+   * IndexedDB read/migration has settled. This prevents a first-send overwrite. */
+  for (const id of historyIds) _histories[id] = histLoad(id);
+  historyReady = Promise.all(historyIds.map(id => historyRefresh(id))).then(async () => {
+    /* One-time import of the very old chat store, but only after the current
+     * IndexedDB records have loaded. Remove the old source only after a full
+     * IndexedDB write succeeds, so a failed migration remains recoverable. */
     try {
-      const raw = JSON.parse(localStorage.getItem(hKey(id)) || "[]");
-      const clean = dedupeHistory(raw);
-      if (Array.isArray(raw) && clean.length !== raw.length) localStorage.setItem(hKey(id), JSON.stringify(clean));
-    } catch(e){ noteError(e, "silent path"); }
-  }
-  /* One-time import of a very old chat store. It must never run twice: if it did,
-     a chat the user had deleted would reappear on every visit. */
-  if (!localStorage.getItem("amigo_migrated_v1")){
-    try {
-      if (_histories.assistant && _histories.assistant.length === 0){
-        const old = JSON.parse(localStorage.getItem(hKey("amigo")) || localStorage.getItem("amigo_history") || "[]");
-        if (Array.isArray(old) && old.length){
-          _histories.assistant = dedupeHistory(old.filter(m => m && (m.role === "user" || m.role === "assistant") && m.content));
-          histSave();
+      if (localStorage.getItem("amigo_migrated_v1") !== "1"){
+        if (_histories.assistant && _histories.assistant.length === 0){
+          const old = JSON.parse(localStorage.getItem(hKey("amigo")) || localStorage.getItem("amigo_history") || "[]");
+          if (Array.isArray(old) && old.length){
+            _histories.assistant = dedupeHistory(old.filter(m => m && (m.role === "user" || m.role === "assistant") && m.content));
+            const previousSkill = curSkill;
+            curSkill = "assistant";
+            const saved = await histSave();
+            curSkill = previousSkill;
+            if (!saved){
+              try { sideListRender(); renderAll(); } catch(e){ noteError(e, "legacy history repaint"); }
+              return;
+            }
+          }
         }
+        localStorage.removeItem(hKey("amigo"));
+        localStorage.removeItem("amigo_history");
+        localStorage.setItem("amigo_migrated_v1", "1");
       }
-      localStorage.removeItem(hKey("amigo"));
-      localStorage.removeItem("amigo_history");
-      localStorage.setItem("amigo_migrated_v1", "1");
-    } catch(e){ noteError(e, "silent path"); }
-  }
+    } catch(e){ noteError(e, "legacy history migration"); }
+    try { sideListRender(); } catch(e){ noteError(e, "silent path"); }
+    /* Repaint from the fully hydrated database snapshot, not the early local cache. */
+    try { dataState = null; renderAll(); } catch(e){ noteError(e, "history repaint"); }
+  }).catch(err => {
+    noteError(err, "history initialisation");
+    storageProblem("Existing chats could not be loaded from IndexedDB. Do not start a new chat until you have exported any important local data.");
+  });
   updateHeader();
   syncDeepBtn();
   syncImgBtn();

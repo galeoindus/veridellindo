@@ -10,6 +10,7 @@ kept in one folder so the repository root stays readable.
 | [DESIGN.md](DESIGN.md) | You are changing anything visual — identity, tokens, surfaces, motion, reading width. |
 | [QUALITY.md](QUALITY.md) | You need to know what was actually verified, on which commit, and what was not. |
 | [AUDIT.md](AUDIT.md) | You want the history of what was found and fixed, release by release. |
+| [AUDIT-2026-12-01-6.11.35.md](AUDIT-2026-12-01-6.11.35.md) | Full source review, image persistence/API fixes, Worker throttling correction and verification record for v6.11.35. |
 | [AUDIT-2026-12-01-B.md](AUDIT-2026-12-01-B.md) | Second audit pass for 1 December 2026: HTML conformance, accessible names, table semantics, shared Function helpers, dead code. |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | You are about to open a pull request. |
 | [SECURITY.md](SECURITY.md) | You found a vulnerability, or you are reviewing how secrets are handled. |

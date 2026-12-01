@@ -38,13 +38,19 @@ const OPENROUTER_FREE = [
 ];
 
 const MAX_MESSAGES = 40;
-const MAX_BODY_BYTES = 256 * 1024;
+/* This endpoint has a deliberate 8 MiB app-level ceiling. It is lower than
+ * Cloudflare's platform request limit and leaves room for JSON/text overhead. */
+const MAX_BODY_BYTES = 8 * 1024 * 1024;
 const MAX_CHARS = 60_000;
+const MAX_IMAGES = 4;
+const MAX_IMAGE_CHARS = 5 * 1024 * 1024;
 
 function normaliseMessages(messages) {
   if (!Array.isArray(messages) || !messages.length) throw new Error('messages must be a non-empty array');
   if (messages.length > MAX_MESSAGES) throw new Error(`messages must contain at most ${MAX_MESSAGES} items`);
   const roles = new Set(['system', 'user', 'assistant']);
+  let imageCount = 0;
+  let imageChars = 0;
   return messages.map((message) => {
     if (!message || !roles.has(message.role)) throw new Error('Each message needs a valid role');
     if (typeof message.content === 'string') {
@@ -52,8 +58,16 @@ function normaliseMessages(messages) {
     }
     if (Array.isArray(message.content)) {
       const parts = message.content.slice(0, 12).map((part) => {
-        if (part && part.type === 'image_url' && part.image_url?.url?.startsWith('data:image/')) {
-          return { type: 'image_url', image_url: { url: part.image_url.url } };
+        if (part && part.type === 'image_url') {
+          const url = part.image_url?.url;
+          if (typeof url !== 'string' || !/^data:image\/[a-z0-9.+-]+;base64,[a-z0-9+/=]+$/i.test(url)) {
+            throw new Error('Images must be valid base64 data URLs');
+          }
+          imageCount += 1;
+          imageChars += url.length;
+          if (imageCount > MAX_IMAGES) throw new Error(`At most ${MAX_IMAGES} images can be sent in one request`);
+          if (imageChars > MAX_IMAGE_CHARS) throw new Error('The images in this request exceed the 5 MiB context budget');
+          return { type: 'image_url', image_url: { url } };
         }
         return { type: 'text', text: String(part?.text ?? '').slice(0, MAX_CHARS) };
       });

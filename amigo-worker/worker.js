@@ -26,6 +26,7 @@ function allowedOrigin(origin, env, { requireOrigin = false } = {}) {
 const PER_MINUTE = 12;
 const MIN_GAP_MS = 1200;
 const DAILY_LIMIT = 400;
+const MAX_CALLERS = 5000;
 const callerHits = new Map();
 let day = { key: "", count: 0 };
 
@@ -47,7 +48,24 @@ function throttle(request) {
   if (entry.last && now - entry.last < MIN_GAP_MS) return { ok: false, retryAfter: 2, reason: "One request at a time — give it a second." };
   entry.last = now;
   entry.minute.push(now);
-  if (callerHits.size > 2000) callerHits.clear();
+
+  /* Do not clear every caller's history when this isolate sees many IPs. First
+   * discard entries that are fully outside the one-minute window; if the map
+   * is still full, evict only the least-recently-used caller to stay bounded. */
+  if (!callerHits.has(key) && callerHits.size >= MAX_CALLERS) {
+    for (const [caller, record] of callerHits){
+      if (!record || !record.last || now - record.last >= 60_000) callerHits.delete(caller);
+    }
+    if (callerHits.size >= MAX_CALLERS){
+      let oldestKey = null;
+      let oldestAt = Infinity;
+      for (const [caller, record] of callerHits){
+        const last = Number(record && record.last) || 0;
+        if (last < oldestAt){ oldestAt = last; oldestKey = caller; }
+      }
+      if (oldestKey !== null) callerHits.delete(oldestKey);
+    }
+  }
   callerHits.set(key, entry);
   day.count += 1;
   return { ok: true };

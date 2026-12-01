@@ -9,6 +9,15 @@ something was fixed.
 The build id on every page is `<version>-<commit>`, written by
 `npm run stamp:build`. If the two disagree, the page was hand-edited.
 
+## [6.11.35] - 2026-12-01
+
+### Fixed
+- Amigo now preserves attached and generated image payloads in IndexedDB instead of silently dropping images above 250 KB. IndexedDB writes are serialized and awaited; localStorage is a text-only fallback with an explicit warning when media cannot be retained.
+- Chat sends and history mutations wait for IndexedDB hydration, preventing an early send from overwriting older saved conversations. Legacy history is removed only after a successful full-fidelity migration.
+- The Pages chat endpoint now accepts image-bearing requests under an 8 MiB body ceiling, validates base64 image URLs, and enforces four images / 5 MiB of combined image context. The client sends newest images first and keeps older images in the transcript without resending them indefinitely.
+- The standalone Amigo Worker now prunes/evicts individual caller records rather than clearing every caller's rate-limit history when its map grows.
+- Added regression tests for image persistence/fallback, history hydration and awaited writes, larger chat image payloads, image bounds, and Worker throttle-map eviction.
+
 ## [Unreleased]
 
 ### Fixed

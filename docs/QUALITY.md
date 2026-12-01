@@ -1,22 +1,23 @@
 # Quality report — release verification history
 
-## Current verification — 1 December 2026 — Veridellindo 6.11.33
+## Current verification — 1 December 2026 — Veridellindo 6.11.35
 
 | Check | Command / evidence | Status |
 |---|---|---|
 | Project health | `node scripts/doctor.mjs` | **pass** — all 6 checks passed (modules, pages, deep consistency, code scan, health and drift) |
-| Module/import/site check | `node scripts/check.mjs` + `node scripts/audit-site.mjs` | **pass** — 48 modules parsed; all imports resolve; 57 JavaScript files and 22 HTML pages checked; local assets/build IDs consistent |
+| Module/import/site check | `node scripts/check.mjs` + `node scripts/audit-site.mjs` | **pass** — 48 modules parsed; every import resolves; 58 JavaScript files and 22 HTML pages checked; local assets/build IDs consistent |
 | Deep audit | `node scripts/deep-audit.mjs` | **pass with 1 warning** — no problems; 45 `!important` declarations remain in `assets/css/mobile.css` |
-| Deep code scan | `node scripts/deep-scan.mjs` | **pass** — no problems found; the scanner emitted informational notes for manual review |
-| Source-format validation | Python `lxml`, `tinycss2`, `json` and `ast` checks | **pass** — 22 HTML, 23 CSS, 38 JSON/webmanifest and 1 Python file parsed with 0 errors |
-| Focused regression suite | translation, chat, answer and image endpoint tests | **pass** — 38 tests passed after the fixes |
-| Full test suite | `npm test` | **pass** — 333 passed, 0 failed (the audit's session could not install `jsdom`; with dependencies installed the whole suite runs) |
-| Dependency installation | `npm ci --no-audit --no-fund` | **pass** — jsdom, sharp and ws installed from the lockfile |
-| Browser checks | `npm run check:browser`, `npm run check:layout`, `npm run check:site` | **pass** — site sweep 21 routes clean, Amigo layout at six viewports, back navigation, translation and interaction |
+| Deep code scan | `node scripts/deep-scan.mjs` | **pass** — no blocking problems; heuristic notes only |
+| Full test suite | `npm test` | **pass** — 339 passed, 0 failed (includes the new storage, chat-body and Worker rate-limit regressions) |
+| Dependency installation | `npm install --no-audit --no-fund` | **pass** — jsdom, sharp and ws installed from the lockfile |
+| Browser checks | `node scripts/run-browser-check.mjs site-smoke.mjs` / `interaction-check.mjs` / `amigo-layout-check.mjs` | **pass** — 28 views, 0 problems; interaction checks all PASS; Amigo layout clean at six viewports |
+| HTML conformance | `html-validate` over all 22 entry points | **pass** — 0 errors |
 | Lighthouse / Core Web Vitals | — | **not run** |
 | Real-device Android / iOS | — | **not run** |
 
-Environment: Node.js 20.20.2, npm 10.8.2. The package version remains `6.11.33`; the audit made no release/version bump. Detailed scope, fixes, test limitations and remaining risks are in [`AUDIT-2026-12-01.md`](AUDIT-2026-12-01.md).
+Environment: Node.js 20.20.2, npm 10.8.2. Package version, stamped build metadata and the `?v=` query on every asset are `6.11.35`. The release note for the image-persistence, hydration-race, chat-body and Worker-limiter fixes is [`AUDIT-2026-12-01-6.11.35.md`](AUDIT-2026-12-01-6.11.35.md); the HTML/a11y/dead-code pass from the same day is [`AUDIT-2026-12-01-B.md`](AUDIT-2026-12-01-B.md).
+
+What this table does **not** prove: the IndexedDB image path was exercised by the jsdom storage tests and by the browser interaction check, not by a real phone with a real camera roll and a full disk quota. Quota behaviour on a device that refuses `navigator.storage.persist()` is reasoned about, not measured.
 
 ---
 

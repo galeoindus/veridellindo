@@ -11,10 +11,11 @@ import assert from 'node:assert/strict';
 
 import { onRequestPost, onRequestGet } from '../functions/api/chat.js';
 
+let nextTestIp = 1;
 const post = (body, env = {}, headers = {}) => onRequestPost({
   request: new Request('https://veridellindo.pages.dev/api/chat', {
     method: 'POST',
-    headers: { 'content-type': 'application/json', ...headers },
+    headers: { 'content-type': 'application/json', 'cf-connecting-ip': `192.0.2.${(nextTestIp++ % 250) + 1}`, ...headers },
     body: typeof body === 'string' ? body : JSON.stringify(body),
   }),
   env,
@@ -88,7 +89,7 @@ test('messages must be well formed', async () => {
 });
 
 test('an oversized body is refused', async () => {
-  const huge = JSON.stringify({ messages: [{ role: 'user', content: 'x'.repeat(300 * 1024) }] });
+  const huge = JSON.stringify({ messages: [{ role: 'user', content: 'x'.repeat(9 * 1024 * 1024) }] });
   const res = await post(huge, aiEnv());
   assert.equal(res.status, 413);
 });
@@ -146,4 +147,47 @@ test('a same-host origin with a different scheme is refused', async () => {
     { origin: 'http://veridellindo.pages.dev' },
   );
   assert.equal(res.status, 403);
+});
+
+
+test('an image request larger than the old 256 KiB cap reaches Workers AI', async () => {
+  let received = false;
+  const env = {
+    AI: {
+      run: async (_model, input) => {
+        const parts = input.messages.find(message => Array.isArray(message.content))?.content || [];
+        received = parts.some(part => part.type === 'image_url' && part.image_url.url.length > 500_000);
+        return { response: 'Image accepted' };
+      },
+    },
+  };
+  const image = `data:image/jpeg;base64,${'A'.repeat(512 * 1024)}`;
+  const res = await post({ messages: [{ role: 'user', content: [
+    { type: 'text', text: 'Describe this image' },
+    { type: 'image_url', image_url: { url: image } },
+  ] }] }, env);
+  assert.equal(res.status, 200);
+  assert.equal(received, true);
+});
+
+test('image payload count and encoded size are bounded', async () => {
+  const tooMany = Array.from({ length: 5 }, () => ({
+    type: 'image_url', image_url: { url: 'data:image/png;base64,AAAA' },
+  }));
+  const res = await post({ messages: [{ role: 'user', content: tooMany }] }, aiEnv());
+  assert.equal(res.status, 400);
+  assert.match((await res.json()).message, /At most 4 images/);
+
+  const invalid = await post({ messages: [{ role: 'user', content: [
+    { type: 'image_url', image_url: { url: 'data:image/png,not-base64' } },
+  ] }] }, aiEnv());
+  assert.equal(invalid.status, 400);
+  assert.match((await invalid.json()).message, /base64 data URLs/);
+
+  const tooLargeImage = `data:image/png;base64,${'A'.repeat(5 * 1024 * 1024)}`;
+  const oversizedImages = await post({ messages: [{ role: 'user', content: [
+    { type: 'image_url', image_url: { url: tooLargeImage } },
+  ] }] }, aiEnv());
+  assert.equal(oversizedImages.status, 400);
+  assert.match((await oversizedImages.json()).message, /5 MiB context budget/);
 });

@@ -151,6 +151,13 @@ for (const file of await walk(ROOT)) {
   if (!/assets\/js\/global-theme\.js/.test(html) && /<\/head>/i.test(html)) {
     html = html.replace(/<\/head>/i, `  <script src="/assets/js/global-theme.js?v=${build}"></script>\n</head>`);
   }
+  // Microsoft Clarity, on every entry point and in the head, injected here for
+  // the same reason the theme controller is: one place to keep the version and
+  // one place to remove it. The loader is an external same-origin file because
+  // the CSP has no 'unsafe-inline' for scripts.
+  if (!/assets\/js\/clarity\.js/.test(html) && /<\/head>/i.test(html)) {
+    html = html.replace(/<\/head>/i, `  <script src="/assets/js/clarity.js?v=${build}"></script>\n</head>`);
+  }
   // The phone navigation belongs on every page: the article pages had no way
   // out of a 113,000 px document except the brand mark, because the header's
   // text links are hidden below 860 px.

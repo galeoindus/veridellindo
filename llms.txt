@@ -21,6 +21,11 @@ or as guaranteed source-verified claims unless the response displays evidence.
   for that deployment. Provider processing is governed by that provider's terms.
 - Amigo chat history, bookmarks, reading history and preferences are stored in
   the visitor's own browser storage. No provider key is exposed to the browser.
+- One third-party script runs on every page: Microsoft Clarity, which measures
+  page views, clicks and a text-masked session replay. It is the site's only
+  analytics, it is not used for advertising, and it is not loaded when the
+  browser sends Do Not Track. The Privacy page states this in the reader's own
+  language.
 
 ## What this site is for
 

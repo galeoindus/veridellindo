@@ -46,7 +46,7 @@
     independence: 'An independent project. It is not part of, or endorsed by, the Wikimedia Foundation; it reads Wikipedia through its public API and links every answer back to the article it came from.',
     languages: 'The interface is English and हिन्दी. Content can be read in 117 languages, and questions can be asked in any of them.',
     privacy: 'No account and no sign-in. Bookmarks, reading history, saved answers and chat history stay in this browser (IndexedDB with a localStorage fallback). Questions go to the site’s own endpoint, which holds the model credentials on the server; no key is ever sent to the browser.',
-    free: 'Free to use and open source under the MIT licence. There is no paid tier, no ad and no tracking script.',
+    free: 'Free to use and open source under the MIT licence. There is no paid tier and no ad. The one third-party script is Microsoft Clarity, which measures page use; the Privacy page describes it and a Do Not Track signal stops it loading.',
   };
 
   var pages = [
@@ -128,8 +128,8 @@
     {
       id: 'privacy',
       test: /(?:\b(?:privacy|track|tracking|store|stores|stored|save my|my data|cookies?)\b[\s\S]{0,30}\b(?:data|history|chat|question|site|you)\b)|(?:\bdo you (?:track|store|save)\b)/i,
-      en: 'No account, no sign-in, no tracking script. Bookmarks, reading history, saved answers and chat history stay in this browser (IndexedDB, with a localStorage fallback). Questions go to the site’s own endpoint, which holds the model credentials on the server — no key is sent to the browser.',
-      hi: 'कोई अकाउंट नहीं, कोई साइन-इन नहीं, कोई ट्रैकिंग स्क्रिप्ट नहीं। बुकमार्क, रीडिंग हिस्ट्री, सेव किए जवाब और चैट हिस्ट्री इसी ब्राउज़र में रहते हैं (IndexedDB, और ज़रूरत पर localStorage)। सवाल साइट के अपने एंडपॉइंट पर जाते हैं, जहां मॉडल की चाबियां सर्वर पर रहती हैं — ब्राउज़र में कोई key नहीं जाती।',
+      en: 'No account and no sign-in. Bookmarks, reading history, saved answers and chat history stay in this browser (IndexedDB, with a localStorage fallback). Questions go to the site’s own endpoint, which holds the model credentials on the server — no key is sent to the browser. One third-party script, Microsoft Clarity, measures page use for the site’s owner; it is described on the Privacy page, and switching on Do Not Track in your browser stops it loading.',
+      hi: 'कोई अकाउंट नहीं और कोई साइन-इन नहीं। बुकमार्क, रीडिंग हिस्ट्री, सेव किए जवाब और चैट हिस्ट्री इसी ब्राउज़र में रहते हैं (IndexedDB, और ज़रूरत पर localStorage)। सवाल साइट के अपने एंडपॉइंट पर जाते हैं, जहां मॉडल की चाबियां सर्वर पर रहती हैं — ब्राउज़र में कोई key नहीं जाती। एक तीसरी-पक्ष स्क्रिप्ट, Microsoft Clarity, साइट के मालिक के लिए पेज उपयोग मापती है; यह प्राइवेसी पेज पर बताई गई है, और ब्राउज़र में Do Not Track चालू होने पर लोड नहीं होती।',
     },
     {
       id: 'what',
@@ -140,8 +140,8 @@
     {
       id: 'free',
       test: /(?:\b(?:is|it|site)\b[\s\S]{0,15}\bfree\b)|(?:\bcost|price|paid|subscription\b)/i,
-      en: 'Free, with no paid tier, no ad and no tracking script. The code is open source under the MIT licence.',
-      hi: 'मुफ़्त — कोई पेड टियर नहीं, कोई विज्ञापन नहीं, कोई ट्रैकिंग स्क्रिप्ट नहीं। कोड MIT लाइसेंस के तहत ओपन सोर्स है।',
+      en: 'Free, with no paid tier and no ad. The code is open source under the MIT licence. The one third-party script is Microsoft Clarity, described on the Privacy page.',
+      hi: 'मुफ़्त — कोई पेड टियर नहीं और कोई विज्ञापन नहीं। कोड MIT लाइसेंस के तहत ओपन सोर्स है। एक तीसरी-पक्ष स्क्रिप्ट Microsoft Clarity है, जिसका ज़िक्र प्राइवेसी पेज पर है।',
     },
     {
       id: 'languages',

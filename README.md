@@ -384,7 +384,7 @@ Targets WCAG 2.2 AA. Keyboard-navigable throughout, a skip link, visible focus r
 
 ## Privacy
 
-No accounts, no analytics, no cookies, no tracking. Bookmarks, reading preferences and saved answers live in `localStorage`; Amigo conversation history lives in IndexedDB, on the device. Search and article requests go from your browser directly to Wikimedia. When you use Amigo, your message is sent to this site's own `/api/chat` function and on to the configured AI provider; nothing else about you is sent, and no provider credential is ever exposed to the page.
+No accounts, no cookies, no tracking of readers. The one third-party script is Microsoft Clarity, disclosed on the Privacy page, and a Do Not Track signal stops it loading. Bookmarks, reading preferences and saved answers live in `localStorage`; Amigo conversation history lives in IndexedDB, on the device. Search and article requests go from your browser directly to Wikimedia. When you use Amigo, your message is sent to this site's own `/api/chat` function and on to the configured AI provider; nothing else about you is sent, and no provider credential is ever exposed to the page.
 
 ## Licences
 

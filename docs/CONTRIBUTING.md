@@ -11,9 +11,12 @@ Thanks for helping. A few things worth knowing before you start.
 - **Backend only for grounded AI.** The one server-side component is
   `functions/api/chat.js`, the assistant endpoint. It may read
   credentials from Cloudflare encrypted Secrets only — never from browser code,
-  `.env.example`, commits or logs. No database, no accounts, no analytics.
-- **No tracking.** No analytics, no cookies, no third-party scripts beyond the
-  font stylesheet and the optional model CDN.
+  `.env.example`, commits or logs. No database, no accounts.
+- **No tracking beyond the one disclosed script.** Microsoft Clarity is the only
+  analytics, it is declared on the Privacy page and allowed by name in
+  `script-src`, and `assets/js/clarity.js` skips it under Do Not Track. Do not
+  add a second one, a cookie, or a third-party script beyond the font stylesheet
+  and the optional model CDN without changing that page in the same commit.
 
 ## Working on the code
 

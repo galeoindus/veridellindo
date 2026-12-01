@@ -180,3 +180,43 @@ test('every script or worker the client loads is allowed', () => {
   assert.deepEqual(missingScript, [], `script-src blocks: ${missingScript.join(', ')}`);
   assert.deepEqual(missingWorker, [], `worker-src blocks: ${missingWorker.join(', ')}`);
 });
+
+/* Microsoft Clarity is the one third-party script on the site. It is loaded by
+   an external same-origin file (the inline snippet Clarity publishes would be
+   blocked, because script-src has no 'unsafe-inline'), which then injects a tag
+   from clarity.ms and beacons back to it. Three directives have to allow that
+   chain, and the loader has to reach every entry point — a page that misses it
+   silently records nothing. */
+test('the Clarity tag is allowed by the directives that carry it', () => {
+  assert.ok(covered('https://www.clarity.ms', directive('script-src')),
+    'script-src does not allow https://www.clarity.ms');
+  assert.ok(covered('https://scripts.clarity.ms', directive('script-src')),
+    'script-src does not allow https://scripts.clarity.ms');
+  assert.ok(covered('https://c.clarity.ms', connectSrc()),
+    'connect-src does not allow https://*.clarity.ms');
+  assert.ok(covered('https://www.clarity.ms', directive('img-src')),
+    'img-src does not allow https://*.clarity.ms');
+});
+
+test('every entry point loads the Clarity script from this origin', () => {
+  const loader = join(ROOT, 'assets', 'js', 'clarity.js');
+  const source = readFileSync(loader, 'utf8');
+  assert.match(source, /zm8lzjhyjj/, 'the Clarity project id is missing from the loader');
+  assert.match(source, /doNotTrack/, 'the loader no longer honours Do Not Track');
+
+  const pages = [];
+  const collect = (dir) => {
+    for (const entry of readdirSync(dir)) {
+      if (entry === 'node_modules' || entry === '.git') continue;
+      const path = join(dir, entry);
+      if (statSync(path).isDirectory()) collect(path);
+      else if (entry.endsWith('.html')) pages.push(path);
+    }
+  };
+  collect(ROOT);
+  assert.ok(pages.length >= 22, `found only ${pages.length} pages`);
+  const missing = pages
+    .filter((page) => !/assets\/js\/clarity\.js/.test(readFileSync(page, 'utf8')))
+    .map((page) => page.slice(ROOT.length + 1));
+  assert.deepEqual(missing, [], `these pages never load the analytics script: ${missing.join(', ')}`);
+});

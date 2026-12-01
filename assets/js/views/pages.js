@@ -418,6 +418,7 @@ const STATIC = {
       'When you send a message to Amigo, the message and the conversation context needed to answer it are sent to this site’s /api/chat endpoint. The endpoint uses Cloudflare Workers AI by default when available and can use OpenRouter when that provider is selected or configured as a fallback. The configured AI provider receives the text needed to generate the response and handles it under its own terms and privacy policy. The site does not expose provider credentials to the browser. Do not submit passwords, payment details, or other sensitive information.',
       'Translation is a separate, user-initiated feature. When you press Translate, the selected article text is sent to the configured machine-translation service, which processes it under its own terms. The original article is not modified.',
       'The optional “Understand meaning” feature downloads a small model from a public CDN the first time you switch it on. It runs entirely on your device; your questions are not sent anywhere for it.',
+      'One third-party script runs on every page: Microsoft Clarity, which records how the site is used — pages opened, clicks, and a session replay in which text is masked — so that broken layouts and confusing steps can be found. It is the only analytics on the site, it is not used for advertising, and it is covered by Microsoft’s privacy statement. If your browser sends Do Not Track, the script is not loaded at all. Blocking it changes nothing about how the site works for you.',
     ],
   },
   terms: {

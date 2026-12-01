@@ -46,7 +46,6 @@ function el(tag, attrs = {}, children = []) {
     if (value == null || value === false) continue;
     if (key === 'class') node.className = value;
     else if (key === 'text') node.textContent = value;
-    else if (key === 'html') node.innerHTML = value;
     else node.setAttribute(key, value);
   }
   for (const child of [].concat(children)) {
@@ -182,9 +181,12 @@ function build(actions, body) {
       out.setAttribute('lang', code);
       out.setAttribute('dir', isRtlLang(code) ? 'rtl' : 'ltr');
 
-      const note = el('div', { class: 'tr-note' }, [
-        el('p', { html: `<strong>Translated.</strong> Machine translation of this article in ${record.native}. The pictures, tables and layout are unchanged; the original is directly above.` }),
-      ]);
+      const noteText = el('p');
+      noteText.append(
+        el('strong', { text: 'Translated.' }),
+        document.createTextNode(` Machine translation of this article in ${record.native}. The pictures, tables and layout are unchanged; the original is directly above.`),
+      );
+      const note = el('div', { class: 'tr-note' }, [noteText]);
       if (result.failed) {
         note.append(el('p', { class: 'tr-partial', text: `${result.failed} passage(s) could not be translated and are shown in the original language.` }));
       }

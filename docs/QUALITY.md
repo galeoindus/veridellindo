@@ -1,26 +1,24 @@
 # Quality report — release verification history
 
-## Current verification — 28 November 2026 — Veridellindo 6.11.0
+## Current verification — 1 December 2026 — Veridellindo 6.11.33
 
 | Check | Command / evidence | Status |
 |---|---|---|
-| Project health | `npm run doctor` | **pass** — all 6 checks passed (modules, pages, deep consistency, code scan, health and drift) |
-| Module/import/site check | `npm run check` | **pass** — 40 modules parsed, every import resolved, 22 HTML pages and 47 JavaScript files checked |
-| Deep audit | `npm run audit:deep` | **pass with 1 existing warning** — no problems; 73 `!important` rules remain in `assets/css/mobile.css` |
-| New Veri regression tests | `node --test test/mascot-integration.test.mjs` | **pass** — 5 passed, 0 failed |
-| Full test suite | `npm test` | **blocked** — 215 passed; 6 test files could not load because `jsdom` is absent from this working environment |
-| Dependency installation | `npm ci --ignore-scripts --no-audit --no-fund` | **not completed** — command timed out; `jsdom` is declared in the package manifest/lockfile but was not installed |
-| Browser geometry / screenshot | `npm run check:layout` / headless Chromium | **not verified** — browser tooling could not complete in this environment; do not treat CSS source checks as visual browser proof |
+| Project health | `node scripts/doctor.mjs` | **pass** — all 6 checks passed (modules, pages, deep consistency, code scan, health and drift) |
+| Module/import/site check | `node scripts/check.mjs` + `node scripts/audit-site.mjs` | **pass** — 48 modules parsed; all imports resolve; 57 JavaScript files and 22 HTML pages checked; local assets/build IDs consistent |
+| Deep audit | `node scripts/deep-audit.mjs` | **pass with 1 warning** — no problems; 45 `!important` declarations remain in `assets/css/mobile.css` |
+| Deep code scan | `node scripts/deep-scan.mjs` | **pass** — no problems found; the scanner emitted informational notes for manual review |
+| Source-format validation | Python `lxml`, `tinycss2`, `json` and `ast` checks | **pass** — 22 HTML, 23 CSS, 38 JSON/webmanifest and 1 Python file parsed with 0 errors |
+| Focused regression suite | translation, chat, answer and image endpoint tests | **pass** — 38 tests passed after the fixes |
+| Full test suite | `npm test` | **pass** — 333 passed, 0 failed (the audit's session could not install `jsdom`; with dependencies installed the whole suite runs) |
+| Dependency installation | `npm ci --no-audit --no-fund` | **pass** — jsdom, sharp and ws installed from the lockfile |
+| Browser checks | `npm run check:browser`, `npm run check:layout`, `npm run check:site` | **pass** — site sweep 21 routes clean, Amigo layout at six viewports, back navigation, translation and interaction |
 | Lighthouse / Core Web Vitals | — | **not run** |
 | Real-device Android / iOS | — | **not run** |
 
-Environment: Node.js 22.16.0, npm 10.9.2. Release version: `6.11.0`; the final build ID is stamped into every HTML page and `assets/version.json`.
-The complete audit, changed-file detail and per-file SHA-256 inventory are in
-[`DEEP-AUDIT-6.11.0.md`](DEEP-AUDIT-6.11.0.md) and
-[`FILE-INVENTORY-6.11.0.csv`](FILE-INVENTORY-6.11.0.csv).
+Environment: Node.js 20.20.2, npm 10.8.2. The package version remains `6.11.33`; the audit made no release/version bump. Detailed scope, fixes, test limitations and remaining risks are in [`AUDIT-2026-12-01.md`](AUDIT-2026-12-01.md).
 
 ---
-
 
 Verified locally on 22 November 2026 for v6.10.54, on Node.js 20.20.2 and npm 10.8.2.
 

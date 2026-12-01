@@ -93,7 +93,8 @@ function loadStore() {
     if (!raw) return;
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object') return;
-    for (const [key, value] of Object.entries(parsed)) {
+    const entries = Object.entries(parsed).slice(-STORE_MAX_ENTRIES);
+    for (const [key, value] of entries) {
       if (typeof value === 'string' && value) memo.set(key, value);
     }
   } catch { /* a blocked or corrupt store is simply an empty one */ }
@@ -185,13 +186,36 @@ export function splitByBytes(text, maxBytes = MEMORY_MAX_BYTES) {
   return pieces;
 }
 
-async function request(url, signal, attempt = 0) {
+class RequestBudgetExceeded extends Error {
+  constructor() {
+    super('translation request budget exhausted');
+    this.name = 'RequestBudgetExceeded';
+  }
+}
+
+function createRequestBudget(value) {
+  const parsed = Number(value);
+  const limit = Number.isFinite(parsed) ? Math.max(0, Math.floor(parsed)) : 120;
+  let used = 0;
+  return {
+    get used() { return used; },
+    get remaining() { return Math.max(0, limit - used); },
+    claim() {
+      if (used >= limit) throw new RequestBudgetExceeded();
+      used += 1;
+    },
+  };
+}
+
+async function request(url, signal, budget, attempt = 0) {
+  // Count every actual outbound attempt, including provider retries.
+  budget?.claim();
   const res = await fetch(url, { signal });
   if (res.status === 429 || res.status >= 500) {
     if (attempt >= MAX_RETRIES) throw new Error(`translate ${res.status}`);
     const retryAfter = Number(res.headers.get('retry-after')) || 0;
     await new Promise((r) => setTimeout(r, backoff(attempt, retryAfter)));
-    return request(url, signal, attempt + 1);
+    return request(url, signal, budget, attempt + 1);
   }
   if (!res.ok) throw new Error(`translate ${res.status}`);
   return res;
@@ -200,13 +224,13 @@ async function request(url, signal, attempt = 0) {
 /* ------------------------------------------------------------- providers */
 
 /** Google's batch endpoint: repeated `q`, one answer per `q`, in order. */
-async function googleBatch(texts, source, target, signal) {
+async function googleBatch(texts, source, target, signal, budget) {
   const url = new URL(GOOGLE_BATCH);
   url.searchParams.set('client', 'gtx');
   url.searchParams.set('sl', source || 'auto');
   url.searchParams.set('tl', target);
   for (const text of texts) url.searchParams.append('q', text);
-  const res = await request(url.toString(), signal);
+  const res = await request(url.toString(), signal, budget);
   const data = await res.json();
   if (Array.isArray(data) && data.length === texts.length) {
     return data.map((item) => (Array.isArray(item) ? String(item[0] ?? '') : String(item ?? '')));
@@ -214,14 +238,14 @@ async function googleBatch(texts, source, target, signal) {
   throw new Error('translate shape');
 }
 
-async function googleSingle(text, source, target, signal) {
+async function googleSingle(text, source, target, signal, budget) {
   const url = new URL(GOOGLE_SINGLE);
   url.searchParams.set('client', 'gtx');
   url.searchParams.set('sl', source || 'auto');
   url.searchParams.set('tl', target);
   url.searchParams.set('dt', 't');
   url.searchParams.set('q', text);
-  const res = await request(url.toString(), signal);
+  const res = await request(url.toString(), signal, budget);
   const data = await res.json();
   const parts = data?.[0];
   if (!Array.isArray(parts)) throw new Error('translate shape');
@@ -235,14 +259,14 @@ async function googleSingle(text, source, target, signal) {
  * come back before the caller is allowed to replace the original, so a long
  * paragraph can never be silently shortened.
  */
-async function myMemory(text, source, target, signal) {
+async function myMemory(text, source, target, signal, budget) {
   const pieces = splitByBytes(text, MEMORY_MAX_BYTES);
   const out = [];
   for (const piece of pieces) {
     const url = new URL(MEMORY);
     url.searchParams.set('q', piece);
     url.searchParams.set('langpair', `${String(source || 'en').split('-')[0]}|${String(target).split('-')[0]}`);
-    const res = await request(url.toString(), signal);
+    const res = await request(url.toString(), signal, budget);
     const data = await res.json();
     const value = data?.responseData?.translatedText;
     if (!value || /MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(value)) throw new Error('mymemory refused');
@@ -280,14 +304,22 @@ export async function translateTexts(texts, target, {
   });
   if (!pending.length) { onProgress?.(texts.length, texts.length); return out; }
 
-  let requests = 0;
+  const budget = createRequestBudget(maxRequests);
   let done = texts.length - pending.length;
   const advance = (n = 1) => { done += n; onProgress?.(done, texts.length); };
 
   const apply = (item, value, provider) => {
     if (typeof value !== 'string' || !value.trim()) return false;
     out[item.index] = { text: value, provider, status: 'translated' };
-    memo.set(memoKey(source, target, item.text), value);
+    const key = memoKey(source, target, item.text);
+    // Map insertion order is the FIFO eviction order. Keep the live cache
+    // bounded as well as the persisted copy; a long-running tab must not grow
+    // beyond the 900 entries promised by STORE_MAX_ENTRIES.
+    memo.delete(key);
+    memo.set(key, value);
+    while (memo.size > STORE_MAX_ENTRIES) {
+      memo.delete(memo.keys().next().value);
+    }
     storeDirty = true;
     return true;
   };
@@ -311,29 +343,32 @@ export async function translateTexts(texts, target, {
   /** One batch: the parallel endpoint first, then the singles for stragglers. */
   const runBatch = async (batch) => {
     if (signal?.aborted) return;
-    if (!isOpen('google') && requests < maxRequests) {
-      requests += 1;
+    if (!isOpen('google') && budget.remaining > 0) {
       try {
-        const answers = await googleBatch(batch.map((b) => b.text), source, target, signal);
-        batch.forEach((item, i) => apply(item, answers[i], 'google'));
+        const answers = await googleBatch(batch.map((b) => b.text), source, target, signal, budget);
+        const applied = batch.map((item, i) => apply(item, answers[i], 'google'));
         noteSuccess('google');
-        advance(batch.length);
+        advance(applied.filter(Boolean).length);
         // Anything the batch did not return goes through the single path.
+        // Count it only after the fallback has finished, so progress cannot
+        // report 100% while a passage is still being translated.
         for (const item of batch) {
           if (out[item.index].status !== 'translated') {
-            await translateOne(item, source, target, signal, apply, () => { requests += 1; });
+            if (budget.remaining > 0) await translateOne(item, source, target, signal, apply, budget);
+            advance(1);
           }
         }
         return;
       } catch (err) {
         if (err?.name === 'AbortError') throw err;
+        if (err instanceof RequestBudgetExceeded) return;
         noteFailure('google');
       }
     }
 
     for (const item of batch) {
       if (signal?.aborted) return;
-      await translateOne(item, source, target, signal, apply, () => { requests += 1; });
+      if (budget.remaining > 0) await translateOne(item, source, target, signal, apply, budget);
       advance(1);
     }
   };
@@ -361,25 +396,25 @@ export async function translateTexts(texts, target, {
   return out;
 }
 
-async function translateOne(item, source, target, signal, apply, countRequest) {
-  if (!isOpen('google')) {
-    countRequest();
+async function translateOne(item, source, target, signal, apply, budget) {
+  if (!isOpen('google') && budget.remaining > 0) {
     try {
-      apply(item, await googleSingle(item.text, source, target, signal), 'google');
+      apply(item, await googleSingle(item.text, source, target, signal, budget), 'google');
       noteSuccess('google');
       return;
     } catch (err) {
       if (err?.name === 'AbortError') throw err;
+      if (err instanceof RequestBudgetExceeded) return;
       noteFailure('google');
     }
   }
-  if (!isOpen('mymemory')) {
-    countRequest();
+  if (!isOpen('mymemory') && budget.remaining > 0) {
     try {
-      apply(item, await myMemory(item.text, source, target, signal), 'mymemory');
+      apply(item, await myMemory(item.text, source, target, signal, budget), 'mymemory');
       noteSuccess('mymemory');
     } catch (err) {
       if (err?.name === 'AbortError') throw err;
+      if (err instanceof RequestBudgetExceeded) return;
       noteFailure('mymemory');
     }
   }

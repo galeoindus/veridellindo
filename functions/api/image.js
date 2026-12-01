@@ -15,6 +15,8 @@ const MODEL = '@cf/black-forest-labs/flux-1-schnell';
 const MAX_PROMPT = 400;
 const MAX_BODY_BYTES = 4 * 1024;
 const MAX_IMAGE_BYTES = 6 * 1024 * 1024;
+// Base64 expands binary data by roughly 4/3; allow a small data-URI header.
+const MAX_IMAGE_BASE64_CHARS = Math.ceil(MAX_IMAGE_BYTES / 3) * 4 + 128;
 const PER_CALLER_MS = 8_000;
 const PER_CALLER_MINUTE = 12;
 const DAILY_LIMIT = 200;
@@ -127,7 +129,7 @@ function sameOrigin(request) {
   const origin = request.headers.get('origin');
   if (!origin) return true;
   try {
-    return new URL(origin).host === new URL(request.url).host;
+    return new URL(origin).origin === new URL(request.url).origin;
   } catch {
     return false;
   }
@@ -174,6 +176,9 @@ export async function onRequestPost({ request, env = {} }) {
       image = toBase64(bytes);
     }
     if (!image) return json({ error: 'no_image', message: 'The model returned no picture.' }, 502);
+    if (typeof image !== 'string' || image.length > MAX_IMAGE_BASE64_CHARS) {
+      return json({ error: 'image_too_large' }, 502);
+    }
     if (!image.startsWith('data:image/')) image = `data:image/png;base64,${image}`;
     if (!/^data:image\/(png|jpeg|webp);base64,/.test(image)) {
       return json({ error: 'not_an_image' }, 502);

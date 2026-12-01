@@ -304,6 +304,9 @@ export function translatePanel(state, ctx) {
         wrap.append(head);
       }
       const body = el('div', { class: 'prose art-body' });
+      // `html` is a fragment from `clean()` above: the Wikimedia allow-list
+      // removes scripts, event handlers and unsafe links before it reaches
+      // this single DOM reconstruction point.
       body.innerHTML = html;
       body.querySelectorAll('table.infobox, .infobox').forEach((node) => node.remove());
       paragraphsToPoints(body);

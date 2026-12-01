@@ -137,3 +137,13 @@ test('the Gemma 4 replacement can be selected explicitly', async () => {
   assert.equal(calls[0].model, selected);
   assert.equal((await res.json()).model, selected);
 });
+
+
+test('a same-host origin with a different scheme is refused', async () => {
+  const res = await post(
+    { messages: [{ role: 'user', content: 'hello' }] },
+    aiEnv(),
+    { origin: 'http://veridellindo.pages.dev' },
+  );
+  assert.equal(res.status, 403);
+});

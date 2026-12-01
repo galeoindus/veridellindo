@@ -75,7 +75,7 @@ disagree about who this site is.
 | **Voice search**, where the browser supports it | composer |
 | **Amigo chat** — a separate conversational interface with saved local history, streaming responses, attachments, theme controls and a same-origin Pages Function | `/amigo/` |
 | **Site guide** — product help can use the repository's curated site facts; keep this separate from model-generated answers | `/amigo/`, `assets/js/site-knowledge.js` |
-| **PWA** — installable; the shell loads offline (no service worker: caching is done with `_headers`) | `manifest.webmanifest`, `_headers` |
+| **PWA** — installable; cache headers help repeat loads, but there is no service worker and offline shell availability is not guaranteed | `manifest.webmanifest`, `_headers` |
 
 ### The answer architecture
 

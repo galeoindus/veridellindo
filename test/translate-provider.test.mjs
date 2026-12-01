@@ -91,3 +91,99 @@ test('the source language is passed to the provider, not assumed English', async
     restore();
   }
 });
+
+
+test('maxRequests caps all outbound attempts, including provider retries', async () => {
+  resetTranslationState();
+  let calls = 0;
+  const restore = stubFetch(async () => {
+    calls += 1;
+    return new Response('busy', { status: 503 });
+  });
+  try {
+    const out = await translateTexts(['One passage', 'Another passage'], 'hi', {
+      source: 'en', maxRequests: 2,
+    });
+    assert.equal(calls, 2, 'the cap includes retries and stops fallback traffic');
+    assert.ok(out.every((item) => item.status === 'failed'));
+  } finally {
+    restore();
+  }
+});
+
+test('maxRequests zero makes no provider request and preserves originals', async () => {
+  resetTranslationState();
+  let calls = 0;
+  const restore = stubFetch(async () => {
+    calls += 1;
+    return new Response('unexpected', { status: 200 });
+  });
+  try {
+    const out = await translateTexts(['Hello world'], 'hi', { source: 'en', maxRequests: 0 });
+    assert.equal(calls, 0);
+    assert.equal(out[0].text, 'Hello world');
+    assert.equal(out[0].status, 'failed');
+  } finally {
+    restore();
+  }
+});
+
+test('the in-memory translation cache evicts beyond its 900-entry limit', async () => {
+  resetTranslationState();
+  let calls = 0;
+  const restore = stubFetch(async (url) => {
+    calls += 1;
+    const u = new URL(String(url));
+    return new Response(JSON.stringify(u.searchParams.getAll('q').map((q) => [q.toUpperCase()])), {
+      status: 200, headers: { 'content-type': 'application/json' },
+    });
+  });
+  try {
+    const passages = Array.from({ length: 901 }, (_, i) => `Unique passage ${i}`);
+    const first = await translateTexts(passages, 'hi', { source: 'en', maxRequests: 100 });
+    assert.ok(first.every((item) => item.status === 'translated'));
+    const before = calls;
+    const second = await translateTexts(passages, 'hi', { source: 'en', maxRequests: 100 });
+    assert.ok(second.every((item) => item.status === 'translated'));
+    assert.equal(calls - before, 1, 'only the single oldest evicted entry should need translation');
+  } finally {
+    restore();
+  }
+});
+
+
+test('batch progress does not reach 100 percent before a missing item fallback finishes', async () => {
+  resetTranslationState();
+  let fallbackCompleted = false;
+  let prematureCompletion = false;
+  const restore = stubFetch(async (url) => {
+    const u = new URL(String(url));
+    if (u.pathname.endsWith('/t')) {
+      const qs = u.searchParams.getAll('q');
+      return new Response(JSON.stringify(qs.map((q, i) => i === 0 ? [''] : [q.toUpperCase()])), {
+        status: 200, headers: { 'content-type': 'application/json' },
+      });
+    }
+    return {
+      ok: true,
+      status: 200,
+      json: async () => {
+        fallbackCompleted = true;
+        return [[['FIRST FALLBACK']]];
+      },
+    };
+  });
+  try {
+    const out = await translateTexts(['first item', 'second item'], 'hi', {
+      source: 'en',
+      onProgress: (done, total) => {
+        if (done === total && !fallbackCompleted) prematureCompletion = true;
+      },
+    });
+    assert.deepEqual(out.map((item) => item.status), ['translated', 'translated']);
+    assert.equal(out[0].text, 'FIRST FALLBACK');
+    assert.equal(prematureCompletion, false);
+  } finally {
+    restore();
+  }
+});

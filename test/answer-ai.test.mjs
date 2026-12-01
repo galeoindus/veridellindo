@@ -157,3 +157,18 @@ test('sections are capped before they reach the model', () => {
   assert.equal(normaliseSections([]).length, 0);
   assert.equal(normaliseSections(null).length, 0);
 });
+
+
+test('the answer endpoint refuses a same-host origin with a different scheme', async () => {
+  const request = new Request('https://veridellindo.pages.dev/api/answer', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      origin: 'http://veridellindo.pages.dev',
+      'cf-connecting-ip': '198.51.100.78',
+    },
+    body: JSON.stringify({ question: 'q', sections: [{ id: 'a', sentences: ['Ashoka carved edicts.'] }] }),
+  });
+  const response = await onRequestPost({ request, env: {} });
+  assert.equal(response.status, 403);
+});

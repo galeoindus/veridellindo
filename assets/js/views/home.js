@@ -9,7 +9,7 @@
 import { el, clamp, cleanUrl, clockParts } from '../ui.js';
 import { icon } from '../icons.js';
 import { t } from '../i18n.js';
-import { SITE, CATEGORIES, QUICK_CHIPS, EXAMPLE_PROMPTS, ASK_CHIPS } from '../config.js';
+import { CATEGORIES, QUICK_CHIPS, EXAMPLE_PROMPTS, ASK_CHIPS } from '../config.js';
 import { sectionHead, bandHead, card, qCard, catCard, skeletonGrid, rowCta } from '../components.js';
 import { composerForm, depthControl, chipRow, attachSuggest } from '../composer.js';
 import { potdSection } from '../potd.js';

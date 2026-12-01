@@ -218,6 +218,38 @@ def strip_noise(text):
     return re.sub(r"\s+", " ", text).strip()
 
 
+def normalise_table_headers(table):
+    """Make a Wikipedia table's header cells say what they head.
+
+    Wikipedia's own markup is inconsistent here. Some tables carry
+    `scope="col"` on every header, others carry nothing, so a screen reader
+    reads the Photosynthesis stage table as a grid of anonymous cells. Header
+    cells in the first row are column headers; say so.
+
+    `scope` also turns up on `<td>` — Wikipedia uses `scope="row"` to mark a
+    cell that labels the rows it spans, but the HTML spec only allows `scope`
+    on `<th>`, so the attribute is ignored by every browser. The same meaning
+    is carried by `role="rowheader"`, which is valid on `<td>` and leaves the
+    shipped appearance alone.
+    """
+    rows = table.find_all("tr")
+    for index, row in enumerate(rows):
+        for cell in row.find_all("th"):
+            if cell.get("scope"):
+                continue
+            # A header above nothing but other headers (a two-row head) still
+            # heads a column, so the first row is the one that gets scope="col".
+            if index == 0:
+                cell["scope"] = "col"
+    for cell in table.find_all("td"):
+        if cell.get("scope") == "row":
+            del cell["scope"]
+            if not cell.get("role"):
+                cell["role"] = "rowheader"
+        elif cell.get("scope"):
+            del cell["scope"]
+
+
 def clean_document(html_text):
     soup = BeautifulSoup(html_text, "lxml")
     for wrapper in soup.select(".mw-parser-output"):
@@ -330,6 +362,7 @@ def clean_document(html_text):
     for table in soup.find_all("table"):
         wrapper = soup.new_tag("div", **{"class": "table-scroll"})
         table.wrap(wrapper)
+        normalise_table_headers(table)
 
     return soup, refs
 

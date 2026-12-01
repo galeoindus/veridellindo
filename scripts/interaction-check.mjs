@@ -80,13 +80,6 @@ const CHAT = {
   model: 'test',
 };
 
-const ANSWER = {
-  answer: '## Topic\nThis is the answer body about the test page.\n\nMore detail [1].',
-  sources: [{ n: 1, title: 'Test page', url: 'https://en.wikipedia.org/wiki/Test_page', cited: true }],
-  provider: 'workers-ai',
-  model: 'test',
-};
-
 // The browser is whatever CHROME_BIN says: CI installs Chromium through
 // Playwright and puts its path there, so a hard-coded `chromium` is ENOENT
 // in exactly the environment these checks are meant to gate.

@@ -26,6 +26,8 @@
  * body larger than a JSON answer needs. It is a reader, not a relay.
  */
 
+import { json } from './_http.js';
+
 /* Language subdomains: en, hi, zh-min-nan, be-tarask … one optional label. */
 const PROJECT_HOST =
   /^(?:[a-z0-9-]{2,20}\.)?(?:wikipedia|wiktionary|wikiquote|wikisource|wikinews|wikibooks|wikiversity|wikivoyage)\.org$/i;
@@ -54,18 +56,6 @@ const TIMEOUT = 8000;     // ms before the upstream is given up on
  * of this Function was refused by every Wikimedia API and surfaced as a 502.
  * The policy asks for a name and a way to make contact; this is both. */
 const USER_AGENT = 'Veridellindo/1.0 (+https://veridellindo.pages.dev/; Wikimedia reader)';
-
-function json(body, status = 200, extra = {}) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      'content-type': 'application/json; charset=utf-8',
-      'cache-control': 'no-store',
-      'x-content-type-options': 'nosniff',
-      ...extra,
-    },
-  });
-}
 
 /**
  * The one place a target URL is decided. Returns '' for anything that is not a

@@ -3,7 +3,7 @@ import WebSocket from 'ws';
 const BASE='http://127.0.0.1:4173', PORT=9401;
 const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
 const chrome=spawn(process.env.CHROME_BIN||'chromium',['--headless=new','--no-sandbox','--disable-gpu',`--remote-debugging-port=${PORT}`,'--window-size=1280,900','about:blank'],{stdio:'ignore'});
-let page;for(let i=0;i<80;i++){try{const l=await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json();page=l.find(t=>t.type==='page'&&t.webSocketDebuggerUrl);if(page)break;}catch{}await sleep(250);}
+let page;for(let i=0;i<80;i++){try{const l=await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json();page=l.find(t=>t.type==='page'&&t.webSocketDebuggerUrl);if(page)break;}catch{/* the browser has not opened its port yet */}await sleep(250);}
 const ws=new WebSocket(page.webSocketDebuggerUrl,{perMessageDeflate:false,maxPayload:64*1024*1024});
 await new Promise((r,j)=>{ws.once('open',r);ws.once('error',j);});
 let id=0;const w=new Map();

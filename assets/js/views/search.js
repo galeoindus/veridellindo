@@ -96,7 +96,7 @@ async function runSearch(ctx, mount, query) {
     let found = new Map();
     try {
       found = await ctx.api.summaries(lang, hits.map((h) => h.title));
-    } catch (enrichError) {
+    } catch {
       found = new Map();
     }
 

@@ -29,6 +29,7 @@
  */
 
 import { createLimiter } from './_limit.js';
+import { json, sameOrigin, readJsonLimited } from './_http.js';
 
 const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 const FALLBACK_MODEL = '@cf/meta/llama-3.1-8b-instruct';
@@ -46,62 +47,6 @@ const MAX_QUESTION_CHARS = 160;
  * shared counter in ./_limit.js. */
 const ANSWER_PER_MINUTE = 12;
 const overLimit = createLimiter({ windowMs: 60_000, limit: ANSWER_PER_MINUTE });
-
-function json(body, status = 200, extra = {}) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      'content-type': 'application/json; charset=utf-8',
-      'cache-control': 'no-store',
-      'x-content-type-options': 'nosniff',
-      // Retry-After on a 429, and anything else a caller needs to send. The
-      // chat endpoint grew this third argument first; without it here, this
-      // endpoint's 429 told the client to wait and never said how long.
-      ...extra,
-    },
-  });
-}
-
-/** A request from this site's own pages, or one with no Origin (curl, tests). */
-function sameOrigin(request) {
-  const origin = request.headers.get('origin');
-  if (!origin) return true;
-  try {
-    return new URL(origin).origin === new URL(request.url).origin;
-  } catch {
-    return false;
-  }
-}
-
-async function readJsonLimited(request, maxBytes) {
-  const declared = Number(request.headers.get('content-length') || 0);
-  if (declared && declared > maxBytes) return { tooLarge: true };
-  if (!request.body) return { text: '' };
-  const reader = request.body.getReader();
-  const chunks = [];
-  let total = 0;
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      total += value.byteLength;
-      if (total > maxBytes) {
-        await reader.cancel();
-        return { tooLarge: true };
-      }
-      chunks.push(value);
-    }
-  } finally {
-    reader.releaseLock();
-  }
-  const bytes = new Uint8Array(total);
-  let offset = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return { text: new TextDecoder().decode(bytes) };
-}
 
 /** The sections the page may ask about, cut down to what the model can hold. */
 export function normaliseSections(input) {

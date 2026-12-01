@@ -224,7 +224,6 @@ import { answerFor, toMarkdown } from './research-answer.js';
     if (sort === 'title') copy.sort((a, b) => a.title.localeCompare(b.title));
     else if (sort === 'longest') copy.sort((a, b) => (b.wordCount || 0) - (a.wordCount || 0));
     else if (sort === 'recent') copy.sort((a, b) => new Date(b.lastUpdated || 0) - new Date(a.lastUpdated || 0));
-    const keys = new Set(copy.map(idFor));
     // Keep selection order derived from the results; the sort option only changes the visible order.
     return copy;
   }

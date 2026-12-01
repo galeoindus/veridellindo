@@ -18,7 +18,7 @@ import { el, esc, clamp, safeHttpUrl } from './ui.js';
 import { t } from './i18n.js';
 
 const WIDTH = 1280;
-const MAX_CREDIT = 110;
+const MAX_CREDIT = 90;   // one row of the caption, at the smallest breakpoint
 
 /** "29 November 2026", in the reader's own locale. */
 function dateLabel(date) {
@@ -58,7 +58,7 @@ function shortCredit(artist) {
   text = text.replace(/^(?:this (?:photo|image|picture|file) (?:was )?(?:taken|made|created|shot) by|(?:photo|image|picture|file) (?:by|credit)|taken by|photo credit|author|by)[:\s]+/i, '');
   const sentence = text.match(/^([\s\S]*?[a-z]{2}[.!?])(?:\s|$)/);
   let out = (sentence ? sentence[1] : text).replace(/[.,;:]+$/, '').trim();
-  if (out.length > 90) out = `${out.slice(0, 90).trimEnd()}…`;
+  if (out.length > MAX_CREDIT) out = `${out.slice(0, MAX_CREDIT).trimEnd()}…`;
   return out;
 }
 

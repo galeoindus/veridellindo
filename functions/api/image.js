@@ -11,6 +11,8 @@
  * per isolate — a fast guard, not a global limit. Put a Cloudflare WAF rate
  * limit in front of /api/* if this ever gets real traffic.
  */
+import { json, sameOrigin, readJsonLimited } from './_http.js';
+
 const MODEL = '@cf/black-forest-labs/flux-1-schnell';
 const MAX_PROMPT = 400;
 const MAX_BODY_BYTES = 4 * 1024;
@@ -23,18 +25,6 @@ const DAILY_LIMIT = 200;
 
 const callerHits = new Map();
 let day = { key: '', count: 0 };
-
-function json(body, status = 200, extra = {}) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      'content-type': 'application/json; charset=utf-8',
-      'cache-control': 'no-store',
-      'x-content-type-options': 'nosniff',
-      ...extra,
-    },
-  });
-}
 
 const clean = (value, max) => String(value || '')
   .replace(/[\u0000-\u001f\u007f]/g, ' ')
@@ -85,36 +75,6 @@ function throttle(request) {
   return null;
 }
 
-async function readJsonLimited(request, maxBytes) {
-  const declared = Number(request.headers.get('content-length') || 0);
-  if (declared && declared > maxBytes) return { tooLarge: true };
-  if (!request.body) return { text: '' };
-  const reader = request.body.getReader();
-  const chunks = [];
-  let total = 0;
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      total += value.byteLength;
-      if (total > maxBytes) {
-        await reader.cancel();
-        return { tooLarge: true };
-      }
-      chunks.push(value);
-    }
-  } finally {
-    reader.releaseLock();
-  }
-  const bytes = new Uint8Array(total);
-  let offset = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return { text: new TextDecoder().decode(bytes) };
-}
-
 /** Base64 without Node's Buffer: Pages runs on the Workers runtime. */
 function toBase64(bytes) {
   let binary = '';
@@ -123,16 +83,6 @@ function toBase64(bytes) {
     binary += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
   }
   return btoa(binary);
-}
-
-function sameOrigin(request) {
-  const origin = request.headers.get('origin');
-  if (!origin) return true;
-  try {
-    return new URL(origin).origin === new URL(request.url).origin;
-  } catch {
-    return false;
-  }
 }
 
 export async function onRequestPost({ request, env = {} }) {

@@ -58,7 +58,6 @@ export async function renderArticle(ctx, route) {
     project: route.query?.project || 'wikipedia',
     data: null,
     root: null,
-    tabs: null,
   };
   // Re-arm this page. Called once now, and again by the router if the reader
   // comes back to it from the cache — the node is the same, but the header
@@ -150,7 +149,6 @@ function render(ctx, mount, state) {
      the article. The article is the page now; export and translation are
      actions, not competing tabs. */
   const panelFull = el('div', { class: 'tabpanel', role: 'region', id: 'tab-panel-full', 'aria-label': 'Article', tabindex: '0' });
-  state.tabs = null;
 
   // The article — filled by repaintFull, in the site's own architecture.
   const fullMount = el('div');
@@ -327,67 +325,6 @@ function observeSections(topics, links, bar, idPrefix = 'topic') {
     paint();
   });
   return observer;
-}
-
-/* ------------------------------------------------------------------ tabs */
-
-/**
- * The article tabs, following the WAI-ARIA tabs pattern (F-07).
- *
- * Every tab and panel has an id, `aria-controls` and `aria-labelledby`; the
- * tablist has one roving tab stop; Arrow keys move between tabs (wrapping),
- * Home/End jump to the ends, and focus follows selection.
- */
-function buildTabs() {
-  const TABS = [
-    { name: 'full', label: t('fullArticle') },
-    { name: 'tr', label: t('translateTab') },
-    { name: 'md', label: t('markdown') },
-  ];
-  const uid = 'tab';
-  const bar = el('div', { class: 'tabs', role: 'tablist', 'aria-label': t('fullArticle') });
-  const buttons = {};
-  const api = {
-    bar,
-    panels: null,
-    current: TABS[0].name,
-    show(name, { focus = false } = {}) {
-      for (const [key, panel] of Object.entries(api.panels || {})) {
-        const active = key === name;
-        panel.hidden = !active;
-        if (active) panel.setAttribute('tabindex', '0'); else panel.removeAttribute('tabindex');
-      }
-      for (const [key, btn] of Object.entries(buttons)) {
-        const active = key === name;
-        btn.setAttribute('aria-selected', String(active));
-        btn.tabIndex = active ? 0 : -1;
-        if (active && focus) btn.focus();
-      }
-      api.current = name;
-    },
-  };
-
-  TABS.forEach(({ name, label }, index) => {
-    const btn = el('button', {
-      type: 'button', class: 'tab', role: 'tab', id: `${uid}-${name}`,
-      'aria-selected': String(index === 0), 'aria-controls': `${uid}-panel-${name}`,
-      tabIndex: index === 0 ? 0 : -1, text: label,
-    });
-    btn.addEventListener('click', () => api.show(name));
-    btn.addEventListener('keydown', (event) => {
-      const keys = { ArrowRight: 1, ArrowLeft: -1 };
-      let next = null;
-      if (event.key in keys) next = (index + keys[event.key] + TABS.length) % TABS.length;
-      else if (event.key === 'Home') next = 0;
-      else if (event.key === 'End') next = TABS.length - 1;
-      if (next == null) return;
-      event.preventDefault();
-      api.show(TABS[next].name, { focus: true });
-    });
-    buttons[name] = btn;
-    bar.append(btn);
-  });
-  return api;
 }
 
 /* ------------------------------------------------------------ full article */
@@ -789,7 +726,7 @@ function actionControls(ctx, state) {
   return out;
 }
 
-/** The article's controls as one clean row above the tabs. */
+/** The article's controls as one clean row above the reading column. */
 function actionsRow(ctx, state) {
   const row = el('div', { class: 'art-actions' });
   for (const control of actionControls(ctx, state)) row.append(control);

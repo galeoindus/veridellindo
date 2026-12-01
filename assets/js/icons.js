@@ -13,8 +13,6 @@
 const S = (body, extra = '') =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}>${body}</svg>`;
 
-const F = (body) => `<svg viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
-
 export const ICONS = {
   home: S('<path d="M3.9 10.4 12 3.9l8.1 6.5"/><path d="M6 9.3v9.6a1.3 1.3 0 0 0 1.3 1.3h9.4a1.3 1.3 0 0 0 1.3-1.3V9.3"/><path d="M10.1 20.2v-4.9h3.8v4.9"/>'),
   ask: S('<path d="M4.2 11.6a7.8 7.8 0 0 1 15.6 0c0 4.3-3.5 7.8-7.8 7.8-1 0-2-.2-2.9-.6l-3.9 1.5 1.2-3.4a7.8 7.8 0 0 1-2.2-5.3Z"/>'),

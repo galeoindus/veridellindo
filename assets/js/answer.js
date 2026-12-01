@@ -145,8 +145,13 @@ export async function composeAnswer({ question, root, sections = [], depth = 'de
   // Key points: the next most useful sentences, with the section they came
   // from. The core answer is excluded, or "Key points" would just repeat it.
   const coreSet = new Set(core);
+  /* `core.length` is the count AFTER deduplication, so slicing the raw lead by
+   * it re-admitted a sentence dedupe had just removed — a lead of [A, B, A']
+   * gave core [A, B] and then handed A' back as a "key point". Take the
+   * sentences that are actually left over instead. */
+  const unusedLead = leadSentences.filter((sentence) => !coreSet.has(sentence));
   const keyPointTexts = mode === 'article'
-    ? dedupe([...leadSentences.slice(core.length), ...sectionTexts.map((s) => s.sentences[0]).filter(Boolean)], 6)
+    ? dedupe([...unusedLead, ...sectionTexts.map((s) => s.sentences[0]).filter(Boolean)], 6)
     : dedupe(byQuestion.map((p) => p.text).filter((text) => !coreSet.has(text)), 6);
   const keyPoints = keyPointTexts.map((text) => {
     const hit = byQuestion.find((p) => p.text === text) || {};

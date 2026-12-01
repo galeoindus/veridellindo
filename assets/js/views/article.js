@@ -105,8 +105,9 @@ async function build(ctx, mount, state, title, retry = 0) {
   } catch (err) {
     if (!mount.isConnected) return;
     mount.innerHTML = '';
-    const message = err?.status === 404 ? t('notFoundBody') : err?.message;
-    mount.append(errorBox(message, { onRetry: () => build(ctx, mount, state, title, retry + 1), query: title }));
+    /* Hand the error over whole: describeError reads `.status` itself, and a
+     * translated string here defeated its 404 branch in every language. */
+    mount.append(errorBox(err, { onRetry: () => build(ctx, mount, state, title, retry + 1), query: title }));
     if (err?.name === 'ApiError' && err.status !== 404 && retry === 0) {
       setTimeout(() => { if (mount.isConnected) build(ctx, mount, state, title, 1); }, 600);
     }
@@ -238,9 +239,14 @@ export function jumper(state, answer, idPrefix = 'topic') {
       event.preventDefault();
       const target = document.getElementById(`${idPrefix}-${topic.id}`);
       if (!target) return;
-      // Keep the section in the address bar, so the link can be shared.
+      /* Keep the section in the address bar, so the link can be shared — and
+       * keep every other parameter with it. Rebuilding the query from `?s=`
+       * alone dropped `lang=hi`, so the link someone shared opened the English
+       * article, and a reload forgot which edition the reader was in. */
       const base = location.hash.split('?')[0];
-      history.replaceState(null, '', `${base}?s=${encodeURIComponent(topic.id)}`);
+      const params = new URLSearchParams(location.hash.split('?')[1] || '');
+      params.set('s', topic.id);
+      history.replaceState(null, '', `${base}?${params.toString()}`);
       target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
       if (!target.classList.contains('is-open')) target.querySelector('.topic-more')?.click();
       // Jumping is a navigation, not a request to close the contents: leave the

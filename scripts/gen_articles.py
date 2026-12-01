@@ -493,7 +493,8 @@ HEAD = """<!DOCTYPE html>
   <link rel="canonical" href="{canonical}">
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
-  <meta name="theme-color" content="#101713">
+  <meta name="theme-color" content="#f5f8fd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#070d1c" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="{title} — Veridellindo">
   <meta property="og:description" content="{description}">
@@ -955,7 +956,8 @@ def main():
   <meta name="twitter:title" content="Articles — Veridellindo">
   <meta name="twitter:description" content="Thirteen curated Veridellindo article pages with images, quick facts, cited sections and references. Search opens the full live Wikipedia catalogue.">
   <meta name="twitter:image" content="{ORIGIN}/assets/img/brand/social-card.png?v={BUILD}">
-  <meta name="theme-color" content="#101713">
+  <meta name="theme-color" content="#f5f8fd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#070d1c" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/assets/img/brand/logo-48.png?v={BUILD}" sizes="48x48" type="image/png">
   <link rel="icon" href="/assets/img/brand/logo-192.png?v={BUILD}" sizes="192x192" type="image/png">
   <link rel="icon" type="image/png" sizes="48x48" href="/assets/img/brand/favicon-mark-48.png?v={BUILD}">

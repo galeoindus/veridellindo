@@ -45,10 +45,20 @@ export async function renderLibrary(ctx, route) {
   wrap.append(head);
 
   const composer = el('div', { class: 'composer', style: 'margin:0 0 18px;max-width:none' });
-  const form = composerForm(ctx, { placeholderKey: 'libraryPlaceholder', autofocus: !query, initialMode: 'search', labelled: true });
+  /* This box searches the Library, not the Wikipedia search page. Without an
+   * onSubmit of its own it fell through to ctx.onSubmit, so pressing Enter on
+   * the Library — the page that says it searches every open source — threw the
+   * reader out to the single-source search view and lost the filter. */
+  const searchLibrary = (value) => {
+    const next = `/library?q=${encodeURIComponent(value)}${only ? `&src=${encodeURIComponent(only)}` : ''}`;
+    ctx.navigate(next);
+  };
+  const form = composerForm(ctx, {
+    placeholderKey: 'libraryPlaceholder', autofocus: !query, initialMode: 'search', labelled: true, onSubmit: searchLibrary,
+  });
   composer.append(form);
   composer.append(el('p', { class: 'voice-status', role: 'status', 'aria-live': 'polite' }));
-  attachSuggest(form.querySelector('textarea'), ctx);
+  attachSuggest(form.querySelector('textarea'), ctx, searchLibrary);
   if (query) form.querySelector('textarea').value = query;
   wrap.append(composer);
 

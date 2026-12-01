@@ -38,6 +38,16 @@ export function createLimiter({ windowMs, limit, maxKeys = 5000 }) {
     const key = callerKey(request);
     const now = Date.now();
     const recent = (hits.get(key) || []).filter((t) => now - t < windowMs);
+
+    /* Refuse before recording. The refused call used to add its own timestamp
+     * to the bucket that refused it, so a caller who kept retrying could never
+     * drain: at one request a second, a bucket of three never emptied again.
+     * Every caller behind one NAT shared that fate. */
+    if (recent.length >= limit) {
+      hits.set(key, recent);
+      return true;
+    }
+
     recent.push(now);
     hits.set(key, recent);
 
@@ -54,7 +64,7 @@ export function createLimiter({ windowMs, limit, maxKeys = 5000 }) {
       }
     }
 
-    return recent.length > limit;
+    return false;
   }
 
   /**

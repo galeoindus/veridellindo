@@ -70,8 +70,16 @@ export async function renderToday(ctx, route) {
   wrap.append(head(t('onThisDay'), t('todayBlurb')));
 
   const now = new Date();
-  const month = Number(route.query.m || now.getMonth() + 1);
-  const day = Number(route.query.d || now.getDate());
+  /* `Number('abc')` is NaN and `Number('13')` is a month that does not exist;
+   * both used to reach Intl.DateTimeFormat, which throws a RangeError, so a
+   * hand-edited or shared link like #/today?m=13 replaced the whole view with
+   * "the source could not be reached" — a network error for a URL typo. */
+  const wholeNumber = (value, min, max, fallback) => {
+    const parsed = Number(value);
+    return Number.isInteger(parsed) && parsed >= min && parsed <= max ? parsed : fallback;
+  };
+  const month = wholeNumber(route.query.m, 1, 12, now.getMonth() + 1);
+  const day = wholeNumber(route.query.d, 1, 31, now.getDate());
 
   const picker = el('div', { class: 'tabs' });
   const dateLabel = el('span', {
@@ -723,7 +731,9 @@ const HELP_LINES = [
 ];
 
 export function renderSupport() {
-  const wrap = el('div', { class: 'wrap-narrow' });
+  /* The floating Amigo launcher sits over the bottom-right of every page; on
+   * this one it covered the last helpline card. The class adds room for it. */
+  const wrap = el('div', { class: 'wrap-narrow support-page' });
   wrap.append(head(t('supportLink'), 'Veridellindo is a reading tool, not a source of advice.'));
 
   const help = el('div', { class: 'crisis-help shown' });

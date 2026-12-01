@@ -921,23 +921,93 @@ function addCopy(wrap, text, withSpeech){
   wrap.append(row);
 }
 
+/* The file extension the browser will actually save, taken from the data URL.
+ * The download used to be hard-coded to .jpg while FLUX returns PNG, so a saved
+ * picture had the wrong name and some viewers refused to open it. */
+function imageFileName(src){
+  const match = /^data:image\/([a-z0-9.+-]+)[;,]/i.exec(String(src || ""));
+  const type = (match ? match[1] : "png").toLowerCase();
+  const ext = type === "jpeg" ? "jpg" : type === "svg+xml" ? "svg" : type;
+  return "amigo-image." + (ext || "png");
+}
+
+/* A data: URL in an <a href> is not a reliable download: Chrome refuses a
+ * top-level navigation to data:, and a long press on a phone cannot save it.
+ * Handing the click a Blob URL makes the download work the same way in every
+ * browser, and keeps the (very large) base64 string out of the href. */
+function prepareImageDownload(anchor, src){
+  if (anchor.dataset.blobReady === "1") return;
+  try {
+    const comma = String(src).indexOf(",");
+    if (comma === -1) return;
+    const head = src.slice(0, comma);
+    const type = (/data:([^;,]+)/.exec(head) || [])[1] || "image/png";
+    const binary = atob(src.slice(comma + 1));
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([bytes], { type: type }));
+    anchor.href = url;
+    anchor.dataset.blobReady = "1";
+    /* One minute is long enough for the save dialog to take the handle. */
+    setTimeout(() => { try { URL.revokeObjectURL(url); } catch(e){ /* already gone */ } }, 60000);
+  } catch(e){ noteError(e, "image download"); }
+}
+
+/* A `data:` URL cannot be opened as a top-level document in Chromium, so
+ * `window.open(attachment.image)` produced a blank tab with no error anywhere.
+ * A Blob URL is same-origin, has no size limit worth worrying about, and opens. */
+function openDataUrlInTab(src){
+  try {
+    const comma = String(src).indexOf(",");
+    if (comma === -1){ window.open(src, "_blank", "noopener"); return; }
+    const head = src.slice(0, comma);
+    const type = (/data:([^;,]+)/.exec(head) || [])[1] || "application/octet-stream";
+    const binary = atob(src.slice(comma + 1));
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([bytes], { type: type }));
+    const win = window.open(url, "_blank", "noopener");
+    setTimeout(() => { try { URL.revokeObjectURL(url); } catch(e){ /* gone */ } }, 60000);
+    if (!win) announce("Your browser blocked the new tab. Use Download instead.");
+  } catch(e){ noteError(e, "open attachment"); }
+}
+
 function addImage(bub, src, prompt){
   const wrap = document.createElement("div"); wrap.className = "imgwrap";
   const img = document.createElement("img");
   img.className = "genimg"; img.src = src; img.alt = prompt || "generated image"; img.loading = "lazy";
+  img.decoding = "async";
+  /* The generated picture has no intrinsic size until it decodes, so reserve a
+   * square box; without it the bubble jumps when the image arrives. */
+  img.width = 1024; img.height = 1024;
   wrap.append(img);
+
   const cap = document.createElement("div"); cap.className = "imgcap";
-  const t = document.createElement("span");
-  t.innerHTML = svgIcon('image') + '<span></span>';
-  t.lastChild.textContent = prompt ? (prompt.length > 70 ? prompt.slice(0, 70) + "…" : prompt) : "image";
+  const t = document.createElement("span"); t.className = "imgprompt";
+  /* The icon carries its own size. It used to rely on a CSS rule for
+   * `.imgcap > svg`, but the glyph sits inside this span, so the rule never
+   * matched and the icon stretched to fill the row — the broken-looking square
+   * that appeared under every generated image. */
+  const ic = document.createElement("span"); ic.className = "imgic";
+  ic.innerHTML = svgIcon('image').replace("<svg ", '<svg width="14" height="14" ');
+  t.append(ic);
+  const label = document.createElement("span"); label.className = "imglabel";
+  label.textContent = prompt ? (prompt.length > 70 ? prompt.slice(0, 70) + "…" : prompt) : "Generated image";
+  t.append(label);
+
   const dl = document.createElement("a");
-  dl.className = "dlbtn"; dl.href = src; dl.download = "amigo-image.jpg";
-  dl.innerHTML = svgIcon('download') + ' Download';
+  dl.className = "dlbtn"; dl.href = src; dl.download = imageFileName(src);
+  dl.rel = "noopener";
+  dl.setAttribute("aria-label", "Download this image");
+  dl.innerHTML = svgIcon('download').replace("<svg ", '<svg width="14" height="14" ') + '<span>Download</span>';
+  dl.addEventListener("click", () => prepareImageDownload(dl, src));
+
   cap.append(t); cap.append(dl);
   wrap.append(cap);
   bub.append(wrap);
 }
 
+let srcPanelSequence = 0;
 function addSources(bub, groups){
   const sites = groups.length;
   const total = groups.reduce((n, g) => n + (g.items ? g.items.length : 0), 0);
@@ -945,6 +1015,7 @@ function addSources(bub, groups){
   const wrap = document.createElement("div"); wrap.className = "srcwrap";
   const btn = document.createElement("button"); btn.type = "button"; btn.className = "srcbtn";
   btn.title = "Show the sources this answer used";
+  btn.setAttribute("aria-expanded", "false");
   btn.innerHTML =
     svgIcon('globe') +
     '<span class="srclabel">Web search</span>' +
@@ -952,6 +1023,8 @@ function addSources(bub, groups){
     '<svg class="srcchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
 
   const panel = document.createElement("div"); panel.className = "srcpanel";
+  panel.id = `srcpanel-${(srcPanelSequence += 1)}`;
+  btn.setAttribute("aria-controls", panel.id);
   const meta = document.createElement("div");
   meta.className = "srcmeta";
   meta.textContent = "Checked " + total + " results from " + sites + " source" + (sites === 1 ? "" : "s") + " just now";
@@ -976,8 +1049,11 @@ function addSources(bub, groups){
   if (row.children.length) panel.append(row);
 
   btn.addEventListener("click", () => {
-    wrap.classList.toggle("open");
-    btn.title = wrap.classList.contains("open") ? "Hide the sources" : "Show the sources this answer used";
+    const open = !wrap.classList.contains("open");
+    wrap.classList.toggle("open", open);
+    btn.title = open ? "Hide the sources" : "Show the sources this answer used";
+    /* The disclosure announced nothing: it toggled a class on a hidden panel. */
+    btn.setAttribute("aria-expanded", String(open));
   });
   wrap.append(btn, panel);
   bub.append(wrap);
@@ -1828,7 +1904,9 @@ async function send(){
       bub.innerHTML = mdLite(cap);
       addImage(bub, src, text);
       addAmigoSignature(bub, "workers-ai", "@cf/black-forest-labs/flux-1-schnell");
-      if (bubWrap) addCopy(bubWrap, text, false);
+      /* `text` here is the reader's own prompt; every other reply hands Copy the
+       * answer. Copy the caption the bubble shows. */
+      if (bubWrap) addCopy(bubWrap, cap, false);
       curHistory().push({ role: "assistant", content: cap, image: src, imagePrompt: text, provider: "workers-ai", model: "@cf/black-forest-labs/flux-1-schnell" });
       await histSave();
     } catch(err){
@@ -2159,7 +2237,7 @@ function addMsgAtt(bub, atts){
   atts.forEach(a => {
     if (a.kind === "image" && a.image){
       const im = document.createElement("img"); im.src = a.image; im.alt = a.name || "photo";
-      im.addEventListener("click", () => window.open(a.image, "_blank"));
+      im.addEventListener("click", () => openDataUrlInTab(a.image));
       wrap.append(im);
     } else {
       const c = document.createElement(a.url ? "a" : "span"); c.className = "fchip";
@@ -2709,18 +2787,30 @@ $("#attach").addEventListener("click", () => $("#fileInput").click());
 function syncDeepBtn(){
   const b = $("#btnDeep");
   b.classList.toggle("on", !!settings.deepSearch);
+  /* The only "on" cue was an aria-hidden checkmark, so the control read the
+   * same whether the mode was on or off. */
+  b.setAttribute("aria-pressed", String(!!settings.deepSearch));
   b.title = settings.deepSearch ? "Deep Search is ON — the AI will research the web before answering" : "Deep Search — research the web and live sources before answering";
+}
+function setToolMenu(open){
+  const m = $("#toolMenu"); const b = $("#plusBtn");
+  if (m) m.classList.toggle("open", open);
+  /* The button opened a menu and told assistive technology nothing: no
+   * aria-expanded, no aria-controls, and Escape only worked for the drawer. */
+  if (b) b.setAttribute("aria-expanded", String(open));
 }
 $("#plusBtn").addEventListener("click", (e) => {
   e.stopPropagation();
-  const m = $("#toolMenu"); if (m) m.classList.toggle("open");
+  const m = $("#toolMenu");
+  setToolMenu(!(m && m.classList.contains("open")));
 });
 $("#toolMenu").addEventListener("click", (e) => {
-  if (e.target.closest(".mitem")) setTimeout(() => { const m = $("#toolMenu"); if (m) m.classList.remove("open"); }, 60);
+  if (e.target.closest(".mitem")) setTimeout(() => setToolMenu(false), 60);
 });
 document.addEventListener("click", (e) => {
   const m = $("#toolMenu"); if (!m || !m.classList.contains("open")) return;
   if (e.target.closest("#toolMenu") || e.target.closest("#plusBtn")) return;
+  setToolMenu(false);
   m.classList.remove("open");
 });
 /* Voice input — native browser recognition, with clear permission/error feedback. */
@@ -2847,6 +2937,7 @@ $("#btnDeep").addEventListener("click", () => {
 function syncLiveBtn(){
   const b = $("#btnLive"); if (!b) return;
   b.classList.toggle("on", !!settings.liveMode);
+  b.setAttribute("aria-pressed", String(!!settings.liveMode));
   b.title = settings.liveMode ? "Live is ON — every reply will include what is trending right now" : "Live — include what is trending right now (free, no key)";
 }
 $("#btnLive").addEventListener("click", () => {
@@ -2856,6 +2947,7 @@ $("#btnLive").addEventListener("click", () => {
 function syncImgBtn(){
   const b = $("#btnImg"); if (!b) return;
   b.classList.toggle("on", !!settings.imageMode);
+  b.setAttribute("aria-pressed", String(!!settings.imageMode));
   b.title = settings.imageMode ? "Image generation is ON — your next message will be drawn as a picture" : "Image generation — powered by Cloudflare Workers AI";
 }
 $("#btnImg").addEventListener("click", () => {
@@ -2944,7 +3036,7 @@ $("#btnSave").addEventListener("click", () => {
 });
 $("#btnClear").addEventListener("click", async () => {
   await historyReady;
-  if (confirm("This permanently deletes this skill's entire conversation. Are you sure?")){
+  if (confirm("This permanently deletes this conversation. Are you sure?")){
     _histories[curSkill] = []; await histSave(); dataState = null; renderAll(); chatListRender(); closeOverlay();
   }
 });

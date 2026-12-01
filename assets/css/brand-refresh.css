@@ -116,11 +116,14 @@ html[data-theme="dark"][data-accent="amber"] { --im-accent: #ffb979; --im-accent
 }
 
 
-@layer overrides {
-  .brand-mark, .brand-mark img, img.brand-mark { border-radius: 50%; }
-  .brand-mark { overflow: hidden; }
-  .brand-mark img { object-fit: contain; }
-}
+/* These three declarations were wrapped in `@layer overrides`, and an unlayered
+ * rule outranks every layer no matter where it sits — so `.brand-mark` in
+ * styles.css (unlayered, first sheet on the page) beat this sheet even though
+ * this one loads last. The circular mark never rendered. Unlayered here too,
+ * which is where the rest of the cascade lives. */
+.brand-mark, .brand-mark img, img.brand-mark { border-radius: 50%; }
+.brand-mark { overflow: hidden; }
+.brand-mark img { object-fit: contain; }
 
 /* ══════════════════════════════════════════════════════════════════════════
    The brand mark, at the sizes the site actually uses

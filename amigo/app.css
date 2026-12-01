@@ -273,8 +273,26 @@ body:not(.dark) .copybtn.vote.on{color:#1a73e8}
 .searching .spark{width:17px; height:17px}
 /* generated images */
 .imgwrap{margin-top:10px}
-.genimg{display:block; max-width:100%; max-height:520px; border-radius:14px; border:1px solid var(--line)}
+.genimg{display:block; width:auto; height:auto; max-width:100%; max-height:520px; border-radius:14px; border:1px solid var(--line)}
 .imgcap{font-size:.72rem; color:var(--muted); margin-top:8px; white-space:normal; display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+/* The caption is icon + prompt on the left, the download on the right. Every
+   glyph is sized here as well as in the markup: an inline SVG with a viewBox
+   and no width/height fills its container, which is how a 14 px icon became a
+   120 px broken-looking square under every generated image. */
+.imgcap .imgprompt{display:inline-flex; align-items:center; gap:7px; min-width:0; flex:1 1 auto; order:1}
+.imgcap .imgic{display:inline-flex; align-items:center; flex:none}
+.imgcap .imgic svg, .imgcap > svg{width:14px; height:14px; flex:none}
+.imgcap .imglabel{overflow-wrap:anywhere}
+.imgcap .dlbtn{order:2}
+/* The connection-test result is six newline-joined lines written with
+   textContent. `.fnote` only existed inside `.datacard`, so inside the settings
+   modal it fell back to 16 px body text and ran together as one paragraph. */
+.modal .fnote, #testOut{white-space:pre-wrap; font-size:.78rem; line-height:1.6; color:var(--muted)}
+/* The remove-attachment "x" was 8 px wide: a 44 px tall target you could not
+   hit sideways. */
+.msgatt .x, .attbar .x{min-width:28px; min-height:28px; display:inline-grid; place-items:center}
+/* A download control is a link, so the 44 px tap rule for buttons missed it. */
+.dlbtn{min-height:40px}
 .dlbtn{display:inline-flex; align-items:center; gap:7px; font-size:.75rem; font-weight:600; color:#fff;
   background:linear-gradient(120deg,#4338ca,#2f4bd8 52%,#1a63d8); border-radius:11px; padding:8px 15px;
   text-decoration:none; box-shadow:0 7px 18px -9px rgba(120,110,210,.85);
@@ -282,6 +300,13 @@ body:not(.dark) .copybtn.vote.on{color:#1a73e8}
 .dlbtn:hover{transform:translateY(-1.5px); filter:brightness(1.07); box-shadow:0 11px 22px -9px rgba(120,110,210,.95)}
 .dlbtn:active{transform:translateY(0)}
 .dlbtn svg{width:14px; height:14px}
+/* `.bubble a` is a class plus a type, so it outranked `.dlbtn` alone and painted
+   the Download label in link blue on top of the blue gradient: a control you
+   could see but not read. The label is part of the button, not a link in prose. */
+.bubble .dlbtn, .bubble .dlbtn span, .bubble .dlbtn:hover, .bubble .dlbtn:focus-visible{
+  color:#fff; text-decoration:none;
+}
+.bubble .dlbtn:focus-visible{outline:2px solid #fff; outline-offset:2px}
 .searching{font-size:.8rem; color:var(--muted); display:inline-flex; align-items:center; gap:7px}
 #send{
   width:34px; height:34px; flex:none; border:none; border-radius:50%; cursor:pointer;

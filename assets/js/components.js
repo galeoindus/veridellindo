@@ -170,6 +170,13 @@ export function skeletonGrid(count = 6, variant = 'card') {
 export function describeError(err) {
   const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
   const message = String(err?.message || err || '');
+  /* Branch on the status the caller already knows, before the message. A 404
+   * used to be described by regex against the message — and callers pass an
+   * already-translated sentence, which matches none of the patterns, so a
+   * missing article was reported as "the source could not be reached" with a
+   * Retry that re-requested the same 404. */
+  const status = Number(err?.status || 0);
+  if (status === 404) return { title: t('notFoundTitle'), body: t('notFoundBody'), retry: false };
   if (offline) return { title: t('offlineTitle'), body: t('offlineBody'), retry: true };
   if (/rate-limited|429/i.test(message)) return { title: t('rateLimitedTitle'), body: t('rateLimitedBody'), retry: true };
   if (/not-found|404/i.test(message)) return { title: t('notFoundTitle'), body: t('notFoundBody'), retry: false };

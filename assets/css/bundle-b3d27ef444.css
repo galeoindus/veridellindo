@@ -191,7 +191,9 @@ main { display: block; min-height: 62vh; }
 
 .howstep::before { counter-increment: how 1; content: counter(how); display: grid; place-items: center; width: 30px; height: 30px; margin-bottom: 10px; border-radius: 50%; background: var(--primary); color: var(--on-primary); font-family: var(--font-head); font-size: 15px; font-weight: 600; }
 
-[data-theme="dark"] .howstep::before { background: var(--sage); color: var(--on-primary); }
+/* --sage is a dark navy in the dark theme, so the near-black --on-primary on
+   top of it measured 1.60:1 — a step number nobody could read. */
+[data-theme="dark"] .howstep::before { background: var(--primary); color: var(--on-primary); }
 
 .howstep h3 { margin: 0px 0px 6px; font-size: 17px; }
 
@@ -342,7 +344,10 @@ a.card { text-decoration: none; }
 
 .prose { max-width: var(--measure); }
 
-.prose table { display: block; max-width: 100%; overflow-x: auto; }
+/* A table keeps its own display so it stays a table to assistive technology;
+ * the horizontal scroll belongs to the wrapper every content table already has. */
+.prose table { max-width: 100%; }
+.prose .table-scroll { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 
 .prose h2 { font-size: 25px; margin: 36px 0px 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border-2); }
 
@@ -459,7 +464,9 @@ a.card { text-decoration: none; }
 
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--primary); color: var(--on-primary); padding: 12px 20px; border-radius: var(--radius-sm); box-shadow: var(--shadow-lg); z-index: 200; font-size: 14px; max-width: 90vw; }
 
-[data-theme="dark"] .toast { background: var(--sage); color: var(--on-primary); }
+/* Same pair as the how-step: 1.60:1. The toast is the only feedback for copy,
+   save and language change, so it has to be legible in both themes. */
+[data-theme="dark"] .toast { background: var(--primary); color: var(--on-primary); }
 
 .pill-row { display: flex; gap: 8px; flex-wrap: wrap; }
 
@@ -1317,39 +1324,55 @@ a.card:hover, .topic-card:hover { transform: translateY(-3px); box-shadow: var(-
   50% { opacity: 0; }
 }
 
-.crisis-help { width: 100%; max-width: 620px; display: grid; gap: 11px; opacity: 0; }
+/* The helpline panel.
+ *
+ * It used to be hidden with `opacity: 0` and revealed only by an animation
+ * whose `@keyframes helpIn` block was empty — an animation with no frames does
+ * nothing, and `both` had nothing to fill from, so the panel stayed invisible
+ * on the one page whose entire purpose is to show these numbers. The seven
+ * links were still in the tab order, so a keyboard reader walked through
+ * invisible rows. Visible by default now; the animation only adds a fade.
+ *
+ * The colours were hard-coded for the dark theme, which made every helpline
+ * name 1.02:1 in the light theme. They come from the theme tokens instead. */
+.crisis-help { width: 100%; max-width: 620px; display: grid; gap: 11px; }
 
 .crisis-help.shown { animation: helpIn .7s var(--ease) .1s both; }
 
 @keyframes helpIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
 }
 
-.crisis-where { text-align: center; font-size: 13.5px; color: rgb(154, 167, 159); margin: 0px; }
+.crisis-where { text-align: center; font-size: 13.5px; color: var(--muted); margin: 0px; }
 
-.crisis-line { display: flex; align-items: flex-start; gap: 14px; padding: 15px 17px; border-radius: 16px; background: rgb(20, 26, 23); border: 1px solid rgb(35, 45, 40); text-decoration: none; color: inherit; transition: background .18s var(--ease), border-color .18s var(--ease); }
+.crisis-line { display: flex; align-items: flex-start; gap: 14px; padding: 15px 17px; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--border); text-decoration: none; color: var(--text); transition: background .18s var(--ease), border-color .18s var(--ease); }
 
-.crisis-line:hover { background: rgb(26, 34, 30); border-color: rgb(51, 64, 58); }
+.crisis-line:hover { background: var(--surface); border-color: var(--border-2); }
 
-.crisis-line .num { flex: 0 0 auto; font-family: var(--font-body); font-size: 19px; font-weight: 700; color: rgb(168, 230, 200); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.crisis-line .num { flex: 0 0 auto; font-family: var(--font-body); font-size: 19px; font-weight: 700; color: var(--accent); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
 
 .crisis-line .meta { min-width: 0px; }
 
 .crisis-line .name { display: block; font-size: 14.5px; font-weight: 600; }
 
-.crisis-line .detail { display: block; font-size: 12.5px; color: rgb(154, 167, 159); margin-top: 3px; line-height: 1.5; }
+.crisis-line .detail { display: block; font-size: 12.5px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
 
-.crisis-emergency { text-align: center; font-size: 13.5px; color: rgb(154, 167, 159); }
+.crisis-emergency { text-align: center; font-size: 13.5px; color: var(--muted); }
 
-.crisis-emergency strong { color: rgb(242, 239, 233); }
+.crisis-emergency strong { color: var(--text); }
 
 .crisis-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 4px; }
 
-.crisis-btn { font-style: inherit; font-variant: inherit; font-weight: inherit; font-stretch: inherit; line-height: inherit; font-family: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-language-override: inherit; font-size: 13.5px; cursor: pointer; padding: 10px 18px; border-radius: 999px; background: transparent; color: rgb(207, 216, 210); border: 1px solid rgb(51, 64, 58); transition: background .18s var(--ease), color .18s var(--ease); }
+/* Clear the floating Amigo launcher, which overlaps the last helpline card. */
+.support-page { padding-bottom: 96px; }
 
-.crisis-btn:hover { background: rgb(26, 34, 30); color: rgb(242, 239, 233); }
+.crisis-btn { font-style: inherit; font-variant: inherit; font-weight: inherit; font-stretch: inherit; line-height: inherit; font-family: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-language-override: inherit; font-size: 13.5px; cursor: pointer; padding: 10px 18px; border-radius: 999px; background: transparent; color: var(--text); border: 1px solid var(--border-2); transition: background .18s var(--ease), color .18s var(--ease); }
+
+.crisis-btn:hover { background: var(--surface-2); color: var(--text); }
 
 @media (prefers-reduced-motion: reduce) {
-  .crisis, .crisis-help.shown { animation: auto ease 0s 1 normal none running none; }}
+  .crisis, .crisis-help.shown { animation: none; }}
 
 :root { --clay-shade: color-mix(in srgb, var(--forest) 22%, transparent); --clay-light: rgba(255, 255, 255, .75); }
 
@@ -2570,7 +2593,9 @@ body::after { opacity: 0; }   /* the old grid belongs to the glass era */
 [data-theme="dark"] .toc a.active { background: var(--clay-cta); color: var(--on-primary); }
 .badge { color: var(--copper-ink); }
 .badge.accent, .badge.accent:hover { background: var(--clay-cta); color: #fff; border-color: transparent; box-shadow: var(--clay-cta-hi), var(--clay-cta-lo), var(--clay-cta-drop); }
-[data-theme="dark"] .badge { color: var(--sage); }
+/* --sage on the 22% sage tint measured 1.51:1 in the dark theme (1.40:1 on
+   /amigo/). The badge is a label, not decoration. */
+[data-theme="dark"] .badge { color: var(--text); }
 /* Segmented controls: a pressed track with a raised thumb. */
 .mode, .tabs { background: var(--neo-face); border: 1px solid var(--neo-edge); box-shadow: var(--neo-in); border-radius: var(--clay-r-pill); }
 .tabs { padding: 5px; }
@@ -4335,7 +4360,9 @@ h2 { font-size: var(--fluid-h2); }
   .wrap, .wrap-narrow, main { padding-inline: 14px; }
   .dash-hero { margin-top: 8px; border-radius: 20px; }
   .dash-hero > p { font-size: 14px; }
-  .article-body, .prose { font-size: 16px; line-height: 1.75; }
+  /* `.article-body` matched nothing anywhere in the tree; the reading column on
+   * an article page is `.prose` (and `.art-body` in the reading layout). */
+  .prose, .art-body { font-size: 16px; line-height: 1.75; }
   /* 16px inputs stop iOS zooming the page on focus */
   input, textarea, select { font-size: 16px; }
   button, .btn, .chip, .sg { min-height: var(--tap); }
@@ -4343,28 +4370,34 @@ h2 { font-size: var(--fluid-h2); }
   .topnav::-webkit-scrollbar { display: none; }
   .bottom-nav { padding-bottom: env(safe-area-inset-bottom); }
   img, figure img { max-width: 100%; height: auto; }
-  table { display: block; overflow-x: auto; }
+  /* A table set to `display: block` loses its table role: a screen reader stops
+   * announcing rows and columns for the 25 tables on an article page. Every
+   * content table already sits in `.table-scroll`, which is what scrolls. */
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 }
 
 /* ── tablet ───────────────────────────────────────────────────────────── */
-@media (min-width: 601px) and (max-width: 1024px) {
+/* The bands meet at their boundary rather than leaving a 1 px gap: at a
+ * fractional viewport width (zoom, device pixel ratio) 1024.5 px used to match
+ * neither the tablet rule nor the laptop one. */
+@media (min-width: 601px) {
   .wrap, .wrap-narrow, main { padding-inline: clamp(18px, 4vw, 36px); }
   .dash-hero { padding: clamp(22px, 4vw, 36px); }
-  .grid-2, .suggest, .suggestion-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .article-body, .prose { max-width: 68ch; margin-inline: auto; }
+  .suggest, .suggestion-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prose, .art-body { max-width: 68ch; margin-inline: auto; }
 }
 
 /* ── laptop ───────────────────────────────────────────────────────────── */
-@media (min-width: 1025px) and (max-width: 1440px) {
+@media (min-width: 1025px) {
   .wrap { max-width: 1180px; }
-  .article-body, .prose { max-width: 70ch; }
+  .prose, .art-body { max-width: 70ch; }
 }
 
 /* ── desktop ──────────────────────────────────────────────────────────── */
 @media (min-width: 1441px) {
   .wrap { max-width: 1320px; }
   /* a very wide monitor gets more margin, not longer lines */
-  .article-body, .prose { max-width: 74ch; }
+  .prose, .art-body { max-width: 74ch; }
   .dash-hero { max-width: 1180px; }
 }
 
@@ -4425,6 +4458,19 @@ h2 { font-size: var(--fluid-h2); }
 
   --measure: 68ch;
   --tap: 44px;         /* the smallest comfortable touch target */
+
+  /* The surface shadow is consumed by fourteen rules in app.css, but it was
+   * only ever declared in refine.css — and five pages (404, help, how-it-works,
+   * questions, topics) build their bundle without that sheet. There the token
+   * was undefined, `box-shadow: var(--surface-shadow)` was invalid, and every
+   * card, panel and button on those pages rendered flat. The default lives
+   * here, on the sheet every page loads; refine.css still overrides it with the
+   * reader's chosen surface style. */
+  --surface-shadow:
+    inset 1px 1.5px 0 rgba(255, 255, 255, .30),
+    inset -1.5px -1.5px 3px rgba(16, 24, 20, .09),
+    0 3px 6px -2px rgba(16, 24, 20, .14),
+    0 18px 34px -22px rgba(16, 24, 20, .42);
 }
 
 /* ── type ──────────────────────────────────────────────────────────────── */
@@ -4673,6 +4719,11 @@ textarea { line-height: 1.6; }
 [data-theme="dark"] {
   --muted: #b9c2b6;
   --faint: #9aa39a;
+  --surface-shadow:
+    inset 1px 1.5px 0 rgba(255, 255, 255, .05),
+    inset -1.5px -1.5px 3px rgba(0, 0, 0, .45),
+    0 3px 6px -2px rgba(0, 0, 0, .5),
+    0 18px 34px -22px rgba(0, 0, 0, .8);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not([data-theme="sepia"]) {
@@ -4698,7 +4749,9 @@ a.skip-link {
   top: 0;
   z-index: 99;
   padding: 10px 16px;
-  border-radius: 0 0 var(--radius-sm) 0;
+  /* --radius-sm is declared only in styles.css, which two page bundles skip;
+     the ramp this sheet owns is the safe reference. */
+  border-radius: 0 0 var(--r-sm, 8px) 0;
 }
 .skip-link:focus,
 a.skip-link:focus {
@@ -4937,7 +4990,7 @@ a, button, .btn, .chip, .pill, .side-link, .tab, .depth-btn, .mode-btn {
   background-repeat: no-repeat;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent);
 }
-.credit-owner h3 { margin: 0 0 3px; font-size: 17px; font-family: var(--font-body); font-weight: 650; }
+.credit-owner h3 { margin: 0 0 3px; font-size: 17px; font-family: var(--font-body, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Devanagari', Arial, sans-serif); font-weight: 650; }
 .credit-owner p { margin: 0; font-size: 13px; color: var(--muted); }
 
 .credit-grid {
@@ -6871,7 +6924,8 @@ img.image-fallback {
   --im-surface-2: #e9effb;
   --im-text: #101a33;
   --im-muted: #556080;   /* was #52645a — too faint on the pale surface */
-  --im-faint: #66718d;   /* was #64756b — 4.48:1, just under AA */
+  --im-faint: #5d6884;   /* #66718d cleared AA by 0.08 on --im-bg and failed on
+                            --im-surface-2 (4.22:1) and --im-accent-soft (4.12:1) */
   --im-border: #dde4f3;
   --im-border-strong: #c5cfe6;
   --im-accent: #2f4bd8;

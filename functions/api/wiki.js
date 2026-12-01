@@ -27,6 +27,7 @@
  */
 
 import { json } from './_http.js';
+import { createLimiter } from './_limit.js';
 
 /* Language subdomains: en, hi, zh-min-nan, be-tarask … one optional label. */
 const PROJECT_HOST =
@@ -45,8 +46,37 @@ const FLAT_HOSTS = new Set([
  * API and the rest.php routes. Nothing that writes, nothing that logs in. */
 const API_PATH = /^\/(?:w\/api\.php|api\.php|api\/rest_v1\/[A-Za-z0-9._~\-/%]+|w\/rest\.php\/[A-Za-z0-9._~\-/%]+)$/;
 
+/* The Action API carries every MediaWiki action, including the ones that write.
+ * The path allowlist alone therefore allowed a read-only proxy to fetch a CSRF
+ * token and replay it into action=edit. Only these actions are reads, and they
+ * are the ones the client actually issues (assets/js/api.js, sources.js). */
+const READ_ACTIONS = new Set([
+  'query',            // search, titles, extracts, revisions, pageimages, random
+  'parse',            // rendered article text
+  'opensearch',       // the type-ahead
+  'querypage',        // special pages such as most-linked
+  'wbsearchentities', // Wikidata entity search
+  'wbgetentities',    // Wikidata entity read
+]);
+
+/* Percent-encoded dots and slashes survive `new URL()` unchanged, so
+ * `%2e%2e%2f` walked past the path allowlist while the host stayed pinned.
+ * Nothing the client sends needs a percent-encoded separator. */
+const ENCODED_SEPARATOR = /%(?:2e|2f|5c)/i;
+
+/* A token is the one thing a read never needs, and the one thing a write always
+ * does. Asking for one through a reader is the signal to refuse. */
+const WRITE_PARAMS = ['token', 'meta'];
+
 const MAX_TARGET_LENGTH = 2048;
 const MAX_BYTES = 3 * 1024 * 1024;
+
+/* This route had no caller limit at all, so a loop could spend the site's own
+ * Wikimedia User-Agent on someone else's traffic — and Wikimedia blocks by
+ * User-Agent, which would take the reader down for everyone at once. Cached
+ * reads are served before this counter runs, so ordinary reading is free. */
+const WIKI_PER_MINUTE = 120;
+const overLimit = createLimiter({ windowMs: 60_000, limit: WIKI_PER_MINUTE });
 const TTL = 300;          // seconds the edge may keep one answer
 const TIMEOUT = 8000;     // ms before the upstream is given up on
 
@@ -73,9 +103,20 @@ export function readTarget(raw) {
   if (url.protocol !== 'https:') return '';
   if (url.port && url.port !== '443') return '';
   if (url.username || url.password) return '';
+  if (ENCODED_SEPARATOR.test(url.pathname)) return '';
   const host = url.hostname.toLowerCase();
   if (!PROJECT_HOST.test(host) && !FLAT_HOSTS.has(host)) return '';
   if (!API_PATH.test(url.pathname)) return '';
+  /* The Action API must name an action this proxy is allowed to perform, and
+   * must not ask for a token or for the token meta module. */
+  if (/\/(?:w\/)?api\.php$/.test(url.pathname)) {
+    const action = (url.searchParams.get('action') || '').toLowerCase();
+    if (!READ_ACTIONS.has(action)) return '';
+    for (const name of WRITE_PARAMS) {
+      const value = url.searchParams.get(name);
+      if (value && (name === 'token' || /tokens?/i.test(value))) return '';
+    }
+  }
   url.hash = '';
   return url.href;
 }
@@ -98,6 +139,15 @@ export async function onRequestGet({ request }) {
     if (hit) return hit;
   }
 
+  /* Only a miss is counted: a cached answer costs Wikimedia nothing. */
+  if (overLimit(request)) {
+    return json(
+      { error: 'rate_limited', message: 'Too many source reads in a minute. Give it a moment.' },
+      429,
+      { 'retry-after': String(overLimit.retryAfter(request)) },
+    );
+  }
+
   let upstream;
   try {
     upstream = await fetch(target, {
@@ -107,9 +157,25 @@ export async function onRequestGet({ request }) {
         /* Wikimedia asks clients to say where the traffic comes from. */
         'api-user-agent': USER_AGENT,
       },
+      /* A redirect used to be followed off the allowlist, carrying this site's
+       * User-Agent to a host nobody vetted. Take one hop, and only to a target
+       * that passes the same test as the first. */
+      redirect: 'manual',
       signal: AbortSignal.timeout(TIMEOUT),
       cf: { cacheTtl: TTL, cacheEverything: true },
     });
+    if (upstream.status >= 300 && upstream.status < 400) {
+      const location = readTarget(upstream.headers.get('location') || '');
+      if (!location) {
+        return json({ error: 'bad_redirect', message: 'The source redirected somewhere this reader will not go.' }, 502);
+      }
+      upstream = await fetch(location, {
+        headers: { accept: 'application/json', 'user-agent': USER_AGENT, 'api-user-agent': USER_AGENT },
+        redirect: 'manual',
+        signal: AbortSignal.timeout(TIMEOUT),
+        cf: { cacheTtl: TTL, cacheEverything: true },
+      });
+    }
   } catch {
     return json(
       { error: 'upstream_unreachable', message: 'The Wikimedia API did not answer in time.' },
@@ -127,7 +193,37 @@ export async function onRequestGet({ request }) {
     );
   }
 
-  const buffer = await upstream.arrayBuffer();
+  /* Count bytes as they arrive. `arrayBuffer()` buffered the whole answer
+   * before the cap was applied, which protected the reader's connection but not
+   * the isolate's memory. */
+  let buffer;
+  try {
+    const reader = upstream.body?.getReader();
+    if (!reader) {
+      buffer = await upstream.arrayBuffer();
+    } else {
+      const chunks = [];
+      let total = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > MAX_BYTES) {
+          await reader.cancel();
+          return json({ error: 'too_large', message: 'That answer is too large to pass through.' }, 502);
+        }
+        chunks.push(value);
+      }
+      buffer = new Uint8Array(total);
+      let offset = 0;
+      for (const chunk of chunks) {
+        buffer.set(chunk, offset);
+        offset += chunk.byteLength;
+      }
+    }
+  } catch {
+    return json({ error: 'upstream_unreadable', message: 'The source answer could not be read.' }, 502);
+  }
   if (buffer.byteLength > MAX_BYTES) {
     return json({ error: 'too_large', message: 'That answer is too large to pass through.' }, 502);
   }

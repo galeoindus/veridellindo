@@ -67,6 +67,9 @@ const ctx = {
     toast(t('contentLangChanged', { lang: labelFor(code) }));
     clearViewCache();
     render(ctx.route, { fresh: true });
+    /* The rail was filled once, at boot, so switching to Hindi left the home
+       page's topic rail in English under a header that said HI. */
+    fillRail();
   },
   setUiLang(code) {
     setDocumentLang(code);

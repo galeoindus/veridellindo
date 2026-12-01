@@ -220,6 +220,12 @@ body.amigo-chat .composer :focus-visible { outline-offset: 1px; }
 
 /* Image tools use the same brand ramp as the primary composer action. */
 body.amigo-chat .dlbtn { background: linear-gradient(115deg,#4338ca 0%,#2f4bd8 52%,#1a63d8 100%); box-shadow: 0 7px 18px -9px rgba(47,75,216,.45); }
+/* White on the brand ramp, in both themes. The dark-theme link colour is more
+   specific than `.dlbtn`, so it has to be answered here. */
+body.amigo-chat .bubble .dlbtn,
+body.amigo-chat .bubble .dlbtn span,
+body.amigo-chat .bubble .dlbtn:hover,
+body.amigo-chat .bubble .dlbtn:focus-visible { color: #fff; text-decoration: none; }
 body.amigo-chat .bubble .tick.on { background: linear-gradient(135deg,#4338ca 0%,#2f4bd8 52%,#1a63d8 100%); }
 body.amigo-chat .fgo, body.amigo-chat #setupBtn { background: linear-gradient(115deg,#4338ca 0%,#2f4bd8 52%,#1a63d8 100%); color: #fff; }
 
@@ -272,7 +278,8 @@ body.amigo-chat .gcard .gi svg { width: 19px; height: 19px; display: block; }
 body.amigo-chat .mitem svg { width: 17px; height: 17px; flex: none; }
 body.amigo-chat .mitem .chk { display: inline-flex; align-items: center; }
 body.amigo-chat .mitem .chk svg { width: 15px; height: 15px; }
-body.amigo-chat .imgcap > svg { width: 14px; height: 14px; flex: none; }
+body.amigo-chat .imgcap > svg,
+body.amigo-chat .imgcap .imgic svg { width: 14px; height: 14px; flex: none; }
 body.amigo-chat .chatrow .cdel { display: inline-grid; place-items: center; }
 body.amigo-chat .chatrow .cdel svg { width: 16px; height: 16px; }
 body.amigo-chat .modal h2 { display: flex; align-items: center; gap: 9px; }

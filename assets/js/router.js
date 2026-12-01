@@ -226,8 +226,18 @@ function articleOf(link) {
   } catch { return null; }
 }
 
-/** Addresses already asked for, so a hover does not fire the same fetch twice. */
+/** Addresses already asked for, so a hover does not fire the same fetch twice.
+ *  Bounded: one string per article ever pointed at would grow for the life of
+ *  the tab, and the oldest entries are worth nothing by then. */
 const prefetched = new Set();
+const PREFETCH_LIMIT = 200;
+function markPrefetched(address) {
+  if (prefetched.size >= PREFETCH_LIMIT) {
+    const oldest = prefetched.values().next().value;
+    if (oldest !== undefined) prefetched.delete(oldest);
+  }
+  prefetched.add(address);
+}
 
 /**
  * Intercept clicks on in-app links.
@@ -248,7 +258,7 @@ export function initLinkBehaviour({ prefetch = null } = {}) {
     if (prefetched.has(address)) return;
     const target = articleOf(a);
     if (!target) return;
-    prefetched.add(address);
+    markPrefetched(address);
     try { prefetch?.(target); } catch { /* warming is best effort */ }
   };
   document.addEventListener('pointerover', warm, { passive: true });

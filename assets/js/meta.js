@@ -70,7 +70,10 @@ function titleFor(route) {
   if (route.name === 'article' && route.params?.title) return `${unslug(route.params.title)} — ${SITE.name}`;
   if ((route.name === 'ask' || route.name === 'search') && route.query?.q) return `${route.query.q} — ${SITE.name}`;
   if (route.name === 'home') return SITE.title;
-  const label = route.name.charAt(0).toUpperCase() + route.name.slice(1);
+  /* `route.name` is an internal key, and "notfound" read as "Notfound —
+   * Veridellindo" in the tab and in every share card. */
+  const NAMES = { notfound: 'Page not found', about: 'About', privacy: 'Privacy', terms: 'Terms', accessibility: 'Accessibility', support: 'Support', feedback: 'Feedback', credits: 'Credits', today: 'On this day', explore: 'Explore', library: 'Library', topics: 'Topics', sources: 'Sources', bookmarks: 'Bookmarks', history: 'History' };
+  const label = NAMES[route.name] || route.name.charAt(0).toUpperCase() + route.name.slice(1);
   return `${label} — ${SITE.name}`;
 }
 

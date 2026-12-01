@@ -96,8 +96,11 @@ export function toggleBookmark(item) {
 
 export function removeBookmark(id) {
   const list = getBookmarks().filter((b) => b.id !== id);
-  write(STORAGE_KEYS.bookmarks, list);
+  /* Same rule as addBookmark: a refused write is not a removal, and the view
+   * must not take the row away and toast "Removed" while it is still stored. */
+  if (!write(STORAGE_KEYS.bookmarks, list)) return null;
   emit('bookmarks', list);
+  return true;
 }
 
 export function clearBookmarks() {

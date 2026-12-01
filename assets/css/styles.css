@@ -185,7 +185,9 @@ main { display: block; min-height: 62vh; }
 
 .howstep::before { counter-increment: how 1; content: counter(how); display: grid; place-items: center; width: 30px; height: 30px; margin-bottom: 10px; border-radius: 50%; background: var(--primary); color: var(--on-primary); font-family: var(--font-head); font-size: 15px; font-weight: 600; }
 
-[data-theme="dark"] .howstep::before { background: var(--sage); color: var(--on-primary); }
+/* --sage is a dark navy in the dark theme, so the near-black --on-primary on
+   top of it measured 1.60:1 — a step number nobody could read. */
+[data-theme="dark"] .howstep::before { background: var(--primary); color: var(--on-primary); }
 
 .howstep h3 { margin: 0px 0px 6px; font-size: 17px; }
 
@@ -336,7 +338,10 @@ a.card { text-decoration: none; }
 
 .prose { max-width: var(--measure); }
 
-.prose table { display: block; max-width: 100%; overflow-x: auto; }
+/* A table keeps its own display so it stays a table to assistive technology;
+ * the horizontal scroll belongs to the wrapper every content table already has. */
+.prose table { max-width: 100%; }
+.prose .table-scroll { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 
 .prose h2 { font-size: 25px; margin: 36px 0px 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border-2); }
 
@@ -453,7 +458,9 @@ a.card { text-decoration: none; }
 
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--primary); color: var(--on-primary); padding: 12px 20px; border-radius: var(--radius-sm); box-shadow: var(--shadow-lg); z-index: 200; font-size: 14px; max-width: 90vw; }
 
-[data-theme="dark"] .toast { background: var(--sage); color: var(--on-primary); }
+/* Same pair as the how-step: 1.60:1. The toast is the only feedback for copy,
+   save and language change, so it has to be legible in both themes. */
+[data-theme="dark"] .toast { background: var(--primary); color: var(--on-primary); }
 
 .pill-row { display: flex; gap: 8px; flex-wrap: wrap; }
 
@@ -1311,39 +1318,55 @@ a.card:hover, .topic-card:hover { transform: translateY(-3px); box-shadow: var(-
   50% { opacity: 0; }
 }
 
-.crisis-help { width: 100%; max-width: 620px; display: grid; gap: 11px; opacity: 0; }
+/* The helpline panel.
+ *
+ * It used to be hidden with `opacity: 0` and revealed only by an animation
+ * whose `@keyframes helpIn` block was empty — an animation with no frames does
+ * nothing, and `both` had nothing to fill from, so the panel stayed invisible
+ * on the one page whose entire purpose is to show these numbers. The seven
+ * links were still in the tab order, so a keyboard reader walked through
+ * invisible rows. Visible by default now; the animation only adds a fade.
+ *
+ * The colours were hard-coded for the dark theme, which made every helpline
+ * name 1.02:1 in the light theme. They come from the theme tokens instead. */
+.crisis-help { width: 100%; max-width: 620px; display: grid; gap: 11px; }
 
 .crisis-help.shown { animation: helpIn .7s var(--ease) .1s both; }
 
 @keyframes helpIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
 }
 
-.crisis-where { text-align: center; font-size: 13.5px; color: rgb(154, 167, 159); margin: 0px; }
+.crisis-where { text-align: center; font-size: 13.5px; color: var(--muted); margin: 0px; }
 
-.crisis-line { display: flex; align-items: flex-start; gap: 14px; padding: 15px 17px; border-radius: 16px; background: rgb(20, 26, 23); border: 1px solid rgb(35, 45, 40); text-decoration: none; color: inherit; transition: background .18s var(--ease), border-color .18s var(--ease); }
+.crisis-line { display: flex; align-items: flex-start; gap: 14px; padding: 15px 17px; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--border); text-decoration: none; color: var(--text); transition: background .18s var(--ease), border-color .18s var(--ease); }
 
-.crisis-line:hover { background: rgb(26, 34, 30); border-color: rgb(51, 64, 58); }
+.crisis-line:hover { background: var(--surface); border-color: var(--border-2); }
 
-.crisis-line .num { flex: 0 0 auto; font-family: var(--font-body); font-size: 19px; font-weight: 700; color: rgb(168, 230, 200); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.crisis-line .num { flex: 0 0 auto; font-family: var(--font-body); font-size: 19px; font-weight: 700; color: var(--accent); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
 
 .crisis-line .meta { min-width: 0px; }
 
 .crisis-line .name { display: block; font-size: 14.5px; font-weight: 600; }
 
-.crisis-line .detail { display: block; font-size: 12.5px; color: rgb(154, 167, 159); margin-top: 3px; line-height: 1.5; }
+.crisis-line .detail { display: block; font-size: 12.5px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
 
-.crisis-emergency { text-align: center; font-size: 13.5px; color: rgb(154, 167, 159); }
+.crisis-emergency { text-align: center; font-size: 13.5px; color: var(--muted); }
 
-.crisis-emergency strong { color: rgb(242, 239, 233); }
+.crisis-emergency strong { color: var(--text); }
 
 .crisis-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 4px; }
 
-.crisis-btn { font-style: inherit; font-variant: inherit; font-weight: inherit; font-stretch: inherit; line-height: inherit; font-family: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-language-override: inherit; font-size: 13.5px; cursor: pointer; padding: 10px 18px; border-radius: 999px; background: transparent; color: rgb(207, 216, 210); border: 1px solid rgb(51, 64, 58); transition: background .18s var(--ease), color .18s var(--ease); }
+/* Clear the floating Amigo launcher, which overlaps the last helpline card. */
+.support-page { padding-bottom: 96px; }
 
-.crisis-btn:hover { background: rgb(26, 34, 30); color: rgb(242, 239, 233); }
+.crisis-btn { font-style: inherit; font-variant: inherit; font-weight: inherit; font-stretch: inherit; line-height: inherit; font-family: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-language-override: inherit; font-size: 13.5px; cursor: pointer; padding: 10px 18px; border-radius: 999px; background: transparent; color: var(--text); border: 1px solid var(--border-2); transition: background .18s var(--ease), color .18s var(--ease); }
+
+.crisis-btn:hover { background: var(--surface-2); color: var(--text); }
 
 @media (prefers-reduced-motion: reduce) {
-  .crisis, .crisis-help.shown { animation: auto ease 0s 1 normal none running none; }}
+  .crisis, .crisis-help.shown { animation: none; }}
 
 :root { --clay-shade: color-mix(in srgb, var(--forest) 22%, transparent); --clay-light: rgba(255, 255, 255, .75); }
 

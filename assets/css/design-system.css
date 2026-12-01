@@ -7,7 +7,8 @@
   --im-surface-2: #e9effb;
   --im-text: #101a33;
   --im-muted: #556080;   /* was #52645a — too faint on the pale surface */
-  --im-faint: #66718d;   /* was #64756b — 4.48:1, just under AA */
+  --im-faint: #5d6884;   /* #66718d cleared AA by 0.08 on --im-bg and failed on
+                            --im-surface-2 (4.22:1) and --im-accent-soft (4.12:1) */
   --im-border: #dde4f3;
   --im-border-strong: #c5cfe6;
   --im-accent: #2f4bd8;

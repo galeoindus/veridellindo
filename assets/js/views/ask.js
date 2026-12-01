@@ -62,8 +62,16 @@ export async function renderAsk(ctx, route) {
   };
 
   // The depth and meaning controls call this, so the open answer updates at once.
-  ctx.optionsChanged = () => { if (state.data) paint(ctx, mount, state); };
-  ctx.toggleToc = () => toggleContents(mount);
+  /* Re-arm on a return from the view cache, the way the article view does. The
+   * router resets both hooks before it restores a cached page, so without this
+   * a Back into a finished answer left Quick/Detailed/Deep and "understand
+   * meaning" doing nothing, and the contents button gone. */
+  const arm = () => {
+    ctx.optionsChanged = () => { if (state.data) paint(ctx, mount, state); };
+    ctx.toggleToc = () => toggleContents(mount);
+  };
+  arm();
+  ctx.viewRestore = arm;
   ctx.onCleanup(() => { ctx.optionsChanged = () => {}; ctx.toggleToc = null; });
 
   load(ctx, mount, state);

@@ -92,9 +92,12 @@ export function composerForm(ctx, { placeholderKey = 'askPlaceholder', autofocus
     help.textContent = value === 'search' ? t('modeHelpSearch') : t('modeHelpAsk');
   };
 
-  // Relabelling on a rotation or a resize costs nothing and avoids a mode
-  // switch that says "Ask" on a desktop.
-  narrow.addEventListener?.('change', () => paintMode(ctx.state.mode));
+  /* Relabelling on a rotation or a resize costs nothing and avoids a mode
+   * switch that says "Ask" on a desktop. It must read this form's own mode:
+   * `ctx.state.mode` is global, so a box created as Search (the Library's)
+   * could relabel itself "Ask" on a resize while still submitting a search. */
+  let currentMode = initialMode;
+  narrow.addEventListener?.('change', () => paintMode(currentMode));
 
   for (const value of ['ask', 'search']) {
     const btn = el('button', {
@@ -105,6 +108,7 @@ export function composerForm(ctx, { placeholderKey = 'askPlaceholder', autofocus
       text: value === 'search' ? t('findArticleLabel') : t('askModeLabel'),
     });
     btn.addEventListener('click', () => {
+      currentMode = value;
       ctx.setMode(value);
       paintMode(value);
     });

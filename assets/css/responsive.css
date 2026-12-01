@@ -56,7 +56,9 @@ h2 { font-size: var(--fluid-h2); }
   .wrap, .wrap-narrow, main { padding-inline: 14px; }
   .dash-hero { margin-top: 8px; border-radius: 20px; }
   .dash-hero > p { font-size: 14px; }
-  .article-body, .prose { font-size: 16px; line-height: 1.75; }
+  /* `.article-body` matched nothing anywhere in the tree; the reading column on
+   * an article page is `.prose` (and `.art-body` in the reading layout). */
+  .prose, .art-body { font-size: 16px; line-height: 1.75; }
   /* 16px inputs stop iOS zooming the page on focus */
   input, textarea, select { font-size: 16px; }
   button, .btn, .chip, .sg { min-height: var(--tap); }
@@ -64,28 +66,34 @@ h2 { font-size: var(--fluid-h2); }
   .topnav::-webkit-scrollbar { display: none; }
   .bottom-nav { padding-bottom: env(safe-area-inset-bottom); }
   img, figure img { max-width: 100%; height: auto; }
-  table { display: block; overflow-x: auto; }
+  /* A table set to `display: block` loses its table role: a screen reader stops
+   * announcing rows and columns for the 25 tables on an article page. Every
+   * content table already sits in `.table-scroll`, which is what scrolls. */
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 }
 
 /* ── tablet ───────────────────────────────────────────────────────────── */
-@media (min-width: 601px) and (max-width: 1024px) {
+/* The bands meet at their boundary rather than leaving a 1 px gap: at a
+ * fractional viewport width (zoom, device pixel ratio) 1024.5 px used to match
+ * neither the tablet rule nor the laptop one. */
+@media (min-width: 601px) {
   .wrap, .wrap-narrow, main { padding-inline: clamp(18px, 4vw, 36px); }
   .dash-hero { padding: clamp(22px, 4vw, 36px); }
-  .grid-2, .suggest, .suggestion-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .article-body, .prose { max-width: 68ch; margin-inline: auto; }
+  .suggest, .suggestion-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prose, .art-body { max-width: 68ch; margin-inline: auto; }
 }
 
 /* ── laptop ───────────────────────────────────────────────────────────── */
-@media (min-width: 1025px) and (max-width: 1440px) {
+@media (min-width: 1025px) {
   .wrap { max-width: 1180px; }
-  .article-body, .prose { max-width: 70ch; }
+  .prose, .art-body { max-width: 70ch; }
 }
 
 /* ── desktop ──────────────────────────────────────────────────────────── */
 @media (min-width: 1441px) {
   .wrap { max-width: 1320px; }
   /* a very wide monitor gets more margin, not longer lines */
-  .article-body, .prose { max-width: 74ch; }
+  .prose, .art-body { max-width: 74ch; }
   .dash-hero { max-width: 1180px; }
 }
 

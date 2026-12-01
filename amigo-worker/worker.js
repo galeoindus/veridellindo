@@ -11,9 +11,18 @@ const MAX_MESSAGES = 40;
  * always sends Origin on a cross-origin POST (and on a same-origin one), so a
  * POST without one is not the app. GETs keep working without it, because a
  * uptime monitor has no Origin either. */
+function configuredOrigins(env) {
+  return String(env.ALLOWED_ORIGINS || "").split(",").map(x => x.trim()).filter(Boolean);
+}
+
 function allowedOrigin(origin, env, { requireOrigin = false } = {}) {
-  const configured = String(env.ALLOWED_ORIGINS || "").split(",").map(x => x.trim()).filter(Boolean);
-  if (!configured.length || configured.includes("*")) return true;
+  const configured = configuredOrigins(env);
+  /* An unset or empty ALLOWED_ORIGINS used to mean "allow everyone", so a
+   * deployment that forgot the variable silently re-opened the quota relay this
+   * check exists to close. It now refuses, and says why. `*` stays available for
+   * an operator who really wants it. */
+  if (!configured.length) return false;
+  if (configured.includes("*")) return true;
   if (!origin) return !requireOrigin;
   return configured.includes(origin);
 }
@@ -40,7 +49,12 @@ function throttle(request) {
   const now = Date.now();
   const today = new Date().toISOString().slice(0, 10);
   if (day.key !== today) day = { key: today, count: 0 };
-  if (day.count >= DAILY_LIMIT) return { ok: false, retryAfter: 3600, reason: "The daily allowance for this Worker is used up." };
+  if (day.count >= DAILY_LIMIT) {
+    /* The counter resets at UTC midnight, so say "until then" rather than an
+     * hour a client would retry after twelve times. */
+    const untilMidnight = Math.max(60, Math.ceil((Date.parse(`${today}T24:00:00Z`) - now) / 1000));
+    return { ok: false, retryAfter: untilMidnight, reason: "The daily allowance for this Worker is used up." };
+  }
   const key = callerId(request);
   const entry = callerHits.get(key) || { minute: [], last: 0 };
   entry.minute = entry.minute.filter((at) => now - at < 60_000);
@@ -73,8 +87,12 @@ function throttle(request) {
 
 function corsHeaders(request, env) {
   const origin = request.headers.get("Origin");
-  const configured = String(env.ALLOWED_ORIGINS || "").split(",").map(x => x.trim()).filter(Boolean);
-  const allowOrigin = !origin ? "*" : (!configured.length || configured.includes("*") ? "*" : origin);
+  const configured = configuredOrigins(env);
+  /* Echo an origin only when it is allowed. This used to echo the caller's own
+   * Origin whether or not it was on the list, so a refused origin could read the
+   * 403 body and its preflight got a 204 that looked like a yes. */
+  const permitted = configured.includes("*") || (!!origin && configured.includes(origin));
+  const allowOrigin = !origin ? "*" : (permitted ? origin : "null");
   return {
     "Access-Control-Allow-Origin": allowOrigin,
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
@@ -324,7 +342,12 @@ export default {
     const url = new URL(request.url);
     const isPost = request.method === "POST";
     if (!allowedOrigin(request.headers.get("Origin"), env, { requireOrigin: isPost })) {
-      return json({ error: "Origin is not allowed. Add this app domain to ALLOWED_ORIGINS." }, 403, request, env);
+      const unset = !configuredOrigins(env).length;
+      return json({
+        error: unset
+          ? "This Worker has no ALLOWED_ORIGINS configured, so it refuses every caller. Set it to the app domain (or * to allow all)."
+          : "Origin is not allowed. Add this app domain to ALLOWED_ORIGINS."
+      }, 403, request, env);
     }
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(request, env) });
 

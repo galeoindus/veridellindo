@@ -1091,7 +1091,9 @@ body::after { opacity: 0; }   /* the old grid belongs to the glass era */
 [data-theme="dark"] .toc a.active { background: var(--clay-cta); color: var(--on-primary); }
 .badge { color: var(--copper-ink); }
 .badge.accent, .badge.accent:hover { background: var(--clay-cta); color: #fff; border-color: transparent; box-shadow: var(--clay-cta-hi), var(--clay-cta-lo), var(--clay-cta-drop); }
-[data-theme="dark"] .badge { color: var(--sage); }
+/* --sage on the 22% sage tint measured 1.51:1 in the dark theme (1.40:1 on
+   /amigo/). The badge is a label, not decoration. */
+[data-theme="dark"] .badge { color: var(--text); }
 /* Segmented controls: a pressed track with a raised thumb. */
 .mode, .tabs { background: var(--neo-face); border: 1px solid var(--neo-edge); box-shadow: var(--neo-in); border-radius: var(--clay-r-pill); }
 .tabs { padding: 5px; }

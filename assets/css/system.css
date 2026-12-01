@@ -39,6 +39,19 @@
 
   --measure: 68ch;
   --tap: 44px;         /* the smallest comfortable touch target */
+
+  /* The surface shadow is consumed by fourteen rules in app.css, but it was
+   * only ever declared in refine.css — and five pages (404, help, how-it-works,
+   * questions, topics) build their bundle without that sheet. There the token
+   * was undefined, `box-shadow: var(--surface-shadow)` was invalid, and every
+   * card, panel and button on those pages rendered flat. The default lives
+   * here, on the sheet every page loads; refine.css still overrides it with the
+   * reader's chosen surface style. */
+  --surface-shadow:
+    inset 1px 1.5px 0 rgba(255, 255, 255, .30),
+    inset -1.5px -1.5px 3px rgba(16, 24, 20, .09),
+    0 3px 6px -2px rgba(16, 24, 20, .14),
+    0 18px 34px -22px rgba(16, 24, 20, .42);
 }
 
 /* ── type ──────────────────────────────────────────────────────────────── */
@@ -287,6 +300,11 @@ textarea { line-height: 1.6; }
 [data-theme="dark"] {
   --muted: #b9c2b6;
   --faint: #9aa39a;
+  --surface-shadow:
+    inset 1px 1.5px 0 rgba(255, 255, 255, .05),
+    inset -1.5px -1.5px 3px rgba(0, 0, 0, .45),
+    0 3px 6px -2px rgba(0, 0, 0, .5),
+    0 18px 34px -22px rgba(0, 0, 0, .8);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not([data-theme="sepia"]) {
@@ -312,7 +330,9 @@ a.skip-link {
   top: 0;
   z-index: 99;
   padding: 10px 16px;
-  border-radius: 0 0 var(--radius-sm) 0;
+  /* --radius-sm is declared only in styles.css, which two page bundles skip;
+     the ramp this sheet owns is the safe reference. */
+  border-radius: 0 0 var(--r-sm, 8px) 0;
 }
 .skip-link:focus,
 a.skip-link:focus {
@@ -551,7 +571,7 @@ a, button, .btn, .chip, .pill, .side-link, .tab, .depth-btn, .mode-btn {
   background-repeat: no-repeat;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent);
 }
-.credit-owner h3 { margin: 0 0 3px; font-size: 17px; font-family: var(--font-body); font-weight: 650; }
+.credit-owner h3 { margin: 0 0 3px; font-size: 17px; font-family: var(--font-body, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Devanagari', Arial, sans-serif); font-weight: 650; }
 .credit-owner p { margin: 0; font-size: 13px; color: var(--muted); }
 
 .credit-grid {

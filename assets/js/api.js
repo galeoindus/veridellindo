@@ -101,7 +101,14 @@ async function get(url, { ttl = 0, signal, as = 'json', retries = 1 } = {}) {
     released = true;
     entry.subscribers -= 1;
     // Only the last caller leaving stops the shared download.
-    if (aborted && entry.subscribers <= 0) entry.controller.abort();
+    if (aborted && entry.subscribers <= 0) {
+      /* Drop the entry as well as aborting it. It used to stay in the map until
+       * the promise settled, so a caller arriving in that window joined a
+       * request that was already rejecting and got an AbortError it never
+       * asked for. */
+      if (inflight.get(key) === entry) inflight.delete(key);
+      entry.controller.abort();
+    }
   };
 
   if (!signal) {

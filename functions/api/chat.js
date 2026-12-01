@@ -212,14 +212,40 @@ async function streamWorkersAI(env, messages, model, maxTokens, temperature, sen
 
 /* ── OpenRouter, free models only ───────────────────────────────────────── */
 
+/* Four free models times twelve key slots is forty-eight upstream calls for one
+ * message. At the route's twelve messages a minute that is 576 calls a minute
+ * from a single address, and a 429 was answered by retrying the SAME key with
+ * the next model — the fastest possible way to have every key throttled. So:
+ * one deadline for the whole attempt, a hard cap on how many calls are made,
+ * and a status-aware branch that moves off a limited or rejected key instead of
+ * hammering it. */
+const OPENROUTER_DEADLINE_MS = 25_000;
+const OPENROUTER_MAX_ATTEMPTS = 6;
+const OPENROUTER_COOLDOWN_MS = 30_000;      // a key that said 429
+const OPENROUTER_DEAD_MS = 10 * 60_000;     // a key that said 401/403
+const keyCooldown = new Map();
+
+function keyIsCooling(key) {
+  const until = keyCooldown.get(key) || 0;
+  if (until > Date.now()) return true;
+  if (until) keyCooldown.delete(key);
+  return false;
+}
+
 async function runOpenRouter(env, messages, maxTokens, temperature, request) {
   const keys = openRouterKeys(env);
   if (!keys.length) throw new Error('No OpenRouter key is configured');
   const origin = request.headers.get('origin') || `https://${new URL(request.url).host}`;
+  const deadline = Date.now() + OPENROUTER_DEADLINE_MS;
+  let attempts = 0;
   let lastError = 'OpenRouter did not answer';
 
   for (const model of OPENROUTER_FREE) {
    for (const key of keys) {
+    const remaining = deadline - Date.now();
+    if (attempts >= OPENROUTER_MAX_ATTEMPTS || remaining < 1500) throw new Error(lastError);
+    if (keyIsCooling(key)) continue;
+    attempts += 1;
     try {
       const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
@@ -231,8 +257,20 @@ async function runOpenRouter(env, messages, maxTokens, temperature, request) {
           'X-Title': 'Amigo — Veridellindo',
         },
         body: JSON.stringify({ model, messages, max_tokens: maxTokens, temperature, stream: false }),
-        signal: AbortSignal.timeout ? AbortSignal.timeout(60_000) : undefined,
+        signal: AbortSignal.timeout ? AbortSignal.timeout(Math.min(remaining, 60_000)) : undefined,
       });
+      if (response.status === 429) {
+        /* This key is out of allowance. Park it and move to the next one; the
+         * same key with a different model would simply be refused again. */
+        keyCooldown.set(key, Date.now() + OPENROUTER_COOLDOWN_MS);
+        lastError = `OpenRouter 429 on ${model}`;
+        continue;
+      }
+      if (response.status === 401 || response.status === 403) {
+        keyCooldown.set(key, Date.now() + OPENROUTER_DEAD_MS);
+        lastError = `OpenRouter ${response.status} on ${model}`;
+        continue;
+      }
       if (!response.ok) {
         lastError = `OpenRouter ${response.status} on ${model}`;
         continue; // a retired or busy free id is a reason to try the next one

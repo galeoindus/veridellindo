@@ -1,0 +1,122 @@
+# Live health — the site as a reader meets it, every six hours.
+#
+# ci.yml answers "does this commit still work?" and only runs when someone
+# pushes. scheduled-health.yml answers the slower question, but once a week and
+# only for the home page. Neither notices that /articles/ started returning 500
+# at 02:00 on a Tuesday, that a redirect chain swallowed /help/, or that the
+# sitemap quietly went back to the dead `veridell.pages.dev` host.
+#
+# This workflow is deliberately cheap: no checkout, no npm install, only HTTP
+# against the deployed site. It runs every six hours so a break is found the
+# same day, and it fails loudly — a red run notifies the owner, which is the
+# point when nobody is watching the site.
+name: live health
+
+on:
+  schedule:
+    # Every six hours: 00:00, 06:00, 12:00, 18:00 UTC.
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-health
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BASE: https://veridellindo.pages.dev
+    steps:
+      - name: The pages a reader opens must return 200
+        shell: bash
+        run: |
+          set -uo pipefail
+          routes=(/ /articles/ /topics/ /questions/ /research/ /help/ /how-it-works/ /amigo/ /sitemap.xml /robots.txt /llms.txt)
+          failed=0
+          {
+            echo "### Live routes"
+            echo ""
+            echo "| Route | Status |"
+            echo "| --- | --- |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          for route in "${routes[@]}"; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 --retry 2 --retry-delay 3 "$BASE$route" || echo 000)
+            echo "| \`$route\` | $code |" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$code" != "200" ]; then
+              echo "::error::$BASE$route returned $code"
+              failed=1
+            fi
+          done
+          exit "$failed"
+
+      - name: An unknown path must be a real 404
+        shell: bash
+        run: |
+          set -uo pipefail
+          probe="$BASE/this-page-does-not-exist-$(date +%s)"
+          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 "$probe" || echo 000)
+          echo "soft-404 probe: $probe → HTTP $code" >> "$GITHUB_STEP_SUMMARY"
+          # A soft 404 — an unknown path answering 200 — lets Google index
+          # empty pages and hides broken links from this check.
+          if [ "$code" != "404" ]; then
+            echo "::error::unknown path returned $code, expected 404"
+            exit 1
+          fi
+
+      - name: Security headers on the home page
+        shell: bash
+        run: |
+          set -uo pipefail
+          headers=$(curl -sS -D - -o /dev/null --max-time 30 "$BASE/")
+          failed=0
+          for header in content-security-policy x-content-type-options referrer-policy; do
+            if printf '%s' "$headers" | grep -qi "^$header:"; then
+              echo "| \`$header\` | present |" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "| \`$header\` | **missing** |" >> "$GITHUB_STEP_SUMMARY"
+              echo "::error::$header missing from the home page response"
+              failed=1
+            fi
+          done
+          exit "$failed"
+
+      - name: Sitemap, robots and the canonical host must agree
+        shell: bash
+        run: |
+          set -uo pipefail
+          failed=0
+          sitemap=$(curl -sS --max-time 30 --retry 2 "$BASE/sitemap.xml")
+          urls=$(printf '%s' "$sitemap" | grep -c '<loc>' || true)
+          echo "sitemap: $urls URLs" >> "$GITHUB_STEP_SUMMARY"
+          if [ "${urls:-0}" -lt 20 ]; then
+            echo "::error::sitemap has only ${urls:-0} URLs"
+            failed=1
+          fi
+          # The dead host is the exact defect this guards against: it was in the
+          # repository once and moved out, and nothing would catch it coming back.
+          if printf '%s' "$sitemap" | grep -q 'veridell\.pages\.dev'; then
+            echo "::error::sitemap still names the dead host veridell.pages.dev"
+            failed=1
+          fi
+          if ! printf '%s' "$sitemap" | grep -q "$BASE/"; then
+            echo "::error::sitemap does not name the canonical host $BASE"
+            failed=1
+          fi
+          if ! curl -sS --max-time 30 "$BASE/robots.txt" | grep -qi '^sitemap:'; then
+            echo "::error::robots.txt has no Sitemap: line"
+            failed=1
+          fi
+          exit "$failed"
+
+      - name: Record the build the site is serving
+        shell: bash
+        run: |
+          set -uo pipefail
+          build=$(curl -sS --max-time 30 "$BASE/" | grep -o 'name="veridell-build" content="[^"]*"' | head -1 | sed 's/.*content="//; s/"$//')
+          echo "serving build: ${build:-unknown}" >> "$GITHUB_STEP_SUMMARY"
+          echo "serving build: ${build:-unknown}"

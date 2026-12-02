@@ -10,6 +10,24 @@ Console, and reports in the chat. It sends no email: the owner's inbox is read,
 never written to. This file is the contract it follows, so a human can check
 any change it made against the rule it claims to obey.
 
+## Between runs: live health, every six hours
+
+`live-health.yml` is the only check that runs when nobody is working. Every six
+hours it fetches the pages a reader opens — `/`, `/articles/`, `/topics/`,
+`/questions/`, `/research/`, `/help/`, `/how-it-works/`, `/amigo/`, the sitemap,
+`robots.txt` and `llms.txt` — and fails if any of them is not a 200. It also
+asserts that an unknown path is a real 404 rather than a soft 200, that
+`content-security-policy`, `x-content-type-options` and `referrer-policy` are
+still on the response, that the sitemap carries at least twenty URLs and names
+the canonical host and not the dead `veridell.pages.dev`, that `robots.txt`
+still points at the sitemap, and it records the build stamp the site is serving.
+
+It is deliberately cheap — no checkout, no `npm ci`, only HTTP — so it can run
+four times a day without cost, and it is deliberately loud: a red run notifies
+the owner, which is the whole point when nobody is watching the site. `ci.yml`
+only answers "does this commit work", and `scheduled-health.yml` asks the deeper
+question once a week; between them a breakage could survive for days.
+
 A green `main` outranks any improvement. CI failure triage comes before review,
 and outranks it: a red run is diagnosed and fixed first, or the run explains why
 it could not be.

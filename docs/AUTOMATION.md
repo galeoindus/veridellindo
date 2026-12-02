@@ -4,8 +4,9 @@ This repository is maintained by a scheduled agent (Amigo) that runs unattended
 every second day at **09:00 IST**. Each run starts four review sub-agents in
 parallel, puts their combined work through the local gate, lands it as one
 commit on `main`, watches the CI run that commit starts, tends the GitHub side
-of the repository, and reports by email. This file is the contract it follows,
-so a human can check any change it made against the rule it claims to obey.
+of the repository, reads Search Console, and reports in the chat. This file is
+the contract it follows, so a human can check any change it made against the
+rule it claims to obey.
 
 ## The loop
 
@@ -89,10 +90,28 @@ instead of claiming the inbox is clear.
 - Bump a dependency major without a passing full suite and a note in the body.
 - Publish to production by hand; Cloudflare's Git integration deploys `main`.
 - Commit a generated asset it cannot explain — run `npm run stamp:build` after a version bump and check the diff.
+## Google Search Console
+
+The live site is `https://veridellindo.pages.dev/`, registered in Search Console
+as a URL-prefix property with owner permission. Each run reads it:
+
+| Read | Then |
+|---|---|
+| Indexing state of the pages that matter — home, topics, articles, questions, help, research, how-it-works — by URL inspection | A page Google cannot index, or indexes under the wrong canonical, becomes a fix in this repository: the canonical, the `robots` meta, `_headers`, a redirect, or a link |
+| Sitemap status — submitted, indexed, errors, warnings | Fix the sitemap or the pages it names, then resubmit |
+| Coverage and crawl problems, including anything Googlebot was refused | Reproduce it locally: a 404, a redirect chain, a path blocked in `robots.txt`, a soft 404, a page that only renders after JavaScript |
+| Clicks, impressions, CTR and position for the top queries | Say what improved and what did not, and make one change aimed at the gap |
+
+Search Console is a diagnostic, not a place to paper over a defect: a fix belongs
+in the repository, so the next crawl finds a correct page rather than a
+suppressed one. The GitHub `homepage` field must point at the live site; it
+pointed at `veridell.pages.dev`, which does not resolve, and that was corrected.
+
 
 ## The report
 
-Every run ends with one email to the owner, in English:
+The run reports in the chat where the owner asked for it, in Hindi. It sends no
+report email: the owner's inbox is watched, not written to.
 
 | Section | Content |
 |---|---|
@@ -100,14 +119,33 @@ Every run ends with one email to the owner, in English:
 | Findings | every finding, kept or dropped, and why |
 | Checks | each gate above, pass or fail |
 | GitHub | what was done on issues, pull requests, branches and mentions |
+| Search Console | indexing and sitemap state, and what was fixed because of it |
+| Inbox | what was answered, and what was left for the owner |
 | Next | what it deliberately left for the next run |
-| Accounts | one line each for Gmail, Sentry, Search Console, Analytics, Calendar, Drive — status only, never credentials |
 
-A run that found nothing still sends the report. Silence is indistinguishable
-from a broken schedule.
+A run that found nothing still reports. Silence is indistinguishable from a
+broken schedule.
+
+## The inbox: answer, never broadcast
+
+The agent keeps an eye on the owner's Gmail. When a message needs an answer it
+replies from the owner's own address, and the reply must fit the message it
+answers:
+
+- written in the language the message was written in, at its level of detail —
+  a Hindi enquiry gets Hindi, a terse notice gets a short answer;
+- accurate: only facts it can verify from the repository, the run log or the
+  message itself, with the reference (commit, run id, advisory, URL);
+- nothing the owner would not send: no credentials, no personal data, no prices
+  or commitments, no legal, medical or financial statement, nothing rude,
+  defamatory or misleading, and nothing that puts words in the owner's mouth
+  about a decision he has not made.
+
+Money, invoices, refunds, contracts, legal, medical, tax, complaints and
+anything personal are drafted and left for the owner — never sent.
 
 ## Language
 
-Everything this agent writes is in English: commit messages, the report email,
-the briefings and this document. Code, commands, file names and workflow names
-are English in any case.
+Commit messages, this document, code and workflow names are English. The chat
+report is Hindi, because that is where the owner reads it. An email reply is in
+the language of the email it answers.

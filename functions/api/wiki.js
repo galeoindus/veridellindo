@@ -44,7 +44,7 @@ const FLAT_HOSTS = new Set([
 
 /* The read-only API surface the client actually uses: the Action API, the REST
  * API and the rest.php routes. Nothing that writes, nothing that logs in. */
-const API_PATH = /^\/(?:w\/api\.php|api\.php|api\/rest_v1\/[A-Za-z0-9._~\-/%]+|w\/rest\.php\/[A-Za-z0-9._~\-/%]+)$/;
+const API_PATH = /^\/(?:w\/api\.php|api\.php|api\/rest_v1\/[A-Za-z0-9._~\-/%!*'(),;:@$&+=]+|w\/rest\.php\/[A-Za-z0-9._~\-/%!*'(),;:@$&+=]+)$/;
 
 /* The Action API carries every MediaWiki action, including the ones that write.
  * The path allowlist alone therefore allowed a read-only proxy to fetch a CSRF

@@ -57,6 +57,33 @@ test('the proxy refuses anything that is not an https Wikimedia read', () => {
   }
 });
 
+test('the proxy reads a REST summary for a title with a disambiguator', () => {
+  /* Most Wikipedia titles that need a qualifier carry parentheses — Mercury
+   * (planet), Kalinga (historical region), Sangha (Buddhism). encodeURIComponent
+   * leaves ( and ) unescaped, so the path arrived with them intact and the
+   * allowlist's character class refused it: api.summary() 400ed through the
+   * proxy and every such card fell back to a direct call the crawler cannot
+   * make. The characters below are the sub-delims a path segment may carry. */
+  for (const target of [
+    'https://en.wikipedia.org/api/rest_v1/page/summary/Mercury_(planet)',
+    'https://en.wikipedia.org/api/rest_v1/page/summary/Kalinga_(historical_region)',
+    'https://en.wikipedia.org/api/rest_v1/page/summary/Sangha_(Buddhism)?redirect=true',
+    "https://en.wikipedia.org/api/rest_v1/page/summary/Bohemian_Rhapsody_(film)",
+  ]) {
+    assert.equal(readTarget(target), target, target);
+  }
+});
+
+test('the proxy still refuses a parenthesised path that is not a Wikimedia read', () => {
+  for (const target of [
+    'https://en.wikipedia.org/wiki/Mercury_(planet)',
+    'https://example.com/api/rest_v1/page/summary/Mercury_(planet)',
+    'https://en.wikipedia.org/api/rest_v1/page/summary/..%2f..%2fetc%2fpasswd',
+  ]) {
+    assert.equal(readTarget(target), '', target);
+  }
+});
+
 test('the proxy refuses an address longer than a real one', () => {
   const long = `https://en.wikipedia.org/w/api.php?action=query&titles=${'a'.repeat(2200)}`;
   assert.equal(readTarget(long), '');

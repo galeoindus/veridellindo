@@ -28,6 +28,19 @@ updates:
       - dependency-name: "jsdom"
         update-types: ["version-update:semver-major"]
 
+  - package-ecosystem: "npm"
+    directory: "/amigo-worker"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "05:20"
+      timezone: "Asia/Kolkata"
+    open-pull-requests-limit: 3
+    groups:
+      amigo-worker-minor-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:

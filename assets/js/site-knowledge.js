@@ -42,7 +42,7 @@
     version: version,
     build: build,
     what: 'A knowledge research and discovery site: ask a question in your own words and get a direct answer built from Wikipedia and Wikidata, with the source attached — or open the topic as a structured breakdown.',
-    stack: 'Plain HTML, CSS and JavaScript with no front-end framework, served as static files from Cloudflare Pages. Cloudflare Pages Functions handle the AI endpoints; the Wikimedia APIs are called straight from the reader’s browser and need no key.',
+    stack: 'Plain HTML, CSS and JavaScript with no front-end framework, served as static files from Cloudflare Pages. Cloudflare Pages Functions serve the AI endpoints and /api/wiki, the same-origin Wikimedia reader every page reads through; no key is needed.',
     independence: 'An independent project. It is not part of, or endorsed by, the Wikimedia Foundation; it reads Wikipedia through its public API and links every answer back to the article it came from.',
     languages: 'The interface is English and हिन्दी. Content can be read in 117 languages, and questions can be asked in any of them.',
     privacy: 'No account and no sign-in. Bookmarks, reading history, saved answers and chat history stay in this browser (IndexedDB with a localStorage fallback). Questions go to the site’s own endpoint, which holds the model credentials on the server; no key is ever sent to the browser.',
@@ -76,7 +76,7 @@
     'Translation of an article into 117 languages, with the source text kept beside it.',
     'Bookmarks and reading history that never leave the device.',
     'Light, dark and system themes, a reading-comfort mode, and a reading-progress bar.',
-    'Installable as an app (PWA); the shell loads offline.',
+    'Installable from the browser menu as a shortcut (manifest and icons); there is no service worker, so every page needs a connection to load.',
     'Amigo: a chat interface with saved local history, live-source research, file and photo reading, voice input, read-aloud and image generation.',
   ];
 

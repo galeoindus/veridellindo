@@ -2190,7 +2190,7 @@ function loadPdfJs(){
 async function pdfTextWithLib(file){
   const lib = await loadPdfJs();
   if (!lib || !lib.getDocument) throw new Error("no pdf.js");
-  const doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+  const doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
   let out = "";
   const n = Math.min(doc.numPages || 1, 40);
   for (let i = 1; i <= n; i++){

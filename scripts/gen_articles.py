@@ -124,10 +124,15 @@ def slug(title):
     """A URL segment, not the title with its spaces swapped.
 
     A title containing "/" or ".." used to write outside articles/ and produce a
-    path that no URL could address, because only spaces were replaced."""
+    path that no URL could address, because only spaces were replaced.
+
+    Raises ValueError, not SystemExit: SystemExit is a BaseException, so it walked
+    straight through the per-topic `except Exception` in main() and killed the
+    whole run the first time a body link carried a title with no alphanumerics
+    ("₹" in the Unified Payments Interface article)."""
     value = re.sub(r"[^A-Za-z0-9._-]+", "_", str(title).strip()).strip("._")
     if not value or value in {".", ".."}:
-        raise SystemExit("Topic title has no usable URL slug: %r" % (title,))
+        raise ValueError("Title has no usable URL slug: %r" % (title,))
     return value
 
 
@@ -344,7 +349,15 @@ def clean_document(html_text):
                 if re.match(r"^(File|Special|Help|Category|Portal|Wikipedia|Template|Talk|Draft):", title):
                     node.unwrap()
                     continue
-                node["href"] = f"/#/article/{urllib.parse.quote(slug(title))}"
+                try:
+                    segment = urllib.parse.quote(slug(title))
+                except ValueError:
+                    # A link whose title has no alphanumerics (a stray currency
+                    # symbol, a lone punctuation mark) has no address on this
+                    # site. Keep the words, drop the link; never abort the run.
+                    node.unwrap()
+                    continue
+                node["href"] = f"/#/article/{segment}"
             elif href.startswith("#cite"):
                 continue
             elif href.startswith("/"):
@@ -507,7 +520,7 @@ HEAD = """<!DOCTYPE html>
   <link rel="icon" type="image/png" sizes="96x96" href="/assets/img/brand/favicon-mark-96.png?v={build}">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/img/brand/favicon-mark-192.png?v={build}">
   <link rel="apple-touch-icon" href="/assets/img/brand/logo-180.png?v={build}">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Lora:ital,wght@0,500;0,600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600&amp;display=swap">
   <link rel="stylesheet" href="/assets/css/styles.css?v={version}">
   <link rel="stylesheet" href="/assets/css/app.css?v={version}">
   <link rel="stylesheet" href="/assets/css/responsive.css?v={version}">
@@ -964,7 +977,7 @@ def main():
   <link rel="icon" type="image/png" sizes="96x96" href="/assets/img/brand/favicon-mark-96.png?v={BUILD}">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/img/brand/favicon-mark-192.png?v={BUILD}">
   <link rel="apple-touch-icon" href="/assets/img/brand/logo-180.png?v={BUILD}">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Lora:ital,wght@0,500;0,600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600&amp;display=swap">
   <link rel="stylesheet" href="/assets/css/styles.css?v={VERSION}">
   <link rel="stylesheet" href="/assets/css/app.css?v={VERSION}">
   <link rel="stylesheet" href="/assets/css/responsive.css?v={VERSION}">

@@ -112,6 +112,14 @@ ws.on('message', async (raw) => {
     return;
   }
 
+  // A request that could not be answered because the target went away is not
+  // an assertion failure; the fetch falls through and the check reports it.
+  try {
+    await answerIntercepted(msg);
+  } catch { /* target navigated mid-request */ }
+});
+
+async function answerIntercepted(msg) {
   // Answer the Wikimedia calls ourselves.
   if (msg.method === 'Fetch.requestPaused') {
     const { requestId, request } = msg.params;
@@ -164,7 +172,7 @@ ws.on('message', async (raw) => {
       : url;
     if (/action=parse|\/api\/rest_v1\/page\//.test(target)) wikiRequestsWhileCounting += 1;
   }
-});
+}
 
 const send = (method, params = {}) => new Promise((resolve, reject) => {
   const myId = ++id;
@@ -177,6 +185,25 @@ const evaluate = async (expression) => {
   const res = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
   if (res.exceptionDetails) throw new Error(res.exceptionDetails.text || 'eval failed');
   return res.result.value;
+};
+
+/* A CDP evaluation that is in flight while the target navigates is answered
+ * with "Inspected target navigated or closed" — a transport race, not a verdict.
+ * It cost this job a red run on a cold runner, where the first read landed
+ * between Page.navigate committing and the document being ready. Retrying the
+ * read does not widen any assertion: the value is read again from whatever
+ * document is on screen now, and a page that is genuinely broken still fails
+ * when the retries run out. */
+const evaluateSettled = async (expression, tries = 4) => {
+  for (let i = 0; ; i += 1) {
+    try {
+      return await evaluate(expression);
+    } catch (err) {
+      const navigated = /Inspected target navigated or closed|Cannot find context/i.test(String(err && err.message));
+      if (!navigated || i >= tries - 1) throw err;
+      await sleep(250);
+    }
+  }
 };
 
 await send('Page.enable');
@@ -205,7 +232,7 @@ const opened = await waitForArticle('ISRO');
 results.push(['article opened', opened]);
 
 // ── 2. scroll down, then mark the page so a rebuild is detectable
-const marked = await evaluate(`(() => {
+const marked = await evaluateSettled(`(() => {
   window.scrollTo({ top: 700, behavior: 'instant' });
   const main = document.getElementById('main');
   main.dataset.keepProof = 'yes';
@@ -229,7 +256,7 @@ await waitForArticle('ISRO', 15);
 await sleep(400);
 counting = false;
 
-const after = await evaluate(`(() => {
+const after = await evaluateSettled(`(() => {
   const main = document.getElementById('main');
   const first = main.firstElementChild;
   return {

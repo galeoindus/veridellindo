@@ -104,8 +104,10 @@ as a URL-prefix property with owner permission. Each run reads it:
 
 Search Console is a diagnostic, not a place to paper over a defect: a fix belongs
 in the repository, so the next crawl finds a correct page rather than a
-suppressed one. The GitHub `homepage` field must point at the live site; it
-pointed at `veridell.pages.dev`, which does not resolve, and that was corrected.
+suppressed one. The GitHub `homepage` field must point at the live site; it still
+points at `veridell.pages.dev`, which does not resolve, and this token has no
+permission to change a repository setting (403), so the report keeps naming it
+until it is corrected by hand.
 
 
 ## The report

@@ -147,10 +147,20 @@ as a URL-prefix property with owner permission. Each run reads it:
 
 Search Console is a diagnostic, not a place to paper over a defect: a fix belongs
 in the repository, so the next crawl finds a correct page rather than a
-suppressed one. The GitHub `homepage` field must point at the live site; it still
-points at `veridell.pages.dev`, which does not resolve, and this token has no
-permission to change a repository setting (403), so the report keeps naming it
-until it is corrected by hand.
+suppressed one. The GitHub `homepage` field must point at the live site and the
+repository description must name the product `Veridellindo`. Both still say
+`Veridell`: the homepage points at `veridell.pages.dev`, which does not resolve,
+and the description opens with `Veridell`. This token has no permission to change
+a repository setting (403), so the run names both in every report until the owner
+corrects them by hand. It does not retry the setting on each run.
+
+It also does not rename internal identifiers. The product name is `Veridellindo`
+everywhere a reader sees it — page titles, meta, manifest, sitemap, `llms.txt`,
+docs — and that is already true across the shipped tree. The package, the Pages
+project, the canonical host, the storage keys (`veridell:`), the build meta tags
+(`veridell-build`, `veridell-version`) and the `VERIDELL_*` globals stay as they
+are: they are identifiers, not the product name, and renaming them would break
+saved state and deployments for no gain.
 
 
 ## The report

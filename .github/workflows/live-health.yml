@@ -93,7 +93,10 @@ jobs:
           sitemap=$(curl -sS --max-time 30 --retry 2 "$BASE/sitemap.xml")
           urls=$(printf '%s' "$sitemap" | grep -c '<loc>' || true)
           echo "sitemap: $urls URLs" >> "$GITHUB_STEP_SUMMARY"
-          if [ "${urls:-0}" -lt 20 ]; then
+          # Ten, not the current 21: the check exists to catch a truncated or
+          # empty sitemap, not to go red when an article is legitimately
+          # removed.
+          if [ "${urls:-0}" -lt 10 ]; then
             echo "::error::sitemap has only ${urls:-0} URLs"
             failed=1
           fi

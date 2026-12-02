@@ -22,11 +22,11 @@
 import { createLimiter } from './_limit.js';
 import { json, sameOrigin, readJsonLimited } from './_http.js';
 
-const WORKERS_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
-const WORKERS_SMALL = '@cf/google/gemma-4-26b-a4b-it';
+const WORKERS_MODEL = '@cf/google/gemma-4-26b-a4b-it';
+const WORKERS_STRONG = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 const WORKERS_VISION = '@cf/meta/llama-4-scout-17b-16e-instruct';
 
-const WORKERS_MODELS = new Set([WORKERS_MODEL, WORKERS_SMALL, WORKERS_VISION]);
+const WORKERS_MODELS = new Set([WORKERS_MODEL, WORKERS_STRONG, WORKERS_VISION]);
 
 /* Free OpenRouter ids, tried in order. The router picks whatever is free and
    available; the explicit ids are fallbacks for when it is busy. */
@@ -432,6 +432,7 @@ export async function onRequestGet({ env = {} }) {
     ok: true,
     workersAI: Boolean(env?.AI && typeof env.AI.run === 'function'),
     openRouter: listOpenRouterKeys(env).length > 0,
+    defaultModel: WORKERS_MODEL,
     models: [...WORKERS_MODELS],
   });
 }

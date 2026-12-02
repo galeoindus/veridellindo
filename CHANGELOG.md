@@ -9,6 +9,39 @@ something was fixed.
 The build id on every page is `<version>-<commit>`, written by
 `npm run stamp:build`. If the two disagree, the page was hand-edited.
 
+## [6.12.0] - 2026-12-02
+
+### Fixed
+- **The hero image belonged to a different subject than the article.** A film
+  article on Wikiquote ("The Avengers (2012 film)") opened under a photograph
+  captioned "Al-Naser Restaurant" — a shawarma restaurant used as an
+  illustration beside one quotation further down the page. There were two
+  causes and both are fixed: `splitArticle` no longer falls back to
+  `images[0]`, the first picture anywhere in the document, and the
+  `pageimages` API answer is now accepted only when it names a file the
+  article itself puts in its infobox or its lead section. When nothing
+  qualifies, no hero image is drawn. `answer.js` had the same `images[0]`
+  fallback and is fixed with it.
+- A raw upload file name is no longer printed as an image caption. The image
+  still links to its Commons file page, where the real description lives.
+
+### Changed
+- **Microsoft Clarity removed.** The analytics loader file, its `<script>` tag
+  on all 22 pages, its three Content-Security-Policy allowances
+  (`www.clarity.ms`, `scripts.clarity.ms`, `*.clarity.ms` in `script-src`,
+  `img-src` and `connect-src`) and the `stamp-build.mjs` step that re-injected
+  it on every build are all gone. The site now loads no third-party analytics
+  and no session replay. The Privacy page, `llms.txt`, `README.md`,
+  `docs/SECURITY.md` and `docs/CONTRIBUTING.md` were updated to say so.
+- The article is split once per load instead of once per repaint.
+
+### Added
+- `test/lead-image.test.mjs` locks the hero-image rule shut: a body picture is
+  not a lead picture, an infobox or lead-section picture is, and thumbnail
+  widths/hosts for one file compare equal.
+- `test/csp-connect-src.test.mjs` now fails the build if the analytics script,
+  its CSP hosts, its per-page tag or its build injection ever come back.
+
 ## [6.11.35] - 2026-12-01
 
 ### Fixed

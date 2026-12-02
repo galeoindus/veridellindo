@@ -1,6 +1,24 @@
 # Quality report — release verification history
 
-## Current verification — 1 December 2026 — Veridellindo 6.11.35
+## Current verification — 2 December 2026 — Veridellindo 6.12.0
+
+| Check | Command / evidence | Status |
+|---|---|---|
+| Project health | `node scripts/doctor.mjs` | **pass** — all 6 checks passed (modules, pages, deep consistency, code scan, health and drift) |
+| Module/import/site check | `node scripts/check.mjs` + `node scripts/audit-site.mjs` | **pass** — 48 modules parsed; every import resolves; 58 JavaScript files and 22 HTML pages checked; local assets/build IDs consistent |
+| Full test suite | `npm test` | **pass** — 357 passed, 0 failed |
+| Dependency installation | `npm ci` | **pass** — 51 packages from the lockfile, 0 vulnerabilities |
+| Browser checks | `node scripts/run-browser-check.mjs` with `back-nav-check`, `translate-check`, `interaction-check`, `site-smoke` | **pass** — page kept, nothing fetched, scroll restored; whole article translated with pictures and layout kept; one question one answer; 28 views, 0 problems |
+| Lighthouse / Core Web Vitals | — | **not run** |
+| Real-device Android / iOS | — | **not run** |
+
+Environment: Node.js 20.20.2, npm 10.8.2. Package version, stamped build metadata and the `?v=` query on every asset are `6.12.0`. This release removes Microsoft Clarity completely (loader, page tags, CSP allowances and the build-time injection) and rewrites how a hero image is chosen: the article's own infobox or lead picture decides, the `pageimages` API answer is accepted only when it names the same file, and when nothing qualifies no hero is drawn.
+
+What this table does **not** prove: the hero-image rule is tested at the `splitArticle`/`fileKeyOf` layer, not through `trustedLeadImage()`, which is not exported and so cannot be imported by a test. A change to that function could reintroduce the wrong-hero bug with the suite green. Closing that needs the guard exported and four cases added; it is the first item on the next release's list.
+
+---
+
+## Previous verification — 1 December 2026 — Veridellindo 6.11.35
 
 | Check | Command / evidence | Status |
 |---|---|---|

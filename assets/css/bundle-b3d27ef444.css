@@ -6668,6 +6668,128 @@ html[data-theme="dark"] .composer .suggest {
   .composer .searchbar, .composer .searchbar .mode-btn { transition: none; }
 }
 
+
+/* ======================================================================
+   Reader-requested finishing pass — stable search surface and article tools
+   ====================================================================== */
+body:not(.amigo-chat) form[role="search"].searchbar,
+body:not(.amigo-chat) .composer form[role="search"].searchbar {
+  transform: none !important;
+  transition: none !important;
+}
+body:not(.amigo-chat) form[role="search"].searchbar:focus-within,
+body:not(.amigo-chat) .composer form[role="search"].searchbar:focus-within {
+  border-radius: 28px !important;
+  border-color: var(--border-2) !important;
+  box-shadow: 0 1px 2px rgba(16, 24, 20, .05), 0 14px 36px -20px rgba(16, 24, 20, .32) !important;
+  transform: none !important;
+  transition: none !important;
+}
+html[data-theme="dark"] body:not(.amigo-chat) form[role="search"].searchbar:focus-within,
+html[data-theme="dark"] body:not(.amigo-chat) .composer form[role="search"].searchbar:focus-within {
+  border-color: var(--border-2) !important;
+  box-shadow: var(--surface-shadow, 0 18px 44px -22px rgba(0,0,0,.72)) !important;
+}
+/* Pointer focus is quiet; keyboard focus still gets a clear, separate cue. */
+body:not(.amigo-chat) form[role="search"].searchbar:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+body:not(.amigo-chat) form[role="search"].searchbar button[type="submit"] {
+  position: static !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: auto !important;
+  min-width: 76px !important;
+  max-width: none !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  padding: 0 16px !important;
+  overflow: visible !important;
+  border-radius: 12px !important;
+  font-size: 14px !important;
+  line-height: 1.2;
+  flex: 0 0 auto;
+}
+body:not(.amigo-chat) form[role="search"].searchbar button[type="submit"]::after {
+  content: none !important;
+  display: none !important;
+}
+
+.article-tools {
+  display: flex !important;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 16px;
+}
+.article-tools > .btn,
+.article-tools > .md-disclosure > .btn {
+  width: auto !important;
+  min-height: 40px;
+  height: 40px;
+  white-space: nowrap;
+}
+.article-tools > .btn:first-child { grid-column: auto !important; }
+.article-tools .md-disclosure { position: relative; }
+.article-tools .md-disclosure-panel {
+  position: absolute;
+  inset-block-start: calc(100% + 6px);
+  inset-inline-start: 0;
+  z-index: 90;
+  min-width: 220px;
+  margin: 0;
+}
+
+.feedback-form {
+  display: grid;
+  gap: 14px;
+  padding: clamp(18px, 3vw, 28px);
+}
+.feedback-form .feedback-control {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 11px 13px;
+  border: 1px solid var(--border-2);
+  border-radius: 12px;
+  color: var(--ink);
+  background: var(--surface);
+  font: inherit;
+  line-height: 1.5;
+}
+.feedback-form textarea.feedback-control { resize: vertical; min-height: 88px; }
+.feedback-form .feedback-control:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.feedback-context {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.feedback-context input { flex: 0 0 auto; width: 18px; height: 18px; margin-top: 1px; }
+.feedback-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.feedback-actions .btn { min-height: 42px; }
+.feedback-status { min-height: 1.5em; margin: 0; color: var(--muted); font-size: 13px; }
+.feedback-privacy-note { max-width: 70ch; }
+@media (max-width: 480px) {
+  .feedback-actions { display: grid; grid-template-columns: 1fr; }
+  .feedback-actions .btn { width: 100%; }
+}
+/* The hero wraps the search surface in a composer. Keep that wrapper quiet as
+   well; only the search field itself carries the focus treatment. */
+body:not(.amigo-chat) .dash-hero .composer:focus-within {
+  border-color: var(--border-2);
+  box-shadow: none;
+  transform: none;
+}
+
 }
 @layer utilities {
 /* ── polish.css ── */

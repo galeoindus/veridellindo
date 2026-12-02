@@ -84,7 +84,7 @@ const CHAT = {
 // Playwright and puts its path there, so a hard-coded `chromium` is ENOENT
 // in exactly the environment these checks are meant to gate.
 const chrome = spawn(process.env.CHROME_BIN || 'chromium', [
-  '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
+  '--headless=new', '--no-proxy-server', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
   `--remote-debugging-port=${PORT}`, '--window-size=1280,900', 'about:blank',
 ], { stdio: 'ignore' });
 

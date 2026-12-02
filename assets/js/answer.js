@@ -202,7 +202,10 @@ export async function composeAnswer({ question, root, sections = [], depth = 'de
     facts: factsFromInfobox(parts.infoboxHtml),
     infoboxHtml: parts.infoboxHtml,
     images: parts.images,
-    leadImage: parts.images[0] || null,
+    // The article's lead picture, not merely its first picture. `images[0]` is
+    // the first file anywhere in the document, which on a sister project can be
+    // an illustration from the middle of the page.
+    leadImage: parts.leadImage || null,
     tables: parts.tables,
     citations: parts.citations.slice(0, 20),
     references: parts.references || [],

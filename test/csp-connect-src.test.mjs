@@ -12,7 +12,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -181,28 +181,22 @@ test('every script or worker the client loads is allowed', () => {
   assert.deepEqual(missingWorker, [], `worker-src blocks: ${missingWorker.join(', ')}`);
 });
 
-/* Microsoft Clarity is the one third-party script on the site. It is loaded by
-   an external same-origin file (the inline snippet Clarity publishes would be
-   blocked, because script-src has no 'unsafe-inline'), which then injects a tag
-   from clarity.ms and beacons back to it. Three directives have to allow that
-   chain, and the loader has to reach every entry point — a page that misses it
-   silently records nothing. */
-test('the Clarity tag is allowed by the directives that carry it', () => {
-  assert.ok(covered('https://www.clarity.ms', directive('script-src')),
-    'script-src does not allow https://www.clarity.ms');
-  assert.ok(covered('https://scripts.clarity.ms', directive('script-src')),
-    'script-src does not allow https://scripts.clarity.ms');
-  assert.ok(covered('https://c.clarity.ms', connectSrc()),
-    'connect-src does not allow https://*.clarity.ms');
-  assert.ok(covered('https://www.clarity.ms', directive('img-src')),
-    'img-src does not allow https://*.clarity.ms');
+/* Microsoft Clarity was removed in 6.12.0 at the reader's request. It was the
+   only third-party script on the site, so the site now loads no analytics at
+   all. These two tests replace the pair that used to assert the opposite: they
+   fail the build if the script, its CSP allowances or its per-page tag ever
+   come back by accident. */
+test('no Clarity host is allowed by any directive', () => {
+  const csp = readFileSync(join(ROOT, '_headers'), 'utf8');
+  const cspLine = (csp.match(/Content-Security-Policy:[^\n]*/) || [''])[0];
+  assert.ok(!/clarity\.ms/i.test(cspLine),
+    'the Content-Security-Policy still allows a clarity.ms host');
+  assert.ok(!/clarity\.ms/i.test(csp), '_headers still mentions clarity.ms');
 });
 
-test('every entry point loads the Clarity script from this origin', () => {
-  const loader = join(ROOT, 'assets', 'js', 'clarity.js');
-  const source = readFileSync(loader, 'utf8');
-  assert.match(source, /zm8lzjhyjj/, 'the Clarity project id is missing from the loader');
-  assert.match(source, /doNotTrack/, 'the loader no longer honours Do Not Track');
+test('the analytics loader is gone and no page loads it', () => {
+  assert.ok(!existsSync(join(ROOT, 'assets', 'js', 'clarity.js')),
+    'assets/js/clarity.js still exists');
 
   const pages = [];
   const collect = (dir) => {
@@ -215,8 +209,14 @@ test('every entry point loads the Clarity script from this origin', () => {
   };
   collect(ROOT);
   assert.ok(pages.length >= 22, `found only ${pages.length} pages`);
-  const missing = pages
-    .filter((page) => !/assets\/js\/clarity\.js/.test(readFileSync(page, 'utf8')))
+  const offenders = pages
+    .filter((page) => /assets\/js\/clarity\.js|clarity\.ms/i.test(readFileSync(page, 'utf8')))
     .map((page) => page.slice(ROOT.length + 1));
-  assert.deepEqual(missing, [], `these pages never load the analytics script: ${missing.join(', ')}`);
+  assert.deepEqual(offenders, [], `these pages still reference the analytics script: ${offenders.join(', ')}`);
+});
+
+test('the build script does not re-inject an analytics tag', () => {
+  const builder = readFileSync(join(ROOT, 'scripts', 'stamp-build.mjs'), 'utf8');
+  assert.ok(!/clarity\.js/.test(builder),
+    'scripts/stamp-build.mjs still injects the Clarity script on every build');
 });

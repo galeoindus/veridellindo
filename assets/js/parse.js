@@ -54,6 +54,27 @@ export function absoluteUrl(url, base = 'https://en.wikipedia.org') {
   return url;
 }
 
+/**
+ * The canonical file name behind a Wikimedia image URL, lower-cased.
+ *
+ * Two URLs for the same file differ by thumbnail width and by query string —
+ * `…/thumb/6/64/Foo.jpg/960px-Foo.jpg` against `…/6/64/Foo.jpg`, and either
+ * against the same URL with `?utm_source=…` — so comparing the raw `src` says
+ * "different picture" when it is the same one. Comparing this key says the
+ * truth. The name is percent-decoded on both branches, because the API returns
+ * the ORIGINAL url (no /thumb/ segment) whenever the source file is smaller
+ * than the requested width, and a file whose name holds a space or a non-ASCII
+ * character arrives encoded there and plain in the article's own HTML: without
+ * the decode the two never matched and a correct hero image was dropped.
+ */
+export function fileKeyOf(src) {
+  const s = String(src || '');
+  const thumb = s.match(/\/thumb\/[0-9a-f]\/[0-9a-f]{2}\/([^/]+)\//i);
+  if (thumb) { try { return decodeURIComponent(thumb[1]).toLowerCase(); } catch { return thumb[1].toLowerCase(); } }
+  const plain = (s.split('?')[0].split('/').pop() || '').replace(/^\d+px-/, '');
+  try { return decodeURIComponent(plain).toLowerCase(); } catch { return plain.toLowerCase(); }
+}
+
 /** Rewrite an in-article link so it stays inside Veridellindo where it can. */
 export function routeHref(href) {
   if (!href) return null;
@@ -134,49 +155,10 @@ export function paragraphsToPoints(root) {
       for (const node of nodes) li.append(node);
       list.append(li);
     };
-    /* Split a run of nodes at a character offset, keeping every element and
-       every citation marker in the half it belongs to. Only a text node is cut,
-       and only inside its own string. */
-    const splitAt = (nodes, offset) => {
-      const head = [];
-      const tail = [];
-      let pos = 0;
-      for (const node of nodes) {
-        const length = (node.textContent || '').length;
-        if (pos + length <= offset) { head.push(node); pos += length; continue; }
-        if (pos >= offset) { tail.push(node); pos += length; continue; }
-        if (node.nodeType === 3) {
-          const cut = offset - pos;
-          const value = node.nodeValue || '';
-          const left = node.cloneNode(true); left.nodeValue = value.slice(0, cut);
-          const right = node.cloneNode(true); right.nodeValue = value.slice(cut);
-          head.push(left); tail.push(right);
-        } else {
-          head.push(node);
-        }
-        pos += length;
-      }
-      return { head, tail };
-    };
-
-    /* A sentence can run to nine hundred characters, which is a wall of text on
-       a phone even as one line. Break it at a semicolon, or at a comma when it
-       is very long — pauses the author already marked — and never mid-word. */
-    const MAX_LINE = 360;
+    /* Preserve the complete sentence as one reading unit. Do not cut it at a
+       comma or semicolon: each QA line must end at its source sentence boundary. */
     const close = () => {
       if (!held.length) return;
-      let text = held.map((n) => n.textContent || '').join('');
-      while (text.length > MAX_LINE) {
-        const window = text.slice(0, MAX_LINE + 40);
-        let cut = Math.max(window.lastIndexOf('; '), window.lastIndexOf(': '));
-        if (cut < 80) cut = window.lastIndexOf(', ');
-        if (cut < 80) break;                    // no natural pause: leave it whole
-        const { head, tail } = splitAt(held, cut + 1);
-        if (!tail.length || !head.length) break;
-        held = tail;
-        emit(head);
-        text = held.map((n) => n.textContent || '').join('');
-      }
       emit(held);
       held = [];
     };
@@ -199,15 +181,15 @@ export function paragraphsToPoints(root) {
  * split misses it. Work across the paragraph's own nodes instead: keep the
  * just-ended sentence open so a following citation marker stays with it, and
  * start a new point only when the next node really begins a new sentence. */
-const SENTENCE_DONE = /[.!?]["'”’)\]]*\s*$/;
+const SENTENCE_DONE = /[.!?।॥]["'”’)\]]*\s*$/;
 /* A dot that closes an abbreviation is not the end of a sentence: "from c."
    then "304 BCE" is one sentence, not two lines. */
 const ABBREV_END = /\b(?:c|ca|approx|etc|al|No|Fig|vol|pp|ed|eds|Dr|Mr|Mrs|Ms|St|vs|Jr|Sr|Inc|Ltd|Co|Gov|Gen|Col|Capt|Lt|Sgt|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.\s*$/i;
 const POINT_START = /^[A-Z0-9"'“(\u0900-\u097F]/;
-const POINT_END = /[.!?]["'”’)\]]?\s*$/;
+const POINT_END = /[.!?।॥]["'”’)\]]?\s*$/;
 
 function splitPoints(p) {
-  const SENTENCE_END = /([.!?]["'”’)\]]?)\s+(?=[A-Z0-9"'“([\u0900-\u097F])/g;
+  const SENTENCE_END = /([.!?।॥]["'”’)\]]?)\s+(?=[A-Z0-9"'“([\u0900-\u097F])/g;
   const points = [];
   let current = [];
   let atEnd = false;
@@ -633,18 +615,33 @@ export function splitArticle(root, sectionMeta = []) {
     ? root.references.slice()
     : [...container.querySelectorAll('ol.references li, .references li, cite')].map((li) => textOf(li)).filter(Boolean);
 
-  // The article's own lead picture. On Wikipedia it sits inside the infobox,
-  // which the reading view strips to turn into a facts box — so without this
-  // the lead image vanished from the page entirely.
-  const leadImage = (infobox ? collectImages(infobox)[0] : null)
-    || collectImages(lead)[0]
-    || images[0]
-    || null;
+  /* The article's own lead picture. On Wikipedia it sits inside the infobox,
+   * which the reading view strips to turn into a facts box — so without this
+   * the lead image vanished from the page entirely.
+   *
+   * It is taken from the infobox, or from the lead section, and from nowhere
+   * else. It used to fall back to `images[0]` — the first picture anywhere in
+   * the document — which is how a photograph of a shawarma restaurant ended up
+   * as the hero image of a film article: on Wikiquote that picture was the
+   * first one embedded in a quotation further down the page, and it had
+   * nothing to do with the subject. A picture from the middle of an article is
+   * not a lead picture, so it is no longer offered as one.
+   */
+  const leadImages = collectImages(lead);
+  const infoboxImages = infobox ? collectImages(infobox) : [];
+  const leadImage = infoboxImages[0] || leadImages[0] || null;
 
   return {
     leadHtml: lead.innerHTML,
     leadText: proseText(lead),
     leadImage,
+    // What may legitimately stand at the top of the page: the infobox picture
+    // and the pictures in the lead section. The reader view checks the API's
+    // page image against this before showing it.
+    leadImageKeys: [...new Set([...infoboxImages, ...leadImages]
+      .map((pic) => fileKeyOf(pic.src))
+      .filter(Boolean))],
+    infoboxImageKeys: [...new Set(infoboxImages.map((pic) => fileKeyOf(pic.src)).filter(Boolean))],
     sections,
     infoboxHtml: infobox ? infobox.outerHTML : '',
     factboxes: factboxes.map((f) => f.outerHTML),

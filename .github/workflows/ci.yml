@@ -73,9 +73,13 @@ jobs:
         run: |
           # The first attempt exported an empty path, so the script fell back to a
           # `chromium` that is not on PATH and died with an obscure CDP error.
-          BIN=$(find "$HOME/.cache/ms-playwright" -name chrome -type f -path '*chrome-linux*' 2>/dev/null | head -1)
+          # `headless_shell` is matched too: Playwright ships the headless build
+          # under that name, and a `find -name chrome` alone goes empty — a red
+          # run with no code change behind it.
+          BIN=$(find "$HOME/.cache/ms-playwright" -type f \( -name chrome -o -name headless_shell \) -path '*chrome-linux*' 2>/dev/null | head -1)
           if [ -z "$BIN" ]; then
             echo "Chromium was not found after install — refusing to run the gate." >&2
+            ls -R "$HOME/.cache/ms-playwright" 2>/dev/null | head -50 >&2
             exit 1
           fi
           echo "CHROME_BIN=$BIN" >> "$GITHUB_ENV"

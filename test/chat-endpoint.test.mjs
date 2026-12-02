@@ -38,6 +38,23 @@ test('a chat turn is answered by Workers AI with no key configured', async () =>
   assert.match(body.choices[0].message.content, /Answer from @cf\//);
 });
 
+test('the default route uses Gemma 4 with a bounded 2048-token response budget', async () => {
+  const calls = [];
+  const env = {
+    AI: {
+      run: async (model, input) => {
+        calls.push({ model, input });
+        return { response: 'Budgeted answer' };
+      },
+    },
+  };
+  const res = await post({ messages: [{ role: 'user', content: 'Explain this briefly.' }] }, env);
+  assert.equal(res.status, 200);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].model, '@cf/google/gemma-4-26b-a4b-it');
+  assert.equal(calls[0].input.max_tokens, 2048);
+});
+
 test('the endpoint reports what the deployment can do', async () => {
   const res = await onRequestGet({ env: aiEnv() });
   const body = await res.json();

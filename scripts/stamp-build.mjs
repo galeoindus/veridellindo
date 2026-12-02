@@ -151,13 +151,12 @@ for (const file of await walk(ROOT)) {
   if (!/assets\/js\/global-theme\.js/.test(html) && /<\/head>/i.test(html)) {
     html = html.replace(/<\/head>/i, `  <script src="/assets/js/global-theme.js?v=${build}"></script>\n</head>`);
   }
-  // Microsoft Clarity, on every entry point and in the head, injected here for
-  // the same reason the theme controller is: one place to keep the version and
-  // one place to remove it. The loader is an external same-origin file because
-  // the CSP has no 'unsafe-inline' for scripts.
-  if (!/assets\/js\/clarity\.js/.test(html) && /<\/head>/i.test(html)) {
-    html = html.replace(/<\/head>/i, `  <script src="/assets/js/clarity.js?v=${build}"></script>\n</head>`);
-  }
+  // No third-party analytics is injected. Microsoft Clarity was removed in
+  // 6.12.0: it was the only external script on the site, and the reader asked
+  // for it gone. Removing the tag from the pages was not enough on its own —
+  // this builder used to put it back on every page on every build, so the
+  // injection is deleted here as well. If analytics is ever added again it
+  // must be a deliberate decision made here, not a leftover.
   // The phone navigation belongs on every page: the article pages had no way
   // out of a 113,000 px document except the brand mark, because the header's
   // text links are hidden below 860 px.

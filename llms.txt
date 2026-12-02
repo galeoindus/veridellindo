@@ -12,20 +12,22 @@ or as guaranteed source-verified claims unless the response displays evidence.
 
 ## Where the data goes
 
-- Search, article and Wikidata requests go through this site's own `/api/wiki`
-  endpoint, which reads the public Wikimedia APIs server-side and caches the
-  answer at the edge. Those APIs need no key. A visitor's browser does not call
-  Wikimedia directly.
+- Search, article and Wikidata requests are made by the visitor's browser
+  directly against the public Wikimedia APIs, which need no key. When the source
+  refuses this client — a crawler that its own robots.txt closes the API to, or
+  a network that cannot reach Wikipedia — the page retries the same read through
+  this site's own `/api/wiki` Pages Function, which makes the call server-side
+  and caches the answer at the edge. The second call is a fallback, not a
+  reroute: an ordinary reader's browser never uses it.
 - Amigo messages and the conversation context needed for a reply are sent to
   the site's `/api/chat` Pages Function and then to the AI provider configured
   for that deployment. Provider processing is governed by that provider's terms.
 - Amigo chat history, bookmarks, reading history and preferences are stored in
   the visitor's own browser storage. No provider key is exposed to the browser.
-- One third-party script runs on every page: Microsoft Clarity, which measures
-  page views, clicks and a text-masked session replay. It is the site's only
-  analytics, it is not used for advertising, and it is not loaded when the
-  browser sends Do Not Track. The Privacy page states this in the reader's own
-  language.
+- No analytics or session-replay script runs on any page. Microsoft Clarity was
+  removed in 6.12.0, so the site sets no analytics cookie and sends no
+  page-view data to a third party. The Privacy page states this in the reader's
+  own language.
 
 ## What this site is for
 

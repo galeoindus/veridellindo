@@ -66,7 +66,7 @@ function translatePayload(url) {
 // Playwright and puts its path there, so a hard-coded `chromium` is ENOENT
 // in exactly the environment these checks are meant to gate.
 const chrome = spawn(process.env.CHROME_BIN || 'chromium', [
-  '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
+  '--headless=new', '--no-proxy-server', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
   `--remote-debugging-port=${PORT}`, '--window-size=1280,1000', 'about:blank',
 ], { stdio: 'ignore' });
 
@@ -117,7 +117,14 @@ ws.on('message', async (raw) => {
     return;
   }
   let body = null;
-  if (/wikipedia\.org\/w\/api\.php/.test(url)) body = JSON.stringify(wikiPayload(url));
+  /* This client reads through the same-origin Pages Function first. The old
+     browser fixture intercepted only direct Wikipedia URLs, so a new build
+     that correctly prefers /api/wiki appeared to have no article at all. */
+  if (/\/api\/wiki\?u=/.test(url)) {
+    const target = new URL(url).searchParams.get('u') || '';
+    if (/wikipedia\.org\/w\/api\.php/.test(target)) body = JSON.stringify(wikiPayload(target));
+  }
+  if (body == null && /wikipedia\.org\/w\/api\.php/.test(url)) body = JSON.stringify(wikiPayload(url));
   else if (/translate\.googleapis\.com\/translate_a\/t/.test(url)) body = JSON.stringify(translatePayload(url));
   else if (/translate\.googleapis\.com\/translate_a\/single/.test(url)) {
     const q = new URL(url).searchParams.get('q') || '';
@@ -150,7 +157,10 @@ const ev = async (expr) => {
 
 await send('Page.enable');
 await send('Runtime.enable');
-await send('Fetch.enable', { patterns: [{ urlPattern: 'https://*', requestStage: 'Request' }] });
+await send('Fetch.enable', { patterns: [
+  { urlPattern: 'https://*', requestStage: 'Request' },
+  { urlPattern: `${BASE}/api/wiki*`, requestStage: 'Request' },
+] });
 
 await send('Page.navigate', { url: `${BASE}/#/article/ISRO` }).catch(() => {});
 

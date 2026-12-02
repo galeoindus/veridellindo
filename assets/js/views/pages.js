@@ -418,7 +418,7 @@ const STATIC = {
       'When you send a message to Amigo, the message and the conversation context needed to answer it are sent to this site’s /api/chat endpoint. The endpoint uses Cloudflare Workers AI by default when available and can use OpenRouter when that provider is selected or configured as a fallback. The configured AI provider receives the text needed to generate the response and handles it under its own terms and privacy policy. The site does not expose provider credentials to the browser. Do not submit passwords, payment details, or other sensitive information.',
       'Translation is a separate, user-initiated feature. When you press Translate, the selected article text is sent to the configured machine-translation service, which processes it under its own terms. The original article is not modified.',
       'The optional “Understand meaning” feature downloads a small model from a public CDN the first time you switch it on. It runs entirely on your device; your questions are not sent anywhere for it.',
-      'One third-party script runs on every page: Microsoft Clarity, which records how the site is used — pages opened, clicks, and a session replay in which text is masked — so that broken layouts and confusing steps can be found. It is the only analytics on the site, it is not used for advertising, and it is covered by Microsoft’s privacy statement. If your browser sends Do Not Track, the script is not loaded at all. Blocking it changes nothing about how the site works for you.',
+      'No analytics and no session replay runs on this site. The one third-party analytics script it used, Microsoft Clarity, was removed in version 6.12.0: its loader file, its script tag on every page and its Content-Security-Policy allowances are all gone. Nothing records which pages you open or what you click, and no page-view data is sent to a third party.',
     ],
   },
   terms: {
@@ -766,40 +766,146 @@ export function renderSupport() {
 
 export function renderFeedback(ctx) {
   const wrap = el('div', { class: 'wrap-narrow' });
-  wrap.append(head(t('feedback'), 'Tell us what worked and what did not.'));
+  wrap.append(head(t('feedback'), 'Help improve Veridellindo. Reports are prepared on your device; nothing is sent automatically.'));
 
-  const form = el('form', { class: 'panel', style: 'display:grid;gap:14px' });
-  const kind = el('select', { class: 'select', name: 'kind', 'aria-label': 'Feedback type' });
-  for (const [value, label] of [['bug', 'Something is broken'], ['wrong', 'An answer is wrong'], ['idea', 'An idea'], ['a11y', 'An accessibility problem']]) {
-    kind.append(el('option', { value, text: label }));
-  }
-  form.append(field('Feedback type', kind));
-  const message = el('textarea', { class: 'searchbar', name: 'message', rows: '5', required: true, placeholder: 'What happened, and where?' });
-  message.style.display = 'block';
-  form.append(field('Message', message));
-  const email = el('input', { class: 'searchbar', type: 'email', name: 'email', placeholder: 'Email (optional)' });
-  email.style.display = 'block';
-  form.append(field('Your email', email));
-  const submit = el('button', { type: 'submit', class: 'btn btn-primary', text: 'Send feedback', style: 'justify-self:start' });
-  form.append(submit);
+  const form = el('form', { class: 'panel feedback-form' });
+  const kind = el('select', { class: 'select feedback-control', name: 'kind', 'aria-label': 'Feedback type' });
+  for (const [value, label] of [
+    ['bug', 'Something is broken'],
+    ['wrong', 'An answer is wrong or misleading'],
+    ['idea', 'A feature idea or improvement'],
+    ['a11y', 'An accessibility problem'],
+    ['performance', 'The site is slow or difficult to use'],
+    ['translation', 'A translation problem'],
+    ['other', 'Something else'],
+  ]) kind.append(el('option', { value, text: label }));
+  form.append(field('What is this feedback about?', kind));
 
+  const summary = el('input', {
+    class: 'feedback-control', type: 'text', name: 'summary', required: true,
+    minlength: '4', maxlength: '140', autocomplete: 'off',
+    placeholder: 'A short title, for example: Search box changes shape',
+  });
+  form.append(field('Short summary', summary));
+
+  const message = el('textarea', {
+    class: 'feedback-control', name: 'message', rows: '5', required: true,
+    minlength: '12', maxlength: '5000',
+    placeholder: 'Describe what happened, which page you were on, and what you expected to happen.',
+  });
+  form.append(field('Details', message));
+
+  const steps = el('textarea', {
+    class: 'feedback-control', name: 'steps', rows: '3', maxlength: '2500',
+    placeholder: '1. Open the page…\n2. Select…\n3. The issue appears…',
+  });
+  form.append(field('Steps to reproduce (optional)', steps));
+
+  const expected = el('textarea', {
+    class: 'feedback-control', name: 'expected', rows: '2', maxlength: '1500',
+    placeholder: 'What should have happened?',
+  });
+  form.append(field('Expected result (optional)', expected));
+
+  const actual = el('textarea', {
+    class: 'feedback-control', name: 'actual', rows: '2', maxlength: '1500',
+    placeholder: 'What actually happened?',
+  });
+  form.append(field('Actual result (optional)', actual));
+
+  const email = el('input', {
+    class: 'feedback-control', type: 'email', name: 'email', autocomplete: 'email',
+    maxlength: '254', placeholder: 'Email address (optional)',
+  });
+  form.append(field('Your email (optional)', email));
+
+  const contextRow = el('label', { class: 'feedback-context' });
+  const includeContext = el('input', { type: 'checkbox', name: 'includeContext' });
+  const contextCopy = el('span', { text: 'Include page URL, browser name and screen size to help diagnose the issue. This is optional.' });
+  contextRow.append(includeContext, contextCopy);
+  form.append(contextRow);
+
+  const actions = el('div', { class: 'feedback-actions' });
+  const submit = el('button', { type: 'submit', class: 'btn btn-primary', text: 'Prepare email draft' });
+  const copy = el('button', { type: 'button', class: 'btn btn-ghost', text: 'Copy feedback report' });
+  actions.append(submit, copy);
+  form.append(actions);
+
+  const status = el('p', {
+    class: 'feedback-status', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true',
+    text: 'Choose “Copy feedback report” to copy it, or prepare an email draft to review before sending.',
+  });
+  form.append(status);
+
+  const reportText = () => {
+    const kindLabel = kind.options[kind.selectedIndex]?.textContent || kind.value;
+    const lines = [
+      'Veridellindo feedback report',
+      `Type: ${kindLabel}`,
+      `Summary: ${summary.value.trim()}`,
+      '',
+      'Details:',
+      message.value.trim(),
+    ];
+    if (steps.value.trim()) lines.push('', 'Steps to reproduce:', steps.value.trim());
+    if (expected.value.trim()) lines.push('', 'Expected result:', expected.value.trim());
+    if (actual.value.trim()) lines.push('', 'Actual result:', actual.value.trim());
+    if (email.value.trim()) lines.push('', `Reply to: ${email.value.trim()}`);
+    lines.push('', `Page: ${window.location.href}`);
+    if (includeContext.checked) {
+      lines.push(
+        `Browser: ${navigator.userAgent || 'Not available'}`,
+        `Viewport: ${window.innerWidth || 0} × ${window.innerHeight || 0}`,
+        `Reported at: ${new Date().toISOString()}`,
+      );
+    }
+    lines.push('', 'Prepared by the Veridellindo feedback form.');
+    return lines.join('\n');
+  };
+
+  const copyReport = async () => {
+    if (!form.reportValidity()) return;
+    const value = reportText();
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(value);
+      } else {
+        throw new Error('Clipboard API unavailable');
+      }
+      status.textContent = 'Feedback report copied. You can paste it into an email or message.';
+      return;
+    } catch {
+      // Fallback for browsers that do not grant clipboard access to this page.
+      const temp = el('textarea', { readonly: '', tabindex: '-1', 'aria-hidden': 'true' });
+      temp.value = value;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.append(temp);
+      temp.select();
+      let copied = false;
+      try { copied = document.execCommand('copy'); } catch { copied = false; }
+      temp.remove();
+      status.textContent = copied
+        ? 'Feedback report copied. You can paste it into an email or message.'
+        : 'Copy was blocked by your browser. Select and copy the report manually from the email draft.';
+    }
+  };
+
+  copy.addEventListener('click', () => { void copyReport(); });
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    // No backend: open the reader's own mail client, pre-filled. Nothing is
-    // transmitted by the site itself.
-    const subject = encodeURIComponent(`[Veridellindo] ${kind.value}`);
-    // If the reader gave an address, it belongs in the draft — asking for it
-    // and then dropping it would be worse than not asking (F-12).
-    const contact = email.value.trim();
-    const body = encodeURIComponent(
-      [message.value, contact ? `\n\nReply to: ${contact}` : '', '\n\n— sent from Veridellindo'].join(''),
-    );
+    if (!form.reportValidity()) return;
+    const subject = encodeURIComponent(`[Veridellindo] ${kind.value}: ${summary.value.trim()}`);
+    const body = encodeURIComponent(reportText());
+    status.textContent = 'Your email app should open with a draft. Review it and press Send there; the website has not sent anything.';
     window.location.href = `mailto:bholasee8816@gmail.com?subject=${subject}&body=${body}`;
-    toast('Opening your email app — nothing is sent until you send it there.');
   });
 
   wrap.append(form);
-  wrap.append(el('p', { class: 'ask-note', style: 'margin-top:18px', text: 'Feedback opens in your own email app. Nothing is sent anywhere until you press send there.' }));
+  wrap.append(el('p', {
+    class: 'ask-note feedback-privacy-note',
+    text: 'Privacy: the report is created in your browser. The page URL is included in the report; browser and screen details are included only when you tick the optional box. The site does not submit this form to a server.',
+  }));
   return wrap;
 }
 

@@ -1,4 +1,4 @@
-const DEFAULT_WORKERS_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+const DEFAULT_WORKERS_MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const VISION_WORKERS_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct";
 const DEFAULT_OPENROUTER_MODEL = "openrouter/free";
 const IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell";
@@ -259,8 +259,8 @@ async function handleChat(request, env) {
 
   try {
     const messages = validateMessages(body.messages);
-    const maxTokens = Math.max(128, Math.min(Number(body.max_tokens) || 4096, 8192));
-    const temperature = Math.max(0, Math.min(Number(body.temperature) || 0.65, 1.5));
+    const maxTokens = Math.max(128, Math.min(Number(body.max_tokens) || 2048, 8192));
+    const temperature = Math.max(0, Math.min(Number(body.temperature) || 0.4, 1.5));
     const provider = ["auto", "workers-ai", "openrouter"].includes(body.provider) ? body.provider : "auto";
     const requestedModel = String(body.model || DEFAULT_WORKERS_MODEL).slice(0, 140);
     const imageInput = hasImages(messages);

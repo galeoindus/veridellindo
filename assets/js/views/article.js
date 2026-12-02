@@ -16,7 +16,7 @@
 import { el, clamp, esc, cleanUrl, prefersReducedMotion } from '../ui.js';
 import { icon } from '../icons.js';
 import { t } from '../i18n.js';
-import { clean, wordCount, proseText, splitArticle, paragraphsToPoints } from '../parse.js';
+import { clean, wordCount, proseText, splitArticle, paragraphsToPoints, fileKeyOf } from '../parse.js';
 import { composeAnswer, factsFromInfobox } from '../answer.js';
 import { articleToMarkdown } from '../markdown.js';
 import {
@@ -95,6 +95,16 @@ async function build(ctx, mount, state, title, retry = 0) {
       })
       .catch(() => {});
     state.root = clean(state.data.html);
+    /* Split the article once, here, rather than again on every repaint. The
+     * parts are also what says whether the API's page image is really this
+     * article's lead picture, and that decision is needed for the page
+     * metadata before the reading surface is painted. */
+    try {
+      state.parts = splitArticle(state.root, state.data.sections);
+    } catch {
+      state.parts = null; // the reader still renders without the breakdown
+    }
+    state.leadImage = trustedLeadImage(state, state.parts || {});
     state.wikiUrl = `https://${state.lang}.${state.project}.org/wiki/${encodeURIComponent(state.data.title.replace(/ /g, '_'))}`;
     render(ctx, mount, state);
     publishMetadata(ctx, state);
@@ -156,20 +166,10 @@ function render(ctx, mount, state) {
   panelFull.append(fullMount);
   state.fullMount = fullMount;
 
-  // Export stays available as an action, built on demand instead of being
-  // rendered into a hidden panel on every article view.
-  const exportRow = el('div', { class: 'article-export' });
-  exportRow.append(markdownActions({
-    getText: () => articleToMarkdown(root, { title: data.title, url: wikiUrl }),
-    filename: data.title,
-  }));
-
-  /* Translation is an action again. It used to live in a three-tab bar, and when
-     that bar was removed the translator went with it — the import stayed at the
-     top of this file, unused, which is why nothing looked broken. It is a button
-     that opens the panel in place, under the article, so the reader keeps the
-     text they were reading. */
-  const translateRow = el('div', { class: 'article-actions' });
+  /* Reading tools belong before the reading surface. Translate and Markdown
+     are peers: they sit side by side in one compact toolbar, not separated by
+     the full article. The translation panel opens immediately below the row. */
+  const translateRow = el('div', { class: 'article-actions art-actions article-tools', role: 'group', 'aria-label': 'Article tools' });
   const translateBtn = el('button', {
     type: 'button', class: 'btn btn-ghost', 'aria-expanded': 'false', 'aria-controls': 'article-translate',
   }, t('translateTab') || 'Translate');
@@ -186,8 +186,12 @@ function render(ctx, mount, state) {
     if (open) translateSlot.scrollIntoView({ block: 'nearest' });
   });
   translateRow.append(translateBtn);
+  translateRow.append(markdownActions({
+    getText: () => articleToMarkdown(root, { title: data.title, url: wikiUrl }),
+    filename: data.title,
+  }));
 
-  mount.append(panelFull, translateRow, translateSlot, exportRow);
+  mount.append(translateRow, translateSlot, panelFull);
 
   repaintFull(ctx, state);
   loadRelated(ctx, mount, { title: data.title, lang });
@@ -356,7 +360,9 @@ async function repaintFull(ctx, state) {
 
   let parts;
   try {
-    parts = splitArticle(state.root, state.data.sections);
+    // Reuse the split made in build(): the article has not changed, and the
+    // page image decision already depended on this exact result.
+    parts = state.parts || splitArticle(state.root, state.data.sections);
   } catch (err) {
     mount.innerHTML = '';
     mount.append(errorBox(err, { query: state.data?.title || '' }));
@@ -396,10 +402,22 @@ async function repaintFull(ctx, state) {
   const content = el('div', { class: 'panel panel-wide' });
   mount.append(content);
 
-  // The article's own picture, at the top where a reader looks for it. It
-  // used to live inside the infobox, which this view turns into a facts box,
-  // so the picture disappeared with it.
-  const leadPic = state.leadImage || parts.leadImage;
+  /* The article's own picture, at the top where a reader looks for it. It
+   * used to live inside the infobox, which this view turns into a facts box,
+   * so the picture disappeared with it.
+   *
+   * Two sources are offered and they are not equally trustworthy. `parts` was
+   * read from the article's own HTML, so its picture is definitely the
+   * article's. `state.leadImage` came from the `pageimages` API, which on
+   * Wikipedia is restricted to the lead section but on the sister projects is
+   * not: it scores every picture in the page and returns the best one, which
+   * can be an illustration buried in a quotation. So the API's answer is only
+   * accepted when it is also one of the pictures the article actually puts in
+   * its infobox or its lead. Otherwise the article's own choice wins, and if
+   * it has none, no hero image is shown — a missing picture is correct, a
+   * picture of something else is not.
+   */
+  const leadPic = trustedLeadImage(state, parts);
   if (leadPic) content.append(leadFigure(leadPic, state));
 
   // The infobox sits at the top, where Wikipedia keeps it, as our facts box.
@@ -509,13 +527,29 @@ function arrangeArticleMedia(root) {
 
 /* ---------------------------------------------------------- pictures */
 
-/** The canonical file name behind a Wikimedia image URL, lower-cased. */
-function fileKeyOf(src) {
-  const s = String(src || '');
-  const thumb = s.match(/\/thumb\/[0-9a-f]\/[0-9a-f]{2}\/([^/]+)\//i);
-  if (thumb) { try { return decodeURIComponent(thumb[1]).toLowerCase(); } catch { return thumb[1].toLowerCase(); } }
-  const plain = s.split('?')[0].split('/').pop() || '';
-  return plain.replace(/^\d+px-/, '').toLowerCase();
+/**
+ * The picture allowed to stand at the top of the article.
+ *
+ * The article's own parse is authoritative: an infobox picture, or one in the
+ * lead section, is by definition a picture the article puts up front. The
+ * `pageimages` API answer is only accepted when it names one of those same
+ * files, because on the sister projects that API is not restricted to the lead
+ * — it returns the best-scoring picture from anywhere in the page, which is
+ * how an unrelated photograph became the hero of a film article. When nothing
+ * qualifies, nothing is shown.
+ */
+function trustedLeadImage(state, parts) {
+  const own = parts.leadImage || null;
+  const api = state.leadImage;
+  if (!api?.src) return own;
+  const key = fileKeyOf(api.src) || fileKeyOf(api.file);
+  const allowed = parts.leadImageKeys || [];
+  if (key && allowed.includes(key)) {
+    // The API's copy is the same file at a known good size, so prefer it.
+    return { ...api, caption: api.caption || own?.caption || '' };
+  }
+  // Not a lead picture of this article: drop the API answer entirely.
+  return own;
 }
 
 /** One picture, at the top of the article, linked to its Commons page. */
@@ -532,9 +566,13 @@ function leadFigure(pic, state) {
     loading: 'eager', decoding: 'async', fetchpriority: 'high',
   }));
   fig.append(link);
-  const credit = pic.caption || (file
-    ? file.replace(/_/g, ' ').replace(/\.(svg|png|jpe?g|gif|webp|tiff?)$/i, '')
-    : '');
+  /* Only a caption the article actually wrote is shown. It used to fall back
+   * to the file name, which is how the hero image of a film article ended up
+   * captioned "Al-Naser Restaurant": that is the name of the upload, not a
+   * description of the picture, and printing it under the image presents it as
+   * one. The image still links to its Commons file page, where the real
+   * description and the licence live. */
+  const credit = String(pic.caption || '').trim();
   if (credit) fig.append(el('figcaption', { text: credit }));
   return fig;
 }

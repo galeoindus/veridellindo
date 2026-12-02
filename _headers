@@ -2,16 +2,19 @@
 # https://developers.cloudflare.com/pages/configuration/headers/
 #
 # The caching rule, in one line: the document is revalidated on every visit,
-# and the code is cached forever because its address changes when the code
-# does.
+# and so is the code, because nothing in this tree has a filename that changes
+# when its contents do.
 #
 #   · HTML  — `no-cache` means the browser keeps a copy but must ask the
 #             server before using it, every single time. A deploy is visible
 #             on the next page load, not on a hard refresh.
-#   · CSS/JS — requested with `?v=<version>`, so each release has a different
-#             URL. Those can be cached for a year with `immutable`, because
-#             the URL itself is the version. A new release means a new URL,
-#             so nothing stale can ever be served from that cache.
+#   · CSS/JS — requested with `?v=<version>`, which is a cache BUSTER, not a
+#             cache validator: Pages matches on path, not on query, so
+#             `/assets/js/app.js?v=6.12.0-abc1234` and `?v=6.11.45-def5678`
+#             are the same cache entry. These revalidate (`max-age=0`), and a
+#             304 costs one round trip. `immutable` is used only where the
+#             path itself carries the content — see /assets/img/* below, which
+#             detaches it again for the brand icons.
 #   · the build stamp — never stored, or it would keep the old app alive.
 
 /*
@@ -23,7 +26,7 @@
   Cross-Origin-Resource-Policy: same-origin
   X-Permitted-Cross-Domain-Policies: none
   Permissions-Policy: geolocation=(), camera=(), microphone=(self), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=(), interest-cohort=()
-  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; frame-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://static.cloudflareinsights.com https://www.clarity.ms https://scripts.clarity.ms; worker-src 'self' blob: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; child-src 'self' blob: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.clarity.ms https://upload.wikimedia.org https://thumb.wikimedia.org https://*.wikimedia.org https://*.wikipedia.org https://covers.openlibrary.org https://archive.org https://*.archive.org https://www.gutenberg.org https://github.com https://avatars.githubusercontent.com https://openrouter.ai https://huggingface.co https://mymemory.translated.net; connect-src 'self' https://*.clarity.ms https://*.workers.dev https://cloudflareinsights.com https://translate.googleapis.com https://api.mymemory.translated.net https://*.wikipedia.org https://*.wikiquote.org https://*.wikisource.org https://*.wikinews.org https://*.wikibooks.org https://*.wikiversity.org https://*.wikivoyage.org https://*.wiktionary.org https://www.wikidata.org https://commons.wikimedia.org https://wikimedia.org https://*.wikimedia.org https://gutendex.com https://openlibrary.org https://covers.openlibrary.org https://archive.org https://api.crossref.org https://api.openalex.org https://openalex.org https://www.ebi.ac.uk https://eutils.ncbi.nlm.nih.gov https://europepmc.org https://doaj.org https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://api.duckduckgo.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://api.github.com https://hn.algolia.com https://api.gdeltproject.org https://api.stackexchange.com https://www.googleapis.com https://api.allorigins.win https://corsproxy.io; manifest-src 'self'; media-src 'self' blob: https://upload.wikimedia.org; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; frame-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://static.cloudflareinsights.com; worker-src 'self' blob: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://upload.wikimedia.org https://*.wikimedia.org https://*.wikipedia.org https://covers.openlibrary.org https://archive.org https://*.archive.org https://www.gutenberg.org https://github.com https://avatars.githubusercontent.com https://openrouter.ai https://huggingface.co https://mymemory.translated.net; connect-src 'self' https://*.workers.dev https://cloudflareinsights.com https://translate.googleapis.com https://api.mymemory.translated.net https://*.wikipedia.org https://*.wikiquote.org https://*.wikisource.org https://*.wikinews.org https://*.wikibooks.org https://*.wikiversity.org https://*.wikivoyage.org https://*.wiktionary.org https://www.wikidata.org https://commons.wikimedia.org https://wikimedia.org https://*.wikimedia.org https://gutendex.com https://openlibrary.org https://covers.openlibrary.org https://archive.org https://api.crossref.org https://api.openalex.org https://openalex.org https://www.ebi.ac.uk https://eutils.ncbi.nlm.nih.gov https://europepmc.org https://doaj.org https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://api.duckduckgo.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://api.github.com https://hn.algolia.com https://api.gdeltproject.org https://api.stackexchange.com https://www.googleapis.com https://api.allorigins.win https://corsproxy.io; manifest-src 'self'; media-src 'self' blob: https://upload.wikimedia.org; upgrade-insecure-requests
 
 # ══════════════════════════════════════════════════════════════════════════
 # HTML — revalidate on every visit
@@ -87,13 +90,15 @@
 /assets/css/*
   Cache-Control: public, max-age=0, must-revalidate
 
-# The exception is the generated bundle-<content hash>.css files: the hash in
-# the filename is computed from the sheet list and the sheet contents
-# (scripts/stamp-build.mjs), so a new build writes a new name and an old URL can
-# never resolve to new CSS. Those may be kept forever. Declared after
-# /assets/css/* because the longer, more specific path wins in Pages.
+# There is deliberately no `immutable` rule for the bundles. The name is
+# `sha1(sheets.join('|'))` — the sheet LIST, not the sheet contents
+# (scripts/stamp-build.mjs) — and a bundle that already exists keeps its name
+# even when the list changes. So editing a sheet's rules leaves the filename
+# untouched, and an `immutable` year would pin the old CSS in every browser
+# that had seen it, with no way to correct it. Revalidate instead: a 304 costs
+# one round trip and a CSS fix reaches readers on the next navigation.
 /assets/css/bundle-*.css
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=0, must-revalidate
 
 # The Amigo chat surface: same rule as the shared code above. These four files
 # carry no ?v= query of their own, so they must revalidate rather than sit in a

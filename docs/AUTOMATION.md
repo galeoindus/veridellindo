@@ -1,7 +1,8 @@
 # Scheduled maintenance agent — the contract
 
 This repository is maintained by a scheduled agent (Amigo) that runs unattended
-every second day at **08:00 IST**. Each run triages the CI runs of the last day
+four times a week — **Monday 07:00, Wednesday 13:00, Friday 19:00 and Sunday
+09:00 IST**. Each run triages the CI runs of the last day
 first, starts five read-only review sub-agents in parallel, puts their combined
 work through the local gate, lands it as one commit on `main`, watches the CI
 run that commit starts, tends the GitHub side of the repository, reads Search
@@ -203,6 +204,7 @@ Every connected account is read once a day, in the daily run:
 | Google Meet | meetings in the next 7 days that were created or changed |
 | Figma, Canva, Excalidraw | recent files, and anything untouched for a long time |
 | GitHub | CI state of the repositories, open issues, pull requests, branches, mentions |
+| Cloudflare | the `veridellindo` Pages project — the latest deployment, its stage and status, its build log, and the live URL it serves |
 
 Read only, with one exception. The run creates and changes nothing in Calendar,
 Tasks, Linear, Docs, Sheets, Slides or Drive: no event, no task, no issue, no
@@ -216,6 +218,15 @@ run has something to read. Both actions are named in the report.
 
 An account with no data gets one line saying so, never a section of guesses, and
 a number is only reported if a tool returned it.
+
+## Reading the live site
+
+The scheduled run's shell cannot reach `*.pages.dev`: the sandbox network policy
+refuses the host. Read the live site with the web fetch tool, and read
+deployments, stages and build logs through the Cloudflare API for the
+`veridellindo` project. A deploy counts as confirmed only when the Cloudflare
+deployment for the pushed commit is `success` **and** the live page shows the
+change.
 
 ## Language
 

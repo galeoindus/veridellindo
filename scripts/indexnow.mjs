@@ -13,9 +13,12 @@
  *   node scripts/indexnow.mjs            # every URL in sitemap.xml
  *   node scripts/indexnow.mjs --dry-run  # print what would be sent
  *
- * It never fails a build: a search engine that is slow or refuses the ping is
- * not a reason to call a release broken, so every outcome is reported and the
- * process exits 0.
+ * A search engine that is slow or refuses the ping is not a reason to call a
+ * release broken, so a network failure or a 5xx/429 from the endpoint is
+ * reported and the process exits 0. A missing key file or an unreadable
+ * sitemap is different: that is this repository being wrong, not the engine
+ * being busy, so it exits 1 and the workflow says so. The two were the same
+ * before, which is why a rotated or deleted key stayed invisible forever.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -28,8 +31,8 @@ const dryRun = process.argv.includes('--dry-run');
 
 const keyFile = readdirSync(ROOT).find((name) => /^[a-f0-9]{32}\.txt$/.test(name));
 if (!keyFile) {
-  console.log('indexnow: no key file at the root — nothing sent.');
-  process.exit(0);
+  console.error('indexnow: no <key>.txt at the repository root — the site cannot be verified to IndexNow.');
+  process.exit(1);
 }
 const key = readFileSync(resolve(ROOT, keyFile), 'utf8').trim();
 
@@ -38,12 +41,12 @@ try {
   const sitemap = readFileSync(resolve(ROOT, 'sitemap.xml'), 'utf8');
   urlList = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
 } catch {
-  console.log('indexnow: no sitemap.xml to read — nothing sent.');
-  process.exit(0);
+  console.error('indexnow: sitemap.xml is missing or unreadable — there is nothing to submit.');
+  process.exit(1);
 }
 if (!urlList.length) {
-  console.log('indexnow: the sitemap lists no URLs — nothing sent.');
-  process.exit(0);
+  console.error('indexnow: sitemap.xml lists no URLs — that is a broken sitemap, not a slow engine.');
+  process.exit(1);
 }
 
 const payload = { host: HOST, key, keyLocation: `https://${HOST}/${keyFile}`, urlList };
@@ -58,6 +61,14 @@ try {
     headers: { 'content-type': 'application/json; charset=utf-8' },
     body: JSON.stringify(payload),
   });
+  if (response.status >= 500 || response.status === 429) {
+    console.log(`indexnow: ${urlList.length} URLs submitted — HTTP ${response.status}, the engine is busy; not a build failure.`);
+    process.exit(0);
+  }
+  if (response.status >= 400) {
+    console.error(`indexnow: ${urlList.length} URLs rejected — HTTP ${response.status}. The key file, its location or the host is wrong.`);
+    process.exit(1);
+  }
   console.log(`indexnow: ${urlList.length} URLs submitted — HTTP ${response.status}`);
 } catch (err) {
   console.log(`indexnow: the ping did not go through (${err && err.message ? err.message : err}) — nothing to retry.`);

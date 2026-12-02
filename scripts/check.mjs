@@ -29,6 +29,19 @@ const files = walk(join(ROOT, 'assets/js'));
 // the service worker is gone; only add it back if it ever returns
 if (existsSync(join(ROOT, 'sw.js'))) files.push(join(ROOT, 'sw.js'));
 
+/** Every .html page in the repository, minus the directories that are not the site. */
+function htmlPages(dir = ROOT) {
+  const skip = new Set(['.git', 'node_modules']);
+  const out = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (skip.has(entry.name)) continue;
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...htmlPages(full));
+    else if (entry.name.endsWith('.html')) out.push(full);
+  }
+  return out;
+}
+
 // 1. syntax
 for (const file of files) {
   try {
@@ -202,15 +215,19 @@ for (const file of files) {
     }
   }
 
-  for (const page of ['index.html', 'chat/index.html', 'research/index.html']) {
-    if (!existsSync(join(ROOT, page))) continue;
-    const html = readFileSync(join(ROOT, page), 'utf8');
+  // Every page that carries a ?v= must carry the current one. This used to
+  // look at three hand-listed paths — one of which (chat/index.html) does not
+  // exist and was silently skipped — so the claim below ("one version
+  // everywhere") rested on two of the twenty-two stamped pages.
+  for (const page of htmlPages()) {
+    const html = readFileSync(page, 'utf8');
+    const label = relative(ROOT, page);
     const queries = [...html.matchAll(/\?v=([0-9.]+)/g)].map((m) => m[1]);
     const stale = [...new Set(queries)].filter((q) => q !== version);
-    if (stale.length) problems.push(`version: ${page} asks for ?v=${stale.join(', ?v=')}, package.json says ${version}`);
+    if (stale.length) problems.push(`version: ${label} asks for ?v=${stale.join(', ?v=')}, package.json says ${version}`);
 
     const shown = (html.match(/id="appVersion">v([0-9.]+)</) || [])[1];
-    if (shown && shown !== version) problems.push(`version: the footer says v${shown}, package.json says ${version}`);
+    if (shown && shown !== version) problems.push(`version: the footer of ${label} says v${shown}, package.json says ${version}`);
   }
 }
 

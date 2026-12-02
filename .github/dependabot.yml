@@ -1,8 +1,9 @@
 version: 2
 # Added by the automation maintenance run (WF-04, task 20261103-F03).
-# Veridellindo declares jsdom and runs three workflows (ci, deploy, version),
-# so both ecosystems are tracked. Updates are grouped and weekly; a major
-# npm bump stays on its own PR because it can change test behaviour.
+# Veridellindo declares jsdom and runs six workflows (ci, version, deploy,
+# indexnow, scheduled-health, automatic-version-bump), so both ecosystems are
+# tracked. Updates are grouped and weekly; a major npm bump stays on its own PR
+# because it can change test behaviour.
 
 updates:
   - package-ecosystem: "npm"
@@ -19,8 +20,8 @@ updates:
         update-types: ["minor", "patch"]
     ignore:
       # jsdom 30 pulls in undici, which needs Node's zstd support (Node 22.15+
-      # or 24). This project supports Node 18 and runs its CI on Node 20, where
-      # importing jsdom 30 crashes inside undici before a single test runs:
+      # or 24). CI runs Node 20, where importing jsdom 30 crashes inside undici
+      # before a single test runs:
       #   TypeError: Cannot read properties of undefined (reading 'bind')
       # Minor and patch updates to jsdom are still proposed; the major bump
       # waits until the suite moves to Node 22.

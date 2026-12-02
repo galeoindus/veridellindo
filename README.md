@@ -6,15 +6,15 @@ Veridellindo is a Wikimedia knowledge research and discovery platform. Ask a que
 
 It is a **static single-page application** — plain HTML, CSS and ES modules with no frontend bundler — plus Cloudflare Pages Functions for Amigo chat and image generation. Amigo gathers optional live research sources in the browser before sending the conversation to the model endpoint. Cloudflare Pages runs a small Node build step to stamp each deployment and bundle the stylesheets. Search, article and Wikidata data are fetched live in the reader's browser from the public Wikimedia APIs, which need no key. The AI endpoint's OpenRouter credentials are Cloudflare encrypted Secrets and never reach the browser.
 
-### 6.11.0 — Veri arrives
+### A note on the 6.11.0 mascot
 
-The home page and Amigo now greet readers with **Veri**, a leafy botanical
-companion with nine optimized pose assets. Veri accompanies assistant messages
-and changes expression as Amigo thinks, responds, finishes, stops or encounters
-an error. Article reading panels are slightly wider on desktop and remain
-responsive on phones; the brand logo and the existing Wikipedia-style article
-and Q&A structures are preserved. See
-[`docs/DEEP-AUDIT-6.11.0.md`](docs/DEEP-AUDIT-6.11.0.md) for the full audit.
+The 6.11.0 release briefly shipped **Veri**, a pose-based mascot on the home
+page and in Amigo. It was removed by the owner's decision: the assistant reads
+better without a character standing next to it, and `docs/DESIGN.md` now
+records that no mascot, pose set or avatar column comes back —
+`test/mascot-integration.test.mjs` fails if one does. This is history, not a
+feature. See [`docs/DEEP-AUDIT-6.11.0.md`](docs/DEEP-AUDIT-6.11.0.md) for the
+audit that release was measured against.
 
 ---
 
@@ -123,12 +123,17 @@ address bar as `?s=…`, and closes the panel.
 The footer shows the package version and the exact build commit. The
 Cloudflare Pages production build runs `npm run stamp:build` before publishing:
 it stamps every HTML entry point, updates versioned asset URLs and writes
-`assets/version.json` from the commit being deployed. The GitHub Actions
-`version` workflow runs the same build step and fails unless the JSON stamp
-and every HTML build marker match that commit. This makes the published stamp
-a verified build output rather than a stale file left over from an earlier
-source commit. The page reads the stamp on load; if the deployed build differs
-from the one already running, it clears the relevant caches and reloads once.
+`assets/version.json` from the commit being deployed. That is where the stamp
+comes from: a commit cannot contain its own hash, so the committed pages carry
+the previous build's stamp and the deploy rewrites it. The GitHub Actions
+`version` workflow then checks the shape of what was published — package,
+lockfile and `config.js` agree on the version, `version.json` parses, and every
+HTML page carries a build marker and a version marker at all — but it runs
+`stamp:build` first, so it confirms the stamp it just wrote rather than a
+commit-time value. Treat the published stamp as a build output, not as proof
+that a commit was stamped before it was pushed. The page reads the stamp on
+load; if the deployed build differs from the one already running, it clears
+the relevant caches and reloads once.
 
 ### Tests and checks
 
@@ -269,7 +274,7 @@ veridell/
 │       ├── answerui.js        the shared answer architecture
 │       ├── ui.js · icons.js · components.js · composer.js
 │       └── views/             home, search, ask, article, pages
-├── functions/api/             the Pages Functions (ask, models, speech, image)
+├── functions/api/             the Pages Functions (chat, answer, image, wiki)
 ├── scripts/                   build, audit, release and maintenance scripts
 ├── test/                      the suite, one file per concern
 ├── docs/                      design, quality, audit, contribution, runbook
@@ -358,8 +363,8 @@ project when the account has none, stamps the build and uploads. By hand it is
 two commands, and the first one is the one people forget:
 
 ```bash
-npx wrangler pages project create veridell --production-branch=main
-npx wrangler pages deploy . --project-name=veridell
+npx wrangler pages project create veridellindo --production-branch=main
+npx wrangler pages deploy . --project-name=veridellindo
 ```
 
 **A fresh Cloudflare account has no Pages projects.** A project belongs to the

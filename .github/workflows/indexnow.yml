@@ -27,7 +27,10 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    continue-on-error: true
+    # No `continue-on-error`: a missing key file, an unreadable sitemap or a
+    # rejected key is this repository being wrong, and the script exits 1 for
+    # those. A slow or busy engine still exits 0, so a third party cannot
+    # redden main.
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

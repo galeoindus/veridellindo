@@ -42,7 +42,23 @@ export function appUrlFor(route) {
   if (route.name === 'article' && route.params?.title) {
     return `${SITE.origin}/#/article/${encodeURIComponent(slugify(route.params.title))}`;
   }
-  return `${SITE.origin}/#/${route.name}`;
+  return `${SITE.origin}/#/${route.name}${querySuffix(route)}`;
+}
+
+/**
+ * The `?a=1&b=2` tail a route was navigated with, ready to append to a
+ * fragment. Without it a shared search result pointed at an empty view:
+ * `#/search?q=Ashoka` was advertised as `#/search`, and the reader who opened
+ * the card saw no query at all. Mirrors `searchHref()` in router.js.
+ */
+function querySuffix(route) {
+  const params = route && route.query ? route.query : null;
+  if (!params) return '';
+  const pairs = params instanceof URLSearchParams
+    ? params
+    : new URLSearchParams(Object.entries(params).filter(([, v]) => v != null && v !== ''));
+  const text = pairs.toString();
+  return text ? `?${text}` : '';
 }
 
 /**

@@ -514,19 +514,14 @@ function boot() {
   router.start();
   fillRail();
 
-  // The service worker is gone. Caching is done by _headers now — HTML
-  // revalidates, versioned assets are immutable — and a worker on top of
-  // that only ever did one thing here: keep an old build alive on a device
-  // that had already visited. Old registrations are cleared below, once.
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.getRegistrations()
-        .then((regs) => Promise.all(regs.map((r) => r.unregister())))
-        .then(() => (window.caches ? caches.keys() : Promise.resolve([])))
-        .then((keys) => Promise.all((keys || []).map((k) => caches.delete(k))))
-        .catch(() => undefined);
-    });
-  }
+  // The service worker is gone, and so is its cache. Caching is done by
+  // _headers now — HTML revalidates, versioned assets are immutable.
+  // Removing an old registration and emptying CacheStorage is the job of
+  // build-watch.js's rescueFromOldWorker(), which does it once per browser
+  // behind the `veridell:cache-rescue:v1` key and is loaded on this page too.
+  // Doing it again here on every load wiped the caches that are meant to
+  // persist — including the meaning model transformers.js keeps between
+  // visits — so this block only names the owner of that job.
 
   // Reflect the reader's connection state in a thin strip.
   const strip = document.getElementById('statusStrip');

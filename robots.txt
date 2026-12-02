@@ -33,32 +33,27 @@ Allow: /api/wiki
 # The site publishes llms.txt and a full sitemap for exactly this: an answer
 # engine may read the pages and quote them, with the source attached.
 
+# One group, nine agents. A group is a run of consecutive `User-agent` lines,
+# so the rules that follow apply to all of them. They must be repeated here:
+# under RFC 9309 §2.2.1 a crawler that matches a named group obeys *only* that
+# group, so a bare `Allow: /` would have re-opened /functions/, /scripts/,
+# /test/, /docs/ and /amigo-worker/ for exactly the agents this block invites.
 User-agent: GPTBot
-Allow: /
-
 User-agent: OAI-SearchBot
-Allow: /
-
 User-agent: ChatGPT-User
-Allow: /
-
 User-agent: ClaudeBot
-Allow: /
-
 User-agent: Claude-Web
-Allow: /
-
 User-agent: PerplexityBot
-Allow: /
-
 User-agent: Google-Extended
-Allow: /
-
 User-agent: Applebot-Extended
-Allow: /
-
 User-agent: CCBot
 Allow: /
+Disallow: /functions/
+Disallow: /scripts/
+Disallow: /test/
+Disallow: /docs/
+Disallow: /amigo-worker/
+Allow: /api/wiki
 
 Sitemap: https://veridellindo.pages.dev/sitemap.xml
 

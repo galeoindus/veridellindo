@@ -38,10 +38,18 @@ jobs:
 
       # One command, every check, in the order that fails fastest. `--full`
       # includes the suite, because a Monday run has no pull request to lean on.
+      # `shell: bash` is not decoration: GitHub's default shell for a `run:` step
+      # is `bash -e {0}`, which has no `pipefail`, so the pipeline's status was
+      # `tee`'s and doctor:full could exit 1 without failing the step. The step
+      # below already guards itself with `set -euo pipefail`; this one must too.
       - name: Doctor (modules, pages, deep audit, drift, tests)
+        shell: bash
         env:
           BUILD_COMMIT: ${{ github.sha }}
-        run: npm run stamp:build && npm run doctor:full | tee -a "$GITHUB_STEP_SUMMARY"
+        run: |
+          set -euo pipefail
+          npm run stamp:build
+          npm run doctor:full 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Live site smoke check
         run: |

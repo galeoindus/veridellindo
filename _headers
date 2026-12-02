@@ -48,8 +48,11 @@
   CDN-Cache-Control: no-store
   Pragma: no-cache
 
-# the crawlable index pages are content: revalidate, but let the edge keep a
-# short copy so a crawl of 20 URLs does not hammer the origin
+# the crawlable index pages are content, not code: the browser revalidates
+# them like every other document. The edge keeps nothing (CDN-Cache-Control:
+# no-store) so a corrected page is live on the next request rather than on the
+# next cache expiry; a crawl of 20 URLs therefore reaches the origin 20 times,
+# which is the price of never serving a stale article.
 /articles/*
   Cache-Control: no-cache, must-revalidate, max-age=0
   CDN-Cache-Control: no-store
@@ -71,23 +74,25 @@
   Cache-Control: no-cache, must-revalidate, max-age=0
 
 # ══════════════════════════════════════════════════════════════════════════
-# CSS and JS — cached for a year, because the URL carries the version
+# CSS and JS — revalidate by default, immutable where the name is the content
 # ══════════════════════════════════════════════════════════════════════════
-# These files are NOT content-hashed: /assets/js/app.js?v=5.1.0-abc1234 is
-# the same path with a different query, and relative ES-module imports such as
-# ./api.js carry no query at all. A one-year immutable cache therefore pinned
-# old modules in browsers while the HTML moved on. Unhashed JS/CSS now
-# revalidate on every request (a 304 costs one round trip); immutable is kept
-# only for genuinely fingerprinted paths under /assets/h/*.
+# Most of these files are NOT content-hashed: /assets/js/app.js?v=5.1.0-abc1234
+# is the same path with a different query, and relative ES-module imports such
+# as ./api.js carry no query at all. A one-year immutable cache therefore pinned
+# old modules in browsers while the HTML moved on. Unhashed JS/CSS revalidate on
+# every request (a 304 costs one round trip).
 /assets/js/*
   Cache-Control: public, max-age=0, must-revalidate
 
 /assets/css/*
   Cache-Control: public, max-age=0, must-revalidate
 
-# the same policy for content-hashed filenames, if they are ever adopted
-# (app.9f2c1a.js and friends) — those can never collide at all
-/assets/h/*
+# The exception is the generated bundle-<content hash>.css files: the hash in
+# the filename is computed from the sheet list and the sheet contents
+# (scripts/stamp-build.mjs), so a new build writes a new name and an old URL can
+# never resolve to new CSS. Those may be kept forever. Declared after
+# /assets/css/* because the longer, more specific path wins in Pages.
+/assets/css/bundle-*.css
   Cache-Control: public, max-age=31536000, immutable
 
 # The Amigo chat surface: same rule as the shared code above. These four files

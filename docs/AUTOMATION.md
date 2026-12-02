@@ -1,19 +1,36 @@
 # Scheduled maintenance agent — the contract
 
 This repository is maintained by a scheduled agent (Amigo) that runs unattended
-every second day at **09:00 IST**. Each run starts four review sub-agents in
-parallel, puts their combined work through the local gate, lands it as one
-commit on `main`, watches the CI run that commit starts, tends the GitHub side
-of the repository, reads Search Console, and reports in the chat. This file is
-the contract it follows, so a human can check any change it made against the
-rule it claims to obey.
+every second day at **08:00 IST**. Each run triages the CI runs of the last day
+first, starts five read-only review sub-agents in parallel, puts their combined
+work through the local gate, lands it as one commit on `main`, watches the CI
+run that commit starts, tends the GitHub side of the repository, reads Search
+Console, and reports in the chat. It sends no email: the owner's inbox is read,
+never written to. This file is the contract it follows, so a human can check
+any change it made against the rule it claims to obey.
+
+A green `main` outranks any improvement. CI failure triage comes before review,
+and outranks it: a red run is diagnosed and fixed first, or the run explains why
+it could not be.
 
 ## The loop
 
 1. **Sync.** Clone `main` at the current tip. If `main` moves during the run,
    rebase and re-verify rather than pushing over someone else's work.
-2. **Review in four lanes, in parallel.** Four read-only sub-agents, each
-   returning findings with file, line, evidence and a proposed change.
+2. **Triage CI first.** `gh run list -R galeoindus/veridellindo -L 15`. For every
+   red run — the newest on `main` above all — read `gh run view <id>
+   --log-failed`, and name the exact workflow, job, step and error line. Say
+   why it failed: a real defect in the tree, a broken or flaky workflow, a
+   timeout, a missing secret (reported, never added and never printed), or a
+   wrong test. Its fix is the first item of the run.
+3. **Enumerate the whole tree.** `git ls-files`, counted and listed per
+   top-level folder, written to a coverage file and split across the five
+   lanes, so every tracked file is opened by at least one lane. Cross-check the
+   list against `docs/FILE-INVENTORY-6.11.0.csv`: a tracked file missing from
+   the inventory, and an inventory row with no file, are both findings.
+4. **Review in five lanes, in parallel.** Five read-only sub-agents, each
+   returning findings with file, line, evidence and a proposed change, and each
+   reporting how many files it actually opened.
    - **Defects** — routing, search, the Amigo chat Pages Function, the service
      worker, link and asset integrity, a page that does not render.
    - **Security and dependencies** — `dependabot.yml` alerts, the CSP in
@@ -25,10 +42,29 @@ rule it claims to obey.
    - **Docs, tests and code quality** — README and `docs/` accuracy, a test
      that no longer asserts anything, dead code, duplicated shell markup, the
      Python scripts including `scripts/gen_articles.py`.
-3. **Consolidate.** Merge, dedupe and rank by (severity × certainty) ÷ risk.
+   - **CI and workflow correctness** — `.github/workflows`, cache keys, Node
+     version drift against `engines`, and any step that can fail for reasons
+     unrelated to the code.
+
+   Every lane covers the whole tree in its own layer: HTML pages and templates,
+   CSS, JavaScript modules, the service worker, Pages Functions, Python
+   scripts, build and QA scripts, YAML workflows, JSON data, Markdown docs,
+   fonts, images, config files and the folder layout. A file nothing imports is
+   a finding.
+5. **Consolidate.** Merge, dedupe and rank by (severity × certainty) ÷ risk.
    Only a reproducible symptom or a named rule violation survives. Speculation
    is dropped, not committed.
-4. **Verify locally before any push.** All of these must pass on the merged tree:
+6. **Study before you repair.** Where the correct fix depends on knowledge the
+   run does not hold with certainty — a Cloudflare Pages Functions or Workers
+   API, service-worker caching and update semantics, the exact effect of a CSP
+   directive, an ARIA or WCAG rule, a Node or Python API, the behaviour of a
+   dependency at the version pinned in `package-lock.json` — read the installed
+   source under `node_modules`, the official documentation or the spec, and
+   verify the version being written against. If the correct behaviour still
+   cannot be established, leave the defect reported and unfixed rather than
+   commit a guess. A fix that needed study names its source in the commit body.
+7. **Verify locally before any push.** All of these must pass on the merged
+   tree:
 
    ```bash
    npm ci
@@ -39,14 +75,20 @@ rule it claims to obey.
 
    A finding whose fix cannot get through that gate is reverted and reported,
    not forced in.
-5. **One commit.** Conventional subject, a body that says what was wrong and
+8. **One commit.** Conventional subject, a body that says what was wrong and
    why the change fixes it. One commit per run — a bisect over nightly noise is
-   worthless.
-6. **Push to `main`, then watch.** Follow the CI run this commit started, with
+   worthless. Never a branch, never a pull request, never a force-push, never a
+   rewrite of history: the run pushes one commit straight to `main`, or nothing.
+9. **Push to `main`, then watch.** Follow the CI run this commit started, with
    a bounded wait. Never force-push, never rewrite history, never push to a tag.
-7. **On a red run.** Reproduce, fix, push again. Two attempts maximum. If it is
-   still red, revert the run's commit, open an issue with the failing log, and
-   say so in the report. A green `main` outranks any improvement.
+10. **On a red run.** Reproduce, fix, push again. Two attempts maximum. If it is
+    still red, revert the run's commit, open an issue with the failing log, and
+    say so in the report. A green `main` outranks any improvement.
+11. **The gate on the gate.** Nothing is committed, pushed or edited until all
+    five lanes have returned. A lane that fails or times out is retried once; if
+    it still fails, no code is pushed this run, the triage is finished, and the
+    report says which lane failed and that the push was withheld. A missing
+    lane's findings are never invented.
 
 ## Everything in the tree is in scope
 
@@ -113,42 +155,35 @@ until it is corrected by hand.
 ## The report
 
 The run reports in the chat where the owner asked for it, in Hindi. It sends no
-report email: the owner's inbox is watched, not written to.
+email, and no report email: the owner's inbox is read, never written to.
 
 | Section | Content |
 |---|---|
 | Verdict | what landed, the commit sha, the CI result |
-| Findings | every finding, kept or dropped, and why |
+| Coverage | total tracked files, how many each lane opened, every file no lane opened, every inventory mismatch |
+| CI triage | the failure diagnosed, its workflow/job/step/error line, and whether it is fixed |
+| Findings | every finding, kept or dropped, and why; any defect left unfixed because the correct fix could not be established |
 | Checks | each gate above, pass or fail |
 | GitHub | what was done on issues, pull requests, branches and mentions |
 | Search Console | indexing and sitemap state, and what was fixed because of it |
-| Inbox | what was answered and to whom, and anything still waiting on his decision |
+| Inbox | what was read, and anything still waiting on his decision |
 | Next | what it deliberately left for the next run |
 
 A run that found nothing still reports. Silence is indistinguishable from a
-broken schedule.
+broken schedule. A lane that failed, and a push withheld because of it, are
+named in the report — never left out.
 
-## The inbox: answer, never broadcast
+## The inbox: read, never write
 
-The agent keeps an eye on the owner's Gmail. When a message needs an answer it
-replies from the owner's own address, and the reply must fit the message it
-answers:
+The agent reads the owner's Gmail — unread and important mail, anything that
+looks like a real problem — and sends no email at all. Not a reply, not a draft,
+not a notification. A message that looks like it needs an answer is named in the
+chat report with the facts that can be verified from the repository, the run log
+or the message itself, so the owner can answer it in his own words.
 
-- written in the language the message was written in, at its level of detail —
-  a Hindi enquiry gets Hindi, a terse notice gets a short answer;
-- accurate: only facts it can verify from the repository, the run log or the
-  message itself, with the reference (commit, run id, advisory, URL);
-- nothing the owner would not send: no credentials, no personal data, no prices
-  or commitments, no legal, medical or financial statement, nothing rude,
-  defamatory or misleading, and nothing that puts words in the owner's mouth
-  about a decision he has not made.
-
-There is no draft queue. A message that needs an answer gets one, and nothing
-is left parked for the owner to finish. Where the answer genuinely depends on a
-decision only he can make, the reply says so in its own words: it gives the
-facts it can verify, states that the decision is his, and commits him to
-nothing. The chat report then names that message, so he knows a decision is
-waiting on him — but the reply itself has already gone out.
+The reason is simple: a reply from his own address is his voice, and the run
+cannot know what he would have decided. Reading is useful; speaking for him is
+not.
 
 ## Connected accounts
 

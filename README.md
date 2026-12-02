@@ -27,8 +27,12 @@ around it.
 
 **One name, everywhere.** The product, the package, the Pages project, the
 manifest, the storage keys, the meta tags and the canonical host are all
-`veridell`. The repository is `galeoindus/veridellindo` and nothing in the shipped
-tree names another one.
+`veridellindo`: the repository is `galeoindus/veridellindo`, the package is
+`veridellindo`, the Pages project is `veridellindo`, the canonical host is
+`https://veridellindo.pages.dev` and the storage keys are prefixed `veridell:`.
+The older `veridell.pages.dev` host resolves to nothing and is named nowhere in
+the shipped tree — `998a7ff` moved every canonical, sitemap and robots entry off
+it.
 
 **A unified mark.** The supplied Veridellindo hexagonal logo — indigo and blue
 into cyan and teal — appears throughout the site and Amigo, including
@@ -243,7 +247,7 @@ section scrolls to it and opens it; the panel closes itself.
 ## Project layout
 
 ```
-veridell/
+veridellindo/
 ├── index.html                 the app shell (one document, hash-routed)
 ├── 404.html                   Cloudflare Pages not-found page
 ├── topics/                    crawlable index pages (static, no JS needed)

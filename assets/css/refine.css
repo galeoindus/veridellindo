@@ -20,9 +20,6 @@
   --vd-base: 180ms;
   --vd-slow: 320ms;
 
-  /* One ring, used by every focusable thing. */
-  --vd-ring: 0 0 0 3px color-mix(in srgb, var(--accent, #2f4bd8) 30%, transparent);
-
   /* Shadows that sit on paper rather than float above it. */
   --vd-lift-1: 0 1px 2px color-mix(in srgb, var(--charcoal, #242824) 6%, transparent);
   --vd-lift-2: 0 2px 4px color-mix(in srgb, var(--charcoal, #242824) 5%, transparent),

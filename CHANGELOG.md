@@ -9,7 +9,7 @@ something was fixed.
 The build id on every page is `<version>-<commit>`, written by
 `npm run stamp:build`. If the two disagree, the page was hand-edited.
 
-## [Unreleased]
+## [6.12.5] - 2026-12-03
 
 ### Fixed
 - **Clicking the search card painted blue rings around it.** Focusing the field
@@ -31,11 +31,29 @@ The build id on every page is `<version>-<commit>`, written by
 - **The selected Ask/Find pill was unreadable in the dark theme.** The label was
   `#eef2fb` on a near-white fill — about 1.05:1. A selected control now names
   its ink and its fill together from the same tokens.
+- **The type-ahead list was never actually painted.** `.glass` carried
+  `contain: layout style paint`, and the search form is a `.glass` element, so
+  paint containment clipped the suggestion panel to the card's own box. The
+  list was laid out, sized, reported as `display: block; opacity: 1` — and drawn
+  nowhere; `document.elementFromPoint` over its area returned the chip row
+  underneath. `contain` is now `layout style`, and the card rises above the
+  chips, clock and depth row while its list is open.
+- **The research page still rang on click.** Its composer sits inside
+  `.rc-composer-dock`, whose own `:focus-within` rule (an id and three classes,
+  so it outranked the earlier fix) drew a teal `0 0 0 3px` halo, and the library
+  filter drew a navy one. Both are neutral hairlines now.
+
+### Changed
+- Two older `.searchbar .mode-btn` rules that tinted the selected pill accent
+  blue over copper text were dead — every composer is inside `.composer`, which
+  the later neutral rule covers — and they contradicted it. Removed, with the
+  now-unused `--vd-ring` token.
 
 ### Added
 - `test/reader-feedback-improvements.test.mjs` now fails if a ring, halo or
-  outline comes back around the search card, if the field draws an outline, or
-  if the suggestion panel animates again.
+  outline comes back around the search card, if the field draws an outline, if
+  the suggestion panel animates again, if `contain: paint` comes back on
+  `.glass`, or if the open card stops rising above the controls under it.
 
 ## [6.12.0] - 2026-12-02
 

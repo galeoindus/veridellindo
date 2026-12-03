@@ -1457,12 +1457,8 @@ main#main {
   font-size: 13.5px;
   border: 1px solid transparent;
 }
-.searchbar .mode-btn[aria-pressed="true"],
-.searchbar .mode-btn.is-on {
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
-  border-color: color-mix(in srgb, var(--accent) 34%, transparent);
-  color: var(--copper-ink);
-}
+/* The selected pill is declared once, in the neutral block at the end of
+   this sheet. Two older copies here tinted it accent blue over copper text. */
 
 @media (min-width: 861px) {
   .searchbar { max-width: 760px; margin-inline: auto; }
@@ -1595,12 +1591,6 @@ section.dash-hero,
   color: var(--muted); font-weight: 500;
 }
 .searchbar .mode-btn:hover { background: var(--surface-2, rgba(0,0,0,.05)); color: var(--ink); }
-.searchbar .mode-btn.is-active,
-.searchbar .mode-btn[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  color: var(--copper-ink, var(--ink));
-  font-weight: 600;
-}
 
 /* exactly one filled element: the action */
 .searchbar button[type="submit"],
@@ -2430,6 +2420,19 @@ form[role="search"].searchbar:has(:focus-visible),
 body:not(.amigo-chat) form[role="search"].searchbar:has(:focus-visible) {
   outline: 0 !important;
   outline-offset: 0 !important;
+}
+
+/* ── the suggestion panel must be above the page it opens over ──────────────
+   The card isolates its own stacking context (`isolation: isolate`, set with
+   the rest of the card rules above), so the panel's `z-index: 100` only ranks
+   inside the form. The chips, the clock and the depth row that follow the form
+   in the hero are painted afterwards, in the same context, and they covered
+   the whole list: the panel reported itself open, visible and 395px tall, and
+   `document.elementFromPoint` over it returned `ul.example-prompts`.
+   Raising the form itself — only while its list is open — puts the card and
+   its panel above them. */
+.composer .searchbar:has(.suggest:not([hidden])) {
+  z-index: 70;
 }
 
 }

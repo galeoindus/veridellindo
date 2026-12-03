@@ -1029,7 +1029,11 @@ a.card:hover, .topic-card:hover { transform: translateY(-3px); box-shadow: var(-
 [data-theme="sepia"] { --glass-fill: 90%; --glass-edge: color-mix(in srgb, var(--copper) 26%, var(--border-2)); }
 
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  .glass { background-color: var(--glass-fill, var(--surface)); backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow); background-image: linear-gradient(180deg, var(--glass-top), transparent 42%); contain: layout style paint; }
+  /* No `paint` here. It clips every descendant to this box, and the search card
+     is a `.glass` element that opens a suggestion list below itself: with paint
+     containment the list was laid out, sized and reported as visible, and
+     painted nowhere. Layout and style containment keep the rest of the benefit. */
+  .glass { background-color: var(--glass-fill, var(--surface)); backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow); background-image: linear-gradient(180deg, var(--glass-top), transparent 42%); contain: layout style; }
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {

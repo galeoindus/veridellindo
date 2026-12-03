@@ -165,9 +165,12 @@
   box-shadow: var(--rc-inset), 0 10px 25px rgba(23, 59, 50, .055);
   padding: 8px 9px 8px 17px;
 }
+/* Focus marks the well with its hairline, never with a ring: the accent halo
+   bloomed outward from the middle of the field on every click. */
 #research-app .rc-composer-dock .search-box:focus-within {
-  border-color: color-mix(in srgb, var(--accent) 64%, var(--line));
-  box-shadow: var(--rc-inset), 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent), 0 10px 25px rgba(23, 59, 50, .055);
+  border-color: color-mix(in srgb, var(--text) 55%, var(--line-strong));
+  box-shadow: var(--rc-inset), 0 10px 25px rgba(23, 59, 50, .055);
+  outline: 0;
 }
 #research-app .rc-composer-dock .search-box input { font-size: 14px; }
 #research-app .rc-composer-dock .search-submit {

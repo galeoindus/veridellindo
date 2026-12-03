@@ -69,6 +69,26 @@ test('the search surface is plain: no ring on the field, no bloom on the card', 
     'the suggestion panel is not pinned to a plain, unmoving appearance');
 });
 
+test('the suggestion panel can actually paint over the page', async () => {
+  const styles = await read('../assets/css/styles.css');
+  const mobile = await read('../assets/css/mobile.css');
+  /* `.glass` is on the search form, and `contain: paint` clips every descendant
+   * to the element's own box — so the list below the field was laid out, sized,
+   * reported as visible, and painted nowhere. `elementFromPoint` over it
+   * returned the chip list underneath. */
+  const glass = styles.match(/\.glass\s*\{[^}]*\}/g) || [];
+  for (const rule of glass) {
+    assert.doesNotMatch(rule, /contain:[^;}]*paint/,
+      'paint containment on .glass clips the suggestion list away');
+  }
+  /* And the card itself must not clip what it opens. */
+  assert.doesNotMatch(mobile, /form\[role="search"\]\.searchbar[^{}]*\{[^}]*overflow:\s*hidden/,
+    'the card clips its own suggestion list');
+  /* The list needs a rank above the chips and the clock that follow the card. */
+  assert.match(mobile, /\.composer \.searchbar:has\(\.suggest:not\(\[hidden\]\)\)[\s\S]{0,80}z-index:\s*70/,
+    'the open card no longer rises above the controls under it');
+});
+
 test('feedback supports actionable reports, copy fallback and transparent local handling', async () => {
   const source = await read('../assets/js/views/pages.js');
   const start = source.indexOf('export function renderFeedback(ctx)');

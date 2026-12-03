@@ -2631,12 +2631,6 @@ html, body { max-width: 100%; overflow-x: hidden; }
    action anchored to the trailing edge. Text is 16px so a phone does not zoom
    when the field takes focus.
    ══════════════════════════════════════════════════════════════════════════ */
-@layer components {
-  @media (min-width: 861px) {  }
-
-  @media (max-width: 560px) {  }
-}
-
 /* ── the active pill was white on white ─────────────────────────────────────
    `.dash-hero .depth-btn.is-active` sets `color: #fff`, and its background was
    later replaced by a gradient of `--aura-1/--aura-2` — washes that are 16–37%

@@ -147,14 +147,6 @@ html[data-theme="dark"][data-accent="amber"] { --im-accent: #ffb979; --im-accent
   background: rgba(255, 255, 255, .16);
 }
 
-.brand-mark--inline {
-  display: inline-block;
-  vertical-align: -0.15em;
-  object-fit: contain;
-  border-radius: 50%;
-  margin-right: 6px;
-}
-
 /* The chat header: the hexagon, 26px, no disc behind it. */
 .brand .star .brand-mark {
   display: block;

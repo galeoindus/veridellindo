@@ -47,9 +47,7 @@ h2 { font-size: var(--fluid-h2); }
   .sg:hover,
   .source-card:hover,
   .chip:hover { transform: none; }
-  /* the delete/overflow controls are hover-only on a desktop; on touch they
-     must always be visible or they cannot be used at all */
-  }
+}
 
 /* ── phone ────────────────────────────────────────────────────────────── */
 @media (max-width: 600px) {

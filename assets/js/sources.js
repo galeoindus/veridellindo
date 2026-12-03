@@ -28,7 +28,12 @@ async function getJson(url, { signal, as = 'json' } = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT);
   const forward = () => controller.abort();
-  if (signal) signal.addEventListener('abort', forward);
+  /* An AbortSignal that is already aborted never fires 'abort', so a search
+   * superseded before it started still spent one request per source. */
+  if (signal) {
+    if (signal.aborted) forward();
+    else signal.addEventListener('abort', forward);
+  }
   try {
     /* Wikimedia reads fall back to the same-origin /api/wiki proxy when the
      * source refuses this client; every other provider is unchanged. */
@@ -152,7 +157,13 @@ const openlibrary = {
     try {
       const key = id.startsWith('/') ? id : `/works/${id}`;
       const data = await getJson(`https://openlibrary.org${key}.json`, { signal });
-      return olItem({ key, title: data.title, author_name: (data.authors || []).map((a) => a.name), first_publish_year: data.first_publish_date });
+      /* /works/<id>.json returns `authors: [{ author: { key } }]` — keys, no
+       * names. The old code read `a.name` and produced `[undefined]`; a missing
+       * author is honest, an undefined one is not. */
+      return olItem({
+        key, title: data.title, first_publish_year: data.first_publish_date,
+        author_name: (data.authors || []).map((a) => a?.name || a?.author?.name).filter(Boolean),
+      });
     } catch { return null; }
   },
 };

@@ -115,7 +115,13 @@ async function loadToday(ctx, mount, month, day) {
     mount.innerHTML = '';
 
     if (!events.length && !(data.births || []).length && !(data.deaths || []).length) {
-      mount.append(emptyState({ iconName: 'today', title: t('noEvents'), body: t('todayBlurb'), cta: t('surpriseMe'), ctaHref: '#/today' }));
+      /* "Surprise me" pointed at #/today — the page it is on, where the router
+       * returns early and nothing happens. It now opens another day of the year. */
+      const day = new Date(2024, Math.floor(Math.random() * 12), 1 + Math.floor(Math.random() * 28));
+      mount.append(emptyState({
+        iconName: 'today', title: t('noEvents'), body: t('todayBlurb'), cta: t('surpriseMe'),
+        ctaHref: `#/today?m=${day.getMonth() + 1}&d=${day.getDate()}`,
+      }));
       return;
     }
 
@@ -202,7 +208,14 @@ export function renderBookmarks(ctx) {
       a.append(text);
       li.append(a);
       const del = el('button', { type: 'button', class: 'btn btn-ghost btn-icon saved-del', 'aria-label': t('remove'), html: icon('trash') });
-      del.addEventListener('click', () => { ctx.removeBookmark(item.id); paint(); toast(t('remove')); });
+      del.addEventListener('click', () => {
+        /* removeBookmark returns null when the write was refused (private mode,
+         * full quota). Every other save control checks that; this one took the
+         * row away and toasted "Removed" while it was still stored. */
+        if (ctx.removeBookmark(item.id) === null) { toast(t('saveFailed')); return; }
+        paint();
+        toast(t('remove'));
+      });
       li.append(del);
       ul.append(li);
     }

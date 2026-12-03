@@ -96,7 +96,11 @@ export function composerForm(ctx, { placeholderKey = 'askPlaceholder', autofocus
    * switch that says "Ask" on a desktop. It must read this form's own mode:
    * `ctx.state.mode` is global, so a box created as Search (the Library's)
    * could relabel itself "Ask" on a resize while still submitting a search. */
-  let currentMode = initialMode;
+  /* `active` is `initialMode || ctx.state.mode`; `initialMode` alone is null on
+   * the home box, so a resize repainted with `paintMode(null)`: both pills lost
+   * `is-active`, both read `aria-pressed="false"`, and Send relabelled to "Ask"
+   * while the form still submitted a search. */
+  let currentMode = active;
   narrow.addEventListener?.('change', () => paintMode(currentMode));
 
   for (const value of ['ask', 'search']) {

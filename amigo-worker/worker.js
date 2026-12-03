@@ -145,13 +145,19 @@ function hasImages(messages) {
   ));
 }
 
+function badRequest(message) {
+  const error = new Error(message);
+  error.status = 400;
+  return error;
+}
+
 function validateMessages(messages) {
   if (!Array.isArray(messages) || messages.length < 1 || messages.length > MAX_MESSAGES) {
-    throw new Error(`messages must contain between 1 and ${MAX_MESSAGES} items`);
+    throw badRequest(`messages must contain between 1 and ${MAX_MESSAGES} items`);
   }
   const roles = new Set(["system", "user", "assistant", "tool"]);
   return messages.map((message) => {
-    if (!message || !roles.has(message.role)) throw new Error("Invalid message role");
+    if (!message || !roles.has(message.role)) throw badRequest("Invalid message role");
     const content = message.content;
     if (typeof content === "string") return { role: message.role, content: content.slice(0, 60000) };
     if (Array.isArray(content)) {
@@ -159,8 +165,8 @@ function validateMessages(messages) {
         if (!part || typeof part !== "object") return { type: "text", text: "" };
         if (part.type === "image_url" && part.image_url && typeof part.image_url.url === "string") {
           const url = part.image_url.url;
-          if (!url.startsWith("data:image/")) throw new Error("Only embedded image data is accepted for vision input");
-          if (url.length > 10 * 1024 * 1024) throw new Error("Image attachment is too large");
+          if (!url.startsWith("data:image/")) throw badRequest("Only embedded image data is accepted for vision input");
+          if (url.length > 10 * 1024 * 1024) throw badRequest("Image attachment is too large");
           return { type: "image_url", image_url: { url } };
         }
         if (part.type === "text") return { type: "text", text: String(part.text || "").slice(0, 60000) };
@@ -260,7 +266,10 @@ async function handleChat(request, env) {
   try {
     const messages = validateMessages(body.messages);
     const maxTokens = Math.max(128, Math.min(Number(body.max_tokens) || 2048, 8192));
-    const temperature = Math.max(0, Math.min(Number(body.temperature) || 0.4, 1.5));
+    /* `|| 0.4` turned an explicit `temperature: 0` into 0.4, so a caller asking
+     * for a deterministic reply silently got a sampled one. */
+    const requestedTemperature = Number(body.temperature);
+    const temperature = Math.max(0, Math.min(Number.isFinite(requestedTemperature) ? requestedTemperature : 0.4, 1.5));
     const provider = ["auto", "workers-ai", "openrouter"].includes(body.provider) ? body.provider : "auto";
     const requestedModel = String(body.model || DEFAULT_WORKERS_MODEL).slice(0, 140);
     const imageInput = hasImages(messages);
@@ -290,7 +299,11 @@ async function handleChat(request, env) {
       }, 200, request, env);
     }
   } catch (error) {
-    return json({ error: error && error.message ? error.message : "AI request failed" }, 502, request, env);
+    /* A malformed request is the caller's to fix, not a gateway failure: the
+     * Pages function answers 400 for the same input, and a client cannot tell
+     * "fix your request" from "retry later" when both arrive as 502. */
+    const status = error && error.status === 400 ? 400 : 502;
+    return json({ error: error && error.message ? error.message : "AI request failed" }, status, request, env);
   }
 }
 

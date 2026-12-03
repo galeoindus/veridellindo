@@ -92,8 +92,12 @@ function familyChips(ctx, query, only) {
 
 async function runLibrary(ctx, mount, query, only) {
   const family = only && only !== 'all' ? only : null;
+  /* `src=` arrives as either a family ("wikimedia", "books") or a single
+   * source id ("crossref", "gutenberg"). Both links in this view emit a source
+   * id, so comparing against the family alone filtered every source out and
+   * every "View all" rendered "0 results across 0 sources". */
   const ids = family
-    ? SOURCE_LIST.filter((s) => s.family === family).map((s) => s.id)
+    ? SOURCE_LIST.filter((s) => s.family === family || s.id === family).map((s) => s.id)
     : null;
   try {
     const groups = await searchAll(query, { limit: 6, lang: ctx.state.contentLang, only: ids });
@@ -323,13 +327,18 @@ function paintWork(ctx, mount, record) {
   const facts = factsBox(record.meta || [], record.sourceName);
   if (facts) mount.append(facts);
 
-  mount.append(sourcesGroup({
-    lang: ctx.state.contentLang,
-    title: record.title,
-    wikiUrl: record.url,
-    citations: [],
-  }));
-  mount.append(methodNote({ depth: 'detailed', rankedBy: 'relevance' }, { title: record.title, lang: record.sourceName, wikiUrl: record.url }));
+  /* A catalogue record is not a Wikipedia article. These two panels are built
+   * for one: `sourcesGroup` printed "CC BY-SA 4.0" and "encyclopaedia" over a
+   * Crossref or OpenAlex record, and `methodNote` printed
+   * "Crossref.wikipedia.org › <title>" because it formats its second argument as
+   * a wiki language code. The record gets a credit line that states its own
+   * source and its own licence instead. */
+  const credit = el('p', { class: 'src-credit' });
+  credit.append(document.createTextNode(`${t('sourceLabel')}: `));
+  if (record.url) credit.append(el('a', { href: record.url, target: '_blank', rel: 'noopener noreferrer', text: record.sourceName }));
+  else credit.append(document.createTextNode(record.sourceName));
+  if (record.licence) credit.append(document.createTextNode(` · ${record.licence}`));
+  mount.append(credit);
   mount.append(scopeNote(`This record comes from ${record.sourceName}. Veridellindo shows the metadata and description that source publishes; the full work is on their site.`));
   mount.append(feedback(ctx, key));
 }

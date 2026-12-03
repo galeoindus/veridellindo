@@ -8,7 +8,6 @@
   --im-surface-2: #e9effb;
   --im-text: #101a33;
   --im-muted: #556080;
-  --im-faint: #66718d;
   --im-border: #dde4f3;
   --im-border-strong: #c5cfe6;
   --im-accent: #2f4bd8;
@@ -102,8 +101,12 @@ html[data-theme="dark"][data-accent="amber"] { --im-accent: #ffb979; --im-accent
   object-fit: contain; border-radius: 50%; background: rgba(255,255,255,.14);
 }
 .amigo-launcher span { font-weight: 700; letter-spacing: -.015em; }
-.amigo-launcher:hover { transform: translateY(-2px); box-shadow: 0 16px 34px rgba(47,75,216,.34); }
-.amigo-launcher:focus-visible { outline: 3px solid #5b8cff; outline-offset: 3px; }
+/* `--launcher-y` is the drag offset (launcher-drag.js). A bare translateY(-2px)
+   threw it away, so hovering a dragged launcher snapped it back to the bar. */
+.amigo-launcher:hover { transform: translateY(calc(var(--launcher-y, 0px) - 2px)); box-shadow: 0 16px 34px rgba(47,75,216,.34); }
+/* In ink, from the theme's own token: this was a literal #5b8cff, the one blue
+   focus ring left on the site and the only one that ignored `data-accent`. */
+.amigo-launcher:focus-visible { outline: 3px solid var(--focus, var(--im-text)); outline-offset: 3px; }
 .brand-mark { background: linear-gradient(140deg,rgba(67,56,202,.12),rgba(47,107,240,.10),rgba(18,194,214,.12)); }
 .brand-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .btn-primary, .search-submit, .primary-new {

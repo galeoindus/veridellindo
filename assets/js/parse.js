@@ -494,8 +494,13 @@ export function sentences(text) {
   const clean = stripNoise(String(text || ''))
     .replace(/\{\\displaystyle[^}]*\}/g, ' ')
     .replace(/\\[a-zA-Z]+(\{[^}]*\})?/g, ' ')
-    // Words stuck together by markup with no space between the nodes.
+    // Words stuck together by markup with no space between the nodes. The rule
+    // also fires inside real camel-case words, so those are held aside first:
+    // "JavaScript" used to be quoted as "Java Script", "YouTube" as "You Tube".
+    .replace(/\b(?:JavaScript|TypeScript|CoffeeScript|YouTube|WhatsApp|iPhone|iPad|iPod|iMac|macOS|iOS|eBay|PayPal|LinkedIn|GitHub|GitLab|WordPress|PowerPoint|TikTok|WiFi|McDonald|LaTeX|SciPy|NumPy|PyTorch|TensorFlow)\b/g,
+      (word) => word.replace(/[A-Z]/g, (c) => `\u0001${c}`))
     .replace(/([a-z\u0900-\u097F0-9])([A-Z\u0900-\u097F])/g, '$1 $2')
+    .replace(/\u0001/g, '')
     .replace(/\s+/g, ' ')
     .trim();
   if (!clean) return [];

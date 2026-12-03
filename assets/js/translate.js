@@ -109,5 +109,9 @@ export async function offerFullerTranslation(ctx, state) {
     }
   });
   box.append(btn, status);
+  /* The fetch above is awaited: by now the reader may have left the article.
+   * The offer used to be prepended to #main on whatever page they moved to, and
+   * pressing it translated an article they had left. */
+  if (!state.root?.isConnected || !main.isConnected) return;
   main.prepend(box);
 }

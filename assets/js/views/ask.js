@@ -260,7 +260,10 @@ async function paint(ctx, mount, state) {
 
 function articleActions(ctx, answer) {
   const actions = el('div', { class: 'article-actions' });
-  const id = `ask:${answer.lang}:${answer.title}`;
+  /* The article view saves the same article as `article:<lang>:<title>`. Two
+   * ids for one article meant Save in one view showed it unsaved in the other,
+   * and unsaving in one left the duplicate in Saved. */
+  const id = `article:${answer.lang}:${answer.title}`;
 
   const saveBtn = el('button', {
     type: 'button', class: `btn btn-ghost${ctx.isBookmarked(id) ? ' is-on' : ''}`,

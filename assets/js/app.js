@@ -405,7 +405,13 @@ function openMenu(anchor, items, active, onPick, title = '') {
   menu.style.right = `${Math.max(8, window.innerWidth - rect.right)}px`;
   document.body.append(menu);
   openMenuEl = menu;
-  setTimeout(() => document.addEventListener('click', onDocClick), 0);
+  /* Added on the next tick so the click that opened the menu does not close it.
+   * If the menu closes before that tick the timer has to be cancelled: the
+   * queued callback attached a document listener nothing ever removed, holding
+   * the detached menu for the life of the tab. */
+  menu._openTimer = setTimeout(() => {
+    if (openMenuEl === menu) document.addEventListener('click', onDocClick);
+  }, 0);
   function onDocClick(event) {
     if (!menu.contains(event.target)) closeMenu();
   }
@@ -413,6 +419,7 @@ function openMenu(anchor, items, active, onPick, title = '') {
 }
 function closeMenu() {
   if (openMenuEl) {
+    clearTimeout(openMenuEl._openTimer);
     document.removeEventListener('click', openMenuEl._onDocClick);
     openMenuEl.remove();
     openMenuEl = null;

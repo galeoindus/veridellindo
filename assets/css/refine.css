@@ -33,10 +33,12 @@
 button:active:not(:disabled), .btn:active:not(:disabled) { transform: translateY(1px) scale(.994); }
 
 /* ── focus: visible, consistent, never a surprise ──────────────────────── */
+/* One ring, in ink. It used to be accent blue plus a 3px accent halo, so every
+   click drew a coloured line and a bloom around the control. */
 :focus-visible {
-  outline: 2px solid var(--accent, #2f4bd8);
+  outline: 2px solid color-mix(in srgb, var(--text) 62%, transparent);
   outline-offset: 2px;
-  box-shadow: var(--vd-ring);
+  box-shadow: none;
 }
 
 /* ── links inside prose: quiet until touched ───────────────────────────── */

@@ -78,35 +78,72 @@ body.dark.amigo-chat .amigo-signature .amigo-name { color: #9dbaff; }
 @media (prefers-reduced-transparency: reduce) {
 }
 
-/* ── the search field is plain ────────────────────────────────────────────────
-   The card draws one border. The field inside it draws nothing: no pill, no
-   radius, no ring on focus — the card's border already shows where the caret is.
-   This sheet loads after the bundle and is unlayered, so it wins against the
-   layered rules that were drawing the ring. */
-[role="search"] :is(input, textarea) {
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  outline: none;
-}
-/* The card's border alone was the only cue, and it measured 2.35:1 — under the
-   3:1 a focus indicator needs. Keep the field flat, but give the keyboard
-   reader a ring that is actually visible. */
+/* ── the search surface is plain ───────────────────────────────────────────────
+   The card itself is declared once, in mobile.css, which owns it. What is left
+   here is the inside of that card: the field, the panel it opens, and the focus
+   colour used across the site. Nothing here draws a second shape.
+
+   Clicking the field used to paint two blue rings — one around the text and one
+   around the card — and a halo that bloomed out of the middle of the box. The
+   model is Google's AI-mode field, which does none of that: the surface never
+   moves, grows or glows, and the caret is the only thing that appears. */
+/* The field inside draws nothing in any state: no pill, no ring, no inner line.
+   The card is the shape; the field is text sitting in it. */
+[role="search"] :is(input, textarea),
+[role="search"] :is(input, textarea):focus,
 [role="search"] :is(input, textarea):focus-visible {
   border: 0;
+  border-bottom: 0;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
-  outline: 2px solid var(--im-accent, #2f4bd8);
-  outline-offset: 3px;
+  outline: 0;
 }
-[role="search"] :is(input, textarea):focus:not(:focus-visible) {
-  border: 0;
-  border-radius: 0;
-  background: transparent;
+
+/* The suggestion list is a plain panel too: it appears at full size instead of
+   growing out of the field's centre, and it carries no accent tint. */
+.suggest,
+.composer .suggest,
+html[data-theme="dark"] .composer .suggest {
+  animation: none;
+  background: var(--im-surface, var(--surface));
+  background-image: none;
+  border: 1px solid var(--im-border, var(--border));
+  border-radius: 18px;
+  box-shadow: 0 14px 34px -20px color-mix(in srgb, var(--im-text, var(--text)) 45%, transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  padding: 6px;
+}
+.suggest-item.active,
+.suggest-item:hover,
+.suggest-item[aria-selected="true"] {
+  background: color-mix(in srgb, var(--im-text, var(--text)) 6%, transparent);
+}
+
+/* Keyboard focus rings stay — they are how a keyboard reader finds the control
+   they are on — but in ink, not accent blue, so nothing flashes a blue line
+   when a control is clicked. */
+:focus-visible {
+  outline-color: color-mix(in srgb, var(--im-text, var(--text)) 62%, transparent);
+}
+
+/* ── a selected control names its ink and its fill together ──────────────────
+   In the dark theme the selected Ask/Find pill was near-white text on a
+   near-white fill — about 1.05:1, so the label could not be read at all. The
+   pair is chosen from the same tokens here, and the pill is raised off the
+   track rather than filled with a light wash. */
+[data-theme="dark"] .mode-btn.is-active,
+[data-theme="dark"] .mode-btn[aria-pressed="true"],
+[data-theme="dark"] .dash-hero .mode-btn.is-active,
+[data-theme="dark"] .dash-hero .mode-btn[aria-pressed="true"],
+[data-theme="dark"] .tab.is-active,
+[data-theme="dark"] .tab[aria-selected="true"] {
+  background: color-mix(in srgb, var(--im-text, var(--text)) 16%, var(--im-surface, var(--surface)));
+  background-image: none;
+  color: var(--im-text, var(--text));
+  border-color: color-mix(in srgb, var(--im-text, var(--text)) 24%, transparent);
   box-shadow: none;
-  outline: none;
 }
 
 /* ── nothing hides under the floating button ─────────────────────────────────

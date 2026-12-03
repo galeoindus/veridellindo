@@ -80,11 +80,15 @@
 }
 .dash-hero-badge svg { width: 14px; height: 14px; color: var(--accent-2); }
 
-/* the search field: a well pressed into the slab */
-.dash-hero-ask { margin: 0 0 14px; }.dash-hero .composer:focus-within,
+/* the search field: a well pressed into the slab.
+   Focus does not tint the border and does not bloom a ring around the card: the
+   well is already the shape, and the caret is the only thing that appears. */
+.dash-hero-ask { margin: 0 0 14px; }
+.dash-hero .composer:focus-within,
 .dash-hero form:focus-within {
-  border-color: var(--accent-2);
-  box-shadow: var(--hm-press), 0 0 0 3px color-mix(in srgb, var(--accent-2) 18%, transparent);
+  border-color: var(--border);
+  box-shadow: var(--hm-press);
+  outline: 0;
 }
 .dash-hero input[type="search"],
 .dash-hero input[type="text"],

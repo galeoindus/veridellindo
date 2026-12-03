@@ -100,9 +100,12 @@ body {
   box-shadow: var(--press);
   border-radius: 18px;
 }
+/* Focus marks the well with its hairline, not with a ring: the accent halo
+   spread outward from the middle of the field on every click. */
 .search-box:focus-within {
-  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
-  box-shadow: var(--press), 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+  border-color: color-mix(in srgb, var(--text) 55%, var(--line));
+  box-shadow: var(--press);
+  outline: 0;
 }
 .search-box input { font-size: 14px; }
 .select-wrap select, .sort-label select, .library-filter, .segmented-options, .search-options-inline select, .results-mobile-controls select {

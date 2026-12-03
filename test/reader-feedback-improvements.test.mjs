@@ -32,13 +32,41 @@ test('static articles and translated articles use the same sentence-to-QA render
     'a long sentence must not be split into comma/semicolon fragments');
 });
 
-test('search focus keeps the card geometry stable but keeps keyboard focus visible', async () => {
+test('search focus keeps the card geometry stable and draws no ring', async () => {
   const css = await read('../assets/css/mobile.css');
   assert.match(css, /form\[role="search"\]\.searchbar:focus-within[\s\S]{0,360}transform:\s*none\s*!important/);
-  assert.match(css, /form\[role="search"\]\.searchbar:has\(:focus-visible\)[\s\S]{0,180}outline:\s*2px solid var\(--accent\)/);
+  /* The card shows focus with its hairline, never with an outline: clicking the
+   * field used to paint a second blue rectangle around the whole card, which is
+   * the "blue line on click" readers kept reporting. */
+  assert.match(css, /form\[role="search"\]\.searchbar:has\(:focus-visible\)\s*\{\s*outline:\s*0/,
+    'the card draws a focus ring again');
+  assert.match(css, /form\[role="search"\]\.searchbar:focus-within[\s\S]{0,400}border-color:\s*color-mix\(in srgb, var\(--text\) 55%, var\(--border-2\)\)/,
+    'focus no longer marks the card with a neutral hairline');
   assert.match(css, /form\[role="search"\]\.searchbar button\[type="submit"\][\s\S]{0,420}border-radius:\s*12px\s*!important/);
   assert.match(css, /body:not\(\.amigo-chat\) \.dash-hero \.composer:focus-within[\s\S]{0,160}box-shadow:\s*none/);
   assert.match(css, /\.dash-hero::before,[\s\S]{0,200}display:\s*none/);
+});
+
+test('the search surface is plain: no ring on the field, no bloom on the card', async () => {
+  const experience = await read('../assets/css/experience.css');
+  const mobile = await read('../assets/css/mobile.css');
+  /* The field inside the card draws nothing in any state. */
+  assert.match(experience,
+    /\[role="search"\] :is\(input, textarea\):focus-visible\s*\{[\s\S]{0,240}outline:\s*0/,
+    'the field draws an outline again');
+  /* The card never paints an outline ring, pointer or keyboard. */
+  assert.match(mobile,
+    /form\[role="search"\]\.searchbar:has\(:focus-visible\)\s*\{[\s\S]{0,120}outline:\s*0/,
+    'the card paints a ring again');
+  /* A focus halo that grows out of the middle of the box is what was reported. */
+  assert.doesNotMatch(mobile, /form\[role="search"\]\.searchbar:focus-within[\s\S]{0,400}0 0 0 3px/,
+    'a focus halo is back around the card');
+  /* The suggestion panel appears at full size instead of scaling out of its centre. */
+  const styles = await read('../assets/css/styles.css');
+  assert.doesNotMatch(styles, /\.suggest\s*\{[^}]*animation:\s*growFromOrigin/,
+    'the suggestion box grows out of the field again');
+  assert.match(experience, /\.suggest,[\s\S]{0,160}animation:\s*none/,
+    'the suggestion panel is not pinned to a plain, unmoving appearance');
 });
 
 test('feedback supports actionable reports, copy fallback and transparent local handling', async () => {

@@ -1395,13 +1395,14 @@ main#main {
   box-shadow: 0 1px 2px rgba(16, 24, 20, .05), 0 14px 36px -20px rgba(16, 24, 20, .32);
   transition: none;
 }
-/* Locked: the card does not grow, lift, glow or animate on hover or focus. Only
-   the field's own border changes, which is what tells a reader where the caret
-   is. */
+/* Locked: the card does not grow, lift, glow or animate on hover or focus. The
+   hairline darkens a step, which is what tells a reader where the caret is; it
+   never turns accent blue and never draws a ring. */
 .searchbar:focus-within,
 .composer .searchbar:focus-within {
-  border-color: color-mix(in srgb, var(--accent) 55%, var(--border-2));
+  border-color: color-mix(in srgb, var(--text) 30%, var(--border-2));
   box-shadow: 0 1px 2px rgba(16, 24, 20, .05), 0 14px 36px -20px rgba(16, 24, 20, .32);
+  outline: 0;
   transform: none;
 }
 
@@ -1779,8 +1780,8 @@ section.dash-hero,
 .searchbar:focus-within > input[type="search"],
 .searchbar:focus-within > input[type="text"] {
   outline: none;
-  border-bottom-color: var(--accent);
-  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--accent) 45%, transparent);
+  border-bottom-color: transparent;
+  box-shadow: none;
 }
 
 /* the suggestion list: flat rows, no card, no shadow */
@@ -1858,11 +1859,12 @@ body.amigo-chat.amigo-chat .composer.composer textarea,
   padding: 16px 20px;
   box-shadow: none;
 }
+/* The field inside the card is text on a surface: no ring, no tint, nothing. */
 .searchbar:focus-within textarea,
 .searchbar:focus-within input[type="search"],
 .searchbar:focus-within input[type="text"] {
-  border-color: color-mix(in srgb, var(--accent) 55%, var(--border-2));
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
+  border-color: transparent;
+  box-shadow: none;
   outline: none;
 }
 @media (max-width: 560px) {
@@ -1880,10 +1882,12 @@ body.amigo-chat .composer,
   padding: 8px 8px 8px 16px !important;
   box-shadow: var(--surface-shadow) !important;
 }
+/* Focus adds nothing: same hairline, same shadow, no bloom. */
 body.amigo-chat .composer:focus-within,
 .composer:focus-within {
-  border-color: color-mix(in srgb, var(--accent) 55%, var(--border-2)) !important;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent) !important;
+  border-color: var(--border-2) !important;
+  box-shadow: var(--surface-shadow) !important;
+  outline: 0 !important;
 }
 
 /* The square box in the screenshot is the field's own border: the earlier rule
@@ -1929,8 +1933,9 @@ body.amigo-chat .composer:focus-within,
 }
 .searchbar:focus-within,
 .composer:focus-within {
-  border-color: color-mix(in srgb, var(--accent) 55%, var(--border-2));
+  border-color: color-mix(in srgb, var(--text) 30%, var(--border-2));
   box-shadow: 0 1px 2px rgba(16, 24, 20, .05), 0 14px 36px -20px rgba(16, 24, 20, .32);
+  outline: 0;
 }
 .searchbar:focus-within textarea,
 .searchbar:focus-within input,
@@ -2180,12 +2185,14 @@ body:not(.amigo-chat) .composer,
   backdrop-filter: saturate(150%) blur(20px);
   transition: none;
 }
-/* Locked on purpose: the card never moves, grows or glows. */
+/* Locked on purpose: the card never moves, grows or glows. Focus keeps exactly
+   the resting shadow — no accent halo, no third ring — and only the hairline
+   steps to a neutral tone. */
 .composer .searchbar:focus-within {
-  border-color: color-mix(in srgb, var(--im-accent) 58%, var(--im-border-strong));
-  box-shadow: 0 18px 42px -24px color-mix(in srgb, var(--im-accent) 32%, transparent),
-    0 0 0 3px color-mix(in srgb, var(--im-accent) 12%, transparent),
-    inset 0 1px 0 color-mix(in srgb, white 76%, transparent);
+  border-color: var(--im-border-strong);
+  box-shadow: 0 16px 38px -26px color-mix(in srgb, var(--im-text) 30%, transparent),
+    inset 0 1px 0 color-mix(in srgb, white 74%, transparent);
+  outline: 0;
 }
 .composer .searchbar > textarea {
   min-width: 0;
@@ -2194,17 +2201,19 @@ body:not(.amigo-chat) .composer,
 }
 .composer .searchbar > textarea::placeholder { color: var(--im-muted); opacity: .88; }
 .composer .searchbar .mode-btn { transition: background .16s ease, border-color .16s ease, color .16s ease; }
+/* The selected intention is a raised neutral pill: ink on a lifted fill, with
+   no accent-blue hairline fading in when it is clicked. */
 .composer .searchbar .mode-btn[aria-pressed="true"],
 .composer .searchbar .mode-btn.is-active {
   color: var(--im-text);
-  background: color-mix(in srgb, var(--im-accent) 13%, var(--im-surface));
-  border-color: color-mix(in srgb, var(--im-accent) 34%, var(--im-border));
+  background: color-mix(in srgb, var(--im-text) 8%, var(--im-surface));
+  border-color: color-mix(in srgb, var(--im-text) 24%, transparent);
 }
 .composer .searchbar button[type="submit"] {
   background: linear-gradient(118deg, #4338ca 0%,#2f4bd8 52%,#1a63d8 100%);
   border: 0;
   color: #fff;
-  box-shadow: 0 7px 17px -8px rgba(174,57,151,.5);
+  box-shadow: 0 6px 14px -9px color-mix(in srgb, var(--im-text) 55%, transparent);
 }
 .composer .searchbar button[type="submit"]:hover { filter: brightness(1.06); }
 .composer .suggest {
@@ -2236,8 +2245,9 @@ html[data-theme="dark"] .composer .searchbar {
   box-shadow: 0 18px 44px -22px rgba(0,0,0,.72), inset 0 1px 0 rgba(255,255,255,.055);
 }
 html[data-theme="dark"] .composer .searchbar:focus-within {
-  border-color: color-mix(in srgb, var(--im-accent) 62%, var(--im-border-strong));
-  box-shadow: 0 20px 48px -24px rgba(0,0,0,.78), inset 0 1px 0 rgba(255,255,255,.06);
+  border-color: var(--im-border-strong);
+  box-shadow: 0 18px 44px -22px rgba(0,0,0,.72), inset 0 1px 0 rgba(255,255,255,.055);
+  outline: 0;
 }
 html[data-theme="dark"] .composer .suggest {
   background: rgba(25,19,37,.94);
@@ -2268,21 +2278,24 @@ body:not(.amigo-chat) .composer form[role="search"].searchbar {
 }
 body:not(.amigo-chat) form[role="search"].searchbar:focus-within,
 body:not(.amigo-chat) .composer form[role="search"].searchbar:focus-within {
-  border-radius: 28px !important;
-  border-color: var(--border-2) !important;
+  border-color: color-mix(in srgb, var(--text) 55%, var(--border-2)) !important;
   box-shadow: 0 1px 2px rgba(16, 24, 20, .05), 0 14px 36px -20px rgba(16, 24, 20, .32) !important;
+  outline: 0 !important;
   transform: none !important;
   transition: none !important;
 }
 html[data-theme="dark"] body:not(.amigo-chat) form[role="search"].searchbar:focus-within,
 html[data-theme="dark"] body:not(.amigo-chat) .composer form[role="search"].searchbar:focus-within {
-  border-color: var(--border-2) !important;
+  border-color: color-mix(in srgb, var(--text) 55%, var(--border-2)) !important;
   box-shadow: var(--surface-shadow, 0 18px 44px -22px rgba(0,0,0,.72)) !important;
+  outline: 0 !important;
 }
-/* Pointer focus is quiet; keyboard focus still gets a clear, separate cue. */
+/* Keyboard focus gets the same neutral hairline, never a ring around the card:
+   a second blue rectangle on top of the first was the thing readers complained
+   about. The border is the whole indicator, pointer or keyboard. */
 body:not(.amigo-chat) form[role="search"].searchbar:has(:focus-visible) {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
+  outline: 0;
+  outline-offset: 0;
 }
 body:not(.amigo-chat) form[role="search"].searchbar button[type="submit"] {
   position: static !important;
@@ -2292,8 +2305,8 @@ body:not(.amigo-chat) form[role="search"].searchbar button[type="submit"] {
   width: auto !important;
   min-width: 76px !important;
   max-width: none !important;
-  height: 42px !important;
-  min-height: 42px !important;
+  height: 44px !important;
+  min-height: 44px !important;
   padding: 0 16px !important;
   overflow: visible !important;
   border-radius: 12px !important;
@@ -2377,6 +2390,46 @@ body:not(.amigo-chat) .dash-hero .composer:focus-within {
   border-color: var(--border-2);
   box-shadow: none;
   transform: none;
+}
+
+/* ── the card is a plain surface ─────────────────────────────────────────────
+   One flat surface, one hairline border, nothing else. Clicking the field used
+   to paint two blue rings — one around the text and one around the card — plus
+   a halo that bloomed out of the middle of the box. The model here is Google's
+   AI-mode field: the surface never moves, grows or glows, and the caret is the
+   only thing that appears.
+
+   Focus is still visible, because losing it would be a regression: the hairline
+   steps from the border tone to a neutral ink, never accent blue, and it steps
+   instantly so nothing animates under the pointer. This is the last block in
+   the sheet that owns the card, so it is the final word. */
+form[role="search"].searchbar,
+body:not(.amigo-chat) form[role="search"].searchbar,
+body:not(.amigo-chat) .composer form[role="search"].searchbar,
+body:not(.amigo-chat) .dash-hero .composer form[role="search"].searchbar {
+  background: var(--im-surface, var(--surface)) !important;
+  background-image: none !important;
+  border: 1px solid var(--im-border, var(--border)) !important;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--im-text, var(--text)) 6%, transparent) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  outline: 0 !important;
+  transform: none !important;
+}
+form[role="search"].searchbar:focus-within,
+body:not(.amigo-chat) form[role="search"].searchbar:focus-within,
+body:not(.amigo-chat) .composer form[role="search"].searchbar:focus-within,
+body:not(.amigo-chat) .dash-hero .composer form[role="search"].searchbar:focus-within {
+  border-color: color-mix(in srgb, var(--text) 55%, var(--border-2)) !important;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--im-text, var(--text)) 6%, transparent) !important;
+  outline: 0 !important;
+  transform: none !important;
+}
+/* No ring on the card, from a pointer or from a keyboard. */
+form[role="search"].searchbar:has(:focus-visible),
+body:not(.amigo-chat) form[role="search"].searchbar:has(:focus-visible) {
+  outline: 0 !important;
+  outline-offset: 0 !important;
 }
 
 }
@@ -2498,12 +2551,14 @@ body {
 .btn,
 .btn-primary { border-radius: 999px; }
 
+/* A keyboard reader still gets a ring, but it is ink rather than accent blue:
+   clicking a control must not flash a coloured line across the surface. */
 button:focus-visible,
 a:focus-visible,
 textarea:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  outline: 3px solid color-mix(in srgb, var(--text) 45%, transparent);
   outline-offset: 3px;
 }
 

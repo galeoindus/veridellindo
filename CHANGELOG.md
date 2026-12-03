@@ -9,6 +9,34 @@ something was fixed.
 The build id on every page is `<version>-<commit>`, written by
 `npm run stamp:build`. If the two disagree, the page was hand-edited.
 
+## [Unreleased]
+
+### Fixed
+- **Clicking the search card painted blue rings around it.** Focusing the field
+  drew a 2px accent-blue outline around the textarea *and* a second accent-blue
+  outline around the whole card, plus a focus halo whose shadow spread outward
+  from the middle of the box. Three separate rules produced them: the field
+  outline in `experience.css`, the card outline on `:has(:focus-visible)` in
+  `mobile.css`, and `box-shadow: 0 0 0 3px` focus halos on the card and the
+  field. The card is now a plain surface — one solid fill, one hairline border,
+  one static shadow — and focus moves only that hairline, to a neutral ink tone
+  rather than accent blue. Nothing grows, glows or animates on click.
+- **The suggestion panel grew out of the field's centre.** `.suggest` ran a
+  `growFromOrigin` scale animation, so the list appeared to expand from the
+  middle of the search box. It now appears at full size, on a solid surface
+  with a hairline border and no accent tint.
+- **Blue flashed on every control that was clicked.** The global `:focus-visible`
+  ring was accent blue. It is ink now, so a pointer click no longer draws a
+  coloured line across the page; keyboard readers still get a visible ring.
+- **The selected Ask/Find pill was unreadable in the dark theme.** The label was
+  `#eef2fb` on a near-white fill — about 1.05:1. A selected control now names
+  its ink and its fill together from the same tokens.
+
+### Added
+- `test/reader-feedback-improvements.test.mjs` now fails if a ring, halo or
+  outline comes back around the search card, if the field draws an outline, or
+  if the suggestion panel animates again.
+
 ## [6.12.0] - 2026-12-02
 
 ### Fixed

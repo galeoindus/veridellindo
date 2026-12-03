@@ -114,12 +114,14 @@ body {
 .btn,
 .btn-primary { border-radius: 999px; }
 
+/* A keyboard reader still gets a ring, but it is ink rather than accent blue:
+   clicking a control must not flash a coloured line across the surface. */
 button:focus-visible,
 a:focus-visible,
 textarea:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  outline: 3px solid color-mix(in srgb, var(--text) 45%, transparent);
   outline-offset: 3px;
 }
 

@@ -350,6 +350,33 @@ export function attachSuggest(textarea, ctx, onSelect = null) {
     rows[activeIndex].scrollIntoView?.({ block: 'nearest' });
   };
 
+  /* Keep the list inside the window. It is anchored to the field, and on a
+   * short window it ran off the bottom edge: at 1440x700 the home page hid
+   * 308px of the list below the fold, with nothing to scroll it into view.
+   * The list measures the room on each side, opens upward when that is the
+   * larger half, and caps its height to the space it actually has. */
+  const place = () => {
+    if (box.hidden) return;
+    /* The list is positioned against the form, not against the textarea: the
+     * form also holds the control row below the field, so measuring the field
+     * itself left the panel 59px too tall and still off the bottom edge. */
+    const anchor = (box.parentElement || textarea).getBoundingClientRect();
+    const gap = 8;
+    const below = Math.max(0, Math.floor(window.innerHeight - anchor.bottom - gap - 12));
+    const above = Math.max(0, Math.floor(anchor.top - gap - 12));
+    const wanted = Math.min(box.scrollHeight || 0, 420);
+    const openUp = below < Math.min(wanted, 240) && above > below;
+    box.classList.toggle('is-above', openUp);
+    box.style.maxHeight = `${Math.max(96, openUp ? above : below)}px`;
+  };
+  const reposition = () => { if (!box.hidden) place(); };
+  window.addEventListener('resize', reposition);
+  window.addEventListener('scroll', reposition, { passive: true });
+  ctx?.onCleanup?.(() => {
+    window.removeEventListener('resize', reposition);
+    window.removeEventListener('scroll', reposition);
+  });
+
   const run = debounce(async (value, currentRequest) => {
     if (value.length < 2) { clearSuggestions(); return; }
     try {
@@ -376,6 +403,7 @@ export function attachSuggest(textarea, ctx, onSelect = null) {
       });
       box.hidden = false;
       textarea.setAttribute('aria-expanded', 'true');
+      place();
     } catch {
       if (currentRequest === requestId) clearSuggestions();
     }

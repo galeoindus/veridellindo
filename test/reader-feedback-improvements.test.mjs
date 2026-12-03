@@ -89,6 +89,21 @@ test('the suggestion panel can actually paint over the page', async () => {
     'the open card no longer rises above the controls under it');
 });
 
+test('the suggestion panel stays inside the window', async () => {
+  const source = await read('../assets/js/composer.js');
+  const css = await read('../assets/css/experience.css');
+  /* On a short window the list ran past the bottom edge — 308px of it hidden at
+   * 1440x700 on the home page, with nothing to scroll it into view. */
+  assert.match(source, /const place = \(\) => \{[\s\S]{0,700}window\.innerHeight[\s\S]{0,300}maxHeight/,
+    'the list no longer measures the room it has');
+  assert.match(source, /box\.hidden = false;[\s\S]{0,120}place\(\);/,
+    'the list is shown without being placed');
+  assert.match(source, /classList\.toggle\('is-above'/, 'the list can no longer open upward');
+  assert.match(source, /box\.parentElement \|\| textarea/, 'the list is placed against the wrong box');
+  assert.match(css, /\.suggest\.is-above\s*\{[\s\S]{0,140}bottom:\s*calc\(100% \+ 8px\)/,
+    'the upward state has no rule');
+});
+
 test('feedback supports actionable reports, copy fallback and transparent local handling', async () => {
   const source = await read('../assets/js/views/pages.js');
   const start = source.indexOf('export function renderFeedback(ctx)');

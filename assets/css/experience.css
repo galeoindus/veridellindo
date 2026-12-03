@@ -121,6 +121,17 @@ html[data-theme="dark"] .composer .suggest {
   background: color-mix(in srgb, var(--im-text, var(--text)) 6%, transparent);
 }
 
+/* The list opens upward when the room below the field is smaller than the room
+   above it. `composer.js` measures both sides, adds this class and caps the
+   height to the space that is actually there; on a short window the panel used
+   to run past the bottom edge with no way to scroll it into view. */
+.suggest.is-above {
+  top: auto;
+  bottom: calc(100% + 8px);
+  margin-top: 0;
+  transform-origin: center bottom;
+}
+
 /* Keyboard focus rings stay — they are how a keyboard reader finds the control
    they are on — but in ink, not accent blue, so nothing flashes a blue line
    when a control is clicked. */

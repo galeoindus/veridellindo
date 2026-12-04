@@ -55,7 +55,11 @@ test('shared theme resolves system preference and cycles auto → light → dark
   assert.equal(env.root.dataset.theme, 'dark');
   assert.equal(env.root.dataset.themeMode, 'auto');
   assert.equal(env.research.dataset.theme, 'dark');
-  assert.equal(env.meta.content, '#0b1110');
+  /* The chrome colour now follows the page's own --bg, with this literal as the
+   * fallback when there is no layout to read it from (which is the case in this
+   * sandbox). It used to be #0b1110 — the retired green palette, which no page
+   * has been painted since the indigo redesign. */
+  assert.equal(env.meta.content, '#070d1a');
 
   let prevented = false;
   env.documentHandlers.get('click')({

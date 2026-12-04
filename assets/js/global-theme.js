@@ -110,9 +110,16 @@
     // shared theme is mirrored onto that class for this page only. The site
     // keeps html[data-theme]; nothing else on the site is touched.
     if (chatPage) document.body.classList.toggle('dark', theme === 'dark');
+    /* Read the page's own background instead of two literals: the literals were
+     * the retired green palette (#f3f6f2 / #0b1110) while every page is painted
+     * #f5f8fd / #070d1a, so the browser's chrome bar never matched the page. */
+    /* Guarded: this module is also evaluated in a sandbox with no layout, where
+     * `getComputedStyle` does not exist. */
+    const rootStyle = typeof getComputedStyle === 'function' ? getComputedStyle(document.documentElement) : null;
+    const pageBg = (rootStyle && rootStyle.getPropertyValue('--bg') || '').trim();
     const colour = chatPage
       ? (theme === 'dark' ? '#0c1120' : '#f5f6ff')
-      : (theme === 'dark' ? '#0b1110' : '#f3f6f2');
+      : (pageBg || (theme === 'dark' ? '#070d1a' : '#f5f8fd'));
     document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute('content', colour));
     syncButtons(mode, theme);
     paintPreferences();

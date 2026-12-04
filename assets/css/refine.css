@@ -316,7 +316,9 @@ button:active:not(:disabled), .btn:active:not(:disabled) { transform: translateY
    reads as a glowing line along the top edge of every card */
 :root[data-theme="dark"][data-surface-style="soft"],
 :root[data-theme="dark"] {
-  --surface-face: #191422;
+  /* the face follows the theme surface: a hard-coded #191422 made every
+     card purple-black on a navy page */
+  --surface-face: var(--surface);
   --surface-shadow:
     inset 1px 1.5px 0 rgba(255, 255, 255, .10),
     inset -1.5px -1.5px 3px rgba(0, 0, 0, .55),
@@ -325,7 +327,9 @@ button:active:not(:disabled), .btn:active:not(:disabled) { transform: translateY
   --surface-border: 1px solid rgba(255, 255, 255, .10);
 }
 :root[data-theme="dark"][data-surface-style="balanced"] {
-  --surface-face: #191422;
+  /* the face follows the theme surface: a hard-coded #191422 made every
+     card purple-black on a navy page */
+  --surface-face: var(--surface);
   --surface-shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 12px 28px -20px rgba(0, 0, 0, .8);
   --surface-border: 1px solid rgba(255, 255, 255, .12);
 }

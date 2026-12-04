@@ -42,10 +42,10 @@ a maskable app icon are generated from it.
 
 **Every page checked, not just the home page.** All 22 HTML entry points now
 carry a skip link that lands on a real landmark, a canonical address, and
-structured data. The 404 is the one exception to the canonical rule, because a
-missing page has no address to claim.
+structured data. The 404 is the one exception to both, because a missing page
+has no address to claim and nothing to describe.
 
-**Fewer round trips before the first pixel.** The three Wikimedia hosts a page
+**Fewer round trips before the first pixel.** The two Wikimedia hosts a page
 actually calls are preconnected from the document head, so the first search does
 not pay for a DNS lookup and a TLS handshake it could have started earlier.
 
@@ -341,7 +341,7 @@ section and old ones are never rewritten.
 There is nothing to build. Serve the folder over HTTP:
 
 ```bash
-npx serve .          # or: python3 -m http.server 4173
+npx serve . -l 4173  # or: python3 -m http.server 4173
 ```
 
 Then open <http://localhost:4173/>.

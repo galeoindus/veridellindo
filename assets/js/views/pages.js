@@ -79,7 +79,10 @@ export async function renderToday(ctx, route) {
     return Number.isInteger(parsed) && parsed >= min && parsed <= max ? parsed : fallback;
   };
   const month = wholeNumber(route.query.m, 1, 12, now.getMonth() + 1);
-  const day = wholeNumber(route.query.d, 1, 31, now.getDate());
+  /* A day is only valid inside its own month: `#/today?m=2&d=31` rolled over to
+   * 2 March and labelled the page with a date nobody asked for. */
+  const daysInMonth = new Date(2000, month, 0).getDate();
+  const day = wholeNumber(route.query.d, 1, daysInMonth, Math.min(now.getDate(), daysInMonth));
 
   const picker = el('div', { class: 'tabs' });
   const dateLabel = el('span', {
@@ -254,7 +257,11 @@ export function renderHistory(ctx) {
       a.append(el('span', { class: 'saved-ph', 'aria-hidden': 'true', html: icon(item.kind === 'ask' ? 'ask' : 'book') }));
       const text = el('span', { class: 'saved-text' });
       text.append(el('strong', { text: item.question || item.title }));
-      text.append(el('small', { text: `${item.kind === 'ask' ? t('ask') : t('readArticle')} · ${new Date(item.readAt).toLocaleString()}` }));
+      /* A record written by an older build can have no `readAt`, and
+       * `new Date(undefined).toLocaleString()` is the string "Invalid Date". */
+      const readAt = new Date(item.readAt);
+      const when = Number.isNaN(readAt.getTime()) ? '' : ` · ${readAt.toLocaleString()}`;
+      text.append(el('small', { text: `${item.kind === 'ask' ? t('ask') : t('readArticle')}${when}` }));
       a.append(text);
       li.append(a);
       ul.append(li);

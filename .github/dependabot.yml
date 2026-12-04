@@ -1,7 +1,7 @@
 version: 2
 # Added by the automation maintenance run (WF-04, task 20261103-F03).
-# Veridellindo declares jsdom and runs six workflows (ci, version, deploy,
-# indexnow, scheduled-health, automatic-version-bump), so both ecosystems are
+# Veridellindo declares jsdom and runs seven workflows (ci, version, deploy,
+# indexnow, scheduled-health, live-health, automatic-version-bump), so both ecosystems are
 # tracked. Updates are grouped and weekly; a major npm bump stays on its own PR
 # because it can change test behaviour.
 

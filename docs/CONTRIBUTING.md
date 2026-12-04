@@ -20,7 +20,7 @@ Thanks for helping. A few things worth knowing before you start.
 ## Working on the code
 
 ```bash
-npx serve .        # serve at http://localhost:4173
+npx serve . -l 4173   # serve at http://localhost:4173
 ```
 
 There is no build step. Edit a file, reload.

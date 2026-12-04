@@ -934,8 +934,15 @@ def main():
     # all of that away the moment the articles were rebuilt. Delegate instead.
     sitemap_js = os.path.join(ROOT, "scripts", "gen-sitemap.mjs")
     if shutil.which("node") and os.path.exists(sitemap_js):
-        subprocess.run(["node", sitemap_js], cwd=ROOT, check=False)
-        print("sitemap.xml refreshed by scripts/gen-sitemap.mjs")
+        proc = subprocess.run(["node", sitemap_js], cwd=ROOT, capture_output=True, text=True)
+        if proc.returncode == 0:
+            print("sitemap.xml refreshed by scripts/gen-sitemap.mjs")
+        else:
+            # A stale sitemap used to ship while the operator was told it had
+            # been refreshed.
+            print("  ! sitemap.xml was NOT refreshed:")
+            print((proc.stderr or proc.stdout or "").strip())
+            return 1
     else:
         print("  ! node not found — run `node scripts/gen-sitemap.mjs` to refresh sitemap.xml")
 
@@ -955,7 +962,7 @@ def main():
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Articles — Veridellindo</title>
-  <meta name="description" content="Thirteen curated Veridellindo article pages with images, quick facts, cited sections and references. Search opens the full live Wikipedia catalogue.">
+  <meta name="description" content="Curated Veridellindo article pages with images, cited sections and references. Search opens the full live Wikipedia catalogue.">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="{ORIGIN}/articles/">
   <meta property="og:type" content="website">
@@ -998,7 +1005,7 @@ def main():
     <div class="article-head">
       <span class="kicker">{len(titles)} full articles</span>
       <h1 class="article-title">Articles</h1>
-      <p class="article-sub">These thirteen are curated, crawlable examples: each has a lead summary, quick facts, numbered contents, cited sections and a reference list. The live search opens any Wikipedia article in the same reading layout.</p>
+      <p class="article-sub">These are curated, crawlable examples: each has a lead summary, numbered contents, cited sections and a reference list. The live search opens any Wikipedia article in the same reading layout.</p>
       <p class="article-actions"><a class="btn btn-primary" href="/#/search">Search all Wikipedia articles</a></p>
     </div>
     <div class="grid">

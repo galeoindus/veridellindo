@@ -335,7 +335,7 @@ function paintWork(ctx, mount, record) {
    * source and its own licence instead. */
   const credit = el('p', { class: 'src-credit' });
   credit.append(document.createTextNode(`${t('sourceLabel')}: `));
-  if (record.url) credit.append(el('a', { href: record.url, target: '_blank', rel: 'noopener noreferrer', text: record.sourceName }));
+  if (openUrl) credit.append(el('a', { href: openUrl, target: '_blank', rel: 'noopener noreferrer', text: record.sourceName }));
   else credit.append(document.createTextNode(record.sourceName));
   if (record.licence) credit.append(document.createTextNode(` · ${record.licence}`));
   mount.append(credit);

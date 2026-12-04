@@ -89,7 +89,12 @@ function build(actions, body) {
     for (const lang of group.items) {
       const btn = el('button', {
         type: 'button', class: 'tr-lang',
-        dataset: { code: lang.code, search: `${lang.code} ${lang.name} ${lang.native}`.toLowerCase() },
+        /* The `el()` in this file only handles `class` and `text`; everything
+         * else goes through setAttribute, so a `dataset` object became the
+         * string "[object Object]" and `btn.dataset.search` was undefined —
+         * the filter below threw a TypeError on every keystroke. */
+        'data-code': lang.code,
+        'data-search': `${lang.code} ${lang.name} ${lang.native}`.toLowerCase(),
         'aria-label': `${lang.native} — ${lang.name}`,
       }, [el('b', { text: lang.native }), el('span', { text: lang.name })]);
       btn.addEventListener('click', () => runTranslation(lang.code));

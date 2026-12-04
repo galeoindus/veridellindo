@@ -113,6 +113,17 @@ export function factsBox(facts, title = '') {
 }
 
 /** Sources, as cards with the licence and a link. */
+const PROJECT_LICENCE = {
+  wikipedia: 'CC BY-SA 4.0',
+  wikiquote: 'CC BY-SA 4.0',
+  wikibooks: 'CC BY-SA 4.0',
+  wikiversity: 'CC BY-SA 4.0',
+  wikivoyage: 'CC BY-SA 4.0',
+  wiktionary: 'CC BY-SA 4.0',
+  wikinews: 'CC BY 2.5',
+  wikisource: 'Varies by work',
+};
+
 export function sourcesGroup({ lang = 'en', title = '', wikiUrl = '', citations = [], project = 'wikipedia', revision = null } = {}) {
   const group = el('div', { class: 'src-group' });
 
@@ -133,7 +144,9 @@ export function sourcesGroup({ lang = 'en', title = '', wikiUrl = '', citations 
     r.append(el('dd', { text: value }));
     meta.append(r);
   };
-  row(t('licence'), 'CC BY-SA 4.0');
+  /* Each Wikimedia project has its own terms: Wikinews text is CC BY 2.5, and a
+   * Wikisource page carries the licence of the work it reproduces. */
+  row(t('licence'), PROJECT_LICENCE[project] || 'CC BY-SA 4.0');
   row(t('fromSource'), `${lang}.${project}.org`);
   if (revision?.revid) row(t('revisionId'), String(revision.revid));
   box.append(meta);

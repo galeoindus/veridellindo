@@ -405,6 +405,26 @@ function openMenu(anchor, items, active, onPick, title = '') {
   menu.style.right = `${Math.max(8, window.innerWidth - rect.right)}px`;
   document.body.append(menu);
   openMenuEl = menu;
+
+  /* `role="menu"` promises a keyboard model: arrows move between the items,
+   * Home and End jump to the ends, Escape closes and puts focus back on the
+   * button that opened it. Without this a keyboard reader could open the menu
+   * and not move inside it at all. */
+  const menuItems = [...menu.querySelectorAll('.lang-menu-item')];
+  const focusItem = (index) => {
+    if (!menuItems.length) return;
+    menuItems[(index + menuItems.length) % menuItems.length].focus({ preventScroll: true });
+  };
+  menu.addEventListener('keydown', (event) => {
+    const at = menuItems.indexOf(document.activeElement);
+    if (event.key === 'ArrowDown') { event.preventDefault(); focusItem(at + 1); }
+    else if (event.key === 'ArrowUp') { event.preventDefault(); focusItem(at - 1); }
+    else if (event.key === 'Home') { event.preventDefault(); focusItem(0); }
+    else if (event.key === 'End') { event.preventDefault(); focusItem(menuItems.length - 1); }
+    else if (event.key === 'Escape') { event.preventDefault(); closeMenu(); anchor.focus?.({ preventScroll: true }); }
+  });
+  const startAt = Math.max(0, menuItems.findIndex((n) => n.getAttribute('aria-checked') === 'true'));
+  requestAnimationFrame(() => focusItem(startAt));
   /* Added on the next tick so the click that opened the menu does not close it.
    * If the menu closes before that tick the timer has to be cancelled: the
    * queued callback attached a document listener nothing ever removed, holding

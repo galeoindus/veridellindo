@@ -95,7 +95,11 @@ function ogImage(file) {
   const html = readFileSync(file, 'utf8');
   const url = metaContent(html, 'og:image');
   if (!url) return null;
-  if (/\/assets\/img\/(brand\/)?og[^/]*\.png$/i.test(url)) return null;
+  /* Test the pathname: the URL carries "?v=<stamp>", so a "$" anchor never
+   * matched, and the site's own card is "social-card.png", not "og*.png". */
+  let pathname = '';
+  try { pathname = new URL(url).pathname; } catch { return null; }
+  if (/^\/assets\/img\/brand\/(?:social-card|[^/]*og[^/]*)\.png$/i.test(pathname)) return null;
   if (!/^https:\/\//.test(url)) return null;
   return {
     loc: url,

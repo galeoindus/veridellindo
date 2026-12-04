@@ -8,6 +8,7 @@
 
 import { textOf } from './parse.js';
 import { SITE } from './config.js';
+import { STATIC_ARTICLES } from './static-articles.js';
 
 /**
  * Turn an in-app route into a URL that still works once the file is saved.
@@ -20,7 +21,11 @@ function absoluteHref(href) {
   if (!href) return '';
   if (href.startsWith('#/article/')) {
     const [slug, query] = href.slice('#/article/'.length).split('?');
-    return `${SITE.origin}/articles/${slug}/${query ? `?${query}` : ''}`;
+    /* Only the curated topics have a generated /articles/<slug>/ page. Every
+     * other article exists only inside the app, so exporting a static address
+     * for it produced a link that 404s once the file is opened. */
+    if (STATIC_ARTICLES.has(slug)) return `${SITE.origin}/articles/${slug}/${query ? `?${query}` : ''}`;
+    return `${SITE.origin}/#/article/${slug}${query ? `?${query}` : ''}`;
   }
   if (href.startsWith('#/')) return `${SITE.origin}/${href}`;
   return href;

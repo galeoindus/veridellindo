@@ -72,7 +72,7 @@ for (const step of STEPS) {
   const started = process.hrtime.bigint();
   const run = spawnSync(
     process.execPath,
-    step.node ? step.args : step.args,
+    step.args,
     { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
   );
   const ms = Number(process.hrtime.bigint() - started) / 1e6;

@@ -219,15 +219,32 @@ for (const file of files) {
   // look at three hand-listed paths — one of which (chat/index.html) does not
   // exist and was silently skipped — so the claim below ("one version
   // everywhere") rested on two of the twenty-two stamped pages.
+  /* The whole stamp, not just the numeric part: `?v=6.12.9-0000000` used to be
+   * captured as "6.12.9", compare equal to package.json, and pass. */
+  const stamps = new Set();
   for (const page of htmlPages()) {
     const html = readFileSync(page, 'utf8');
     const label = relative(ROOT, page);
-    const queries = [...html.matchAll(/\?v=([0-9.]+)/g)].map((m) => m[1]);
-    const stale = [...new Set(queries)].filter((q) => q !== version);
+    const queries = [...html.matchAll(/\?v=([^"'\s<>]+)/g)].map((m) => m[1]);
+    queries.forEach((q) => stamps.add(q));
+    const stale = [...new Set(queries)].filter((q) => q !== version && !q.startsWith(`${version}-`));
     if (stale.length) problems.push(`version: ${label} asks for ?v=${stale.join(', ?v=')}, package.json says ${version}`);
 
     const shown = (html.match(/id="appVersion">v([0-9.]+)</) || [])[1];
     if (shown && shown !== version) problems.push(`version: the footer of ${label} says v${shown}, package.json says ${version}`);
+  }
+
+  /* One build stamp across the tree: two pages disagreeing means one was
+   * stamped by a different build, which the numeric check cannot see. */
+  if (stamps.size > 1) problems.push(`version: pages disagree about the build stamp (${[...stamps].join(', ')})`);
+
+  /* README says `npm run check` fails if assets/version.json disagrees. It did
+   * not read the file at all. */
+  try {
+    const written = JSON.parse(readFileSync(join(ROOT, 'assets', 'version.json'), 'utf8'));
+    if (written.version !== version) problems.push(`version: assets/version.json says ${written.version}, package.json says ${version}`);
+  } catch {
+    problems.push('version: assets/version.json is missing or is not valid JSON');
   }
 }
 

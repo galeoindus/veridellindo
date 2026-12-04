@@ -101,7 +101,11 @@ export function composerForm(ctx, { placeholderKey = 'askPlaceholder', autofocus
    * `is-active`, both read `aria-pressed="false"`, and Send relabelled to "Ask"
    * while the form still submitted a search. */
   let currentMode = active;
-  narrow.addEventListener?.('change', () => paintMode(currentMode));
+  const onNarrowChange = () => paintMode(currentMode);
+  narrow.addEventListener?.('change', onNarrowChange);
+  /* A MediaQueryList holds its listeners for the life of the page, so every
+   * composer ever created left one behind. */
+  ctx?.onCleanup?.(() => narrow.removeEventListener?.('change', onNarrowChange));
 
   for (const value of ['ask', 'search']) {
     const btn = el('button', {

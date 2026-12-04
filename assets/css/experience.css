@@ -157,6 +157,37 @@ html[data-theme="dark"] .composer .suggest {
   box-shadow: none;
 }
 
+/* ── one owner for the card face ─────────────────────────────────────────────
+   `.card`, `.panel` and friends were declared by six sheets. Which one won
+   depended on the page's bundle: index.html's bundle includes refine.css, so its
+   cards were 20px and solid, while questions/, help/ and topics/ use a bundle
+   without it and fell through to the 26px translucent clay rule — the same
+   component with two looks on one site.
+
+   This sheet is linked by every page and loads after the bundle, so it is the
+   single owner. The fallbacks matter: on a page whose bundle omits refine.css,
+   `--surface-*` is undefined, and an unresolvable var() would leave the card
+   with no background at all. */
+.card,
+.panel,
+.q-card,
+.cat-card,
+.aotd,
+.dash-hero .aotd,
+.answer-card,
+.topic-block,
+.src-group,
+.suggestion-card,
+.rail-card,
+.saved-item {
+  background-color: var(--surface-face, var(--surface));
+  box-shadow: var(--surface-shadow, var(--shadow));
+  border: var(--surface-border, 1px solid var(--border-2));
+  border-radius: var(--surface-radius, 20px);
+  -webkit-backdrop-filter: var(--surface-blur, none);
+  backdrop-filter: var(--surface-blur, none);
+}
+
 /* ── nothing hides under the floating button ─────────────────────────────────
    On a phone the Amigo launcher and the fixed bottom bar sit on top of the last
    rows of a page: the answer-depth chips ended up under the button and could

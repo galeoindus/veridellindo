@@ -3,4 +3,4 @@
  * The articles that are published as a page of their own under
  * /articles/<slug>/. Any other article the app can open is the app document's
  * own content and must not claim a canonical that does not exist. */
-export const STATIC_ARTICLES = new Set(["Artificial_intelligence","Ashoka","Ayurveda","Black_hole","Chandrayaan-2","Chandrayaan-3","Chess","ISRO","Indian_independence_movement","Photosynthesis","Unified_Payments_Interface","Vedas","World_Wide_Web"]);
+export const STATIC_ARTICLES = new Set(["Artificial_intelligence","Ashoka","Ayurveda","Black_hole","Chandrayaan-2","Chandrayaan-3","Chess","Climate_change","Cricket","DNA","Himalayas","ISRO","Indian_independence_movement","Mahatma_Gandhi","Periodic_table","Photosynthesis","Solar_System","Taj_Mahal","Unified_Payments_Interface","Vedas","World_Wide_Web","Yoga"]);

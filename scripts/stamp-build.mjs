@@ -173,7 +173,7 @@ for (const file of await walk(ROOT)) {
   // a panel: it opens the page rather than growing a second chat inside the site.
   if (!standalone && !/amigo-launcher/.test(html) && /<\/body>/i.test(html)) {
     html = html.replace(/<\/body>/i, `  <a class="amigo-launcher" href="/amigo/" aria-label="Open Amigo, the assistant">
-    <img src="/assets/img/brand/logo-96.png" srcset="/assets/img/brand/logo-96.png 1x, /assets/img/brand/logo-192.png 2x, /assets/img/brand/logo-384.png 3x" alt="" width="24" height="24" loading="lazy" decoding="async">
+    <img class="launcher-mark" src="/assets/img/brand/logo-96.png" srcset="/assets/img/brand/logo-96.png 1x, /assets/img/brand/logo-192.png 2x, /assets/img/brand/logo-384.png 3x" alt="" width="22" height="22" loading="lazy" decoding="async">
     <span>Amigo</span>
   </a>\n</body>`);
   }
@@ -354,12 +354,23 @@ for (const file of await walk(ROOT)) {
         bundles.set(name, { name, sheets, css });
       }
       html = html.replace(/(href="\/assets\/css\/bundle-[0-9a-f]+\.css)\?v=[^"]*"/, `$1?v=${build}"`);
+      /* A page whose bundle was built before the override sheets were kept
+       * separate has no brand-refresh.css link at all, and so does every page
+       * the article generator rewrites. Put the link back after the bundle. */
+      if (!/brand-refresh\.css/.test(html)) {
+        html = html.replace(/(<link\b[^>]*href="\/assets\/css\/bundle-[0-9a-f]+\.css[^>]*>)/i,
+          `$1\n  <link rel="stylesheet" href="/assets/css/brand-refresh.css?v=${build}">`);
+      }
       await writeFile(file, stampBrandUrls(html));
       bundledPages += 1;
     }
     continue;
   }
-  const sheets = [...html.matchAll(LINK_RE)].map((m) => m[1]);
+  /* Sheets that must keep their own <link> rather than disappear into the
+   * bundle: both are the override layer, loaded after everything else, and a
+   * page that loses the link loses the brand system as far as the HTML shows. */
+  const KEEP_SEPARATE = new Set(['brand-refresh.css', 'experience.css']);
+  const sheets = [...html.matchAll(LINK_RE)].map((m) => m[1]).filter((n) => !KEEP_SEPARATE.has(n));
   if (sheets.length < 2) continue;
 
   const key = sheets.join('|');
@@ -378,7 +389,8 @@ for (const file of await walk(ROOT)) {
   // Keep the first link's position (it is where the cascade starts) and drop
   // the rest, so nothing else in the head moves.
   let first = true;
-  html = html.replace(LINK_RE, () => {
+  html = html.replace(LINK_RE, (tag, name) => {
+    if (KEEP_SEPARATE.has(name)) return tag;
     if (!first) return '';
     first = false;
     return `  <link rel="stylesheet" href="/assets/css/${bundleName}?v=${build}">\n`;

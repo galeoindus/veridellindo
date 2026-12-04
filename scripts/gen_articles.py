@@ -56,15 +56,22 @@ TOPICS = [
     "Chandrayaan-3", "Unified Payments Interface", "Indian independence movement",
     "Artificial intelligence", "Vedas", "Black hole", "Ayurveda", "Chess",
     "Ashoka", "Chandrayaan-2", "ISRO", "Photosynthesis", "World Wide Web",
+    # Nine more, so the crawlable surface is thirty URLs: the home page, the
+    # assistant, the article index, these twenty-two articles and the five
+    # standalone pages (help, how it works, questions, research, topics).
+    "Mahatma Gandhi", "Taj Mahal", "Yoga", "Cricket", "Himalayas",
+    "Solar System", "DNA", "Periodic table", "Climate change",
 ]
 
 # Articles are related by subject, not by their position in TOPICS. Taking the
 # first three of the list gave an Ayurveda reader a lunar mission and a payments
 # network; this keeps the links inside a domain.
 GROUPS = {
-    "space": ["Chandrayaan-3", "Chandrayaan-2", "ISRO", "Black hole"],
-    "science": ["Photosynthesis", "Artificial intelligence", "World Wide Web", "Unified Payments Interface"],
-    "india": ["Ashoka", "Vedas", "Ayurveda", "Indian independence movement", "Chess"],
+    "space": ["Chandrayaan-3", "Chandrayaan-2", "ISRO", "Black hole", "Solar System"],
+    "science": ["Photosynthesis", "Artificial intelligence", "World Wide Web",
+                "Unified Payments Interface", "DNA", "Periodic table", "Climate change"],
+    "india": ["Ashoka", "Vedas", "Ayurveda", "Indian independence movement", "Chess",
+              "Mahatma Gandhi", "Taj Mahal", "Yoga", "Cricket", "Himalayas"],
 }
 
 
@@ -134,6 +141,21 @@ def slug(title):
     if not value or value in {".", ".."}:
         raise ValueError("Title has no usable URL slug: %r" % (title,))
     return value
+
+
+def pill_href(title, lang):
+    """A link into the app for one language edition of this article.
+
+    `slug()` raises for a title with no ASCII in it at all — "चंद्रयान ३" — and
+    that exception killed the whole run the first time a language link was
+    entirely non-Latin, before any page was written. Such a title is kept as it
+    is and percent-encoded: the app decodes it and asks that edition for the
+    same article."""
+    try:
+        return f"/#/article/{urllib.parse.quote(slug(title))}?lang={lang}"
+    except ValueError:
+        kept = str(title).strip().replace(" ", "_")
+        return f"/#/article/{urllib.parse.quote(kept, safe='')}?lang={lang}"
 
 
 # Words a sentence should not end on when it is cut short: a snippet closing
@@ -713,7 +735,7 @@ def page_html(art, related, article_map=None):
 
     if art["langlinks"]:
         pills = "".join(
-            f'<a class="pill" href="/#/article/{urllib.parse.quote(slug(l.get("title", "")))}?lang={l["lang"]}">{l["lang"].upper()}</a>'
+            f'<a class="pill" href="{pill_href(l.get("title", ""), l["lang"])}">{l["lang"].upper()}</a>'
             for l in art["langlinks"])
         out.append(f'    <div class="langbar"><div class="langbar-inner"><span>Also available in:</span>'
                    f'<div class="pill-row">{pills}</div></div></div>\n')

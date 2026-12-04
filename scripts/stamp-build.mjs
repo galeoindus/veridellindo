@@ -260,8 +260,11 @@ async function readSheet(name) {
     // from every sheet before they are concatenated.
     css = css.replace(/^\s*@charset[^;]*;\s*/i, '');
     return `/* ── ${name} ── */\n${css.trimEnd()}\n`;
-  } catch {
-    return '';
+  } catch (error) {
+    /* A sheet named in a page but absent from disk used to return '', so the
+     * bundle grew an empty layer and nothing failed: the page silently lost
+     * whatever that sheet styled. Fail loudly instead. */
+    throw new Error(`stamp-build: stylesheet missing from assets/css: ${name} (${error.message})`);
   }
 }
 
@@ -397,7 +400,10 @@ function stampBrandUrls(markup) {
   // module-level `const` is still in its temporal dead zone at that point and
   // threw "Cannot access 'BRAND_URL' before initialization", which silently
   // skipped the stamping of every page.
-  const brandUrl = /(\/assets\/(?:img\/brand|mascot)\/[A-Za-z0-9._-]+\.(?:png|svg|jpg|webp|ico))(?:\?v=[^"'\s,>]*)?/g;
+  /* Every image under /assets/img, not just the brand marks: `_headers` gives
+   * all of them `max-age=31536000, immutable`, so a changed provider logo or
+   * fallback icon was pinned for a year with no way to bust it. */
+  const brandUrl = /(\/assets\/(?:img|mascot)\/[A-Za-z0-9._\/-]+\.(?:png|svg|jpg|jpeg|webp|ico))(?:\?v=[^"'\s,>]*)?/g;
   return markup.replace(brandUrl, (_, url) => `${url}?v=${build}`);
 }
 

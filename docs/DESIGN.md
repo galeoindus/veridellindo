@@ -60,16 +60,22 @@ Latin face.
 
 ## Design tokens
 
+`assets/css/design-system.css` is the source of truth; this table mirrors it.
+If the two ever disagree, the stylesheet wins and this table is wrong.
+
 | Purpose | Token | Light | Dark |
 |---|---|---|---|
-| Page | `--im-bg` | `#f3f6f2` | `#0b1110` |
-| Main surface | `--im-surface` | `#ffffff` | `#111b18` |
-| Raised surface | `--im-surface-2` | `#eaf0eb` | `#17231e` |
-| Primary text | `--im-text` | `#17251f` | `#e9f0eb` |
-| Muted text | `--im-muted` | `#52645a` | `#b0beb5` |
-| Border | `--im-border` | `#d5e0d8` | `#293b32` |
-| Action | `--im-accent` | `#176b4c` | `#83d4a8` |
-| Warm highlight | `--im-warm` | `#98552b` | `#e2a978` |
+| Page | `--im-bg` | `#f5f8fd` | `#070d1a` |
+| Main surface | `--im-surface` | `#ffffff` | `#111a2e` |
+| Raised surface | `--im-surface-2` | `#e9effb` | `#1a2440` |
+| Primary text | `--im-text` | `#101a33` | `#eef2fb` |
+| Muted text | `--im-muted` | `#556080` | `#a7b3cd` |
+| Faint text | `--im-faint` | `#5d6884` | `#94a1bc` |
+| Border | `--im-border` | `#dde4f3` | `#243052` |
+| Strong border | `--im-border-strong` | `#c5cfe6` | `#36456b` |
+| Action | `--im-accent` | `#2f4bd8` | `#7ea6ff` |
+| Action tint | `--im-accent-soft` | `#e6ecfd` | `#16264a` |
+| Warm highlight | `--im-warm` | `#0e93ad` | `#4fd6e6` |
 
 Legacy aliases (`--bg`, `--surface`, `--panel`, `--text`, `--ink`, `--muted`, `--border`, `--accent`) are mapped by `design-system.css` so existing components migrate without a wholesale rewrite.
 
@@ -104,7 +110,7 @@ Article text, source citations, tables, infoboxes and answer bodies should use s
 ## Architecture map
 
 - `assets/css/design-system.css`: final shared visual token and multimorphism layer.
-- `assets/css/experience.css`: shared Veri welcome/chat styles, reduced-motion fallback and the controlled article-width enhancement.
+- `assets/css/experience.css`: shared chat-surface styles, the reduced-motion fallback and the controlled article-width enhancement.
 - `assets/js/global-theme.js`: single theme controller, localStorage persistence, system preference handling and cross-tab synchronization.
 - `assets/js/theme.js`: home-only reading comfort and reading-progress behaviours; it delegates theme state globally.
 - `scripts/stamp-build.mjs`: installs the shared CSS/JS on every HTML entry point and cache-busts them during each release.
@@ -133,7 +139,7 @@ Article text, source citations, tables, infoboxes and answer bodies should use s
 
 ## Amigo assistant layer
 
-The conversational assistant is named **Amigo**; the knowledge platform remains Veridellindo. **Veri** is the botanical companion shown in the welcome state and beside assistant messages; the Veridellindo logo continues to identify the product in the rail and chat header. The typing indicator remains a separate progress illustration, while Veri's pose changes across thinking, responding, completion, stop and error states. Motion has a reduced-motion fallback. The dedicated `amigo/redesign.css` and shared `assets/css/experience.css` layers refine the chat surface while preserving the existing interaction IDs and data flow. The chat has a character-led welcome, starter cards, readable answer surfaces and a rounded composer with upload, microphone, stop and send actions. The rail carries the site's doorways (Articles, Topics, Library, Sources, How it works) so the chat is part of Veridellindo rather than a separate product. Every answer states what it is: a badge (Source-backed, From the library, Site guide, Conversation), how many of its sources are actually cited, and which model wrote it. Preserve the existing source-grounding, URL validation, server-side secret handling, and privacy notice when extending the agent.
+The conversational assistant is named **Amigo**; the knowledge platform remains Veridellindo. The Veridellindo logo identifies the product in the rail and in the chat header, and no character accompanies the assistant — see "No character" above. The typing indicator is a separate progress illustration. Motion has a reduced-motion fallback. The dedicated `amigo/redesign.css` and shared `assets/css/experience.css` layers refine the chat surface while preserving the existing interaction IDs and data flow. The chat has a character-led welcome, starter cards, readable answer surfaces and a rounded composer with upload, microphone, stop and send actions. The rail carries the site's doorways (Articles, Topics, Library, Sources, How it works) so the chat is part of Veridellindo rather than a separate product. Every answer states what it is: a badge (Source-backed, From the library, Site guide, Conversation), how many of its sources are actually cited, and which model wrote it. Preserve the existing source-grounding, URL validation, server-side secret handling, and privacy notice when extending the agent.
 
 
 ## User-controlled reading and surface preferences

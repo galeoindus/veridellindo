@@ -2786,7 +2786,7 @@ body { background-image: radial-gradient(70rem 35rem at 4% -12%, color-mix(in sr
   -webkit-backdrop-filter: blur(18px) saturate(1.35);
   backdrop-filter: blur(18px) saturate(1.35);
 }
-.topbar { border-bottom: 1px solid var(--im-border); box-shadow: 0 4px 24px rgba(10, 30, 20, .035); }
+.topbar { border-bottom: 1px solid var(--im-border); box-shadow: 0 4px 24px color-mix(in srgb, var(--im-text) 6%, transparent); }
 @supports not ((backdrop-filter: blur(1px))) {
   .topbar, .top, .chat-header, .topbar-actions, .suggest, .lang-menu, .im-theme-toggle { background: var(--im-surface); }
 }
@@ -3125,17 +3125,14 @@ body.amigo-chat .thread { width: 100%; }
    so this block used to do nothing at all. !important is the one thing that
    outranks an unlayered normal declaration; keep it on the tokens only. */
 @media (prefers-contrast: more) {
+  /* Derived from the theme's own text and surface, so a reader who asks for more
+   * contrast gets the current palette with the ink pushed up — not the retired
+   * green-grey literals this block used to impose with !important. */
   :root {
-    --im-muted: #3e4d44 !important;
-    --im-faint: #425047 !important;
-    --im-border: #87978d !important;
-    --im-border-strong: #52645a !important;
-  }
-  html[data-theme="dark"] {
-    --im-muted: #d0dbd3 !important;
-    --im-faint: #c5d1c9 !important;
-    --im-border: #71877a !important;
-    --im-border-strong: #9aada1 !important;
+    --im-muted: color-mix(in srgb, var(--im-text) 82%, var(--im-surface)) !important;
+    --im-faint: color-mix(in srgb, var(--im-text) 74%, var(--im-surface)) !important;
+    --im-border: color-mix(in srgb, var(--im-text) 45%, var(--im-surface)) !important;
+    --im-border-strong: color-mix(in srgb, var(--im-text) 62%, var(--im-surface)) !important;
   }
   button, input, textarea, select, a { text-decoration-thickness: max(1px, .08em); }
 }

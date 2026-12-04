@@ -123,7 +123,7 @@ body { background-image: radial-gradient(70rem 35rem at 4% -12%, color-mix(in sr
   -webkit-backdrop-filter: blur(18px) saturate(1.35);
   backdrop-filter: blur(18px) saturate(1.35);
 }
-.topbar { border-bottom: 1px solid var(--im-border); box-shadow: 0 4px 24px rgba(10, 30, 20, .035); }
+.topbar { border-bottom: 1px solid var(--im-border); box-shadow: 0 4px 24px color-mix(in srgb, var(--im-text) 6%, transparent); }
 @supports not ((backdrop-filter: blur(1px))) {
   .topbar, .top, .chat-header, .topbar-actions, .suggest, .lang-menu, .im-theme-toggle { background: var(--im-surface); }
 }

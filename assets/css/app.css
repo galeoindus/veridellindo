@@ -925,7 +925,7 @@ body::after { opacity: 0; }   /* the old grid belongs to the glass era */
   box-shadow: var(--glass-hi), var(--glass-drop);
 }
 .suggest-item:hover, .suggest-item.active, .lang-menu-item:hover { background: color-mix(in srgb, var(--surface) 70%, transparent); }
-.lang-menu-item.is-active { background: var(--clay-cta); color: #fff; }
+.lang-menu-item.is-active { background: var(--clay-cta); color: var(--on-primary); }
 [data-theme="dark"] .lang-menu-item.is-active { background: var(--clay-cta); color: var(--on-primary); }
 .lang-menu-item.is-active::after { color: inherit; }
 

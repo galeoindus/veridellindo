@@ -70,11 +70,6 @@ button:active:not(:disabled), .btn:active:not(:disabled) { transform: translateY
    never a blinking block that fights the text. */
 
 /* Answers arrive rather than appear. Short, and out of the way. */
-.vd-enter { animation: vd-enter var(--vd-slow) var(--vd-ease-out) both; }
-@keyframes vd-enter {
-  from { opacity: 0; transform: translateY(6px); }
-  to   { opacity: 1; transform: none; }
-}
 /* ── small type details ────────────────────────────────────────────────── */
 /* Numbers that change — counts, timings, versions — must not reflow the line
    they sit in as they change. */

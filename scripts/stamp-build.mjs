@@ -173,7 +173,7 @@ for (const file of await walk(ROOT)) {
   // a panel: it opens the page rather than growing a second chat inside the site.
   if (!standalone && !/amigo-launcher/.test(html) && /<\/body>/i.test(html)) {
     html = html.replace(/<\/body>/i, `  <a class="amigo-launcher" href="/amigo/" aria-label="Open Amigo, the assistant">
-    <img class="launcher-mark" src="/assets/img/brand/logo-96.png" srcset="/assets/img/brand/logo-96.png 1x, /assets/img/brand/logo-192.png 2x, /assets/img/brand/logo-384.png 3x" alt="" width="22" height="22" loading="lazy" decoding="async">
+    <img class="launcher-mark" src="/assets/img/brand/logo-96.png" srcset="/assets/img/brand/logo-96.png 1x, /assets/img/brand/logo-192.png 2x, /assets/img/brand/logo-384.png 3x" alt="Amigo, the assistant" width="22" height="22" loading="lazy" decoding="async">
     <span>Amigo</span>
   </a>\n</body>`);
   }

@@ -9,6 +9,27 @@ something was fixed.
 The build id on every page is `<version>-<commit>`, written by
 `npm run stamp:build`. If the two disagree, the page was hand-edited.
 
+## [Unreleased]
+
+### Fixed
+- **Every image on the site now has a real alt text.** Bing Webmaster Tools
+  reported "Alt attribute for images is missing" on all twenty-three article
+  pages. Nothing was actually missing an attribute: the shared header logo, the
+  Amigo launcher, every related-topic card and a number of Wikipedia figures
+  shipped `alt=""`, which the scanner treats as missing. 166 images across 31
+  pages were given a description: the site name for the brand mark, "Amigo, the
+  assistant" for the launcher, the topic name for a card, and the caption, the
+  table caption, the section heading or the file name for a figure.
+- **The generator can no longer write an empty alt.** `scripts/gen_articles.py`
+  treated `alt=""` as "already has alt" and skipped it, and its own templates
+  hard-coded `alt=""` on the brand mark and the card thumbnails. Empty is now
+  handled as missing, the templates emit real text, and a caption is only
+  borrowed by a picture that has no other picture, table or heading between them.
+- **`scripts/stamp-build.mjs` and `amigo/app.js` had the same empty alt** on the
+  injected launcher and the chat-list mark; both now carry a description.
+- **`scripts/health-check.mjs` now fails on `alt=""`,** not only on a missing
+  attribute, so the defect cannot come back unnoticed.
+
 ## [6.12.5] - 2026-12-03
 
 ### Fixed

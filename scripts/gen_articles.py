@@ -556,7 +556,7 @@ HEAD = """<!DOCTYPE html>
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="/#/">
-        <img class="brand-mark" src="/assets/img/brand/logo-96.png?v={build}" alt="" width="26" height="26" decoding="async">
+        <img class="brand-mark" src="/assets/img/brand/logo-96.png?v={build}" alt="Veridellindo" width="26" height="26" decoding="async">
         <span class="brand-text"><strong>Veridellindo</strong><small>Understand a question. Follow the evidence.</small></span>
       </a>
 {nav}
@@ -723,7 +723,7 @@ def page_html(art, related, article_map=None):
         cards = "".join(
             f'        <a class="card" href="/articles/{urllib.parse.quote(slug(r))}/">'
             + (f'<div class="card-thumb"><img src="{html.escape(article_map[r]["thumb"], quote=True)}"'
-               ' alt="" width="640" height="360" loading="lazy" decoding="async"></div>'
+               f' alt="{html.escape(r, quote=True)}" width="640" height="360" loading="lazy" decoding="async"></div>'
                if article_map and article_map.get(r, {}).get("thumb")
                else '<div class="card-thumb placeholder" aria-hidden="true"></div>')
             + f'<div class="card-body"><h3>{html.escape(r)}</h3>'
@@ -782,29 +782,61 @@ def prune_broken_anchors(body_html):
     return str(soup)
 
 
+_EMPTY_ALT = re.compile(r"(?<=\s)alt\s*=\s*([\x22\x27])\s*\1", re.I)
+_HEADING = re.compile(r"<h[23][^>]*>(.*?)</h[23]>", re.S | re.I)
+
+
+def _heading_before(markup, pos):
+    """The section heading a picture sits under, without its numbering."""
+    heads = _HEADING.findall(markup[:pos])
+    if not heads:
+        return ""
+    text = _plain(heads[-1])
+    m = re.match(r"^(\d+(\.\d+)*)\.?\s+(?=\S)", text)
+    if m and ("." in m.group(1) or len(m.group(1)) <= 2):
+        text = text[m.end():]
+    return text
+
+
 def ensure_image_alt(markup, title):
+    """Give every picture a non-empty alt.
+
+    Bing Webmaster Tools flags an <img> whose alt is missing *or empty*, so a
+    bare alt="" counts as a defect even though it is valid HTML. Each picture
+    takes its own caption when one is near, else the section heading it sits
+    under, else the article title — never nothing.
+    """
     captions = [(m.start(), m.end(), _plain(m.group(1) or m.group(2) or "")) for m in _CAPTION.finditer(markup)]
     captions = [c for c in captions if c[2]]
-    if not captions:
-        return markup
 
     def fix(m):
         tag = m.group(0)
-        if re.search(r"\salt\s*=", tag, re.I):
+        if re.search(r"\salt\s*=", tag, re.I) and not _EMPTY_ALT.search(tag):
             return tag
         after = [c for c in captions if c[0] >= m.end()]
         before = [c for c in captions if c[1] <= m.start()]
         caption = ""
-        if after and after[0][0] - m.end() < 1500:
-            caption = after[0][2]
-        elif before and m.start() - before[-1][1] < 400 and "</figure>" not in markup[before[-1][1]:m.start()]:
-            caption = before[-1][2]
+        # A caption belongs to a picture only if no other picture, table or
+        # heading sits between them: otherwise a picture deep in one section
+        # borrowed the caption of a figure two blocks further down.
+        if after and after[0][0] - m.end() < 600:
+            gap = markup[m.end():after[0][0]]
+            if not re.search(r"<h[23]|</table>|<img\b", gap, re.I):
+                caption = after[0][2]
+        if not caption and before and m.start() - before[-1][1] < 400:
+            gap = markup[before[-1][1]:m.start()]
+            if "</figure>" not in gap and not re.search(r"<h[23]|<img\b", gap, re.I):
+                caption = before[-1][2]
         if not caption:
-            context = markup[max(0, m.start() - 900):m.start()]
-            caption = "" if ("chess-pieces" in context[-600:] or "<table" in context) else title
+            heading = _heading_before(markup, m.start())
+            caption = f"{title}: {heading}" if heading else title
+        caption = caption or title
         closing = " />" if tag.endswith("/>") else ">"
         body = tag[:-2].rstrip() if tag.endswith("/>") else tag[:-1].rstrip()
-        return f'{body} alt="{html.escape(_shorten(caption), quote=True)}"{closing}'
+        value = html.escape(_shorten(caption), quote=True)
+        if _EMPTY_ALT.search(body):
+            return _EMPTY_ALT.sub(lambda _: f'alt="{value}"', body, count=1) + closing
+        return f'{body} alt="{value}"{closing}'
 
     return _IMG_TAG.sub(fix, markup)
 
@@ -972,7 +1004,7 @@ def main():
     cards = "".join(
         f'      <a class="card" href="/articles/{urllib.parse.quote(slug(t))}/">'
         + (f'<div class="card-thumb"><img src="{html.escape(built[t]["thumb"], quote=True)}"'
-           ' alt="" width="640" height="360" loading="lazy" decoding="async"></div>'
+           f' alt="{html.escape(t, quote=True)}" width="640" height="360" loading="lazy" decoding="async"></div>'
            if built[t].get("thumb")
            else '<div class="card-thumb placeholder" aria-hidden="true"></div>')
         + f'<div class="card-body"><h2>{html.escape(t)}</h2>'
@@ -1020,7 +1052,7 @@ def main():
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="grain" aria-hidden="true"></div>
   <header class="topbar"><div class="topbar-inner">
-    <a class="brand" href="/#/"><img src="/assets/img/brand/logo-96.png?v={BUILD}" alt="" width="26" height="26" decoding="async"><span class="brand-text"><strong>Veridellindo</strong><small>Understand a question. Follow the evidence.</small></span></a>
+    <a class="brand" href="/#/"><img src="/assets/img/brand/logo-96.png?v={BUILD}" alt="Veridellindo" width="26" height="26" decoding="async"><span class="brand-text"><strong>Veridellindo</strong><small>Understand a question. Follow the evidence.</small></span></a>
 {NAV}
   </div></header>
   <main id="main" class="wrap" tabindex="-1">

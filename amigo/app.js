@@ -542,7 +542,7 @@ function mdLite(t){
 
   const inl = function(x){
     x = x.replace(/`([^`]+)`/g, "<code>$1</code>");
-    x = x.replace(/!\[([^\]]*)\]\((https?:[^)\s]+)\)/g, '<img class="mdimg" src="$2" alt="$1" loading="lazy">');
+    x = x.replace(/!\[([^\]]*)\]\((https?:[^)\s]+)\)/g, (m, label, src) => '<img class="mdimg" src="' + src + '" alt="' + (label.trim() || "Image") + '" loading="lazy">');
     x = x.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, label, href) => {
       const safe = safeExternalHref(href);
       return safe ? '<a href="' + esc(safe) + '" target="_blank" rel="noopener noreferrer">' + label + '</a>' : label;
@@ -3107,7 +3107,7 @@ function sideListRender(){
     open.type = "button";
     open.className = "sopen";
     if (id === curSkill) open.setAttribute("aria-current", "true");
-    open.innerHTML = '<span class="si"><img class="triMark" alt="" src="' + AMIGO_BRAND_URI + '"></span><span class="sn">' + esc(chatTitle(id)) + '</span>';
+    open.innerHTML = '<span class="si"><img class="triMark" alt="Amigo" src="' + AMIGO_BRAND_URI + '"></span><span class="sn">' + esc(chatTitle(id)) + '</span>';
     open.addEventListener("click", () => openChat(id));
     /* Deleting belongs where the chats are, not two taps away in Settings. */
     const del = document.createElement("button");

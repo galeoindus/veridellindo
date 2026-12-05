@@ -126,7 +126,16 @@ ws.on('message', async (raw) => {
   const { requestId, request } = m.params;
   const url = request.url;
   let body = null;
-  if (/wikipedia\.org\/w\/api\.php/.test(url)) body = JSON.stringify(wikiPayload(url));
+  /* The client reads through the site's own /api/wiki proxy first (see
+     wiki-proxy.js), and only falls back to wikipedia.org when that is missing.
+     This stub answered wikipedia.org and nothing else, so the proxy 404'd, the
+     article view never rendered, and the bookmark half of this check failed
+     with "0 -> 0" — a fault in the test, not in the page. */
+  if (/\/api\/wiki\?u=/.test(url)) {
+    const target = decodeURIComponent(new URL(url).searchParams.get('u') || '');
+    body = JSON.stringify(wikiPayload(target));
+  }
+  else if (/wikipedia\.org\/w\/api\.php/.test(url)) body = JSON.stringify(wikiPayload(url));
   else if (/\/api\/chat/.test(url)) body = JSON.stringify(CHAT);
   /* /api/ask never existed — the answer client posts to /api/answer, and that
      Function returns the section ordering, not a written answer. Answering with

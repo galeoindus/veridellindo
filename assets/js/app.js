@@ -350,7 +350,10 @@ function updateLangButton() {
     content.textContent = ctx.state.contentLang.toUpperCase();
     // Name the setting, not just the value: the interface language and the
     // Wikipedia edition are two different things (report P1).
-    const label = `${t('wikiEdition')}: ${labelFor(ctx.state.contentLang)}`;
+    // The button shows the code ("EN"), so the accessible name has to
+    // carry it: a name that omits its own visible text is a fault
+    // (axe: label-content-name-mismatch).
+    const label = `${ctx.state.contentLang.toUpperCase()} — ${t('wikiEdition')}: ${labelFor(ctx.state.contentLang)}`;
     content.title = label;
     content.setAttribute('aria-label', label);
   }

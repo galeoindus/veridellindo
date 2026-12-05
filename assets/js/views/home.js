@@ -125,6 +125,10 @@ function actions() {
     { href: '#/sources', iconName: 'sources', title: t('sources'), body: t('sourcesBlurb') },
   ];
   const section = el('section', { class: 'dash-actions' });
+  /* The cards below are h3. With no h2 between them and the page h1 the
+     outline jumps a level (axe: heading-order); this label is for screen
+     readers only, so nothing changes on screen. */
+  section.append(el('h2', { class: 'sr-only', text: t('quickLinks') }));
   for (const item of items) {
     section.append(el('a', {
       class: 'dash-action',

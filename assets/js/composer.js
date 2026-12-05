@@ -271,9 +271,11 @@ export function depthControl(ctx) {
   const deep = el('button', {
     type: 'button',
     class: `chip-btn deep-btn${ctx.state.deepRank ? ' is-on' : ''}`,
-    'aria-label': t('meaningOption'),
     dataset: { deep: ctx.state.deepRank ? 'on' : 'off' },
     'aria-pressed': String(ctx.state.deepRank),
+    /* No aria-label: the chip shows "Understand meaning", and a name that does
+       not contain its own visible text is an accessibility fault (axe:
+       label-content-name-mismatch). The title keeps the longer explanation. */
     title: t('meaningOption'),
     html: `${icon('sparkle')}<span>${esc(t('understandMeaning'))}</span>`,
   });
@@ -314,12 +316,14 @@ let suggestSequence = 0;
 
 export function attachSuggest(textarea, ctx, onSelect = null) {
   const id = `${textarea.id || 'search'}-suggestions-${++suggestSequence}`;
-  const box = el('div', { class: 'suggest', id, role: 'listbox', hidden: true });
-  textarea.setAttribute('role', 'combobox');
+  const box = el('div', { class: 'suggest', id, role: 'listbox', 'aria-label': 'Suggestions', 'aria-live': 'polite', hidden: true });
+  /* ARIA in HTML does not allow role="combobox" on a <textarea>, and the
+   * combobox states are only valid on a combobox. The field stays a plain
+   * textarea — arrow keys, Enter and Escape still drive the list — and the
+   * list announces itself, so a screen reader hears each new set of
+   * suggestions. */
   textarea.setAttribute('aria-autocomplete', 'list');
   textarea.setAttribute('aria-controls', id);
-  textarea.setAttribute('aria-expanded', 'false');
-  textarea.setAttribute('aria-haspopup', 'listbox');
   textarea.parentElement.append(box);
 
   let requestId = 0;

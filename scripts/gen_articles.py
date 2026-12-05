@@ -395,9 +395,22 @@ def clean_document(html_text):
 
     # Tables scroll on their own instead of breaking the column.
     for table in soup.find_all("table"):
-        wrapper = soup.new_tag("div", **{"class": "table-scroll"})
+        # tabindex="0": a wide table scrolls sideways, and a box that scrolls
+        # with no keyboard focus cannot be reached without a mouse
+        # (axe: scrollable-region-focusable).
+        wrapper = soup.new_tag("div", **{"class": "table-scroll", "tabindex": "0"})
         table.wrap(wrapper)
         normalise_table_headers(table)
+
+    # Wikipedia uses <dl> for a bare list of terms (mission names, synonyms).
+    # A definition list with no <dd> is invalid and axe fails it
+    # (definition-list), so those become a plain list of terms.
+    for dl in soup.find_all("dl"):
+        if dl.find("dd") is None:
+            box = soup.new_tag("div", **{"class": "term-list"})
+            for child in list(dl.contents):
+                box.append(child.extract())
+            dl.replace_with(box)
 
     return soup, refs
 

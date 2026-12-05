@@ -45,9 +45,11 @@
     "test:core": "node --test test/*.test.mjs",
     "verify": "npm run check && npm run test",
     "verify:live": "node scripts/post-deploy-check.mjs",
-    "indexnow": "node scripts/indexnow.mjs"
+    "indexnow": "node scripts/indexnow.mjs",
+    "check:a11y": "node scripts/run-browser-check.mjs axe-audit.mjs"
   },
   "devDependencies": {
+    "axe-core": "^4.14.1",
     "jsdom": "^29.1.1",
     "sharp": "^0.35.6",
     "ws": "^8.23.1"

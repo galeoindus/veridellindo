@@ -172,10 +172,14 @@ for (const file of await walk(ROOT)) {
   // assistant's own. The chat lives at its own address, so this is a link, not
   // a panel: it opens the page rather than growing a second chat inside the site.
   if (!standalone && !/amigo-launcher/.test(html) && /<\/body>/i.test(html)) {
-    html = html.replace(/<\/body>/i, `  <a class="amigo-launcher" href="/amigo/" aria-label="Open Amigo, the assistant">
+    /* Inside a <nav>: a link floating on its own is content outside every
+       landmark, which axe reports as "region" on every page of the site. */
+    html = html.replace(/<\/body>/i, `  <nav class="amigo-nav" aria-label="Assistant">
+  <a class="amigo-launcher" href="/amigo/" aria-label="Open Amigo, the assistant">
     <img class="launcher-mark" src="/assets/img/brand/logo-96.png" srcset="/assets/img/brand/logo-96.png 1x, /assets/img/brand/logo-192.png 2x, /assets/img/brand/logo-384.png 3x" alt="Amigo, the assistant" width="22" height="22" loading="lazy" decoding="async">
     <span>Amigo</span>
-  </a>\n</body>`);
+  </a>
+  </nav>\n</body>`);
   }
   // The launcher can be dragged out of the way (up or down) and remembers where
   // it was put; the script is small and only touches that one element.

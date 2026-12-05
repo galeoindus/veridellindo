@@ -155,3 +155,52 @@ html[data-theme="dark"][data-accent="amber"] { --im-accent: #ffb979; --im-accent
   object-fit: contain;
   border-radius: 50%;
 }
+
+/* ── an article page is paper, not glass ───────────────────────────────────
+   The multimorphism presets in refine.css are built for surfaces you pick up:
+   cards, the dock, a fact chip, a panel that holds a form. They are not built
+   for a page you read. On an article the inset highlights and the blur turned
+   20,000 words into a widget with text inside it, and the reader said so.
+
+   So on an article route every reading surface is flat and opaque, and the
+   treatment stays where it is needed — on the chrome that floats over the
+   content: the top bar, the bottom navigation and the launcher. This sheet is
+   loaded on every page and after the bundle, so it wins without a single
+   !important. */
+:is([data-view="article"], .page-article) .panel,
+:is([data-view="article"], .page-article) .panel.panel-wide,
+:is([data-view="article"], .page-article) .factbox,
+:is([data-view="article"], .page-article) .sec,
+:is([data-view="article"], .page-article) .topic-block,
+:is([data-view="article"], .page-article) .point-block,
+:is([data-view="article"], .page-article) .src-group,
+:is([data-view="article"], .page-article) .source-card,
+:is([data-view="article"], .page-article) .card,
+:is([data-view="article"], .page-article) .answer-card,
+:is([data-view="article"], .page-article) .toc,
+:is([data-view="article"], .page-article) .method-note {
+  background: var(--surface);
+  background-image: none;
+  box-shadow: none;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* the 3 px brand bar on a panel is a card flourish; on paper it is a line
+   across the top of the reading column, so it goes with the rest */
+:is([data-view="article"], .page-article) .panel::before,
+:is([data-view="article"], .page-article) .answer-card::before,
+:is([data-view="article"], .page-article) .topic-block::before {
+  display: none;
+}
+
+/* the contents rail is a list, not a floating card */
+:is([data-view="article"], .page-article) .toc-rail .toc {
+  background: transparent;
+  border: 0;
+  border-inline-start: 1px solid var(--border);
+  border-radius: 0;
+  padding-inline-start: 14px;
+}

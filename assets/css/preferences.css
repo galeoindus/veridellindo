@@ -1,20 +1,20 @@
 /* Veridellindo cross-route reading and surface preferences. Keep prose surfaces
    flat and opaque; reserve morphic effects for controls and focal surfaces. */
 :root {
-  --im-article-panel-width: 760px;
+  --im-article-panel-width: 1240px;
   --im-chat-column-width: 900px;
   --im-reading-text-scale: 1;
 }
 html[data-reading-width="compact"] {
-  --im-article-panel-width: 660px;
+  --im-article-panel-width: 1000px;
   --im-chat-column-width: 760px;
 }
 html[data-reading-width="comfortable"] {
-  --im-article-panel-width: 760px;
+  --im-article-panel-width: 1240px;
   --im-chat-column-width: 900px;
 }
 html[data-reading-width="wide"] {
-  --im-article-panel-width: 980px;
+  --im-article-panel-width: 1440px;
   --im-chat-column-width: 1080px;
 }
 html[data-reading-scale="large"] { --im-reading-text-scale: 1.1; }
@@ -227,6 +227,12 @@ main#main,
   margin-inline: auto;
   padding-inline: clamp(16px, 3.2vw, 44px);
 }
+
+/* An article's own shell (how wide it may grow, and where its contents column
+   sits) is declared in experience.css, which loads last on every page and
+   outside the bundle — the only place a width actually survives. This sheet
+   keeps the one token that still belongs to the reader's preference: the
+   widest a reading panel may get. */
 
 /* the home page's content column, and the hero inside it */
 .dash,

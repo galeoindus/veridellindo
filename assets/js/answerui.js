@@ -99,7 +99,10 @@ export function methodNote(method = {}, { revid = '', lang = 'en', title = '', w
 export function factsBox(facts, title = '') {
   if (!facts || !facts.length) return null;
   const box = el('div', { class: 'factbox' });
-  box.append(el('h3', { html: `${esc(t('facts'))}<span class="factbox-src">${esc(title)}</span>` }));
+  // The facts box used to print the article's own title beside the heading as a
+  // "source" label. It read as a caption that belonged to nothing: the box is
+  // already inside the article that the title names. The heading is enough.
+  box.append(el('h3', { text: t('facts') }));
   const dl = el('dl');
   for (const fact of facts) {
     const row = el('div', { class: 'row' });

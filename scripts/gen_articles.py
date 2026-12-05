@@ -563,7 +563,7 @@ HEAD = """<!DOCTYPE html>
   <link rel="stylesheet" href="/assets/css/brand-refresh.css?v={version}">
   <script type="application/ld+json">{jsonld}</script>
 </head>
-<body>
+<body class="page-article">
   <div class="grain" aria-hidden="true"></div>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="topbar">
@@ -698,7 +698,7 @@ def page_html(art, related, article_map=None):
             f'          <div class="row"><dt>{html.escape(k)}</dt><dd>{html.escape(v)}</dd></div>'
             for k, v in art["infobox"])
         out.append(f'        <div class="factbox" style="margin-bottom:22px">\n'
-                   f'          <h2>Quick facts<span class="factbox-src">{html.escape(art["title"])}</span></h2>\n'
+                   f'          <h2>Quick facts</h2>\n'
                    f'          <dl>\n{rows}\n          </dl>\n        </div>\n')
 
     out.append(f'        <div class="prose">\n{art["leadHtml"]}\n')

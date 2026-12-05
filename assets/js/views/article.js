@@ -21,7 +21,7 @@ import { composeAnswer, factsFromInfobox } from '../answer.js';
 import { articleToMarkdown } from '../markdown.js';
 import {
   factsBox, sourcesGroup, feedback, referencesBlock, markdownActions,
-  evidenceStrip, methodNote,
+  methodNote,
 } from '../answerui.js';
 import { sectionHead, card, errorBox, emptyState, toast, breadcrumbs } from '../components.js';
 import { mountOpenSources } from './library.js';
@@ -420,21 +420,17 @@ async function repaintFull(ctx, state) {
   const leadPic = trustedLeadImage(state, parts);
   if (leadPic) content.append(leadFigure(leadPic, state));
 
-  // The infobox sits at the top, where Wikipedia keeps it, as our facts box.
+  // The facts box sits at the top, where Wikipedia keeps its infobox, and on a
+  // wide screen the opening paragraphs wrap beside it.
   const factbox = factsBox(facts, state.data.title);
   if (factbox) content.append(factbox);
 
-  // The same opening the Ask view gives an answer: what was read, the
-  // definition, then the points that carry the article. It comes from the same
-  // composer over the same document, so the two surfaces can never disagree.
-  if (composed) {
-    content.append(evidenceStrip({
-      matched: composed.rankedCount,
-      considered: composed.method.sentencesConsidered,
-      sections: composed.method.sectionsRead,
-      title: state.data.title,
-    }));
-  }
+  // The evidence strip that used to sit here — "Ranked by relevance · 42 of 310
+  // sentences matched" — is gone from the reading view. It answers a question
+  // nobody asks while reading an article (how was this ranked?) and it made the
+  // page open with a claim about its own ranking instead of with the article.
+  // How the answer was composed is still one click away in the method note at
+  // the foot of the page, which is where a reader who wants it looks.
 
   // The lead, then every section, in Wikipedia's own order — but read as
   // points, with the pictures and tables left where Wikipedia puts them.

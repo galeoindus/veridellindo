@@ -125,9 +125,13 @@ test('pictureOfDay keeps the credit, and asks for a readable size', async () => 
     assert.equal(picture.credit, 'Own work');
     assert.deepEqual(picture.license, { type: 'CC BY-SA 4.0', url: 'https://creativecommons.org/licenses/by-sa/4.0' });
     assert.equal(picture.page, 'https://commons.wikimedia.org/wiki/File:Poplar_Sunset.jpg');
-    // The 640px feed thumbnail is too soft for a wide band, and the original is
-    // 8 megapixels: ask the file path for a rendered 1280px copy instead.
-    assert.match(picture.src, /^https:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\/Poplar%20Sunset\.jpg\?width=1280$/);
+    // The 640px feed thumbnail is too soft for a wide band and the original is
+    // 8 megapixels, so the same thumbnail is re-pointed at a 1280px render — on
+    // upload.wikimedia.org, never through commons.wikimedia.org/wiki/Special:FilePath,
+    // which Wikimedia's robots.txt closes to every crawler (Googlebot could not
+    // load the picture of the day because of it).
+    assert.match(picture.src, /^https:\/\/thumb\.wikimedia\.org\/1280px-Poplar\.jpg$/);
+    assert.doesNotMatch(picture.src, /Special:FilePath/);
     assert.equal(picture.width, 1280);
     // 1280 / (640/427) = 854: the height is derived from the feed's own ratio.
     assert.equal(picture.height, 854);

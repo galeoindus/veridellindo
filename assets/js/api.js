@@ -481,6 +481,35 @@ export async function featured(lang, date = new Date(), { signal } = {}) {
  * the feed's own thumbnail, used if that render fails (an SVG, a TIFF, a file
  * the thumbnailer refuses).
  */
+/**
+ * The image URL at the size we want, always on `upload.wikimedia.org`.
+ *
+ * The picture of the day used to be requested through
+ * `commons.wikimedia.org/wiki/Special:FilePath/<file>?width=…`, which renders
+ * any size on demand. Wikimedia's own robots.txt disallows `/wiki/Special:FilePath/`
+ * for every crawler, so Googlebot could not load the image: URL Inspection on
+ * the home page reported "Googlebot blocked by robots.txt — Image 1/70 could
+ * not be loaded" and pointed at exactly that URL.
+ *
+ * The feed already gives a thumbnail whose path carries the hash directory, so
+ * the only part that needs changing is the `NNNpx-` segment. It is never
+ * upscaled past the original, and a file the thumbnailer will not resize (an
+ * SVG, a TIFF) keeps the size it came with.
+ */
+export function sizedThumb(thumb, full, want) {
+  const src = cleanUrl(thumb?.source || full?.source || '');
+  if (!src) return '';
+  /* Any URL whose last segment is `<N>px-<file>` is a rendered thumbnail, on
+   * upload.wikimedia.org or thumb.wikimedia.org alike — the size is the only
+   * part that changes. */
+  const m = src.match(/^(.*\/)(\d+)px-([^/]+)$/);
+  if (!m) return src;
+  const original = Number(full?.width || 0);
+  const target = original ? Math.min(want, original) : want;
+  if (!target || target <= Number(m[2])) return src;
+  return `${m[1]}${target}px-${m[3]}`;
+}
+
 export async function pictureOfDay(lang, date = new Date(), { signal } = {}) {
   const datePath = featuredDatePath(date);
   try {
@@ -491,21 +520,24 @@ export async function pictureOfDay(lang, date = new Date(), { signal } = {}) {
     const full = image.image || null;
     if (!thumb?.source && !full?.source) return null;
 
-    // The file name, for Special:FilePath. `title` is "File:Name.jpg".
+    // The file name, for the alt text and the caption. `title` is "File:Name.jpg".
     const fileTitle = String(image.title || '').replace(/^File:/i, '').replace(/_/g, ' ').trim();
     const ratio = thumb?.width && thumb?.height ? thumb.width / thumb.height : 0;
     const renderWidth = 1280;
-    const render = fileTitle
-      ? `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(fileTitle)}?width=${renderWidth}`
-      : cleanUrl(full?.source || thumb?.source || '');
+    const render = sizedThumb(thumb, full, renderWidth);
+
+    /* The width we ended up asking for — the file may be smaller than 1280, in
+     * which case the URL keeps its own size and the record must say so. */
+    const renderedWidth = Number((render.match(/\/(\d+)px-[^/]+$/) || [])[1]) || 0;
+    const outWidth = renderedWidth || thumb?.width || renderWidth;
 
     return {
       title: fileTitle.replace(/\.[a-z0-9]{2,5}$/i, ''),
       description: stripTags(image.description?.text || ''),
       src: render,
       fallback: cleanUrl(thumb?.source || full?.source || ''),
-      width: renderWidth,
-      height: ratio ? Math.round(renderWidth / ratio) : 0,
+      width: outWidth,
+      height: ratio ? Math.round(outWidth / ratio) : 0,
       page: image.file_page || '',
       artist: stripTags(image.artist?.text || ''),
       credit: stripTags(image.credit?.text || ''),

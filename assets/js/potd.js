@@ -7,7 +7,9 @@
  * record lives.
  *
  * Two rules it keeps:
- *   · It never guesses an image size it cannot have. `Special:FilePath?width=`
+ *   · It never guesses an image size it cannot have. The feed's thumbnail is
+ *     re-pointed at a larger render on upload.wikimedia.org, and only as far as
+ *     the original file goes.
  *     renders the width we ask for; the feed's own thumbnail is the fallback if
  *     that render fails, and a picture that will not load removes the section
  *     rather than leaving a broken frame on the page.

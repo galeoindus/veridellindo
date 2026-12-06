@@ -9294,8 +9294,13 @@ html[data-theme="dark"] .composer .suggest {
 
 /* a desktop floats the box beside the lead, a phone sets it as a card */
 @media (min-width: 1000px) {
+  /* the app's article view puts the box straight inside the panel, so the
+     panel is named too — without it the box sat full width there while the
+     static article floated it correctly */
   .prose > .infobox,
-  .art-body > .infobox {
+  .art-body > .infobox,
+  .panel > .infobox,
+  .panel-wide > .infobox {
     float: right !important;
     clear: right;
     width: clamp(280px, 26%, 340px);
@@ -9326,5 +9331,60 @@ html[data-theme="dark"] .composer .suggest {
   padding-bottom: 8px;
   color: var(--muted);
 }
+
+/* the facts box and the lead picture live inside the infobox now, so neither
+   may draw a second frame or a second margin */
+.infobox .factbox,
+.infobox .lead-figure {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  margin: 0 0 10px;
+  width: 100%;
+  max-width: 100%;
+  float: none;
+}
+.infobox .lead-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  border-radius: 8px;
+}
+.infobox .factbox h3 {
+  margin: 4px 0 6px;
+  font-size: 11.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+/* In a 280 px column a two-column label/value table has no room: the label
+   broke into "Dev elop er". The label is a line of its own and the value sits
+   under it, which is how a modern infobox reads in a narrow column. */
+.infobox .factbox dl { display: block; margin: 0; }
+.infobox .factbox .row {
+  display: block;
+  padding: 7px 0;
+  border-top: 1px solid var(--border);
+}
+.infobox .factbox dt,
+.infobox .factbox dd {
+  padding: 0;
+  border: 0;
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.infobox .factbox dt {
+  color: var(--faint);
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.infobox .factbox dd { color: var(--text); margin-top: 2px; }
 
 }

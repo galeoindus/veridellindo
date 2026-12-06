@@ -417,13 +417,22 @@ async function repaintFull(ctx, state) {
    * it has none, no hero image is shown — a missing picture is correct, a
    * picture of something else is not.
    */
+  /* The picture and the facts, in ONE box — Wikipedia's infobox.
+   *
+   * They used to be two stacked blocks: a full-width hero picture, then a
+   * full-width table of facts, which pushed the lead off the first screen on
+   * a phone and left the text with nothing to wrap beside on a desktop. They
+   * are one floated box now: the picture on top, the facts under it, the lead
+   * text wrapping beside it on a wide screen and the box sitting as a card
+   * above the text on a phone. */
   const leadPic = trustedLeadImage(state, parts);
-  if (leadPic) content.append(leadFigure(leadPic, state));
-
-  // The facts box sits at the top, where Wikipedia keeps its infobox, and on a
-  // wide screen the opening paragraphs wrap beside it.
   const factbox = factsBox(facts, state.data.title);
-  if (factbox) content.append(factbox);
+  if (leadPic || factbox) {
+    const box = el('aside', { class: 'infobox', 'aria-label': 'Facts about this article' });
+    if (leadPic) box.append(leadFigure(leadPic, state));
+    if (factbox) box.append(factbox);
+    content.append(box);
+  }
 
   // The evidence strip that used to sit here — "Ranked by relevance · 42 of 310
   // sentences matched" — is gone from the reading view. It answers a question

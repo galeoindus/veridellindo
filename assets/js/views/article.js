@@ -140,8 +140,30 @@ function render(ctx, mount, state) {
   const projectName = PROJECT_NAMES[state.project] || 'Wikipedia';
   head.append(el('span', { class: 'kicker', text: `${projectName} · ${lang}.${state.project}.org` }));
   head.append(el('h1', { class: 'article-title', text: data.title }));
-  const firstP = root.querySelector('p');
-  if (firstP) head.append(el('p', { class: 'article-sub', text: clamp(firstP.textContent, 200) }));
+  /* No summary under the title: it repeated the lead word for word a few
+     hundred pixels above it. Wikipedia states what the page is and then gets
+     out of the way; the lead follows. */
+  /* Wikipedia's own order under the title: the page tabs, the actions, the
+     "From …" line, then the italic note that says what the page is. Same
+     skeleton as the static article pages, in this site's colours. */
+  const sectionCount = (state.parts?.sections || data.sections || []).length;
+  const citeCount = root.querySelectorAll('sup.cite').length;
+  head.append(el('div', {
+    class: 'wiki-tabs',
+    role: 'tablist',
+    'aria-label': 'Page',
+    html: '<span class="on" role="tab" aria-selected="true">Article</span>'
+      + '<button type="button" role="tab" data-jump="references">References</button>'
+      + '<button type="button" role="tab" data-jump="related">Related topics</button>',
+  }));
+  head.querySelectorAll('[data-jump]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(`full-topic-${btn.dataset.jump}`)
+        || [...mount.querySelectorAll('h2')].find((h) => /reference|related/i.test(h.textContent));
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
   const words = wordCount(data.html);
   const meta = el('p', { class: 'article-sub', style: 'color:var(--faint);font-size:13px' });
   meta.textContent = `${words.toLocaleString()} ${t('words')} · ~${Math.max(1, Math.round(words / 220))} ${t('minRead')}${data.revid ? ` · ${t('revision')} ${data.revid}` : ''}`;
@@ -150,6 +172,16 @@ function render(ctx, mount, state) {
   // revision as of …" line was built and then thrown away, because the
   // element it looks up never existed.
   head.append(el('p', { class: 'article-sub', id: 'revLine', style: 'color:var(--faint);font-size:13px' }));
+  head.append(el('p', {
+    class: 'article-meta',
+    html: `<span>${esc(t('fromReader'))}</span>`
+      + (sectionCount ? `<span>${sectionCount} section${sectionCount === 1 ? '' : 's'}</span>` : '')
+      + (citeCount ? `<span>${citeCount} reference${citeCount === 1 ? '' : 's'}</span>` : ''),
+  }));
+  head.append(el('p', {
+    class: 'hatnote',
+    html: `This page reads the Wikipedia article <a href="${esc(wikiUrl)}" target="_blank" rel="noopener noreferrer">${esc(data.title)}</a>. The text is quoted and cited; the reading layout is ours.`,
+  }));
   mount.append(head);
   mount.append(actionsRow(ctx, state));
 

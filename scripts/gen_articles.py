@@ -723,12 +723,14 @@ def page_html(art, related, article_map=None):
 
     out.append('      </div>\n')
 
-    toc = ['      <aside class="toc-rail">\n        <div class="toc">\n          <h3>Sections</h3>\n']
+    toc = ['      <details class="toc-rail" open>\n'
+           f'        <summary class="toc-summary"><span>Contents</span><small>{len(art["sections"])} sections</small></summary>\n'
+           '        <div class="toc">\n          <h3>Sections</h3>\n']
     for sec in art["sections"]:
         cls = ' class="lvl3"' if sec["level"] == 3 else ""
         num = f'{sec["number"]} ' if sec["number"] else ""
         toc.append(f'          <a href="#{html.escape(sec["id"])}"{cls}>{html.escape(num + sec["heading"])}</a>\n')
-    toc.append('        </div>\n      </aside>\n')
+    toc.append('        </div>\n      </details>\n')
     out.append("".join(toc))
     out.append('    </div>\n')
 

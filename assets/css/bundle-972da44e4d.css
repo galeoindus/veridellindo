@@ -8863,6 +8863,81 @@ main#main .art-body,
   margin-inline: 0;
 }
 
+/* ══════════════════════════════════════════════════════════════════════════
+   THE ARTICLE, READ THE WAY A REFERENCE ARTICLE IS READ
+   ══════════════════════════════════════════════════════════════════════════
+   Studied from Wikipedia's own pages: the title, a line saying what the page
+   is, the lead, the contents, sections ruled underneath, pictures in a
+   right-hand column, facts boxed, references last. Desktop and phone carry
+   the same order; only the arrangement changes. The words, type and colour
+   are this site's — the skeleton is the borrowed part. */
+
+/* the "from …" line under the title */
+.article-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--faint);
+}
+.article-meta span:first-child { color: var(--muted); }
+.article-meta span + span::before {
+  content: "·";
+  margin-right: 10px;
+  color: var(--border-2);
+}
+
+/* a section is separated by a rule, the way a reference page divides one
+   section from the next */
+.article-grid .prose h2,
+.article-grid .art-body h2,
+.article-grid .sec-head h2,
+.panel .sec-head h2 {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.32em;
+  margin-bottom: 0.9em;
+}
+
+/* the contents: a column on a desktop, a bar that opens on a phone */
+.toc-rail > .toc-summary { display: none; }
+
+@media (max-width: 1100px) {
+  .toc-rail > .toc-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    cursor: pointer;
+    list-style: none;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--surface, #fff);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .toc-rail > .toc-summary::-webkit-details-marker { display: none; }
+  .toc-rail > .toc-summary::after {
+    content: "▾";
+    color: var(--faint);
+    font-size: 12px;
+    transition: transform 0.15s ease;
+  }
+  .toc-rail[open] > .toc-summary::after { transform: rotate(180deg); }
+  .toc-rail > .toc-summary small {
+    margin-left: auto;
+    color: var(--faint);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .toc-rail:not([open]) > .toc { display: none; }
+  .toc-rail[open] > .toc { margin-top: 10px; }
+}
+
 /* ── no inner container may cap itself again ─────────────────────────────
    Four sheets each capped a content block at a different number (780, 900,
    940, 980, 1040, 1200 px). Lifting them one by one left the next one showing,

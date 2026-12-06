@@ -611,7 +611,14 @@ a.card { text-decoration: none; }
 }.prose, .prose p, .prose li, .prose dd, .prose dt, .prose td, .prose th, .prose blockquote { overflow-wrap: break-word; word-break: normal; }
 
 .prose > *, .prose .mw-parser-output > * { max-width: 100%; }
-.prose .infobox, .prose table.infobox, .prose .gallerybox, .prose .sidebar, .prose .side-box { float: none !important; clear: both !important; width: auto !important; max-width: 100% !important; margin-left: 0px !important; margin-right: 0px !important; }
+/* The infobox floats beside the lead on a desktop (declared in
+   experience.css); this line used to pin it with `float: none !important`,
+   which is why a box styled for the right-hand column sat full width
+   instead. Only the pieces that must never float are listed here. */
+.prose .gallerybox, .prose .sidebar, .prose .side-box { float: none !important; clear: both !important; width: auto !important; max-width: 100% !important; margin-left: 0px !important; margin-right: 0px !important; }
+@media (max-width: 999px) {
+  .prose .infobox, .prose table.infobox { float: none !important; width: auto !important; max-width: 100% !important; margin: 0 0 18px !important; }
+}
 
 /* A picture sits in a right-hand column and the text wraps around it, the way
    Wikipedia sets an article. This line used to pin every figure to
@@ -9184,6 +9191,140 @@ html[data-theme="dark"] .composer .suggest {
 @media (max-width: 760px) {
   body.has-bottom-nav .app-main { padding-bottom: 96px; }
   body.has-bottom-nav .site-foot { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   WIKIPEDIA'S SKELETON, THIS SITE'S CLOTHES
+   ══════════════════════════════════════════════════════════════════════════
+   The reader asked for the encyclopaedia's structure with a modern surface:
+   namespace tabs and page actions under the title, the "From …" line, an
+   italic hatnote, an infobox holding the lead picture and its facts, ruled
+   numbered sections, and tables that read like reference tables. */
+
+/* the tab strip under the title */
+.wiki-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  margin: 14px 0 0;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+.wiki-tabs > * {
+  flex: none;
+  padding: 8px 13px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--muted);
+  text-decoration: none;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 9px 9px 0 0;
+  margin-bottom: -1px;
+}
+.wiki-tabs > .on {
+  color: var(--text);
+  background: var(--surface, #fff);
+  border-color: var(--border);
+  border-bottom: 1px solid var(--surface, #fff);
+}
+.wiki-tabs a:hover { color: var(--accent); }
+
+/* the page actions beside them */
+.wiki-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  color: var(--faint);
+}
+.wiki-actions > .on { color: var(--text); font-weight: 600; }
+.wiki-actions a { color: var(--muted); text-decoration: none; }
+.wiki-actions a:hover { color: var(--accent); text-decoration: underline; }
+
+/* the italic note that says what the page is about */
+.hatnote {
+  margin: 12px 0 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--border);
+  font-size: 13.5px;
+  font-style: italic;
+  line-height: 1.6;
+  color: var(--faint);
+}
+.hatnote a { color: var(--accent); font-style: normal; }
+
+/* the infobox: the lead picture and its facts, in one box on the right */
+.infobox {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface, #fff);
+  padding: 12px 14px 8px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  margin: 0 0 18px;
+}
+.infobox-title {
+  margin: 0 0 10px;
+  font-weight: 700;
+  font-size: 14.5px;
+  text-align: center;
+  color: var(--text);
+}
+.infobox-image { margin: 0 0 10px; }
+.infobox-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+.infobox-table { width: 100%; border-collapse: collapse; }
+.infobox-table th,
+.infobox-table td {
+  padding: 7px 4px;
+  text-align: left;
+  vertical-align: top;
+  border-top: 1px solid var(--border);
+}
+.infobox-table th { width: 42%; font-weight: 600; color: var(--faint); }
+.infobox-table a { color: var(--accent); text-decoration: none; }
+.infobox-table a:hover { text-decoration: underline; }
+
+/* a desktop floats the box beside the lead, a phone sets it as a card */
+@media (min-width: 1000px) {
+  .prose > .infobox,
+  .art-body > .infobox {
+    float: right !important;
+    clear: right;
+    width: clamp(280px, 26%, 340px);
+    margin: 4px 0 20px 28px;
+  }
+}
+
+/* reference tables: bordered cells, a shaded header, a caption on top */
+.prose table.wikitable,
+.art-body table.wikitable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  margin: 18px 0;
+}
+.wikitable th,
+.wikitable td {
+  border: 1px solid var(--border);
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+.wikitable th { background: var(--surface-2, #eef2f9); font-weight: 600; }
+.wikitable caption {
+  caption-side: top;
+  text-align: left;
+  font-weight: 600;
+  padding-bottom: 8px;
+  color: var(--muted);
 }
 
 }

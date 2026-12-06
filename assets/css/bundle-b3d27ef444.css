@@ -6,7 +6,7 @@
 @layer reset, tokens, base, components, layout, pages, responsive, utilities, overrides;
 @layer base {
 /* ── styles.css ── */
-:root { color-scheme: light dark; --ivory: #f5f0e6; --forest: #12224a; --charcoal: #101a33; --copper: #2f4bd8; --sage: #dbe7fa; --sand: #e9effb; --bg: var(--ivory); --surface: #fbf8f1; --surface-2: var(--sand); --text: var(--charcoal); --muted: #5c6259; --faint: #5b6258; --ok: #1f5c48; --warn: #8a4a24; --danger: #9b2c2c; --border: #e0d6c4; --border-2: #cfc3ac; --focus: var(--copper-ink); --primary: var(--forest); --accent: var(--copper); --copper-ink: #9a5636; --copper-deep: #0a6f83; --forest-ink: #12224a; --accent-2: #12aec8; --link: #0a6f83; --on-primary: #f7f4ec; --topbar-h: 62px; --radius-xl: 24px; --radius-lg: 20px; --radius: 16px; --radius-sm: 14px; --radius-xs: 12px; --shadow-sm: 0 1px 2px rgba(36, 40, 36, .06); --shadow: 0 1px 2px rgba(36, 40, 36, .05), 0 12px 28px -14px rgba(23, 59, 50, .22); --shadow-lg: 0 2px 6px rgba(36, 40, 36, .06), 0 34px 60px -30px rgba(23, 59, 50, .38); --maxw: 1200px; --font-head: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Tiro Devanagari Hindi', serif; --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Devanagari', 'Helvetica Neue', Arial, sans-serif; --mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; }
+:root { color-scheme: light dark; --ivory: #f5f0e6; --forest: #12224a; --charcoal: #101a33; --copper: #2f4bd8; --sage: #dbe7fa; --sand: #e9effb; --bg: var(--ivory); --surface: #fbf8f1; --surface-2: var(--sand); --text: var(--charcoal); --muted: #5c6259; --faint: #5b6258; --ok: #1f5c48; --warn: #8a4a24; --danger: #9b2c2c; --border: #e0d6c4; --border-2: #cfc3ac; --focus: var(--copper-ink); --primary: var(--forest); --accent: var(--copper); --copper-ink: #9a5636; --copper-deep: #0a6f83; --forest-ink: #12224a; --accent-2: #12aec8; --link: #0a6f83; --on-primary: #f7f4ec; --topbar-h: 62px; --radius-xl: 24px; --radius-lg: 20px; --radius: 16px; --radius-sm: 14px; --radius-xs: 12px; --shadow-sm: 0 1px 2px rgba(36, 40, 36, .06); --shadow: 0 1px 2px rgba(36, 40, 36, .05), 0 12px 28px -14px rgba(23, 59, 50, .22); --shadow-lg: 0 2px 6px rgba(36, 40, 36, .06), 0 34px 60px -30px rgba(23, 59, 50, .38); --maxw: 1600px; --font-head: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Tiro Devanagari Hindi', serif; --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Devanagari', 'Helvetica Neue', Arial, sans-serif; --mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; }
 
 [data-theme="dark"] { --bg: #101713; --surface: #1a2620; --surface-2: #21302a; --text: #ede8dd; --muted: #a9b0a6; --faint: #848c84; --ok: #7fc4a5; --warn: #e0a271; --danger: #f08a8a; --border: #2a382f; --border-2: #3a4a40; --primary: var(--sage); --accent: #d08a62; --copper-ink: #d08a62; --copper-deep: #8a4f24; --forest-ink: #a8d5c0; --accent-2: #7fb3a0; --link: #7fb3a0; --on-primary: #101713; --shadow-sm: 0 1px 2px rgba(0, 0, 0, .4); --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 12px 28px -14px rgba(0, 0, 0, .7); --shadow-lg: 0 2px 6px rgba(0, 0, 0, .45), 0 34px 60px -30px rgba(0, 0, 0, .9); }
 
@@ -446,7 +446,10 @@ a.card { text-decoration: none; }
 
 .foot-legal p { color: var(--faint); font-size: 12px; margin: 0px 0px 6px; max-width: 95ch; }
 
-.page { max-width: 760px; margin: 0px auto; }
+/* Static pages (help, how it works) used a 760 px block centred in the frame,
+   which left the same empty strip the reader complained about on articles.
+   The frame is the measure now. */
+.page { max-width: 100%; margin: 0px auto; }
 
 .page h1 { font-size: clamp(28px, 5vw, 40px); margin: 0px 0px 10px; }
 
@@ -565,14 +568,16 @@ a.card { text-decoration: none; }
 .composer { position: relative; max-width: 760px; margin: 0px auto; text-align: left; }
 .composer-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
 
-.composer .suggest { left: 0px; transform: none; width: 100%; top: 100%; margin-top: 8px; }.article-grid { max-width: 780px; margin-left: auto; margin-right: auto; }
+.composer .suggest { left: 0px; transform: none; width: 100%; top: 100%; margin-top: 8px; }/* the frame is the measure on every route; a 780 px cap here is what kept
+   the article and the static pages in a narrow strip inside a wide frame */
+.article-grid { max-width: 100%; margin-left: auto; margin-right: auto; }
 
 .article-grid.rail-open { max-width: var(--maxw); }
-.article-head, .ask-head, .article-actions, .tabs, .answer-card, .md-raw, .ask-note { max-width: 780px; margin-left: auto; margin-right: auto; }
+.article-head, .ask-head, .article-actions, .tabs, .answer-card, .md-raw, .ask-note { max-width: 100%; margin-left: auto; margin-right: auto; }
 
 .prose { max-width: 100%; }
 
-.page { max-width: 780px; }
+.page { max-width: 100%; }
 
 
 .chip-btn { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font-style: inherit; font-variant: inherit; font-stretch: inherit; line-height: inherit; font-family: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-language-override: inherit; font-size: 13.5px; font-weight: 500; padding: 8px 13px; border-radius: 999px; border: 1px solid var(--border-2); background: var(--surface); color: var(--muted); transition: border-color 0.16s, color 0.16s, background 0.16s; }
@@ -1062,7 +1067,7 @@ a.card:hover, .topic-card:hover { transform: translateY(-3px); box-shadow: var(-
 
 [data-comfort="opaque"] body::after { opacity: 0.25 !important; }
 
-#comfortBtn[aria-pressed="true"] { background: color-mix(in srgb, var(--copper) 16%, transparent); border-color: var(--copper-ink); color: var(--copper-ink); }.app-shell { display: grid; grid-template-columns: 236px minmax(0px, 1fr); align-items: start; max-width: 1720px; margin: 0px auto; width: 100%; }
+#comfortBtn[aria-pressed="true"] { background: color-mix(in srgb, var(--copper) 16%, transparent); border-color: var(--copper-ink); color: var(--copper-ink); }.app-shell { display: grid; grid-template-columns: 236px minmax(0px, 1fr); align-items: start; max-width: 100%; margin: 0px auto; width: 100%; }
 
 .app-shell:has(.app-rail:not(:empty)) { grid-template-columns: 236px minmax(0px, 1fr) 304px; }
 
@@ -2167,7 +2172,8 @@ button, .btn, [role="button"], .tab, .chip, .depth-btn, .chip-btn {
    in it, and the whole thing to read as one ordered column. The reading
    column is centred in the shell and the gallery is centred inside it. */
 
-.panel-wide { max-width: 900px; margin-inline: auto; }
+/* the frame is the measure: a panel takes the column, it is not capped at 900 */
+.panel-wide { max-width: 100%; margin-inline: auto; }
 .panel-wide .gallery { justify-content: center; }
 .panel-wide .gallery figure,
 .panel-wide .art-figure,
@@ -2181,7 +2187,7 @@ button, .btn, [role="button"], .tab, .chip, .depth-btn, .chip-btn {
 
 /* One aligned column: the heading, the controls, the tabs and the article all
    sit on the same centred axis, instead of a wide head above a narrow body. */
-[data-view="article"] .wrap { max-width: 940px; }
+[data-view="article"] .wrap { max-width: 100%; }
 .panel-wide { max-width: none; }
 
 /* ======================================================================
@@ -3537,8 +3543,8 @@ body::before {
    the snippet a readable measure and the picture a fixed square, so the list
    scans top to bottom the way a search page should. */
 
-.sresults { max-width: 980px; }
-[data-view="search"] .sresults { max-width: 980px; }
+.sresults { max-width: 100%; }
+[data-view="search"] .sresults { max-width: 100%; }
 
 .sresults .sbar { margin: 0 0 20px; }
 .sresults .composer { margin: 0; }
@@ -3996,7 +4002,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
    one clear role, description and destination. All colours follow the global
    theme tokens; no third-party mark is recoloured or shadowed.
    ------------------------------------------------------------------------ */
-.credits-page { max-width: 1040px; }
+.credits-page { max-width: 100%; }
 .credits-page > .article-head { margin-bottom: 20px; }
 .credit-identity {
   position: relative;
@@ -4405,21 +4411,22 @@ h2 { font-size: var(--fluid-h2); }
   .wrap, .wrap-narrow, main { padding-inline: clamp(18px, 4vw, 36px); }
   .dash-hero { padding: clamp(22px, 4vw, 36px); }
   .suggest, .suggestion-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .prose, .art-body { max-width: 68ch; margin-inline: auto; }
+  .prose, .art-body { max-width: 100%; margin-inline: auto; }
 }
 
 /* ── laptop ───────────────────────────────────────────────────────────── */
 @media (min-width: 1025px) {
-  .wrap { max-width: 1180px; }
-  .prose, .art-body { max-width: 70ch; }
+  /* The frame is one width for the whole site now (preferences.css, and the
+     article frame in experience.css); a per-breakpoint cap here is what kept
+     every page except an article in a narrower column. */
+  .prose, .art-body { max-width: 100%; }
 }
 
 /* ── desktop ──────────────────────────────────────────────────────────── */
 @media (min-width: 1441px) {
-  .wrap { max-width: 1320px; }
-  /* a very wide monitor gets more margin, not longer lines */
-  .prose, .art-body { max-width: 74ch; }
-  .dash-hero { max-width: 1180px; }
+  /* a wide monitor gets the same frame, not a different one */
+  .prose, .art-body { max-width: 100%; }
+  .dash-hero { max-width: 100%; }
 }
 
 /* ── landscape phones: the hero must not eat the screen ───────────────── */
@@ -7295,7 +7302,7 @@ button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
    flat and opaque; reserve morphic effects for controls and focal surfaces. */
 :root {
   --im-article-panel-width: 1240px;
-  --im-chat-column-width: 900px;
+  --im-chat-column-width: 1100px;
   --im-reading-text-scale: 1;
 }
 html[data-reading-width="compact"] {
@@ -7304,11 +7311,11 @@ html[data-reading-width="compact"] {
 }
 html[data-reading-width="comfortable"] {
   --im-article-panel-width: 1240px;
-  --im-chat-column-width: 900px;
+  --im-chat-column-width: 1100px;
 }
 html[data-reading-width="wide"] {
   --im-article-panel-width: 1440px;
-  --im-chat-column-width: 1080px;
+  --im-chat-column-width: 1300px;
 }
 html[data-reading-scale="large"] { --im-reading-text-scale: 1.1; }
 html[data-reading-scale="larger"] { --im-reading-text-scale: 1.22; }
@@ -7506,7 +7513,13 @@ body.amigo-chat .thread { width: 100%; }
    --content-w is the reading width. It is capped so a 17 px line never runs
    past a comfortable measure, and it is subtracted from the viewport with the
    same gutters everywhere rather than each route inventing its own padding. */
-:root { --content-w: min(952px, 100%); }
+:root {
+  /* One frame for the whole site. This token was 952 px, so every route —
+     home, topics, questions, help, the chat — read in a column narrower than
+     the article beside it. The reader asked for the article's spread on every
+     page, and this is the single value that decides it. */
+  --content-w: min(100%, 1600px);
+}
 
 /* the single-page app, its article view and every static page */
 .wrap,

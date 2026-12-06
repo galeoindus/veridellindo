@@ -112,6 +112,69 @@ body.dark.amigo-chat .amigo-signature .amigo-name { color: #9dbaff; }
   padding: clamp(20px, 2.2vw, 36px) clamp(18px, 2.2vw, 36px);
 }
 
+/* ══════════════════════════════════════════════════════════════════════════
+   ONE FRAME FOR THE WHOLE SITE
+   ══════════════════════════════════════════════════════════════════════════
+   The reader asked for the spread of a Wikipedia article on every page, not
+   only on the article pages. Until now the article had a 1600 px shell and
+   every other route kept the 952 px column from preferences.css (or the
+   1180/1320 px caps in responsive.css), so the same site read at four
+   different widths.
+
+   One token, applied to every content container: the frame. Pages keep their
+   own structure — cards stay cards, sections stay sections — they simply get
+   the room the article gets. */
+:root { --site-frame: min(100%, 1600px); }
+
+.wrap,
+.wrap-narrow,
+#main.wrap,
+#main.wrap-narrow,
+main#main,
+main#main.wrap,
+main#main.wrap-narrow {
+  width: 100%;
+  max-width: var(--site-frame);
+  margin-inline: auto;
+  padding-inline: clamp(16px, 2.4vw, 40px);
+}
+
+/* text fills the frame on every page, exactly as it does inside an article */
+.wrap .prose,
+.wrap .art-body,
+.wrap-narrow .prose,
+main#main .prose,
+main#main .art-body,
+.page-prose .prose {
+  max-width: 100%;
+  margin-inline: 0;
+}
+
+/* ── no inner container may cap itself again ─────────────────────────────
+   Four sheets each capped a content block at a different number (780, 900,
+   940, 980, 1040, 1200 px). Lifting them one by one left the next one showing,
+   so the rule is stated once, here, where it loads last and outside the
+   bundle: inside the frame, content containers take the column. */
+.wrap .page,
+.wrap-narrow .page,
+main#main .page,
+.wrap .article-grid,
+main#main .article-grid,
+.wrap .panel-wide,
+main#main .panel-wide,
+.wrap .sresults,
+.wrap .credits-page {
+  max-width: 100% !important;
+}
+
+/* the assistant's frame is the site frame too; the conversation column stays
+   a comfortable width inside it */
+body.amigo-chat .stage,
+body.amigo-chat .thread,
+body.amigo-chat .dock {
+  max-width: min(100%, 1200px);
+}
+
 /* ── the text fills the column ────────────────────────────────────────────
    responsive.css still caps `.prose` and `.art-body` at 68ch and centres them,
    which inside a 1180 px panel drew a 717 px strip of text in the middle of a

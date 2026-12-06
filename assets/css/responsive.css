@@ -78,21 +78,22 @@ h2 { font-size: var(--fluid-h2); }
   .wrap, .wrap-narrow, main { padding-inline: clamp(18px, 4vw, 36px); }
   .dash-hero { padding: clamp(22px, 4vw, 36px); }
   .suggest, .suggestion-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .prose, .art-body { max-width: 68ch; margin-inline: auto; }
+  .prose, .art-body { max-width: 100%; margin-inline: auto; }
 }
 
 /* ── laptop ───────────────────────────────────────────────────────────── */
 @media (min-width: 1025px) {
-  .wrap { max-width: 1180px; }
-  .prose, .art-body { max-width: 70ch; }
+  /* The frame is one width for the whole site now (preferences.css, and the
+     article frame in experience.css); a per-breakpoint cap here is what kept
+     every page except an article in a narrower column. */
+  .prose, .art-body { max-width: 100%; }
 }
 
 /* ── desktop ──────────────────────────────────────────────────────────── */
 @media (min-width: 1441px) {
-  .wrap { max-width: 1320px; }
-  /* a very wide monitor gets more margin, not longer lines */
-  .prose, .art-body { max-width: 74ch; }
-  .dash-hero { max-width: 1180px; }
+  /* a wide monitor gets the same frame, not a different one */
+  .prose, .art-body { max-width: 100%; }
+  .dash-hero { max-width: 100%; }
 }
 
 /* ── landscape phones: the hero must not eat the screen ───────────────── */

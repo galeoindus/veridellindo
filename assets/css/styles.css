@@ -1,6 +1,6 @@
 @charset "utf-8";
 
-:root { color-scheme: light dark; --ivory: #f5f0e6; --forest: #12224a; --charcoal: #101a33; --copper: #2f4bd8; --sage: #dbe7fa; --sand: #e9effb; --bg: var(--ivory); --surface: #fbf8f1; --surface-2: var(--sand); --text: var(--charcoal); --muted: #5c6259; --faint: #5b6258; --ok: #1f5c48; --warn: #8a4a24; --danger: #9b2c2c; --border: #e0d6c4; --border-2: #cfc3ac; --focus: var(--copper-ink); --primary: var(--forest); --accent: var(--copper); --copper-ink: #9a5636; --copper-deep: #0a6f83; --forest-ink: #12224a; --accent-2: #12aec8; --link: #0a6f83; --on-primary: #f7f4ec; --topbar-h: 62px; --radius-xl: 24px; --radius-lg: 20px; --radius: 16px; --radius-sm: 14px; --radius-xs: 12px; --shadow-sm: 0 1px 2px rgba(36, 40, 36, .06); --shadow: 0 1px 2px rgba(36, 40, 36, .05), 0 12px 28px -14px rgba(23, 59, 50, .22); --shadow-lg: 0 2px 6px rgba(36, 40, 36, .06), 0 34px 60px -30px rgba(23, 59, 50, .38); --maxw: 1200px; --font-head: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Tiro Devanagari Hindi', serif; --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Devanagari', 'Helvetica Neue', Arial, sans-serif; --mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; }
+:root { color-scheme: light dark; --ivory: #f5f0e6; --forest: #12224a; --charcoal: #101a33; --copper: #2f4bd8; --sage: #dbe7fa; --sand: #e9effb; --bg: var(--ivory); --surface: #fbf8f1; --surface-2: var(--sand); --text: var(--charcoal); --muted: #5c6259; --faint: #5b6258; --ok: #1f5c48; --warn: #8a4a24; --danger: #9b2c2c; --border: #e0d6c4; --border-2: #cfc3ac; --focus: var(--copper-ink); --primary: var(--forest); --accent: var(--copper); --copper-ink: #9a5636; --copper-deep: #0a6f83; --forest-ink: #12224a; --accent-2: #12aec8; --link: #0a6f83; --on-primary: #f7f4ec; --topbar-h: 62px; --radius-xl: 24px; --radius-lg: 20px; --radius: 16px; --radius-sm: 14px; --radius-xs: 12px; --shadow-sm: 0 1px 2px rgba(36, 40, 36, .06); --shadow: 0 1px 2px rgba(36, 40, 36, .05), 0 12px 28px -14px rgba(23, 59, 50, .22); --shadow-lg: 0 2px 6px rgba(36, 40, 36, .06), 0 34px 60px -30px rgba(23, 59, 50, .38); --maxw: 1600px; --font-head: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Tiro Devanagari Hindi', serif; --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Devanagari', 'Helvetica Neue', Arial, sans-serif; --mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; }
 
 [data-theme="dark"] { --bg: #101713; --surface: #1a2620; --surface-2: #21302a; --text: #ede8dd; --muted: #a9b0a6; --faint: #848c84; --ok: #7fc4a5; --warn: #e0a271; --danger: #f08a8a; --border: #2a382f; --border-2: #3a4a40; --primary: var(--sage); --accent: #d08a62; --copper-ink: #d08a62; --copper-deep: #8a4f24; --forest-ink: #a8d5c0; --accent-2: #7fb3a0; --link: #7fb3a0; --on-primary: #101713; --shadow-sm: 0 1px 2px rgba(0, 0, 0, .4); --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 12px 28px -14px rgba(0, 0, 0, .7); --shadow-lg: 0 2px 6px rgba(0, 0, 0, .45), 0 34px 60px -30px rgba(0, 0, 0, .9); }
 
@@ -440,7 +440,10 @@ a.card { text-decoration: none; }
 
 .foot-legal p { color: var(--faint); font-size: 12px; margin: 0px 0px 6px; max-width: 95ch; }
 
-.page { max-width: 760px; margin: 0px auto; }
+/* Static pages (help, how it works) used a 760 px block centred in the frame,
+   which left the same empty strip the reader complained about on articles.
+   The frame is the measure now. */
+.page { max-width: 100%; margin: 0px auto; }
 
 .page h1 { font-size: clamp(28px, 5vw, 40px); margin: 0px 0px 10px; }
 
@@ -559,14 +562,16 @@ a.card { text-decoration: none; }
 .composer { position: relative; max-width: 760px; margin: 0px auto; text-align: left; }
 .composer-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
 
-.composer .suggest { left: 0px; transform: none; width: 100%; top: 100%; margin-top: 8px; }.article-grid { max-width: 780px; margin-left: auto; margin-right: auto; }
+.composer .suggest { left: 0px; transform: none; width: 100%; top: 100%; margin-top: 8px; }/* the frame is the measure on every route; a 780 px cap here is what kept
+   the article and the static pages in a narrow strip inside a wide frame */
+.article-grid { max-width: 100%; margin-left: auto; margin-right: auto; }
 
 .article-grid.rail-open { max-width: var(--maxw); }
-.article-head, .ask-head, .article-actions, .tabs, .answer-card, .md-raw, .ask-note { max-width: 780px; margin-left: auto; margin-right: auto; }
+.article-head, .ask-head, .article-actions, .tabs, .answer-card, .md-raw, .ask-note { max-width: 100%; margin-left: auto; margin-right: auto; }
 
 .prose { max-width: 100%; }
 
-.page { max-width: 780px; }
+.page { max-width: 100%; }
 
 
 .chip-btn { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font-style: inherit; font-variant: inherit; font-stretch: inherit; line-height: inherit; font-family: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-language-override: inherit; font-size: 13.5px; font-weight: 500; padding: 8px 13px; border-radius: 999px; border: 1px solid var(--border-2); background: var(--surface); color: var(--muted); transition: border-color 0.16s, color 0.16s, background 0.16s; }
@@ -1056,7 +1061,7 @@ a.card:hover, .topic-card:hover { transform: translateY(-3px); box-shadow: var(-
 
 [data-comfort="opaque"] body::after { opacity: 0.25 !important; }
 
-#comfortBtn[aria-pressed="true"] { background: color-mix(in srgb, var(--copper) 16%, transparent); border-color: var(--copper-ink); color: var(--copper-ink); }.app-shell { display: grid; grid-template-columns: 236px minmax(0px, 1fr); align-items: start; max-width: 1720px; margin: 0px auto; width: 100%; }
+#comfortBtn[aria-pressed="true"] { background: color-mix(in srgb, var(--copper) 16%, transparent); border-color: var(--copper-ink); color: var(--copper-ink); }.app-shell { display: grid; grid-template-columns: 236px minmax(0px, 1fr); align-items: start; max-width: 100%; margin: 0px auto; width: 100%; }
 
 .app-shell:has(.app-rail:not(:empty)) { grid-template-columns: 236px minmax(0px, 1fr) 304px; }
 

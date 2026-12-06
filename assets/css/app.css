@@ -647,7 +647,8 @@ button, .btn, [role="button"], .tab, .chip, .depth-btn, .chip-btn {
    in it, and the whole thing to read as one ordered column. The reading
    column is centred in the shell and the gallery is centred inside it. */
 
-.panel-wide { max-width: 900px; margin-inline: auto; }
+/* the frame is the measure: a panel takes the column, it is not capped at 900 */
+.panel-wide { max-width: 100%; margin-inline: auto; }
 .panel-wide .gallery { justify-content: center; }
 .panel-wide .gallery figure,
 .panel-wide .art-figure,
@@ -661,7 +662,7 @@ button, .btn, [role="button"], .tab, .chip, .depth-btn, .chip-btn {
 
 /* One aligned column: the heading, the controls, the tabs and the article all
    sit on the same centred axis, instead of a wide head above a narrow body. */
-[data-view="article"] .wrap { max-width: 940px; }
+[data-view="article"] .wrap { max-width: 100%; }
 .panel-wide { max-width: none; }
 
 /* ======================================================================
@@ -2017,8 +2018,8 @@ body::before {
    the snippet a readable measure and the picture a fixed square, so the list
    scans top to bottom the way a search page should. */
 
-.sresults { max-width: 980px; }
-[data-view="search"] .sresults { max-width: 980px; }
+.sresults { max-width: 100%; }
+[data-view="search"] .sresults { max-width: 100%; }
 
 .sresults .sbar { margin: 0 0 20px; }
 .sresults .composer { margin: 0; }
@@ -2476,7 +2477,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
    one clear role, description and destination. All colours follow the global
    theme tokens; no third-party mark is recoloured or shadowed.
    ------------------------------------------------------------------------ */
-.credits-page { max-width: 1040px; }
+.credits-page { max-width: 100%; }
 .credits-page > .article-head { margin-bottom: 20px; }
 .credit-identity {
   position: relative;

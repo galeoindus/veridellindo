@@ -2,7 +2,7 @@
    flat and opaque; reserve morphic effects for controls and focal surfaces. */
 :root {
   --im-article-panel-width: 1240px;
-  --im-chat-column-width: 900px;
+  --im-chat-column-width: 1100px;
   --im-reading-text-scale: 1;
 }
 html[data-reading-width="compact"] {
@@ -11,11 +11,11 @@ html[data-reading-width="compact"] {
 }
 html[data-reading-width="comfortable"] {
   --im-article-panel-width: 1240px;
-  --im-chat-column-width: 900px;
+  --im-chat-column-width: 1100px;
 }
 html[data-reading-width="wide"] {
   --im-article-panel-width: 1440px;
-  --im-chat-column-width: 1080px;
+  --im-chat-column-width: 1300px;
 }
 html[data-reading-scale="large"] { --im-reading-text-scale: 1.1; }
 html[data-reading-scale="larger"] { --im-reading-text-scale: 1.22; }
@@ -213,7 +213,13 @@ body.amigo-chat .thread { width: 100%; }
    --content-w is the reading width. It is capped so a 17 px line never runs
    past a comfortable measure, and it is subtracted from the viewport with the
    same gutters everywhere rather than each route inventing its own padding. */
-:root { --content-w: min(952px, 100%); }
+:root {
+  /* One frame for the whole site. This token was 952 px, so every route —
+     home, topics, questions, help, the chat — read in a column narrower than
+     the article beside it. The reader asked for the article's spread on every
+     page, and this is the single value that decides it. */
+  --content-w: min(100%, 1600px);
+}
 
 /* the single-page app, its article view and every static page */
 .wrap,

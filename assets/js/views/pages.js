@@ -956,6 +956,12 @@ function head(title, blurb) {
   const wrap = el('div', { class: 'article-head' });
   wrap.append(el('h1', { class: 'article-title', text: title }));
   if (blurb) wrap.append(el('p', { class: 'article-sub', text: blurb }));
+  /* The same line every static page carries: what this page is, before the
+     first section. */
+  wrap.append(el('p', {
+    class: 'article-meta',
+    html: `<span>${esc(t('fromReader'))}</span>`,
+  }));
   return wrap;
 }
 

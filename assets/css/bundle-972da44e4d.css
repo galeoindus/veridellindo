@@ -8892,10 +8892,17 @@ main#main .art-body,
 
 /* a section is separated by a rule, the way a reference page divides one
    section from the next */
+/* every page divides its sections the same way — article, help, topics,
+   questions, the app's own views */
+/* Section cards (.sec with a .sec-head) already draw their own edge, so they
+   are left out: ruling the heading inside a ruled card drew two lines. */
 .article-grid .prose h2,
 .article-grid .art-body h2,
-.article-grid .sec-head h2,
-.panel .sec-head h2 {
+.page h2,
+.prose h2,
+.art-body h2,
+.wrap > h2,
+.wrap-narrow > h2 {
   border-bottom: 1px solid var(--border);
   padding-bottom: 0.32em;
   margin-bottom: 0.9em;

@@ -301,6 +301,29 @@ const CREDITS = [
   { name: 'MyMemory', role: 'Fallback translation service', href: 'https://mymemory.translated.net', initials: 'MM', logo: 'https://mymemory.translated.net/favicon.ico' },
 ];
 
+/* Attach image state before setting src. Assigning src in `el()` used to
+ * start a cached image request before the load/error handlers were attached.
+ * A missed load left initials visible beneath transparent third-party marks.
+ * Registering first means even a fast cached response is observed reliably.
+ */
+function watchCreditImage(image, src, onLoad, onError) {
+  let settled = false;
+  const loaded = () => {
+    if (settled) return;
+    settled = true;
+    onLoad?.();
+  };
+  const failed = () => {
+    if (settled) return;
+    settled = true;
+    onError?.();
+  };
+  image.addEventListener('load', loaded, { once: true });
+  image.addEventListener('error', failed, { once: true });
+  image.src = src;
+  return image;
+}
+
 function creditsSection() {
   const section = el('section', { class: 'sec credits' });
   section.append(sectionHead({ title: t('creditsTitle') }));
@@ -310,10 +333,16 @@ function creditsSection() {
   if (owner) {
     const card = el('div', { class: 'credit-owner' });
     const avatar = el('div', { class: 'credit-avatar', 'aria-hidden': 'true' });
+    avatar.append(el('span', { class: 'credit-initials', text: owner.initials }));
     if (owner.avatar) {
-      const img = el('img', { src: owner.avatar, alt: '', loading: 'lazy', decoding: 'async' });
-      img.addEventListener('error', () => img.remove());
-      avatar.append(img, el('span', { class: 'credit-initials', text: owner.initials }));
+      const img = el('img', { alt: '', loading: 'lazy', decoding: 'async' });
+      watchCreditImage(
+        img,
+        owner.avatar,
+        () => { avatar.dataset.hasPhoto = 'true'; },
+        () => { img.remove(); delete avatar.dataset.hasPhoto; },
+      );
+      avatar.append(img);
     }
     card.append(avatar);
     const text = el('div');
@@ -336,8 +365,13 @@ function creditsSection() {
     const tile = el('span', { class: `credit-tile${credit.logo ? ' has-logo' : ''}`, 'aria-hidden': 'true' });
     tile.append(el('span', { class: 'credit-logo-initials', text: credit.initials }));
     if (credit.logo) {
-      const img = el('img', { src: credit.logo, alt: '', loading: 'lazy', decoding: 'async' });
-      img.addEventListener('error', () => img.remove());
+      const img = el('img', { alt: '', loading: 'lazy', decoding: 'async' });
+      watchCreditImage(
+        img,
+        credit.logo,
+        () => tile.classList.add('has-loaded-logo'),
+        () => { img.remove(); tile.classList.remove('has-loaded-logo'); },
+      );
       tile.append(img);
     }
     card.append(tile);
@@ -541,9 +575,13 @@ function creditLogo(item, className = '') {
   const frame = el('span', { class: `credit-logo-frame ${className}`.trim(), 'aria-hidden': 'true' });
   frame.append(el('span', { class: 'credit-logo-fallback', text: initials }));
   if (item.logo) {
-    const image = el('img', { class: 'credit-logo-image', src: item.logo, alt: '', loading: 'lazy', decoding: 'async' });
-    image.addEventListener('load', () => frame.classList.add('has-image'));
-    image.addEventListener('error', () => { image.remove(); frame.classList.remove('has-image'); });
+    const image = el('img', { class: 'credit-logo-image', alt: '', loading: 'lazy', decoding: 'async' });
+    watchCreditImage(
+      image,
+      item.logo,
+      () => frame.classList.add('has-image'),
+      () => { image.remove(); frame.classList.remove('has-image'); },
+    );
     frame.append(image);
   }
   return frame;
@@ -600,8 +638,13 @@ export function renderCredits() {
   /* --- the maker ------------------------------------------------------- */
   const maker = el('section', { class: 'credit-maker credit-maker-v2' });
   const avatar = el('div', { class: 'credit-avatar', 'aria-hidden': 'true' });
-  const photo = el('img', { src: 'https://github.com/galeoindus.png?size=192', alt: '', width: '96', height: '96', loading: 'lazy', decoding: 'async' });
-  photo.addEventListener('error', () => photo.remove());
+  const photo = el('img', { alt: '', width: '96', height: '96', loading: 'lazy', decoding: 'async' });
+  watchCreditImage(
+    photo,
+    'https://github.com/galeoindus.png?size=192',
+    () => { avatar.dataset.hasPhoto = 'true'; },
+    () => { photo.remove(); delete avatar.dataset.hasPhoto; },
+  );
   avatar.append(photo, el('span', { class: 'credit-initials', text: 'BK' }));
   maker.append(avatar);
   const who = el('div', { class: 'credit-who' });
@@ -702,15 +745,20 @@ export function renderCredits() {
       ? { class: 'credit-person-card', href: person.href, target: '_blank', rel: 'noopener noreferrer' }
       : { class: 'credit-person-card' };
     const card = el(tag, attrs);
-    const personAvatar = el('span', { class: 'credit-person-avatar credit-person-avatar-v2', 'aria-hidden': 'true' });
+    const avatarKind = person.avatar?.includes('github.com/galeoindus') ? ' is-photo' : '';
+    const personAvatar = el('span', { class: `credit-person-avatar credit-person-avatar-v2${avatarKind}`, 'aria-hidden': 'true' });
     personAvatar.append(el('span', { class: 'credit-person-initials', text: person.initials }));
     if (person.avatar) {
-      const image = el('img', { src: person.avatar, alt: '', loading: 'lazy', decoding: 'async' });
-      /* The initials are the fallback, and they are hidden only once a picture
-         has actually arrived. Setting the flag before the load meant a blocked
-         or failed image left an empty circle where the initials should be. */
-      image.addEventListener('load', () => { card.dataset.hasAvatar = 'true'; });
-      image.addEventListener('error', () => { image.remove(); delete card.dataset.hasAvatar; });
+      const image = el('img', { alt: '', loading: 'lazy', decoding: 'async' });
+      /* Keep the initials until a real image has loaded. The state is explicit
+         on the card, not inferred from :has(img), which older Android browsers
+         do not support. */
+      watchCreditImage(
+        image,
+        person.avatar,
+        () => { card.dataset.hasAvatar = 'true'; },
+        () => { image.remove(); delete card.dataset.hasAvatar; },
+      );
       personAvatar.append(image);
     }
     card.append(personAvatar);

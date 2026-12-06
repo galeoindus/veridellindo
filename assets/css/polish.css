@@ -188,8 +188,28 @@ img.image-fallback {
 }
 
 .credit-person-avatar img { object-fit: cover; padding: 0; }
+/* The newer contributor cards use the shared avatar class for their base
+   shape, but they need the larger square used by their two-column grid. This
+   more-specific rule prevents the legacy 38px circular mark from winning in
+   the later polish layer. */
+.credit-person-avatar.credit-person-avatar-v2 {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+}
+.credit-person-avatar.credit-person-avatar-v2 img {
+  object-fit: contain;
+  padding: 4px;
+}
+.credit-person-avatar.credit-person-avatar-v2.is-photo img {
+  object-fit: cover;
+  padding: 0;
+}
 
-.credit-tile.has-logo { position: relative; }
+.credit-tile.has-logo { position: relative; isolation: isolate; }
+.credit-tile.has-loaded-logo .credit-logo-initials {
+  visibility: hidden;
+}
 .credit-tile.has-logo .credit-logo-initials {
   position: absolute;
   inset: 0;
@@ -202,6 +222,9 @@ img.image-fallback {
   z-index: 1;
   width: calc(100% - 10px);
   height: calc(100% - 10px);
+  border-radius: 7px;
+  background: #fff;
+  object-fit: contain;
 }
 
 .credit-people li {

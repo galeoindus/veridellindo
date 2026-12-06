@@ -3944,7 +3944,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
 
 .credit-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .credit-initials { font-family: var(--font-head); font-size: 30px; letter-spacing: .02em; }
-.credit-avatar img + .credit-initials { opacity: 0; }
+.credit-avatar[data-has-photo="true"] .credit-initials { opacity: 0; visibility: hidden; }
 
 .credit-who .kicker { display: block; margin-bottom: 4px; }
 .credit-name { font-family: var(--font-head); font-size: 27px; line-height: 1.15; margin: 0 0 6px; }
@@ -4103,18 +4103,12 @@ html, body { max-width: 100%; overflow-x: hidden; }
 .credit-person-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); box-shadow: var(--shadow); text-decoration: none; }
 .credit-person-avatar-v2 { grid-column: 1; grid-row: 1 / span 3; position: relative; width: 54px; height: 54px; border-radius: 16px; background: var(--surface-2); color: var(--text); }
 .credit-person-avatar-v2 img { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; padding: 4px; border-radius: inherit; object-fit: contain; background: var(--surface); }
-.credit-person-avatar-v2:has(img[src*="galeoindus"]) img { object-fit: cover; padding: 0; }
+.credit-person-avatar-v2.is-photo img { object-fit: cover; padding: 0; }
 
-/* The initials are a fallback for a picture that is missing, and they sit
-   underneath it by design. Nothing was hiding them once the picture arrived,
-   so on the project mark — a ring with a transparent centre — the initials read
-   straight through the hole as if the word were printed behind the logo. */
-.credit-person-avatar-v2:has(img) .credit-person-initials { opacity: 0; }
-/* The same rule without :has(). A browser that does not support :has() (an
-   older Android WebView, Chrome below 105) dropped the rule above and printed
-   the initials straight through the mark's open centre — the word behind the
-   logo. The card already carries data-has-avatar from the renderer, so the
-   hiding does not depend on a selector the browser may not know. */
+/* The initials are a fallback for a picture that is missing. The renderer
+   marks a successful image load on the card, so initials disappear only after
+   the file is genuinely available; a failed or still-loading image keeps the
+   fallback visible. This explicit state also works in older Android WebViews. */
 [data-has-avatar="true"] .credit-person-initials,
 .credit-person-avatar-v2.has-avatar .credit-person-initials {
   opacity: 0;
@@ -4145,9 +4139,21 @@ html, body { max-width: 100%; overflow-x: hidden; }
 @media (max-width: 480px) {
   .credit-maker-v2 { grid-template-columns: 1fr; }
   .credit-maker-v2 .credit-avatar { width: 72px; height: 72px; }
-  .credit-stack-grid, .credit-people-grid { grid-template-columns: 1fr; }
+  .credit-stack-grid, .credit-people-grid { grid-template-columns: minmax(0, 1fr); }
   .credit-stack-card { min-height: 0; }
-  .credit-person-card { min-height: 0; }
+  .credit-stack-card-top { align-items: flex-start; gap: 10px; }
+  .credit-role-chip { max-width: min(65%, 210px); min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+  .credit-person-card {
+    min-width: 0;
+    min-height: 0;
+    grid-template-columns: 54px minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto;
+    align-items: start;
+    column-gap: 12px;
+  }
+  .credit-person-avatar-v2 { width: 54px; height: 54px; align-self: start; }
+  .credit-person-kind, .credit-person-card .credit-person-name,
+  .credit-person-card .credit-person-role, .credit-person-open { min-width: 0; overflow-wrap: anywhere; }
   .credit-identity-copy p { font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -6790,8 +6796,28 @@ img.image-fallback {
 }
 
 .credit-person-avatar img { object-fit: cover; padding: 0; }
+/* The newer contributor cards use the shared avatar class for their base
+   shape, but they need the larger square used by their two-column grid. This
+   more-specific rule prevents the legacy 38px circular mark from winning in
+   the later polish layer. */
+.credit-person-avatar.credit-person-avatar-v2 {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+}
+.credit-person-avatar.credit-person-avatar-v2 img {
+  object-fit: contain;
+  padding: 4px;
+}
+.credit-person-avatar.credit-person-avatar-v2.is-photo img {
+  object-fit: cover;
+  padding: 0;
+}
 
-.credit-tile.has-logo { position: relative; }
+.credit-tile.has-logo { position: relative; isolation: isolate; }
+.credit-tile.has-loaded-logo .credit-logo-initials {
+  visibility: hidden;
+}
 .credit-tile.has-logo .credit-logo-initials {
   position: absolute;
   inset: 0;
@@ -6804,6 +6830,9 @@ img.image-fallback {
   z-index: 1;
   width: calc(100% - 10px);
   height: calc(100% - 10px);
+  border-radius: 7px;
+  background: #fff;
+  object-fit: contain;
 }
 
 .credit-people li {

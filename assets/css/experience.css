@@ -313,6 +313,11 @@ body.amigo-chat .dock {
     max-height: none;
     overflow: visible;
   }
+  /* `.article-grid.rail-open` carried an older order rule in app.css which
+     put the article panel first. Equal-specificity selectors here load after
+     the bundle, so the contents panel is genuinely first on phones/tablets. */
+  .article-grid.rail-open > .toc-rail { order: -1; }
+  .article-grid.rail-open > .panel { order: 0; }
   .article-grid > .toc-rail .toc {
     max-height: 44vh;
     overflow-y: auto;

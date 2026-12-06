@@ -600,7 +600,16 @@ a.card { text-decoration: none; }
 }.prose, .prose p, .prose li, .prose dd, .prose dt, .prose td, .prose th, .prose blockquote { overflow-wrap: break-word; word-break: normal; }
 
 .prose > *, .prose .mw-parser-output > * { max-width: 100%; }
-.prose .infobox, .prose table.infobox, .prose .thumb, .prose .thumbinner, .prose .thumb.tright, .prose figure, .prose .gallerybox, .prose .sidebar, .prose .side-box { float: none !important; clear: both !important; width: auto !important; max-width: 100% !important; margin-left: 0px !important; margin-right: 0px !important; }
+.prose .infobox, .prose table.infobox, .prose .gallerybox, .prose .sidebar, .prose .side-box { float: none !important; clear: both !important; width: auto !important; max-width: 100% !important; margin-left: 0px !important; margin-right: 0px !important; }
+
+/* A picture sits in a right-hand column and the text wraps around it, the way
+   Wikipedia sets an article. This line used to pin every figure to
+   `float: none !important`, which is why nothing ever wrapped; the float
+   itself is declared in article-layout.css, and this is only the narrow-screen
+   reset — below the float breakpoint there is no second column to wrap into. */
+@media (max-width: 1199px) {
+  .prose .thumb, .prose .thumbinner, .prose .thumb.tright, .prose .thumb.tleft, .prose figure { float: none !important; clear: both !important; width: auto !important; max-width: 100% !important; margin-left: 0px !important; margin-right: 0px !important; }
+}
 
 .prose img, .prose video, .prose svg, .prose math { max-width: 100% !important; height: auto !important; }
 

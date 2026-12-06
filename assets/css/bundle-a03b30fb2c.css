@@ -606,7 +606,16 @@ a.card { text-decoration: none; }
 }.prose, .prose p, .prose li, .prose dd, .prose dt, .prose td, .prose th, .prose blockquote { overflow-wrap: break-word; word-break: normal; }
 
 .prose > *, .prose .mw-parser-output > * { max-width: 100%; }
-.prose .infobox, .prose table.infobox, .prose .thumb, .prose .thumbinner, .prose .thumb.tright, .prose figure, .prose .gallerybox, .prose .sidebar, .prose .side-box { float: none !important; clear: both !important; width: auto !important; max-width: 100% !important; margin-left: 0px !important; margin-right: 0px !important; }
+.prose .infobox, .prose table.infobox, .prose .gallerybox, .prose .sidebar, .prose .side-box { float: none !important; clear: both !important; width: auto !important; max-width: 100% !important; margin-left: 0px !important; margin-right: 0px !important; }
+
+/* A picture sits in a right-hand column and the text wraps around it, the way
+   Wikipedia sets an article. This line used to pin every figure to
+   `float: none !important`, which is why nothing ever wrapped; the float
+   itself is declared in article-layout.css, and this is only the narrow-screen
+   reset — below the float breakpoint there is no second column to wrap into. */
+@media (max-width: 1199px) {
+  .prose .thumb, .prose .thumbinner, .prose .thumb.tright, .prose .thumb.tleft, .prose figure { float: none !important; clear: both !important; width: auto !important; max-width: 100% !important; margin-left: 0px !important; margin-right: 0px !important; }
+}
 
 .prose img, .prose video, .prose svg, .prose math { max-width: 100% !important; height: auto !important; }
 
@@ -2902,12 +2911,19 @@ body::after { opacity: 0; }   /* the old grid belongs to the glass era */
   border-radius: var(--clay-r-sm);
 }
 .art-body figure,
-.art-body .thumb,
-.art-body .thumbinner {
-  max-width: 100% !important;
-  margin: 20px auto !important;
-  float: none !important;
-  width: auto !important;
+/* Pictures: a right-hand column on a wide screen (declared in
+   article-layout.css), a centred block below the float breakpoint. */
+.art-body .gallery,
+.art-body .table-scroll { max-width: 100% !important; }
+@media (max-width: 1199px) {
+  .art-body .thumb,
+  .art-body .thumbinner,
+  .art-body figure {
+    max-width: 100% !important;
+    margin: 20px auto !important;
+    float: none !important;
+    width: auto !important;
+  }
 }
 .art-body figcaption,
 .art-body .thumbcaption {
@@ -5040,6 +5056,109 @@ a, button, .btn, .chip, .pill, .side-link, .tab, .depth-btn, .mode-btn {
 .art-body .chessboard,
 .panel-wide .factbox {
   max-width: 100%;
+}
+
+/* ── pictures in a right-hand column ──────────────────────────────────────
+   Wikipedia sets an article with its pictures in their own column on the
+   right and the text wrapping beside them. Everything below does that, and
+   only where there is a column to wrap into: the breakpoint matches the facts
+   box, so a page either has a second column or has none.
+
+   Deliberately not floated: the lead picture (it opens the article), the
+   facts box (it has its own rule above), galleries (their cells are already a
+   grid) and tables (they scroll). */
+@media (min-width: 1200px) {
+  .prose .thumb,
+  .art-body .thumb,
+  .prose .floatright,
+  .art-body .floatright,
+  .prose .thumb.tright,
+  .art-body .thumb.tright,
+  .prose figure.floatright,
+  .art-body figure.floatright {
+    float: right !important;
+    clear: right;
+    width: clamp(240px, 26%, 330px) !important;
+    max-width: 40% !important;
+    margin: 4px 0 18px 28px !important;
+    text-align: left;
+  }
+
+  .prose .floatleft,
+  .art-body .floatleft,
+  .prose .thumb.tleft,
+  .art-body .thumb.tleft,
+  .prose figure.floatleft,
+  .art-body figure.floatleft {
+    float: left !important;
+    clear: left;
+    width: clamp(240px, 26%, 330px) !important;
+    max-width: 40% !important;
+    margin: 4px 28px 18px 0 !important;
+    text-align: left;
+  }
+
+  /* the inner boxes fill the column the picture now sits in */
+  .prose .thumbinner,
+  .art-body .thumbinner {
+    width: auto !important;
+    max-width: 100% !important;
+  }
+
+  .prose .thumb img,
+  .art-body .thumb img {
+    width: 100%;
+    height: auto;
+  }
+
+  /* a caption under a floated picture is a caption, not a headline */
+  .prose .thumbcaption,
+  .art-body .thumbcaption {
+    text-align: left;
+    font-size: 12.5px;
+    line-height: 1.45;
+    padding: 8px 2px 0;
+  }
+
+  /* a section heading starts below a floated picture rather than beside it */
+  .prose h2,
+  .art-body h2 {
+    clear: both;
+  }
+
+  /* a chessboard is a picture too; its own scroll box keeps the squares
+     legible when the column is narrower than the board */
+  .prose .chessboard.thumb,
+  .art-body .chessboard.thumb {
+    float: right !important;
+    clear: right;
+    width: clamp(280px, 28%, 340px) !important;
+    max-width: 40% !important;
+    margin: 4px 0 18px 28px !important;
+  }
+
+  /* galleries, multi-image rows and the lead picture keep the whole column */
+  .prose .gallery .thumb,
+  .art-body .gallery .thumb,
+  .prose .gallerybox .thumb,
+  .art-body .gallerybox .thumb,
+  .prose .trow .thumb,
+  .art-body .trow .thumb,
+  .prose .lead-figure,
+  .art-body .lead-figure,
+  .prose .art-figure,
+  .art-body .art-figure {
+    float: none !important;
+    width: auto !important;
+    max-width: 100% !important;
+    margin-inline: auto !important;
+  }
+}
+
+/* a floated picture must stay inside its column */
+.art-body,
+.prose {
+  display: flow-root;
 }
 
 /* ------------------------------------------------------------- pictures */

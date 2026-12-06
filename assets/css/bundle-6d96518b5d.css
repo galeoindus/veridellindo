@@ -1561,6 +1561,109 @@ a, button, .btn, .chip, .pill, .side-link, .tab, .depth-btn, .mode-btn {
   max-width: 100%;
 }
 
+/* ── pictures in a right-hand column ──────────────────────────────────────
+   Wikipedia sets an article with its pictures in their own column on the
+   right and the text wrapping beside them. Everything below does that, and
+   only where there is a column to wrap into: the breakpoint matches the facts
+   box, so a page either has a second column or has none.
+
+   Deliberately not floated: the lead picture (it opens the article), the
+   facts box (it has its own rule above), galleries (their cells are already a
+   grid) and tables (they scroll). */
+@media (min-width: 1200px) {
+  .prose .thumb,
+  .art-body .thumb,
+  .prose .floatright,
+  .art-body .floatright,
+  .prose .thumb.tright,
+  .art-body .thumb.tright,
+  .prose figure.floatright,
+  .art-body figure.floatright {
+    float: right !important;
+    clear: right;
+    width: clamp(240px, 26%, 330px) !important;
+    max-width: 40% !important;
+    margin: 4px 0 18px 28px !important;
+    text-align: left;
+  }
+
+  .prose .floatleft,
+  .art-body .floatleft,
+  .prose .thumb.tleft,
+  .art-body .thumb.tleft,
+  .prose figure.floatleft,
+  .art-body figure.floatleft {
+    float: left !important;
+    clear: left;
+    width: clamp(240px, 26%, 330px) !important;
+    max-width: 40% !important;
+    margin: 4px 28px 18px 0 !important;
+    text-align: left;
+  }
+
+  /* the inner boxes fill the column the picture now sits in */
+  .prose .thumbinner,
+  .art-body .thumbinner {
+    width: auto !important;
+    max-width: 100% !important;
+  }
+
+  .prose .thumb img,
+  .art-body .thumb img {
+    width: 100%;
+    height: auto;
+  }
+
+  /* a caption under a floated picture is a caption, not a headline */
+  .prose .thumbcaption,
+  .art-body .thumbcaption {
+    text-align: left;
+    font-size: 12.5px;
+    line-height: 1.45;
+    padding: 8px 2px 0;
+  }
+
+  /* a section heading starts below a floated picture rather than beside it */
+  .prose h2,
+  .art-body h2 {
+    clear: both;
+  }
+
+  /* a chessboard is a picture too; its own scroll box keeps the squares
+     legible when the column is narrower than the board */
+  .prose .chessboard.thumb,
+  .art-body .chessboard.thumb {
+    float: right !important;
+    clear: right;
+    width: clamp(280px, 28%, 340px) !important;
+    max-width: 40% !important;
+    margin: 4px 0 18px 28px !important;
+  }
+
+  /* galleries, multi-image rows and the lead picture keep the whole column */
+  .prose .gallery .thumb,
+  .art-body .gallery .thumb,
+  .prose .gallerybox .thumb,
+  .art-body .gallerybox .thumb,
+  .prose .trow .thumb,
+  .art-body .trow .thumb,
+  .prose .lead-figure,
+  .art-body .lead-figure,
+  .prose .art-figure,
+  .art-body .art-figure {
+    float: none !important;
+    width: auto !important;
+    max-width: 100% !important;
+    margin-inline: auto !important;
+  }
+}
+
+/* a floated picture must stay inside its column */
+.art-body,
+.prose {
+  display: flow-root;
+}
+
 /* ------------------------------------------------------------- pictures */
 
 /* A picture is drawn at its own size, never larger than the column, never

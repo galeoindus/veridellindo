@@ -1391,12 +1391,19 @@ body::after { opacity: 0; }   /* the old grid belongs to the glass era */
   border-radius: var(--clay-r-sm);
 }
 .art-body figure,
-.art-body .thumb,
-.art-body .thumbinner {
-  max-width: 100% !important;
-  margin: 20px auto !important;
-  float: none !important;
-  width: auto !important;
+/* Pictures: a right-hand column on a wide screen (declared in
+   article-layout.css), a centred block below the float breakpoint. */
+.art-body .gallery,
+.art-body .table-scroll { max-width: 100% !important; }
+@media (max-width: 1199px) {
+  .art-body .thumb,
+  .art-body .thumbinner,
+  .art-body figure {
+    max-width: 100% !important;
+    margin: 20px auto !important;
+    float: none !important;
+    width: auto !important;
+  }
 }
 .art-body figcaption,
 .art-body .thumbcaption {

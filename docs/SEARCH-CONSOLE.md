@@ -15,7 +15,8 @@ These were verified live, so none of them is the cause:
   `application/xml` with `X-Robots-Tag: all`.
 - `_headers` sets no `noindex` anywhere. The only `X-Robots-Tag` in the file is
   `all`, on `sitemap.xml`.
-- Every page carries one `<link rel="canonical">` pointing at its own address.
+- Every page carries one `<link rel="canonical">` pointing at its own address,
+  and the home page carries the `google-site-verification` meta tag.
 - The Pages project has **no Cloudflare Access policy**, so nothing intercepts a
   crawler with a login redirect.
 
@@ -37,9 +38,8 @@ Cloudflare's zone, not ours, so that record can never be published and
 verification can never complete.
 
 Use a **URL-prefix** property instead: `https://veridellindo.pages.dev/`.
-Verify it with the **HTML tag** method. No `google-site-verification` meta tag
-is in `index.html` right now, so add the `<meta name="google-site-verification" …>`
-line Search Console gives you to the `<head>` and deploy.
+Verify it with the **HTML tag** method — the tag is already in `index.html` as
+`<meta name="google-site-verification" …>`, so it needs no change.
 
 If you want a Domain property, it has to be a domain you control: point one at
 the Pages project (Cloudflare Pages → Custom domains), and verify that.
@@ -59,7 +59,7 @@ Deployments, or re-publish by hand with **Actions → deploy → Run workflow**
 
 1. The address is `https://veridellindo.pages.dev/` — with `indo`.
 2. The property is **URL prefix**, not Domain.
-3. Verification is the HTML tag, with the token Search Console currently shows.
+3. Verification is the HTML tag, which is already shipped.
 4. `robots.txt` and `sitemap.xml` load in a private browser window.
 5. The latest Cloudflare deployment says **success**, not failure.
 6. In URL Inspection, "Test live URL" (not "Request indexing") — it reports the

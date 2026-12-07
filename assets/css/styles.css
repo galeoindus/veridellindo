@@ -814,7 +814,10 @@ a.card { text-decoration: none; }
 
 .example-prompts button { font-style: inherit; font-variant: inherit; font-weight: inherit; font-stretch: inherit; line-height: inherit; font-family: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-language-override: inherit; font-size: 13.5px; border: 1px solid var(--border-2); border-radius: 999px; background: var(--surface); color: var(--text); padding: 8px 14px; min-height: 40px; cursor: pointer; }
 
-.example-prompts button:hover { border-color: var(--accent); color: var(--accent-2); }.sc-meta .row:first-child dd { font-weight: 600; color: var(--text); }
+/* the hover ink was --accent-2 at 2.5:1; the border keeps the accent, the
+   text takes the readable one */
+.example-prompts button:hover { border-color: var(--accent); color: var(--accent); }
+.sc-meta .row:first-child dd { font-weight: 600; color: var(--text); }
 
 .sc-kind { text-transform: none; letter-spacing: 0px; font-size: 11.5px; }
 
@@ -1054,7 +1057,11 @@ a.card:hover, .topic-card:hover { transform: translateY(-3px); box-shadow: var(-
      is a `.glass` element that opens a suggestion list below itself: with paint
      containment the list was laid out, sized and reported as visible, and
      painted nowhere. Layout and style containment keep the rest of the benefit. */
-  .glass { background-color: var(--glass-fill, var(--surface)); backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow); background-image: linear-gradient(180deg, var(--glass-top), transparent 42%); contain: layout style; }
+  /* `--glass-fill` is a percentage (88%), not a colour: as `background-color`
+     the declaration was invalid at computed-value time and fell back to
+     nothing, so the glass had no face at all. The percentage is used as a
+     mix ratio now, which is what it always meant. */
+  .glass { background-color: color-mix(in srgb, var(--surface) var(--glass-fill, 88%), transparent); backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow); background-image: linear-gradient(180deg, var(--glass-top), transparent 42%); contain: layout style; }
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {

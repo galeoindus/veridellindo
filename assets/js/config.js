@@ -46,14 +46,14 @@ export const UI_LANGS = [
 ];
 
 export const CATEGORIES = [
-  { id: 'science', label: 'Science & Technology', query: 'science and technology', icon: 'flask' },
-  { id: 'history', label: 'History', query: 'history', icon: 'book' },
-  { id: 'geography', label: 'Geography', query: 'geography', icon: 'globe' },
-  { id: 'nature', label: 'Nature & Environment', query: 'natural environment', icon: 'leaf' },
-  { id: 'space', label: 'Space & Astronomy', query: 'outer space', icon: 'planet' },
-  { id: 'culture', label: 'Culture & Society', query: 'culture', icon: 'culture' },
-  { id: 'math', label: 'Mathematics', query: 'mathematics', icon: 'math' },
-  { id: 'cs', label: 'Computer Science', query: 'computer science', icon: 'chip' },
+  { id: 'science', label: 'Science & Technology', query: 'science and technology', icon: 'flask', note: 'Physics, biology, chemistry and the methods behind them.' },
+  { id: 'history', label: 'History', query: 'history', icon: 'book', note: 'Events, dynasties, movements and the people who shaped them.' },
+  { id: 'geography', label: 'Geography', query: 'geography', icon: 'globe', note: 'Countries, cities, rivers and the shape of the world.' },
+  { id: 'nature', label: 'Nature & Environment', query: 'natural environment', icon: 'leaf', note: 'Ecosystems, climate, species and conservation.' },
+  { id: 'space', label: 'Space & Astronomy', query: 'outer space', icon: 'planet', note: 'Planets, stars, missions and the physics of the cosmos.' },
+  { id: 'culture', label: 'Culture & Society', query: 'culture', icon: 'culture', note: 'Art, language, religion, philosophy and how people live together.' },
+  { id: 'math', label: 'Mathematics', query: 'mathematics', icon: 'math', note: 'Numbers, structures, proofs and the ideas underneath them.' },
+  { id: 'cs', label: 'Computer Science', query: 'computer science', icon: 'chip', note: 'Algorithms, systems, networks and the theory of computation.' },
 ];
 
 export const QUICK_CHIPS = [

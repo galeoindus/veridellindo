@@ -92,7 +92,9 @@ function corsHeaders(request, env) {
    * Origin whether or not it was on the list, so a refused origin could read the
    * 403 body and its preflight got a 204 that looked like a yes. */
   const permitted = configured.includes("*") || (!!origin && configured.includes(origin));
-  const allowOrigin = !origin ? "*" : (permitted ? origin : "null");
+  /* `null` is itself a grantable origin (a sandboxed frame, a file:// page), so
+   * answering a refused caller with it was not a refusal. Omit the header. */
+  const allowOrigin = !origin ? "*" : (permitted ? origin : null);
   return {
     "Access-Control-Allow-Origin": allowOrigin,
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
@@ -133,9 +135,15 @@ async function readTextLimited(request, maxBytes) {
 }
 
 function json(data, status, request, env) {
+  /* A null value would be stringified into the header as the word "null", so
+   * the entries are filtered: an omitted header is the refusal. */
+  const cors = {};
+  for (const [key, value] of Object.entries(corsHeaders(request, env))) {
+    if (value != null) cors[key] = value;
+  }
   return new Response(JSON.stringify(data), {
     status: status || 200,
-    headers: { ...corsHeaders(request, env), "Content-Type": "application/json; charset=utf-8" }
+    headers: { ...cors, "Content-Type": "application/json; charset=utf-8" }
   });
 }
 
@@ -247,8 +255,10 @@ async function runOpenRouter(env, messages, requestedModel, maxTokens, temperatu
   let data = {};
   try { data = raw ? JSON.parse(raw) : {}; } catch (_) { data = {}; }
   if (!upstream.ok) {
-    const message = data && data.error && (data.error.message || data.error) || raw.slice(0, 350) || `HTTP ${upstream.status}`;
-    throw new Error(`OpenRouter error ${upstream.status}: ${String(message).slice(0, 350)}`);
+    /* The provider's own body names the model, the route and the account
+     * state. It goes to the log, and the caller gets the status only. */
+    console.error("openrouter", upstream.status, String(raw).slice(0, 500));
+    throw new Error(`OpenRouter error ${upstream.status}`);
   }
   const choice = data.choices && data.choices[0];
   const text = choice && choice.message && (choice.message.content || choice.message.reasoning);
@@ -303,7 +313,11 @@ async function handleChat(request, env) {
      * Pages function answers 400 for the same input, and a client cannot tell
      * "fix your request" from "retry later" when both arrive as 502. */
     const status = error && error.status === 400 ? 400 : 502;
-    return json({ error: error && error.message ? error.message : "AI request failed" }, status, request, env);
+    /* A 400 is the caller's own request and its text is useful to them. A 502
+     * is ours: the message would carry upstream internals. */
+    const message = status === 400 && error && error.message ? error.message : "AI request failed";
+    if (status !== 400) console.error("chat failed", error && error.message);
+    return json({ error: message }, status, request, env);
   }
 }
 

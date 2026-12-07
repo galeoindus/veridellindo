@@ -99,13 +99,16 @@ export function qCard({ question, extract, thumb, tag, sourceTitle }) {
   return node;
 }
 
-/** Category tile. */
+/** Category card: the icon, the name and the one line that says what is
+ * behind it. The note is optional, so a category added without one still
+ * renders a complete card instead of an empty row. */
 export function catCard(cat) {
-  return el('a', {
-    class: 'cat-card',
-    href: searchHref(cat.query),
-    html: `<span class="ic">${icon(cat.icon)}</span><strong>${esc(cat.label)}</strong>`,
-  });
+  const text = el('span', { class: 'cat-text' });
+  text.append(el('strong', { text: cat.label }));
+  if (cat.note) text.append(el('span', { class: 'cat-note', text: cat.note }));
+  const node = el('a', { class: 'cat-card', href: searchHref(cat.query) });
+  node.append(el('span', { class: 'ic', html: icon(cat.icon) }), text);
+  return node;
 }
 
 /** Source row for the rail and the sources view. */

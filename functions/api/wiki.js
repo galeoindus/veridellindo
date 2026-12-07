@@ -110,11 +110,17 @@ export function readTarget(raw) {
   /* The Action API must name an action this proxy is allowed to perform, and
    * must not ask for a token or for the token meta module. */
   if (/\/(?:w\/)?api\.php$/.test(url.pathname)) {
-    const action = (url.searchParams.get('action') || '').toLowerCase();
-    if (!READ_ACTIONS.has(action)) return '';
+    /* Every occurrence, not the first: `searchParams.get` returns the first
+     * value of a repeated parameter, while MediaWiki (PHP's parse_str) keeps
+     * the last — so `?action=query&action=edit` passed this guard and then ran
+     * `edit`. The allowlist has to read the same value the target will. */
+    const actions = url.searchParams.getAll('action').map((value) => value.toLowerCase());
+    if (!actions.length || actions.some((value) => !READ_ACTIONS.has(value))) return '';
     for (const name of WRITE_PARAMS) {
-      const value = url.searchParams.get(name);
-      if (value && (name === 'token' || /tokens?/i.test(value))) return '';
+      const values = url.searchParams.getAll(name);
+      if (!values.length) continue;
+      if (name === 'token') return '';
+      if (values.some((value) => /tokens?/i.test(value))) return '';
     }
   }
   url.hash = '';

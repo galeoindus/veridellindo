@@ -130,8 +130,10 @@ async function load(ctx, mount, state, retry = 0) {
     });
   } catch (err) {
     mount.innerHTML = '';
-    const message = err?.status === 404 ? t('notFoundBody') : err?.message;
-    mount.append(errorBox(message, { onRetry: () => load(ctx, mount, state, retry + 1), query: state.question, searchHref: searchHref(state.question) }));
+    /* The error object goes in whole: `describeError` reads `err.status`, and a
+     * bare message string has none — which made a 404 look like a network
+     * failure and offered a Retry that re-requested the same missing article. */
+    mount.append(errorBox(err, { onRetry: () => load(ctx, mount, state, retry + 1), query: state.question, searchHref: searchHref(state.question) }));
     if (err?.name === 'ApiError' && err.status !== 404 && retry === 0) {
       setTimeout(() => load(ctx, mount, state, 1), 600);
     }
@@ -275,7 +277,9 @@ function articleActions(ctx, answer) {
       url: articleHref(answer.title, answer.lang), extract: clamp(answer.leadText, 160),
     });
     if (saved === null) { toast(t('saveFailed')); return; }
-    saveBtn.innerHTML = `${icon('bookmark')}<span>${esc(saved ? t('saved') : t('bookmarks'))}</span>`;
+    /* Same label on both sides of the click: it said "Saved on this device"
+     * before the click and the shorter "Saved" after it, for no reason. */
+    saveBtn.innerHTML = `${icon('bookmark')}<span>${esc(saved ? t('savedOnDevice') : t('bookmarks'))}</span>`;
     saveBtn.classList.toggle('is-on', saved);
     toast(saved ? t('savedOnDevice') : t('removedFromSaved'));
   });
@@ -288,7 +292,11 @@ function articleActions(ctx, answer) {
 
   const shareBtn = el('button', { type: 'button', class: 'btn btn-ghost', html: `${icon('share')}<span>${esc(t('share'))}</span>` });
   shareBtn.addEventListener('click', async () => {
-    const url = `${location.origin}${location.pathname}#/article/${encodeURIComponent(answer.title.replace(/ /g, '_'))}`;
+    /* The share URL is built from the hash, not from the current pathname: a
+     * reader who cold-loaded a static article page shared
+     * `/articles/Ashoka/#/article/X`, which is not the app. The language goes
+     * in too, so a Hindi answer is not shared as the English article. */
+    const url = `${location.origin}/${articleHref(answer.title, answer.lang)}`;
     if (navigator.share) { try { await navigator.share({ title: answer.title, url }); } catch { /* cancelled */ } }
     else { try { await navigator.clipboard.writeText(url); toast(t('linkCopied')); } catch { /* ignore */ } }
   });

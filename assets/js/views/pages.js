@@ -195,7 +195,13 @@ export function renderBookmarks(ctx) {
     const head = el('div', { class: 'dash-band-head' });
     head.append(el('div', { html: `<h2>${esc(t('readingList'))} <span class="more">${list.length}</span></h2>` }));
     const clear = el('button', { type: 'button', class: 'rail-more', text: t('clearAll') });
-    clear.addEventListener('click', () => { ctx.clearBookmarks(); paint(); });
+    clear.addEventListener('click', () => {
+      /* `null` is the browser refusing to write (private mode, full quota).
+       * Without this the list repainted from storage unchanged and the
+       * button looked dead. */
+      if (ctx.clearBookmarks() === null) toast(t('saveFailed'));
+      paint();
+    });
     head.append(clear);
     mount.append(head);
 
@@ -246,7 +252,10 @@ export function renderHistory(ctx) {
     const head = el('div', { class: 'dash-band-head' });
     head.append(el('div', { html: `<h2>${esc(t('history'))} <span class="more">${list.length}</span></h2>` }));
     const clear = el('button', { type: 'button', class: 'rail-more', text: t('clearHistory') });
-    clear.addEventListener('click', () => { ctx.clearHistory(); paint(); });
+    clear.addEventListener('click', () => {
+      if (ctx.clearHistory() === null) toast(t('saveFailed'));
+      paint();
+    });
     head.append(clear);
     mount.append(head);
 

@@ -845,64 +845,47 @@ html[data-theme="dark"] .composer .suggest {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   FLAT: NO MORPHISM, NO CARD CHROME
+   CARDS AND MULTIMORPHISM
    ══════════════════════════════════════════════════════════════════════════
-   The reader asked for the morphism system and the card system to go. This
-   sheet loads last and outside the bundle, so these rules have the final say.
+   This sheet loads last and outside the bundle, so whatever it says wins. It
+   used to say "no morphism, no card chrome": every card lost its box, and
+   every surface lost its blur, its shadow and its lift, on the reasoning that
+   text and links should carry the structure.
 
-   What goes: glass (blur behind the navigation), neumorphism (pressed/inset
-   shadows), clay (soft gradients and lift on surfaces), every hover lift and
-   scale, and every animation and transition that made a surface look alive.
+   That is reversed here, on request. A card is a card again — it keeps the
+   face, the edge and the lift that refine.css gives it, and the front page is
+   built out of them. Two things stay from the flat pass, because they were
+   asked for separately and have nothing to do with cards: no entrance
+   animation anywhere, and a suggestion panel that appears without moving. */
 
-   What stays: the content, the links, the hierarchy. A card keeps its place in
-   the grid but loses its box — no border, no shadow, no radius, no tint — and
-   is separated from the next one by a hairline. Text and links carry the
-   structure now, not containers. */
-
-/* ── the morphism layer ─────────────────────────────────────────────────── */
+/* ── no entrance animation ──────────────────────────────────────────────── */
 *,
 *::before,
 *::after {
   animation: none !important;
-  transition: none !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
   text-shadow: none !important;
 }
-.card:hover,
-.topic-card:hover,
-.q-card:hover,
-.cat-card:hover,
-.source-card:hover,
-.credit-stack-card:hover,
-.credit-person-card:hover,
-.dash-action:hover,
-.btn:hover,
-button:hover,
-a:hover {
-  transform: none !important;
-  translate: none !important;
-  scale: none !important;
-}
 
-/* ── the card chrome ────────────────────────────────────────────────────── */
-.card,
-.topic-card,
-.q-card,
-.cat-card,
+/* ── the things that are still rows, not cards ────────────────────────────
+   A source list, a credit list and a table of contents are sequences of
+   lines. They keep the hairline and lose the box, so a page of citations does
+   not turn into a wall of tiles. */
 .source-card,
 .credit-stack-card,
 .credit-person-card,
-.credit-owner,
-.dash-action,
-.dash-hero,
-.aotd,
-.panel,
-.sec:has(> .sec-head),
-.answer-card,
-.result-card,
-.card-thumb,
-.card-body,
+.credit-owner {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  padding: 14px 0 !important;
+  border-bottom: 1px solid var(--border) !important;
+}
+.source-card:last-child,
+.credit-stack-card:last-child,
+.credit-person-card:last-child,
+.credit-owner:last-child { border-bottom: 0 !important; }
+
 .factbox,
 .infobox,
 .toc,
@@ -913,34 +896,6 @@ a:hover {
   box-shadow: none !important;
   background: transparent !important;
 }
-
-/* a hairline is the only separation a card gets */
-.card,
-.topic-card,
-.q-card,
-.cat-card,
-.source-card,
-.credit-stack-card,
-.credit-person-card,
-.credit-owner,
-.dash-action {
-  padding: 14px 0 !important;
-  border-bottom: 1px solid var(--border) !important;
-}
-.card:last-child,
-.topic-card:last-child,
-.q-card:last-child,
-.source-card:last-child {
-  border-bottom: 0 !important;
-}
-
-/* the picture that sat in a card thumbnail is a plain picture now */
-.card-thumb {
-  background: transparent !important;
-  min-height: 0 !important;
-  padding: 0 !important;
-}
-.card-thumb img { border-radius: 0 !important; }
 
 /* ══════════════════════════════════════════════════════════════════════════
    THE REFERENCE FRAME — navigation, contents, tools

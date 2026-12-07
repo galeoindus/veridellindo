@@ -61,7 +61,14 @@ export async function renderArticle(ctx, route) {
   };
   arm();
   ctx.viewRestore = arm;
-  ctx.onCleanup(() => { ctx.optionsChanged = () => {}; ctx.toggleToc = null; });
+  ctx.onCleanup(() => {
+    ctx.optionsChanged = () => {};
+    ctx.toggleToc = null;
+    /* The contents observer was only disconnected on the next repaint, so
+     * leaving an article kept an observer watching detached sections and kept
+     * the whole article DOM reachable. */
+    state.tocObserver?.disconnect();
+  });
 
   build(ctx, mount, state, title);
   return wrap;

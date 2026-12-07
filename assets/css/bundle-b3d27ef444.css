@@ -820,7 +820,10 @@ a.card { text-decoration: none; }
 
 .example-prompts button { font-style: inherit; font-variant: inherit; font-weight: inherit; font-stretch: inherit; line-height: inherit; font-family: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-language-override: inherit; font-size: 13.5px; border: 1px solid var(--border-2); border-radius: 999px; background: var(--surface); color: var(--text); padding: 8px 14px; min-height: 40px; cursor: pointer; }
 
-.example-prompts button:hover { border-color: var(--accent); color: var(--accent-2); }.sc-meta .row:first-child dd { font-weight: 600; color: var(--text); }
+/* the hover ink was --accent-2 at 2.5:1; the border keeps the accent, the
+   text takes the readable one */
+.example-prompts button:hover { border-color: var(--accent); color: var(--accent); }
+.sc-meta .row:first-child dd { font-weight: 600; color: var(--text); }
 
 .sc-kind { text-transform: none; letter-spacing: 0px; font-size: 11.5px; }
 
@@ -1060,7 +1063,11 @@ a.card:hover, .topic-card:hover { transform: translateY(-3px); box-shadow: var(-
      is a `.glass` element that opens a suggestion list below itself: with paint
      containment the list was laid out, sized and reported as visible, and
      painted nowhere. Layout and style containment keep the rest of the benefit. */
-  .glass { background-color: var(--glass-fill, var(--surface)); backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow); background-image: linear-gradient(180deg, var(--glass-top), transparent 42%); contain: layout style; }
+  /* `--glass-fill` is a percentage (88%), not a colour: as `background-color`
+     the declaration was invalid at computed-value time and fell back to
+     nothing, so the glass had no face at all. The percentage is used as a
+     mix ratio now, which is what it always meant. */
+  .glass { background-color: color-mix(in srgb, var(--surface) var(--glass-fill, 88%), transparent); backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow); background-image: linear-gradient(180deg, var(--glass-top), transparent 42%); contain: layout style; }
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -2680,13 +2687,19 @@ body::after { opacity: 0; }   /* the old grid belongs to the glass era */
 }
 [data-theme="dark"] .dash-hero-badge { box-shadow: inset 3px 3px 7px color-mix(in srgb, #ffffff 6%, transparent), inset -4px -4px 8px color-mix(in srgb, #000000 55%, transparent); }
 
+/* The gradient is text, so every stop has to pass contrast on its own. It used
+   to run from the forest ink into --accent-2 (#12aec8, 2.5:1 on the page) and
+   then into --copper, which is the same cyan in this palette — the last third
+   of the headline was the least readable thing on the page. Three readable
+   inks now: 12.6:1, 6.7:1, 5.5:1. */
 .dash-hero h1 .dash-grad {
-  background: linear-gradient(120deg, var(--forest) 0%, var(--accent-2) 44%, var(--copper) 100%);
+  background: linear-gradient(120deg, var(--forest-ink) 0%, var(--accent) 52%, var(--copper-ink) 100%);
   -webkit-background-clip: text; background-clip: text;
   -webkit-text-fill-color: transparent; color: transparent;
 }
 [data-theme="dark"] .dash-hero h1 .dash-grad {
-  background: linear-gradient(120deg, var(--sage) 0%, var(--accent-2) 46%, var(--accent) 100%);
+  /* on the dark page the light ends stay light and the cyan carries the middle */
+  background: linear-gradient(120deg, var(--sage) 0%, var(--accent-2) 62%, var(--sage) 100%);
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
 }
 .hero-clock {
@@ -3032,8 +3045,29 @@ html { scroll-padding-top: 84px; }
 .dash-actions > * { grid-column: auto !important; }
 .dash-actions .dash-action { min-height: 108px; }
 
-.cat-grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+.cat-grid { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
 .cat-grid > * { grid-column: auto !important; }
+
+/* The category tile is a card, not a link in a list: the icon, the name, and
+   the one line that says what is behind it. It was a 140 px chip holding two
+   words, which told a reader nothing they could not already read in the
+   heading. */
+.cat-card {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px 16px 14px;
+  min-height: 92px;
+  text-align: left;
+  text-decoration: none;
+  color: var(--text);
+}
+.cat-card .ic { flex: 0 0 auto; width: 40px; height: 40px; display: grid; place-items: center; }
+.cat-card .ic svg { width: 19px; height: 19px; }
+.cat-card .cat-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.cat-card strong { font-size: 13.5px; line-height: 1.3; }
+.cat-card .cat-note { font-size: 12.5px; line-height: 1.45; color: var(--muted); }
 
 @media (min-width: 1200px) {
   .dash-actions { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -3053,13 +3087,12 @@ html { scroll-padding-top: 84px; }
    surfaces, the controls and the chrome. Light mode is the same idea in
    daylight: soft paper, the same colour, less weight. */
 
-:root :root {
-  /* Colour comes from styles.css. These three only exist so the gradient
-     washes below have somewhere to point; they are the site's own hues. */
-  --aura-1: var(--copper);
-  --aura-2: var(--forest);
-  --aura-3: var(--sage);
-}
+/* The `--aura-*` washes are declared once, in styles.css. A block here tried to
+   re-point them at solid hues, but it was written as `:root :root` — a
+   descendant combinator between two root selectors, which matches nothing, so
+   the translucent values always won. The headline that depended on them now
+   uses a real ink (see the `.dash-grad` rule above), so the dead block is
+   gone rather than silently doing nothing. */
 
 [data-theme="dark"] {
 
@@ -3159,11 +3192,17 @@ body::before {
 }
 .site-foot { background: color-mix(in srgb, var(--bg) 70%, transparent); border-top: 1px solid var(--glass-line); box-shadow: none; }
 
-/* Headline accent. */
-.dash-hero h1 .dash-grad, .site-intro h1 .grad,
+/* Headline accent. The gradient this rule used to paint was built from the
+   `--aura-*` tokens, which are page-level washes at 10–37 % alpha: as text they
+   measured about 1.2:1 against the page, so the second half of the front-page
+   headline was very nearly invisible. The accent now comes from the same two
+   inks every other heading uses, and the gradient is only allowed where a
+   browser has proved it can clip it (system.css owns that fallback). */
+.dash-hero h1 .dash-grad, .site-intro h1 .grad {
+  color: var(--copper-ink);
+}
 [data-theme="dark"] .dash-hero h1 .dash-grad, [data-theme="dark"] .site-intro h1 .grad {
-  background: linear-gradient(120deg, var(--aura-3), var(--aura-2) 45%, var(--aura-1));
-  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+  color: var(--accent);
 }
 .hero-clock, .kicker, .dash-hero-badge { background: var(--glass-bg); border: 1px solid var(--glass-line); box-shadow: var(--glass-hi); }
 
@@ -3872,7 +3911,8 @@ html, body { max-width: 100%; overflow-x: hidden; }
   max-width: 46ch;
 }
 .potd-credit a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
-.potd-credit a:hover { color: var(--accent-2); }
+/* --accent-2 (#12aec8) measures 2.5:1 on the page: too low for link text. */
+.potd-credit a:hover { color: var(--accent); }
 .potd-actions { margin: 6px 0 0; }
 
 /* While the feed answers, the card holds its place at the size it will be, so
@@ -8494,6 +8534,117 @@ button:active:not(:disabled), .btn:active:not(:disabled) { transform: translateY
 .credit-person-card:hover,
 .suggestion-card:hover {
   transform: translateY(var(--surface-hover-lift));
+}
+
+/* ── the picture, and the skill cards that float over it ────────────────── */
+/* The photograph and the how-it-works steps were the two raised blocks on the
+   front page the multimorphism system never reached: they kept a flat hairline
+   border from the base sheet, so they read as holes in a page made of cards.
+   Both take the same face as every other card now. */
+.potd-card,
+.howstep {
+  background-color: var(--surface-face);
+  box-shadow: var(--surface-shadow);
+  border: var(--surface-border);
+  border-radius: var(--surface-radius, 20px);
+  -webkit-backdrop-filter: var(--surface-blur);
+  backdrop-filter: var(--surface-blur);
+}
+
+/* The stack of topic cards that sits on the picture. Absolute on a wide
+   screen — the photograph is the one large empty surface on the page — and a
+   horizontal rail under it on a phone, where an overlay would cover the
+   picture completely. */
+.potd-stage { position: relative; }
+.skill-stack {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  z-index: 2;
+  width: min(252px, 46%);
+  margin: 0;
+  padding: 0;
+}
+.skill-stack > ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.skill-stack li { margin: 0; }
+.skill-float {
+  --sk-shift: 0px;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 10px;
+  padding: 8px 12px 8px 8px;
+  border-radius: 14px;
+  text-decoration: none;
+  color: var(--text);
+  background-color: var(--surface-face);
+  background-color: color-mix(in srgb, var(--surface-face) 82%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
+  box-shadow: 0 1px 2px rgba(18, 32, 74, .12), 0 16px 30px -20px rgba(18, 32, 74, .55);
+  -webkit-backdrop-filter: blur(14px) saturate(1.35);
+  backdrop-filter: blur(14px) saturate(1.35);
+  transform: translateX(var(--sk-shift));
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+/* A staggered stack reads as cards dropped on the photo rather than as a list
+   that happens to be there. The offsets are small on purpose: the caption
+   column starts where the widest card ends. */
+.skill-stack li:nth-child(2) .skill-float { --sk-shift: 12px; }
+.skill-stack li:nth-child(3) .skill-float { --sk-shift: 4px; }
+.skill-stack li:nth-child(4) .skill-float { --sk-shift: 16px; }
+.skill-float:hover,
+.skill-float:focus-visible {
+  transform: translate(var(--sk-shift), -3px);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  box-shadow: 0 2px 4px rgba(18, 32, 74, .14), 0 24px 40px -22px rgba(18, 32, 74, .62);
+}
+.skill-float .sk-ic {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background-color: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+.skill-float .sk-ic svg { width: 17px; height: 17px; }
+.skill-float .sk-body { min-width: 0; }
+.skill-float strong { display: block; font-size: 12.5px; font-weight: 600; line-height: 1.3; }
+.skill-float small {
+  display: block;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 860px) {
+  .skill-stack { position: static; width: auto; margin-top: 12px; }
+  .skill-stack > ul {
+    flex-direction: row;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 6px;
+  }
+  .skill-stack li { flex: 0 0 auto; scroll-snap-align: start; }
+  .skill-float { min-width: 188px; }
+  .skill-stack li:nth-child(1) .skill-float,
+  .skill-stack li:nth-child(2) .skill-float,
+  .skill-stack li:nth-child(3) .skill-float,
+  .skill-stack li:nth-child(4) .skill-float { --sk-shift: 0px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skill-float { transition: none; }
+  .skill-float:hover,
+  .skill-float:focus-visible { transform: translateX(var(--sk-shift)); }
 }
 
 /* ── what never takes it ────────────────────────────────────────────────── */

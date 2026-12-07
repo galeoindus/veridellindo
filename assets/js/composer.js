@@ -199,6 +199,12 @@ function wireVoice(button, textarea, ctx) {
   recognition.interimResults = true;
   recognition.continuous = false;
   recognition.lang = ctx.state.contentLang === 'hi' ? 'hi-IN' : 'en-IN';
+  /* Nothing else in this module leaves a live listener behind: the suggest
+   * panel removes its window handlers on cleanup. A recognition session that
+   * was open when the view went away kept the microphone and the handlers. */
+  ctx?.onCleanup?.(() => {
+    try { recognition.abort(); } catch { /* already stopped */ }
+  });
 
   let listening = false;
   recognition.addEventListener('result', (event) => {
@@ -212,7 +218,10 @@ function wireVoice(button, textarea, ctx) {
     button.classList.remove('is-listening');
     const s = status();
     if (s) s.textContent = '';
-    if (textarea.value.trim()) textarea.form?.requestSubmit();
+    /* The reader may have left the view while the microphone was still open.
+     * Submitting then ran the previous view's handler and navigated them to a
+     * search they never asked for. */
+    if (textarea.isConnected && textarea.value.trim()) textarea.form?.requestSubmit();
   });
   recognition.addEventListener('error', () => {
     listening = false;

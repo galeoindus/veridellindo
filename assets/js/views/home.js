@@ -13,6 +13,7 @@ import { CATEGORIES, QUICK_CHIPS, EXAMPLE_PROMPTS, ASK_CHIPS } from '../config.j
 import { sectionHead, bandHead, card, qCard, catCard, skeletonGrid, rowCta } from '../components.js';
 import { composerForm, depthControl, chipRow, attachSuggest } from '../composer.js';
 import { potdSection } from '../potd.js';
+import { searchHref } from '../router.js';
 
 const POPULAR = [
   { question: 'Who was Ashoka?', title: 'Ashoka', tag: 'History' },
@@ -28,8 +29,10 @@ export async function renderHome(ctx) {
   dash.append(nudge(ctx));
   dash.append(aotdMount(ctx));
   // The day's picture sits under the article of the day: both are "today",
-  // and the photograph is the one place on the page that is not text.
-  dash.append(potdSection(ctx));
+  // and the photograph is the one place on the page that is not text. The
+  // skill cards ride on that picture — the only large image on the page is
+  // also the only place a card can float without covering words.
+  dash.append(potdWithSkills(ctx));
   dash.append(questionsMount(ctx));
   dash.append(categories());
   dash.append(howItWorks());
@@ -61,21 +64,25 @@ function hero(ctx) {
   attachSuggest(form.querySelector('textarea'), ctx);
   ask.append(composer);
 
-  ask.append(el('ul', {
-    class: 'example-prompts',
-    html: EXAMPLE_PROMPTS.map((p) => `<li><button type="button" data-example="${esc(p)}">${esc(p)}</button></li>`).join(''),
-  }));
-  // An example fills the field rather than firing a navigation the reader did
-  // not ask for; pressing Ask or Enter is the reader's decision.
-  ask.querySelectorAll('[data-example]').forEach((btn) => {
+  /* Each button closes over its own prompt. The prompt used to be written into
+   * a `data-example` attribute through `esc()` and read back out again, which
+   * puts the *escaped* text in the field: a prompt containing `&` arrived as
+   * `&amp;`. Escaping is for markup, not for storage. */
+  const examples = el('ul', { class: 'example-prompts' });
+  for (const prompt of EXAMPLE_PROMPTS) {
+    const btn = el('button', { type: 'button', text: prompt });
+    // An example fills the field rather than firing a navigation the reader
+    // did not ask for; pressing Ask or Enter is the reader's decision.
     btn.addEventListener('click', () => {
       const field = document.getElementById('searchInput');
       if (!field) return;
-      field.value = btn.getAttribute('data-example');
+      field.value = prompt;
       field.dispatchEvent(new Event('input'));
       field.focus();
     });
-  });
+    examples.append(el('li', {}, [btn]));
+  }
+  ask.append(examples);
 
   // The clock is rendered client-side now, in the reader's own timezone,
   // instead of being frozen at whatever the page was captured.
@@ -112,6 +119,52 @@ function clockLine() {
   // view re-arms its own hooks.
   wrap.restartClock = () => { paint(); restartClock(); };
   return wrap;
+}
+
+/* ------------------------------------------------ skills around the photo */
+
+/* The four topics the front page offers as floating cards. The label and the
+ * search each one opens come from CATEGORIES, so a card can never point at a
+ * topic the rest of the site does not have; only the one-line note is written
+ * here. A renamed or removed category drops its card instead of leaving an
+ * empty one behind. */
+const FLOAT_SKILLS = [
+  { id: 'space', note: 'Planets, stars, missions' },
+  { id: 'history', note: 'Events, dynasties, people' },
+  { id: 'science', note: 'Physics, biology, chemistry' },
+  { id: 'culture', note: 'Art, language, philosophy' },
+];
+
+/**
+ * The picture of the day, with the skill cards floating over it.
+ *
+ * The cards are appended to the picture's own section rather than to a wrapper
+ * around it: the section removes itself when there is no picture today, and a
+ * wrapper would have left the cards stranded on the page with nothing to sit
+ * on. On a phone the same list becomes a card rail under the picture.
+ */
+function potdWithSkills(ctx) {
+  const section = potdSection(ctx);
+  section.classList.add('potd-stage');
+  section.append(skillFloat());
+  return section;
+}
+
+function skillFloat() {
+  const aside = el('aside', { class: 'skill-stack', 'aria-label': t('skillCardsLabel') });
+  const list = el('ul');
+  for (const skill of FLOAT_SKILLS) {
+    const cat = CATEGORIES.find((entry) => entry.id === skill.id);
+    if (!cat) continue;
+    list.append(el('li', {}, [el('a', {
+      class: 'skill-float',
+      href: searchHref(cat.query),
+      html: `<span class="sk-ic" aria-hidden="true">${icon(cat.icon)}</span>`
+        + `<span class="sk-body"><strong>${esc(cat.label)}</strong><small>${esc(skill.note)}</small></span>`,
+    })]));
+  }
+  aside.append(list);
+  return aside;
 }
 
 /* ----------------------------------------------------------------- actions */

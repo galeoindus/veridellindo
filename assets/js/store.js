@@ -78,7 +78,10 @@ export function toggleBookmark(item) {
   const at = list.findIndex((b) => b.id === item.id);
   if (at >= 0) {
     list.splice(at, 1);
-    write(STORAGE_KEYS.bookmarks, list);
+    /* The removal branch had the same hole the add branch was fixed for: a
+     * refused write returned `false` ("removed") while the bookmark was still
+     * in storage, so it came back on the next load. */
+    if (!write(STORAGE_KEYS.bookmarks, list)) return null;
     emit('bookmarks', list);
     return false;
   }
@@ -103,9 +106,12 @@ export function removeBookmark(id) {
   return true;
 }
 
+/* A refused write is not a clear: the caller repaints from storage, so
+ * reporting success left the button looking dead with no message. */
 export function clearBookmarks() {
-  write(STORAGE_KEYS.bookmarks, []);
+  if (!write(STORAGE_KEYS.bookmarks, [])) return null;
   emit('bookmarks', []);
+  return true;
 }
 
 /* ----------------------------------------------------------------- history */
@@ -123,8 +129,9 @@ export function pushHistory(item) {
 }
 
 export function clearHistory() {
-  write(STORAGE_KEYS.history, []);
+  if (!write(STORAGE_KEYS.history, [])) return null;
   emit('history', []);
+  return true;
 }
 
 /* ------------------------------------------------------------- preferences */

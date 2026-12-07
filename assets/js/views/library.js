@@ -262,7 +262,7 @@ async function buildWork(ctx, mount, source, id) {
     paintWork(ctx, mount, record);
   } catch (err) {
     mount.innerHTML = '';
-    mount.append(errorBox(err?.message, { onRetry: () => buildWork(ctx, mount, source, id) }));
+    mount.append(errorBox(err, { onRetry: () => buildWork(ctx, mount, source, id) }));
   }
 }
 

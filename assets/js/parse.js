@@ -253,7 +253,12 @@ function collectReferenceTexts(root) {
 function numberCitations(root, texts) {
   const targetOf = (sup) => {
     const link = sup.querySelector('a[href^="#cite_note"], a[href^="#cite_ref"]');
-    return link ? decodeURIComponent(link.getAttribute('href').slice(1)) : '';
+    if (!link) return '';
+    /* Every other decode in this file is guarded; this one was not, and a
+     * malformed % in a cite href threw a URIError out of clean(), which
+     * replaced the whole article with the error box. */
+    const raw = link.getAttribute('href').slice(1);
+    try { return decodeURIComponent(raw); } catch { return raw; }
   };
   const isPronunciationNote = (text) => {
     const value = String(text || '');

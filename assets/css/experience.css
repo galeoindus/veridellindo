@@ -781,3 +781,65 @@ html[data-theme="dark"] .composer .suggest {
   background: var(--surface-2, #eef2f9);
   border-radius: 8px;
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   PICTURES SIT WHERE THE SOURCE PUTS THEM
+   ══════════════════════════════════════════════════════════════════════════
+   Every figure used to be centred in the column, so a picture that Wikipedia
+   prints on the right, with the text wrapping past it, appeared as a centred
+   block and pushed the words down. Figures in the article body now take the
+   right-hand column; only the lead picture, which lives in the infobox, keeps
+   the box width. */
+@media (min-width: 1000px) {
+  .art-body figure:not(.floatleft):not(.infobox-image),
+  .prose figure:not(.floatleft):not(.infobox-image) {
+    float: right;
+    clear: right;
+    width: min(340px, 40%);
+    max-width: 40%;
+    margin: 6px 0 18px 26px;
+    text-align: left;
+  }
+  .art-body figcaption,
+  .prose figcaption {
+    text-align: left;
+    font-size: 12.5px;
+    line-height: 1.45;
+    padding-top: 6px;
+  }
+  .art-figure,
+  .lead-figure {
+    margin-inline: 0;
+    text-align: left;
+  }
+}
+
+/* ── a little more room on a phone ───────────────────────────────────────
+   The gutters were 16 px on each side and the panel added 18 more, so the
+   words sat in a 320 px strip on a 390 px screen. */
+@media (max-width: 600px) {
+  /* !important because preferences.css and responsive.css both set these
+     gutters, and the reader asked for a little more room, not less. */
+  .wrap,
+  #main.wrap,
+  main#main,
+  main#main.wrap-narrow,
+  main#main.wrap-narrow.wrap {
+    padding-inline: 10px !important;
+  }
+  .article-grid > .panel,
+  .article-grid > .panel.panel-wide,
+  #main .article-grid > .panel {
+    padding-inline: 12px !important;
+  }
+  .page { padding-inline: 14px !important; }
+  /* the reading column itself takes the extra room */
+  .article-grid .prose,
+  .article-grid .art-body,
+  .prose > p,
+  .prose > ul,
+  .art-body > p,
+  .art-body > ul > li {
+    max-width: 100% !important;
+  }
+}

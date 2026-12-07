@@ -9595,4 +9595,102 @@ html[data-theme="dark"] .composer .suggest {
   }
 }
 
+/* ══════════════════════════════════════════════════════════════════════════
+   FLAT: NO MORPHISM, NO CARD CHROME
+   ══════════════════════════════════════════════════════════════════════════
+   The reader asked for the morphism system and the card system to go. This
+   sheet loads last and outside the bundle, so these rules have the final say.
+
+   What goes: glass (blur behind the navigation), neumorphism (pressed/inset
+   shadows), clay (soft gradients and lift on surfaces), every hover lift and
+   scale, and every animation and transition that made a surface look alive.
+
+   What stays: the content, the links, the hierarchy. A card keeps its place in
+   the grid but loses its box — no border, no shadow, no radius, no tint — and
+   is separated from the next one by a hairline. Text and links carry the
+   structure now, not containers. */
+
+/* ── the morphism layer ─────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  animation: none !important;
+  transition: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  text-shadow: none !important;
+}
+.card:hover,
+.topic-card:hover,
+.q-card:hover,
+.cat-card:hover,
+.source-card:hover,
+.credit-stack-card:hover,
+.credit-person-card:hover,
+.dash-action:hover,
+.btn:hover,
+button:hover,
+a:hover {
+  transform: none !important;
+  translate: none !important;
+  scale: none !important;
+}
+
+/* ── the card chrome ────────────────────────────────────────────────────── */
+.card,
+.topic-card,
+.q-card,
+.cat-card,
+.source-card,
+.credit-stack-card,
+.credit-person-card,
+.credit-owner,
+.dash-action,
+.dash-hero,
+.aotd,
+.panel,
+.sec:has(> .sec-head),
+.answer-card,
+.result-card,
+.card-thumb,
+.card-body,
+.factbox,
+.infobox,
+.toc,
+.wiki-tabs > .on,
+.page-tools .tools-note {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+/* a hairline is the only separation a card gets */
+.card,
+.topic-card,
+.q-card,
+.cat-card,
+.source-card,
+.credit-stack-card,
+.credit-person-card,
+.credit-owner,
+.dash-action {
+  padding: 14px 0 !important;
+  border-bottom: 1px solid var(--border) !important;
+}
+.card:last-child,
+.topic-card:last-child,
+.q-card:last-child,
+.source-card:last-child {
+  border-bottom: 0 !important;
+}
+
+/* the picture that sat in a card thumbnail is a plain picture now */
+.card-thumb {
+  background: transparent !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+}
+.card-thumb img { border-radius: 0 !important; }
+
 }

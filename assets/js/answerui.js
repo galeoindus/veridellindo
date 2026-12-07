@@ -204,6 +204,19 @@ export function referencesBlock(references = []) {
   return section;
 }
 
+/** Explicit pronunciation annotations are notes, not bibliographic sources. */
+export function notesBlock(notes = []) {
+  if (!notes.length) return null;
+  const section = el('section', { class: 'sec', id: 'notes' });
+  section.append(el('div', { class: 'sec-head', html: `<h2>Notes</h2><span class="more">${notes.length}</span>` }));
+  const ol = el('ol', { class: 'reference-list note-list' });
+  notes.forEach((text, i) => {
+    ol.append(el('li', { id: `note-${i + 1}`, text: clamp(text, 400) }));
+  });
+  section.append(ol);
+  return section;
+}
+
 /**
  * Copy and download, kept behind one control.
  *

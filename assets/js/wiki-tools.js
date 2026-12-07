@@ -29,15 +29,22 @@
 
   /* ── 2. appearance ───────────────────────────────────────────────────── */
   document.getElementById('wiki-display')?.addEventListener('click', () => {
-    const control = document.getElementById('im-preferences');
-    if (control) {
+    let opened = false;
+    const openPreferences = () => {
+      if (opened) return;
+      const control = document.getElementById('im-preferences');
+      if (!control) return;
+      opened = true;
       control.click();
-      return;
-    }
-    /* global-theme.js injects the control on DOMContentLoaded; if this runs
-       first, the click is retried once the control exists. */
-    document.addEventListener('veridell:theme-ready', () => control?.click(), { once: true });
-    window.setTimeout(() => document.getElementById('im-preferences')?.click(), 300);
+    };
+    openPreferences();
+    if (opened) return;
+    /* global-theme.js injects the control on DOMContentLoaded. The old event
+       handler closed over a null `control`, so the theme-ready path did
+       nothing; only the timeout fallback could open the dialog. Query again
+       at the time of the retry, and guard against opening it twice. */
+    document.addEventListener('veridell:theme-ready', openPreferences, { once: true });
+    window.setTimeout(openPreferences, 300);
   });
 
   /* ── 3. current page in the navigation column ────────────────────────── */

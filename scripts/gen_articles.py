@@ -108,7 +108,7 @@ KEEP_TAGS = {"p", "div", "span", "b", "strong", "i", "em", "u", "s", "sub", "sup
 
 # Every reference that a citation points at must be rendered, or the marker is a
 # link to nothing. The cap used to be 100 while the citation numbering ran to
-# the full reference count, so on twelve of the thirteen pages the later
+# the full reference count, so on twelve of the twenty-two pages the later
 # citations (#ref-101 onwards) landed on an anchor that was never written. The
 # list is now complete; MAX_REFS is only a safety valve far above any article.
 MAX_REFS = 600
@@ -295,14 +295,59 @@ def clean_document(html_text):
         else:
             node.decompose()
 
-    # Read the reference texts while the list is still in the document.
+    # Read reference records before dropping MediaWiki's reference wrappers.
+    # The old generator flattened each record to plain text, silently throwing
+    # away DOI, PubMed and publisher links. Keep only safe HTTP(S) destinations
+    # and construct canonical resolver links only when the identifier itself
+    # is explicitly present in the source record.
     texts = {}
     for li in soup.select("li[id^=cite_note], ol.references > li, .references > li"):
         if not li.get("id") or li["id"] in texts:
             continue
-        t = strip_noise(li.get_text(" ", strip=True))
-        if t:
-            texts[li["id"]] = t
+        text = strip_noise(li.get_text(" ", strip=True))
+        if not text:
+            continue
+        links = []
+        for anchor in li.find_all("a", href=True):
+            href = anchor.get("href", "").strip()
+            if href.startswith("//"):
+                href = "https:" + href
+            parsed = urllib.parse.urlsplit(href)
+            if parsed.scheme not in ("http", "https") or not parsed.netloc:
+                continue
+            label = strip_noise(anchor.get_text(" ", strip=True)) or parsed.netloc
+            item = {"url": href, "label": label}
+            if item not in links:
+                links.append(item)
+
+        doi_match = re.search(r"\b(10\.\d{4,9}/[^\s<>\"']+)", text, re.I)
+        if doi_match:
+            doi = doi_match.group(1).rstrip(".,;:)]}")
+            doi_url = "https://doi.org/" + urllib.parse.quote(doi, safe="/-._;()")
+            if not any(link["url"] == doi_url for link in links):
+                links.append({"url": doi_url, "label": "DOI"})
+
+        pmcid = re.search(r"\b(PMC\d{4,})\b", text, re.I)
+        if pmcid:
+            url = f"https://pmc.ncbi.nlm.nih.gov/articles/{pmcid.group(1).upper()}/"
+            if not any(link["url"] == url for link in links):
+                links.append({"url": url, "label": "PubMed Central"})
+        pmid = re.search(r"\bPMID\s*:?\s*(\d{5,9})\b", text, re.I)
+        if pmid:
+            url = f"https://pubmed.ncbi.nlm.nih.gov/{pmid.group(1)}/"
+            if not any(link["url"] == url for link in links):
+                links.append({"url": url, "label": "PubMed"})
+
+        # Separate clear pronunciation/phonetic annotations from sources.
+        # This deliberately uses explicit language/IPA signals; ordinary
+        # reference records without URLs remain references, not guessed notes.
+        has_ipa = bool(re.search(r"[\u0250-\u02af\u02c8\u02cc\u02b0-\u02ff\u1d00-\u1d7f]", text))
+        starts_with_transcription = bool(re.match(r"^\s*\^?\s*/", text))
+        explicit_pronunciation_note = bool(re.match(
+            r"^\s*\^?\s*pronounced\s+(?:variously|as|in\s+(?:Sanskrit|Hindi|English))\b", text, re.I
+        ))
+        is_note = (starts_with_transcription and has_ipa) or (explicit_pronunciation_note and has_ipa)
+        texts[li["id"]] = {"text": text, "links": links, "kind": "note" if is_note else "reference"}
 
     for sel in DROP:
         for node in soup.select(sel):
@@ -322,15 +367,20 @@ def clean_document(html_text):
         if t and t not in sequence:
             sequence.append(t)
 
-    refs, number = [], {}
+    refs, notes, target_number = [], [], {}
     for target in sequence:
-        if target in texts:
-            refs.append(texts[target])
-            number[target] = len(refs)
-    for lid, t in texts.items():
-        if lid not in number:
-            refs.append(t)
-            number[lid] = len(refs)
+        record = texts.get(target)
+        if not record:
+            continue
+        bucket = notes if record["kind"] == "note" else refs
+        bucket.append(record)
+        target_number[target] = (record["kind"], len(bucket))
+    for lid, record in texts.items():
+        if lid in target_number:
+            continue
+        bucket = notes if record["kind"] == "note" else refs
+        bucket.append(record)
+        target_number[lid] = (record["kind"], len(bucket))
 
     # A citation whose target had no readable reference text used to be handed a
     # number past the end of the list, so the reader could click [118] on a page
@@ -339,14 +389,15 @@ def clean_document(html_text):
     dropped = 0
     for sup in sups:
         target = target_of(sup)
-        n = number.get(target)
-        if not n:
+        mapped = target_number.get(target)
+        if not mapped:
             dropped += 1
             sup.decompose()
             continue
-        new = soup.new_tag("sup", **{"class": "cite"})
-        a = soup.new_tag("a", href=f"#ref-{n}")
-        a.string = f"[{n}]"
+        kind, n = mapped
+        new = soup.new_tag("sup", **{"class": "note-ref" if kind == "note" else "cite"})
+        a = soup.new_tag("a", href=f"#{'note' if kind == 'note' else 'ref'}-{n}")
+        a.string = f"[note {n}]" if kind == "note" else f"[{n}]"
         new.append(a)
         sup.replace_with(new)
 
@@ -413,7 +464,7 @@ def clean_document(html_text):
                 box.append(child.extract())
             dl.replace_with(box)
 
-    return soup, refs
+    return soup, refs, notes
 
 
 def build(title):
@@ -428,7 +479,7 @@ def build(title):
                    "pithumbsize": 800, "inprop": "url"})
     page = (summary.get("query", {}).get("pages") or [{}])[0]
 
-    soup, refs = clean_document(p["text"])
+    soup, refs, notes = clean_document(p["text"])
 
     # Sections: level-2 and level-3 headings, with Wikipedia's own numbers.
     sections = [s for s in p.get("sections", []) if s.get("level") in ("2", "3") and not SKIP_SECTIONS.match(s.get("line", ""))]
@@ -518,6 +569,7 @@ def build(title):
         "sections": section_html,
         "leadHtml": "".join(lead_html),
         "refs": refs,
+        "notes": notes,
         "langlinks": [l for l in (p.get("langlinks") or []) if l.get("lang") in
                       ("hi", "bn", "ta", "te", "mr", "gu", "kn", "ml", "pa", "ur")][:8],
         "wikiUrl": f"https://{LANG}.wikipedia.org/wiki/{urllib.parse.quote(slug(p['title']))}",
@@ -560,7 +612,6 @@ HEAD = """<!DOCTYPE html>
   <link rel="stylesheet" href="/assets/css/styles.css?v={version}">
   <link rel="stylesheet" href="/assets/css/app.css?v={version}">
   <link rel="stylesheet" href="/assets/css/responsive.css?v={version}">
-  <link rel="stylesheet" href="/assets/css/refine.css?v={version}">
   <link rel="stylesheet" href="/assets/css/brand-refresh.css?v={version}">
   <script type="application/ld+json">{jsonld}</script>
 </head>
@@ -589,7 +640,7 @@ HEAD = """<!DOCTYPE html>
     <div class="article-head">
       <span class="kicker">Wikipedia · {lang}.wikipedia.org</span>
       <h1 class="article-title">{title}</h1>
-      <p class="article-sub">{lead}</p>
+      <p class="article-meta">From Wikipedia, the free encyclopedia · adapted reading view</p>
     </div>
 
     <div class="article-actions">
@@ -686,23 +737,31 @@ def page_html(art, related, article_map=None):
         build=BUILD,
     )]
 
-    if art["thumb"]:
-        out.append(f'    <figure class="art-figure" style="justify-items:start">\n'
-                   f'      <img src="{html.escape(art["thumb"])}" alt="{html.escape(art["title"])}" width="800" height="450" loading="eager" decoding="async">\n'
-                   f'    </figure>\n')
-
+    out.append('    <nav class="wiki-tabs" aria-label="Article sections">\n'
+               '      <a class="on" href="#article-content" aria-current="page">Article</a>\n'
+               '      <a href="#references">References</a>\n'
+               '    </nav>\n')
     out.append('    <div class="article-grid rail-open">\n')
     out.append('      <div class="panel">\n')
+    out.append(f'        <div class="prose" id="article-content">\n')
 
-    if art["infobox"]:
-        rows = "\n".join(
-            f'          <div class="row"><dt>{html.escape(k)}</dt><dd>{html.escape(v)}</dd></div>'
-            for k, v in art["infobox"])
-        out.append(f'        <div class="factbox" style="margin-bottom:22px">\n'
-                   f'          <h2>Quick facts</h2>\n'
-                   f'          <dl>\n{rows}\n          </dl>\n        </div>\n')
+    if art["infobox"] or art["thumb"]:
+        out.append('        <aside class="infobox" aria-label="Article facts">\n')
+        if art["thumb"]:
+            out.append(f'          <figure class="infobox-image">\n'
+                       f'            <img src="{html.escape(art["thumb"], quote=True)}" alt="{html.escape(art["title"], quote=True)}" width="800" height="450" loading="eager" decoding="async">\n'
+                       f'            <figcaption>{html.escape(art["title"])}</figcaption>\n'
+                       f'          </figure>\n')
+        if art["infobox"]:
+            rows = "\n".join(
+                f'            <div class="row"><dt>{html.escape(k)}</dt><dd>{html.escape(v)}</dd></div>'
+                for k, v in art["infobox"])
+            out.append(f'          <div class="factbox">\n'
+                       f'            <h2>Quick facts</h2>\n'
+                       f'            <dl>\n{rows}\n            </dl>\n          </div>\n')
+        out.append('        </aside>\n')
 
-    out.append(f'        <div class="prose">\n{art["leadHtml"]}\n')
+    out.append(f'        {art["leadHtml"]}\n')
 
     for sec in art["sections"]:
         num = f'{sec["number"]} ' if sec["number"] else ""
@@ -711,9 +770,17 @@ def page_html(art, related, article_map=None):
 
     out.append('        </div>\n')
 
+    def reference_markup(record, element_id):
+        links = " ".join(
+            f'<a href="{html.escape(link["url"], quote=True)}" target="_blank" rel="noopener noreferrer">{html.escape(link["label"])} ↗</a>'
+            for link in record.get("links", [])
+        )
+        suffix = f' <span class="reference-links">{links}</span>' if links else ""
+        return f'          <li id="{element_id}">{html.escape(record["text"])}{suffix}</li>'
+
     if art["refs"]:
         shown = art["refs"][:MAX_REFS]
-        lis = "\n".join(f'          <li id="ref-{i+1}">{html.escape(r)}</li>' for i, r in enumerate(shown))
+        lis = "\n".join(reference_markup(record, f"ref-{i+1}") for i, record in enumerate(shown))
         more = ""
         if len(art["refs"]) > MAX_REFS:
             more = (f'          <p class="src-credit">Showing the first {MAX_REFS} of {len(art["refs"])} references. '
@@ -721,18 +788,49 @@ def page_html(art, related, article_map=None):
         out.append(f'        <section class="sec" id="references">\n'
                    f'          <div class="sec-head"><h2>References</h2><span class="more">{len(art["refs"])}</span></div>\n'
                    f'          <ol class="reference-list">\n{lis}\n          </ol>\n{more}        </section>\n')
+    else:
+        out.append('        <section class="sec" id="references">\n'
+                   '          <div class="sec-head"><h2>References</h2><span class="more">0</span></div>\n'
+                   '          <p class="src-credit">No structured reference records were returned for this page. See the original article for its complete reference list.</p>\n'
+                   f'          <p><a href="{html.escape(art["wikiUrl"], quote=True)}" target="_blank" rel="noopener noreferrer">Open the original reference list ↗</a></p>\n'
+                   '        </section>\n')
 
+    if art.get("notes"):
+        note_items = "\n".join(reference_markup(record, f"note-{i+1}") for i, record in enumerate(art["notes"]))
+        out.append(f'        <section class="sec" id="notes">\n'
+                   f'          <div class="sec-head"><h2>Notes</h2><span class="more">{len(art["notes"])}</span></div>\n'
+                   f'          <ol class="reference-list note-list">\n{note_items}\n          </ol>\n'
+                   f'        </section>\n')
+
+    out.append('        <section class="sec" id="article-sources">\n'
+               '          <div class="sec-head"><h2>Source and attribution</h2></div>\n'
+               f'          <p>Article text is adapted from <a href="{html.escape(art["wikiUrl"], quote=True)}" target="_blank" rel="noopener noreferrer">{LANG}.wikipedia.org</a> under CC BY-SA 4.0.</p>\n'
+               '        </section>\n')
     out.append('      </div>\n')
 
     toc = ['      <details class="toc-rail" open>\n'
            f'        <summary class="toc-summary"><span>Contents</span><small>{len(art["sections"])} sections</small></summary>\n'
-           '        <div class="toc">\n          <h3>Sections</h3>\n']
+           '        <nav class="toc" aria-label="Contents">\n          <h3>Contents</h3>\n'
+           '          <a href="#article-content">Introduction</a>\n']
     for sec in art["sections"]:
         cls = ' class="lvl3"' if sec["level"] == 3 else ""
         num = f'{sec["number"]} ' if sec["number"] else ""
         toc.append(f'          <a href="#{html.escape(sec["id"])}"{cls}>{html.escape(num + sec["heading"])}</a>\n')
-    toc.append('        </div>\n      </details>\n')
+    toc.append('          <a href="#references">References</a>\n')
+    if art.get("notes"):
+        toc.append('          <a href="#notes">Notes</a>\n')
+    toc.append('          <a href="#article-sources">Source and attribution</a>\n'
+               '        </nav>\n      </details>\n')
     out.append("".join(toc))
+    page_tool_links = '<li><a href="#references">References</a></li>'
+    if art.get("notes"):
+        page_tool_links += '<li><a href="#notes">Notes</a></li>'
+    page_tool_links += '<li><a href="#article-sources">Source and attribution</a></li>'
+    out.append('      <aside class="page-tools" aria-label="Page tools">\n'
+               '        <h2>Page tools</h2>\n'
+               f'        <ul>{page_tool_links}</ul>\n'
+               f'        <p class="tools-note">Article text is from <a href="{html.escape(art["wikiUrl"], quote=True)}" target="_blank" rel="noopener noreferrer">{LANG}.wikipedia.org</a>. Veridellindo provides the reading frame.</p>\n'
+               '      </aside>\n')
     out.append('    </div>\n')
 
     if related:
@@ -977,7 +1075,7 @@ def main():
             print(f"  ! {topic}: no article")
             continue
         built[art["title"]] = art
-        print(f"  · {topic}: {len(art['sections'])} sections, {len(art['refs'])} refs, infobox={bool(art['infobox'])}")
+        print(f"  · {topic}: {len(art['sections'])} sections, {len(art['refs'])} refs, {len(art['notes'])} notes, infobox={bool(art['infobox'])}")
         time.sleep(0.4)
 
     titles = list(built)
@@ -1037,14 +1135,14 @@ def main():
   <link rel="canonical" href="{ORIGIN}/articles/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Articles — Veridellindo">
-  <meta property="og:description" content="Thirteen curated Veridellindo article pages with images, quick facts, cited sections and references. Search opens the full live Wikipedia catalogue.">
+  <meta property="og:description" content="Twenty-two curated Veridellindo article pages with images, quick facts, cited sections and references. Search opens the full live Wikipedia catalogue.">
   <meta property="og:url" content="{ORIGIN}/articles/">
   <meta property="og:site_name" content="Veridellindo">
   <meta property="og:locale" content="en_IN">
   <meta property="og:image" content="{ORIGIN}/assets/img/brand/social-card.png?v={BUILD}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Articles — Veridellindo">
-  <meta name="twitter:description" content="Thirteen curated Veridellindo article pages with images, quick facts, cited sections and references. Search opens the full live Wikipedia catalogue.">
+  <meta name="twitter:description" content="Twenty-two curated Veridellindo article pages with images, quick facts, cited sections and references. Search opens the full live Wikipedia catalogue.">
   <meta name="twitter:image" content="{ORIGIN}/assets/img/brand/social-card.png?v={BUILD}">
   <meta name="theme-color" content="#f5f8fd" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#070d1c" media="(prefers-color-scheme: dark)">

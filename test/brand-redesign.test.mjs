@@ -46,11 +46,18 @@ test('every assistant launcher across root and article pages uses the small bran
   let launcherCount = 0;
   for (const page of pages) {
     const html = read(page);
-    const launcher = html.match(/<a\s+class="amigo-launcher"[\s\S]*?<\/a>/i)?.[0];
+    /* The article pages are re-serialised by the generator, so the attributes
+     * on these two elements arrive in a different order there than on the hand
+     * written pages. Match on the attributes being present, not on their order:
+     * the order changed, the launcher did not. */
+    const launcher = html.match(/<a\b[^>]*class="amigo-launcher"[^>]*>[\s\S]*?<\/a>/i)?.[0];
     if (!launcher) continue;
     launcherCount += 1;
-    assert.match(launcher, /<img class="launcher-mark" src="\/assets\/img\/brand\/logo-96\.png(?:\?v=[^"]*)?"/, `${page} launcher does not use the brand mark`);
-    assert.match(launcher, /width="22" height="22"/, `${page} launcher mark must be small and declare its size`);
+    const mark = launcher.match(/<img\b[^>]*class="launcher-mark"[^>]*>/)?.[0];
+    assert.ok(mark, `${page} launcher has no brand mark`);
+    assert.match(mark, /\bsrc="\/assets\/img\/brand\/logo-96\.png(?:\?v=[^"]*)?"/, `${page} launcher does not use the brand mark`);
+    assert.match(mark, /\bwidth="22"/, `${page} launcher mark must declare its width`);
+    assert.match(mark, /\bheight="22"/, `${page} launcher mark must declare its height`);
     assert.doesNotMatch(launcher, /mascot/, `${page} launcher still carries the removed character`);
     assert.doesNotMatch(launcher, /<svg/i, `${page} launcher still embeds the old bubble glyph`);
     assert.match(html, /brand-refresh\.css/, `${page} does not load the shared brand system`);

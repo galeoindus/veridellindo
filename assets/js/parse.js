@@ -255,6 +255,13 @@ function numberCitations(root, texts) {
     const link = sup.querySelector('a[href^="#cite_note"], a[href^="#cite_ref"]');
     return link ? decodeURIComponent(link.getAttribute('href').slice(1)) : '';
   };
+  const isPronunciationNote = (text) => {
+    const value = String(text || '');
+    const hasIpa = /[\u0250-\u02af\u02c8\u02cc\u02b0-\u02ff\u1d00-\u1d7f]/u.test(value);
+    const startsWithTranscription = /^\s*\^?\s*\//u.test(value);
+    const explicitPronunciation = /^\s*\^?\s*pronounced\s+(?:variously|as|in\s+(?:Sanskrit|Hindi|English))\b/iu.test(value);
+    return hasIpa && (startsWithTranscription || explicitPronunciation);
+  };
 
   // Number by first appearance in the text, the way a reader meets them.
   // Markers inside the infobox are not part of the reading text — the view
@@ -268,37 +275,39 @@ function numberCitations(root, texts) {
     if (t && !sequence.includes(t)) sequence.push(t);
   }
 
-  // Number every marker that appears in the text, in the order it appears, so
-  // the first citation a reader meets is [1] even if a reference item was not
-  // found for it.
+  // Keep explicit pronunciation annotations in Notes, not in the bibliography.
+  // Ordinary reference records are never guessed into notes merely because
+  // they lack a URL or contain unfamiliar characters.
   const references = [];
+  const notes = [];
   const number = new Map();
-  for (const target of sequence) {
-    number.set(target, references.length + 1);
-    references.push(texts.get(target) || '');
-  }
-  for (const [id, text] of texts) {
-    if (!number.has(id)) { number.set(id, references.length + 1); references.push(text); }
-  }
+  const addTarget = (target) => {
+    if (number.has(target)) return;
+    const text = texts.get(target) || '';
+    const isNote = isPronunciationNote(text);
+    const bucket = isNote ? notes : references;
+    bucket.push(text);
+    number.set(target, { kind: isNote ? 'note' : 'reference', value: bucket.length });
+  };
+  for (const target of sequence) addTarget(target);
+  for (const [id] of texts) addTarget(id);
 
   for (const sup of sups) {
     const target = targetOf(sup);
-    const n = number.get(target);
-    // A marker whose reference item could not be found has no number to point
-    // at. Inventing one produced a link to an anchor that is not in the
-    // reference list, so the marker is left as it stands: its own text — a page
-    // locator, usually — still reads, and nothing links to a missing target.
-    if (!n) continue;
+    const mapped = number.get(target);
+    // A marker whose reference item could not be found has no destination.
+    // Leave its visible source marker intact rather than inventing a dead link.
+    if (!mapped) continue;
     const marker = root.ownerDocument.createElement('sup');
-    marker.className = 'cite';
+    marker.className = mapped.kind === 'note' ? 'note-ref' : 'cite';
     const a = root.ownerDocument.createElement('a');
-    a.setAttribute('href', `#ref-${n}`);
-    a.textContent = `[${n}]`;
+    a.setAttribute('href', `#${mapped.kind === 'note' ? 'note' : 'ref'}-${mapped.value}`);
+    a.textContent = mapped.kind === 'note' ? `[note ${mapped.value}]` : `[${mapped.value}]`;
     marker.append(a);
     sup.replaceWith(marker);
   }
 
-  return references;
+  return { references, notes };
 }
 
 /** Clean a subtree in place: drop junk, keep a safe tag/attribute set. */
@@ -411,7 +420,9 @@ export function clean(html) {
   // then number the surviving markers in reading order.
   const texts = collectReferenceTexts(root);
   cleanSubtree(root);
-  root.references = numberCitations(root, texts);
+  const numbered = numberCitations(root, texts);
+  root.references = numbered.references;
+  root.notes = numbered.notes;
   return root;
 }
 

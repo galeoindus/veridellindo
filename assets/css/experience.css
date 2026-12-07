@@ -1132,16 +1132,11 @@ a:hover {
   color: var(--faint);
 }
 
-@media (min-width: 1200px) {
-  /* Thirteen of the twenty-two article pages carry two boxes with the same
-   rows in them: the "Quick facts" summary above the text and the infobox
-   beside it. Wikipedia has one. On a wide screen the second copy cost the
-   reading column about 300 px and said nothing the first one had not said, so
-   the summary stands down where the infobox is already there. Below 1200 px
-   the infobox is a block above the prose and the summary above it reads as the
-   lead-in it was written to be, so it stays. */
-  .page-article .article-grid > .panel:has(.infobox) > .factbox { display: none; }
-}
+/* Keep the static article's Quick facts panel visible on every screen size.
+   Its `.infobox` is page metadata (source, language, counts and lead image),
+   not a second copy of the article facts. Hiding `.factbox` on desktop removed
+   the only place where the article's actual facts were shown. */
+.page-article .article-grid > .panel > .factbox { display: block; }
 
 /* global-theme.js finds the theme control in the Appearance group and appends
    its settings gear beside it. The column already carries a labelled entry for

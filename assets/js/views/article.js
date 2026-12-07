@@ -1,26 +1,19 @@
-/* Veridellindo — the article view.
+/* Veridellindo — an encyclopaedia-style article reader.
  *
- * Opening an article does not drop the reader into a Wikipedia page. It opens
- * the Veridellindo breakdown first — the same architecture the Ask view uses:
- *
- *   Breakdown     evidence, the definition, key points, numbered topic blocks
- *                 (short, extendable), facts, sources, method, feedback
- *   Full article  the complete text, re-set in the reading layout with a
- *                 sticky table of contents and the infobox as a factbox
- *   Markdown      the whole thing as Markdown you can copy or download
- *
- * A language bar offers the same topic in the other languages Wikipedia has it
- * in, so the answer is one tap away in the reader's own language.
+ * The article is the primary experience: original paragraph flow, section
+ * hierarchy, inline citations, an infobox, persistent contents navigation,
+ * references and source attribution. Translation and Markdown are secondary
+ * tools rather than competing article tabs.
  */
 
 import { el, clamp, esc, cleanUrl, prefersReducedMotion } from '../ui.js';
 import { icon } from '../icons.js';
 import { t } from '../i18n.js';
-import { clean, wordCount, proseText, splitArticle, paragraphsToPoints, fileKeyOf } from '../parse.js';
+import { clean, wordCount, proseText, splitArticle, fileKeyOf } from '../parse.js';
 import { composeAnswer, factsFromInfobox } from '../answer.js';
 import { articleToMarkdown } from '../markdown.js';
 import {
-  factsBox, sourcesGroup, feedback, referencesBlock, markdownActions,
+  factsBox, sourcesGroup, feedback, referencesBlock, notesBlock, markdownActions,
   methodNote,
 } from '../answerui.js';
 import { sectionHead, card, errorBox, emptyState, toast, breadcrumbs } from '../components.js';
@@ -143,26 +136,13 @@ function render(ctx, mount, state) {
   /* No summary under the title: it repeated the lead word for word a few
      hundred pixels above it. Wikipedia states what the page is and then gets
      out of the way; the lead follows. */
-  /* Wikipedia's own order under the title: the page tabs, the actions, the
-     "From …" line, then the italic note that says what the page is. Same
-     skeleton as the static article pages, in this site's colours. */
+  /* Article navigation uses real in-page links, not simulated ARIA tabs. */
   const sectionCount = (state.parts?.sections || data.sections || []).length;
   const citeCount = root.querySelectorAll('sup.cite').length;
-  head.append(el('div', {
-    class: 'wiki-tabs',
-    role: 'tablist',
-    'aria-label': 'Page',
-    html: '<span class="on" role="tab" aria-selected="true">Article</span>'
-      + '<button type="button" role="tab" data-jump="references">References</button>'
-      + '<button type="button" role="tab" data-jump="related">Related topics</button>',
-  }));
-  head.querySelectorAll('[data-jump]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const target = document.getElementById(`full-topic-${btn.dataset.jump}`)
-        || [...mount.querySelectorAll('h2')].find((h) => /reference|related/i.test(h.textContent));
-      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-  });
+  const tabs = el('nav', { class: 'wiki-tabs', 'aria-label': 'Article sections' });
+  tabs.append(el('a', { class: 'on', href: '#article-top', 'aria-current': 'page', text: 'Article' }));
+  tabs.append(el('a', { href: '#references', text: 'References' }));
+  head.append(tabs);
 
   const words = wordCount(data.html);
   const meta = el('p', { class: 'article-sub', style: 'color:var(--faint);font-size:13px' });
@@ -187,13 +167,11 @@ function render(ctx, mount, state) {
 
   mount.append(languageBar(state));
 
-  /* One continuous reader. The page opened on a three-tab bar — breakdown,
-     translated copy, raw Markdown — so the reader met a choice before meeting
-     the article. The article is the page now; export and translation are
-     actions, not competing tabs. */
-  const panelFull = el('div', { class: 'tabpanel', role: 'region', id: 'tab-panel-full', 'aria-label': 'Article', tabindex: '0' });
+  /* The article is the primary reading surface. Translation and Markdown
+     export are secondary tools, not competing article tabs. */
+  const panelFull = el('div', { class: 'article-reader', role: 'region', id: 'article-reader', 'aria-label': 'Article', tabindex: '0' });
 
-  // The article — filled by repaintFull, in the site's own architecture.
+  // The article reader — filled by repaintFull with the encyclopaedia layout.
   const fullMount = el('div');
   panelFull.append(fullMount);
   state.fullMount = fullMount;
@@ -372,13 +350,9 @@ function observeSections(topics, links, bar, idPrefix = 'topic') {
 /* ------------------------------------------------------------ full article */
 
 /**
- * The Full article tab, in the site's own architecture.
- *
- * The reader asked for the whole article to read the way an answer reads —
- * not as a Wikipedia page. So every section is shown as a topic block, all
- * extended so nothing is hidden, under the same evidence strip, key points,
- * facts, sources and method note the breakdown uses. The numbered references
- * and the picture gallery are kept, because they belong to the article.
+ * Render the article as an encyclopaedia page: a persistent contents rail,
+ * a controlled reading column, an optional tools rail, one infobox, the
+ * original prose/section hierarchy, and references plus attribution at the end.
  */
 /* A deep ranking runs while the reader may already have navigated elsewhere;
  * a slower, older paint must not overwrite a newer article. */
@@ -402,7 +376,7 @@ async function repaintFull(ctx, state) {
   }
 
   const facts = factsFromInfobox(parts.infoboxHtml);
-  const topics = parts.sections.map((s, i) => ({ id: s.id, title: s.line, number: s.number || String(i + 1) }));
+  const topics = parts.sections.map((s, i) => ({ id: s.id, title: s.line, level: s.level, number: s.number || String(i + 1) }));
 
   // The article is read through the same composer the Ask view uses, over the
   // same fetched document — so the definition, the key points and the section
@@ -429,10 +403,26 @@ async function repaintFull(ctx, state) {
   }
 
   if (generation !== articlePaintGeneration) return;   // a newer article already started
+  state.tocObserver?.disconnect();
   mount.innerHTML = '';
-  mount.append(tocTop(state, { topics }, 'full-topic'));
-  const content = el('div', { class: 'panel panel-wide' });
-  mount.append(content);
+  const grid = el('div', { class: 'article-grid rail-open wiki-reader-grid' });
+  const toc = articleToc(topics, {
+    lead: Boolean(parts.leadHtml.trim()),
+    references: true,
+    notes: Boolean(state.root.notes?.length),
+    method: Boolean(composed),
+  });
+  state.tocObserver = toc._tocObserver || null;
+  grid.append(toc);
+  const content = el('div', { class: 'panel panel-wide wiki-reading-column', id: 'article-top' });
+  grid.append(content);
+  const pageTools = articlePageTools(state, {
+    references: true,
+    notes: Boolean(state.root.notes?.length),
+    method: Boolean(composed),
+  });
+  grid.append(pageTools);
+  mount.append(grid);
 
   /* The article's own picture, at the top where a reader looks for it. It
    * used to live inside the infobox, which this view turns into a facts box,
@@ -459,11 +449,12 @@ async function repaintFull(ctx, state) {
    * above the text on a phone. */
   const leadPic = trustedLeadImage(state, parts);
   const factbox = factsBox(facts, state.data.title);
-  if (leadPic || factbox) {
-    const box = el('aside', { class: 'infobox', 'aria-label': 'Facts about this article' });
-    if (leadPic) box.append(leadFigure(leadPic, state));
-    if (factbox) box.append(factbox);
-    content.append(box);
+  const infobox = (leadPic || factbox)
+    ? el('aside', { class: 'infobox', 'aria-label': 'Facts about this article' })
+    : null;
+  if (infobox) {
+    if (leadPic) infobox.append(leadFigure(leadPic, state));
+    if (factbox) infobox.append(factbox);
   }
 
   // The evidence strip that used to sit here — "Ranked by relevance · 42 of 310
@@ -473,12 +464,23 @@ async function repaintFull(ctx, state) {
   // How the answer was composed is still one click away in the method note at
   // the foot of the page, which is where a reader who wants it looks.
 
-  // The lead, then every section, in Wikipedia's own order — but read as
-  // points, with the pictures and tables left where Wikipedia puts them.
-  if (parts.leadHtml.trim()) content.append(articleSection({ html: parts.leadHtml, id: 'full-topic-lead' }));
-  for (const section of parts.sections) {
-    content.append(articleSection({ html: section.html, title: section.line, id: `full-topic-${section.id}`, number: section.number }));
+  // Preserve Wikipedia's prose and heading hierarchy instead of converting
+  // paragraphs into sentence-sized bullets. The infobox is placed INSIDE the
+  // lead prose flow so it can float beside the opening paragraphs on desktop.
+  const articleSections = [];
+  if (parts.leadHtml.trim()) {
+    articleSections.push(articleSection({ html: parts.leadHtml, id: 'full-topic-lead' }));
   }
+  for (const section of parts.sections) {
+    articleSections.push(articleSection({
+      html: section.html, title: section.line, id: `full-topic-${section.id}`,
+      number: section.number,
+    }));
+  }
+  const firstProse = articleSections[0]?.querySelector('.art-body');
+  if (infobox && firstProse) firstProse.prepend(infobox);
+  else if (infobox) content.append(infobox);
+  articleSections.forEach((section) => content.append(section));
 
   // A picture must never appear twice on one page. The splitter no longer
   // repeats a section's children, but this is the guarantee.
@@ -487,26 +489,99 @@ async function repaintFull(ctx, state) {
   const references = (state.root.references || []).length
     ? referencesBlock(state.root.references)
     : emptyReferences();
-  if (references) content.append(references);
+  references.id = 'references';
+  content.append(references);
+  const notes = notesBlock(state.root.notes || []);
+  if (notes) content.append(notes);
 
-  content.append(sourcesGroup({
+  const sourceSection = sourcesGroup({
     lang: state.lang, title: state.data.title, wikiUrl: state.wikiUrl,
     citations: parts.citations, project: state.project, revision: state.revision,
-  }));
+  });
+  sourceSection.id = 'article-sources';
+  content.append(sourceSection);
   if (composed) {
-    content.append(methodNote(composed.method, {
+    const method = methodNote(composed.method, {
       revid: state.revision, lang: state.lang, title: state.data.title, wikiUrl: state.wikiUrl,
-    }));
+    });
+    method.id = 'article-method';
+    content.append(method);
   }
   content.append(feedback(ctx, `article:${state.lang}:${state.data.title}`));
 }
 
+/** Build a persistent contents rail in the same order as the article. */
+function articleToc(topics, { lead = false, references = false, notes = false, method = false } = {}) {
+  const rail = el('details', { class: 'toc-rail', open: '', 'data-article-toc': '' });
+  const summary = el('summary', { class: 'toc-summary' });
+  summary.append(el('span', { text: 'Contents' }));
+  summary.append(el('small', { text: `${topics.length} sections` }));
+  rail.append(summary);
+
+  const nav = el('nav', { class: 'toc', 'aria-label': 'Contents' });
+  nav.append(el('h3', { text: 'Contents' }));
+  if (lead) nav.append(el('a', { href: '#full-topic-lead', text: 'Introduction' }));
+  topics.forEach((topic, index) => {
+    const number = topic.number || String(index + 1);
+    const link = el('a', { href: `#full-topic-${topic.id}`, text: `${number} ${topic.title}` });
+    if (topic.level === 3) link.classList.add('lvl3');
+    nav.append(link);
+  });
+  if (references) nav.append(el('a', { href: '#references', text: 'References' }));
+  if (notes) nav.append(el('a', { href: '#notes', text: 'Notes' }));
+  nav.append(el('a', { href: '#article-sources', text: 'Source and attribution' }));
+  if (method) nav.append(el('a', { href: '#article-method', text: 'How this page is made' }));
+  rail.append(nav);
+
+  // Keep the active entry in view as the reader moves through the article.
+  if (typeof IntersectionObserver === 'function') {
+    const links = new Map([...nav.querySelectorAll('a[href^="#full-topic-"]')]
+      .map((link) => [link.getAttribute('href').slice(1), link]));
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        for (const link of links.values()) {
+          link.classList.remove('is-active');
+          link.removeAttribute('aria-current');
+        }
+        const active = links.get(entry.target.id);
+        active?.classList.add('is-active');
+        active?.setAttribute('aria-current', 'location');
+      }
+    }, { rootMargin: '-100px 0px -65% 0px', threshold: 0 });
+    requestAnimationFrame(() => {
+      for (const id of links.keys()) {
+        const target = document.getElementById(id);
+        if (target) observer.observe(target);
+      }
+    });
+    rail._tocObserver = observer;
+  }
+  return rail;
+}
+
+/** The optional right rail contains real destinations, not decorative controls. */
+function articlePageTools(state, { references = false, notes = false, method = false } = {}) {
+  const aside = el('aside', { class: 'page-tools', 'aria-label': 'Article tools' });
+  aside.append(el('h2', { text: 'On this page' }));
+  const list = el('ul');
+  if (references) list.append(el('li', {}, el('a', { href: '#references', text: 'References' })));
+  if (notes) list.append(el('li', {}, el('a', { href: '#notes', text: 'Notes' })));
+  list.append(el('li', {}, el('a', { href: '#article-sources', text: 'Source and attribution' })));
+  if (method) list.append(el('li', {}, el('a', { href: '#article-method', text: 'How this page is made' })));
+  aside.append(list);
+  const note = el('p', { class: 'tools-note' });
+  note.append(document.createTextNode('Article text is from '));
+  note.append(el('a', { href: state.wikiUrl, target: '_blank', rel: 'noopener noreferrer', text: `${state.lang}.${state.project}.org` }));
+  note.append(document.createTextNode('. The reading layout and navigation are provided by Veridellindo.'));
+  aside.append(note);
+  return aside;
+}
+
 /**
- * One part of the article: its heading, then its body read as points.
- *
- * Wikipedia's own order is kept — a picture or a table stays exactly where it
- * sits in the text — but every paragraph is re-read as one point per sentence,
- * the way the rest of the site reads. The pictures are centred.
+ * One part of the article: its heading and its original prose flow.
+ * Wikipedia's paragraph order, lists, tables and media are preserved. The
+ * pictures are centred and oversized tables remain independently scrollable.
  */
 function articleSection({ html, title, id, number }) {
   const section = el('section', { class: 'art-section', id });
@@ -521,7 +596,9 @@ function articleSection({ html, title, id, number }) {
   // The infobox becomes the facts box; it is not repeated in the text.
   body.querySelectorAll('table.infobox, .infobox').forEach((node) => node.remove());
   arrangeArticleMedia(body);
-  paragraphsToPoints(body);
+  // Preserve complete editorial paragraphs. Turning every paragraph into a
+  // sentence-by-sentence point list changed the source article's reading
+  // rhythm and no longer resembled an encyclopaedia page.
   // A wide table scrolls on its own rather than breaking the column.
   body.querySelectorAll('table').forEach((table) => {
     const scroll = el('div', { class: 'table-scroll', tabindex: '0' });
@@ -679,7 +756,7 @@ function routeOf(ctx) { return ctx.route || {}; }
  * section 'Causes'" using the heading it sits under.
  */
 function emptyReferences() {
-  const box = el('section', { class: 'sec' });
+  const box = el('section', { class: 'sec', id: 'references' });
   box.append(el('div', { class: 'sec-head', html: `<h2>${esc(t('references'))}</h2><span class="more">0</span>` }));
   box.append(el('p', { class: 'src-credit', text: t('noReferences') }));
   return box;
@@ -741,13 +818,6 @@ function languageBar(state) {
 
 /* ----------------------------------------------------- contents & actions */
 
-/** The contents panel, at the top of a tab, collapsed until asked for. */
-function tocTop(state, answer, idPrefix) {
-  const holder = el('div', { class: 'toc-top', id: `tocTop-${idPrefix}`, hidden: true });
-  holder.append(jumper(state, answer, idPrefix));
-  return holder;
-}
-
 /** Show or hide the contents panel inside `scope` (a view or a tab panel). */
 export function toggleContents(scope) {
   const holder = scope?.querySelector?.('.toc-top');
@@ -758,9 +828,15 @@ export function toggleContents(scope) {
   if (open) holder.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
 }
 
-/** Show or hide the contents panel of whichever article tab is open. */
+/** Toggle the persistent Wikipedia-style contents rail on compact screens. */
 function toggleToc(state) {
-  toggleContents(document.querySelector('.tabpanel:not([hidden])'));
+  const rail = state.fullMount?.querySelector('[data-article-toc]');
+  if (!rail) { toast(t('noSectionsHere')); return; }
+  rail.open = !rail.open;
+  document.getElementById('tocBtn')?.setAttribute('aria-expanded', String(rail.open));
+  if (rail.open) {
+    rail.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
+  }
 }
 
 /* --------------------------------------------------------------- actions */

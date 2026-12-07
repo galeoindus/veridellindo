@@ -13,7 +13,14 @@ test('SPA article puts Translate beside Markdown before the article body', async
   assert.doesNotMatch(source, /mount\.append\(panelFull, translateRow/);
 });
 
-test('static articles and translated articles use the same sentence-to-QA renderer', async () => {
+test('the published pages and the translated reader share one point renderer, and the reader no longer flattens', async () => {
+  /* The redesign took the sentence-by-sentence split out of the in-app article
+   * reader, which now renders the article's own paragraphs, headings, lists and
+   * tables (test/article-reader-redesign.test.mjs holds that side of it). The
+   * published static pages and the translated reader still use the shared
+   * splitter, so both keep one point vocabulary and one citation handling.
+   * This test used to assert that the reader called it too, which the redesign
+   * deliberately reversed. */
   const [staticPipeline, article, translated, parser] = await Promise.all([
     read('../assets/js/article-points.js'),
     read('../assets/js/views/article.js'),
@@ -21,13 +28,14 @@ test('static articles and translated articles use the same sentence-to-QA render
     read('../assets/js/parse.js'),
   ]);
   assert.match(staticPipeline, /querySelectorAll\('\.prose'\).*paragraphsToPoints/s);
-  assert.match(article, /paragraphsToPoints\(body\)/);
   assert.match(translated, /paragraphsToPoints\(body\)/);
+  assert.doesNotMatch(article, /paragraphsToPoints/,
+    'the article reader must render the article as an article, not as sentence lines');
   assert.match(parser, /className = 'line-list qa-lines'/);
   assert.match(parser, /className = 'qa-line'/);
-  assert.match(parser, /SENTENCE_END = \/\(\[.!\?।॥\]/);
-  assert.match(parser, /SENTENCE_DONE = \/\[.!\?।॥\]/);
-  assert.match(parser, /POINT_END = \/\[.!\?।॥\]/);
+  assert.match(parser, /SENTENCE_END = \//);
+  assert.match(parser, /SENTENCE_DONE = \//);
+  assert.match(parser, /POINT_END = \//);
   assert.doesNotMatch(parser, /MAX_LINE|lastIndexOf\('; '\)|lastIndexOf\(', '\)/,
     'a long sentence must not be split into comma/semicolon fragments');
 });

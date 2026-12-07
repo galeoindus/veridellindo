@@ -32,7 +32,7 @@ import { WORLD_LANGS, langRecord, isRtlLang } from './world-langs.js';
 import { translateTexts } from './translate-provider.js';
 import { clean, splitArticle, paragraphsToPoints } from './parse.js';
 import { factsFromInfobox } from './answer.js';
-import { factsBox, referencesBlock, sourcesGroup } from './answerui.js';
+import { factsBox, referencesBlock, notesBlock, sourcesGroup } from './answerui.js';
 
 /** Elements whose text is not prose and must not be sent anywhere. */
 const SKIP = 'script, style, code, pre, kbd, samp, var, math, svg, button, input, select, textarea, [aria-hidden="true"]';
@@ -326,6 +326,8 @@ export function translatePanel(state, ctx) {
 
     const references = referencesBlock(root.references || []);
     if (references) panel.append(references);
+    const notes = notesBlock(root.notes || []);
+    if (notes) panel.append(notes);
 
     const wikiUrl = `https://${lang}.${project}.org/wiki/${encodeURIComponent(String(article.title || '').replace(/ /g, '_'))}`;
     panel.append(sourcesGroup({

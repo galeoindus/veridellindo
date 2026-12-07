@@ -1,0 +1,75 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile, readdir } from 'node:fs/promises';
+import { join } from 'node:path';
+
+const ROOT = new URL('../', import.meta.url).pathname;
+const articleDir = join(ROOT, 'articles');
+const htmlFiles = (await readdir(articleDir, { withFileTypes: true }))
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => join(articleDir, entry.name, 'index.html'));
+
+function collectIds(html) {
+  return new Set([...html.matchAll(/\bid=["']([^"']+)["']/gi)].map((match) => match[1]));
+}
+
+test('all published articles use semantic article navigation and a single infobox', async () => {
+  assert.equal(htmlFiles.length, 22, 'the curated static article set should contain 22 pages');
+  const index = await readFile(join(articleDir, 'index.html'), 'utf8');
+  assert.equal([...index.matchAll(/class=\"card\"/g)].length, 22, 'the article index links to every curated article');
+  assert.match(index, /22 articles/);
+
+  for (const file of htmlFiles) {
+    const html = await readFile(file, 'utf8');
+    const name = file.split('/').at(-2);
+    assert.match(html, /<h1\b[^>]*class=["'][^"']*article-title/i, `${name}: article title`);
+    assert.match(html, /<nav\b[^>]*class=["'][^"']*wiki-tabs/i, `${name}: semantic article navigation`);
+    assert.doesNotMatch(html, /class=["'][^"']*wiki-tabs[^"']*["'][^>]*role=["']tablist/i, `${name}: no simulated tab widget`);
+    assert.match(html, /href=["']#article-content["']/, `${name}: Article link has a destination`);
+    assert.match(html, /href=["']#references["']/, `${name}: References link has a destination`);
+    assert.match(html, /id=["']references["']/, `${name}: reference section exists`);
+    assert.match(html, /class=["'][^"']*infobox/i, `${name}: infobox exists`);
+    assert.doesNotMatch(html, /class=["'][^"']*infobox-table/i, `${name}: no page-metadata table inside infobox`);
+
+    const ids = collectIds(html);
+    const duplicateCandidates = [...html.matchAll(/\bid=["']([^"']+)["']/gi)].map((m) => m[1]);
+    const unique = new Set(duplicateCandidates);
+    assert.equal(unique.size, duplicateCandidates.length, `${name}: IDs are unique`);
+
+    for (const [, href] of html.matchAll(/\bhref=["']#([^"']+)["']/gi)) {
+      assert.ok(ids.has(href), `${name}: local link #${href} has a target`);
+    }
+
+    const hasNotes = /id=["']notes["']/.test(html);
+    if (hasNotes) {
+      assert.match(html, /href=["']#notes["']/, `${name}: Notes appear in navigation`);
+      assert.match(html, /id=["']note-\d+["']/, `${name}: note anchors exist`);
+    }
+  }
+});
+
+test('the live reader preserves article prose and builds the Wikipedia-style three-rail layout', async () => {
+  const source = await readFile(join(ROOT, 'assets/js/views/article.js'), 'utf8');
+  assert.doesNotMatch(source, /paragraphsToPoints/, 'paragraphs are not flattened into sentence lists');
+  assert.match(source, /article-grid rail-open wiki-reader-grid/);
+  assert.match(source, /articleToc\(/);
+  assert.match(source, /articlePageTools\(/);
+  assert.match(source, /firstProse\.prepend\(infobox\)/, 'the infobox lives in the lead prose flow');
+  assert.match(source, /class: 'article-reader'/, 'the article is no longer a fake tab panel');
+  assert.match(source, /href: '#references'/, 'References navigation is an actual anchor');
+  assert.match(source, /notesBlock\(state\.root\.notes \|\| \[\]\)/, 'pronunciation notes are separated from references');
+  const parser = await readFile(join(ROOT, 'assets/js/parse.js'), 'utf8');
+  assert.match(parser, /isPronunciationNote/, 'only explicitly marked IPA/pronunciation records become notes');
+  assert.match(parser, /#\$\{mapped\.kind === 'note' \? 'note' : 'ref'\}/, 'inline note citations point at their own note anchors');
+});
+
+test('article regeneration keeps the new reader structure and rebuilds its frame', async () => {
+  const generator = await readFile(join(ROOT, 'scripts/gen_articles.py'), 'utf8');
+  const packageJson = JSON.parse(await readFile(join(ROOT, 'package.json'), 'utf8'));
+  assert.match(generator, /"kind": "note" if is_note else "reference"/);
+  assert.match(generator, /"links": links/);
+  assert.match(generator, /class="infobox"/);
+  assert.match(generator, /id="notes"/);
+  assert.match(generator, /page_tool_links \+= '<li><a href="#notes">Notes<\/a><\/li>'/);
+  assert.match(packageJson.scripts.articles, /gen_articles\.py.*stamp-build\.mjs.*wiki-frame\.mjs/);
+});

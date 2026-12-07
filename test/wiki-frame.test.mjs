@@ -21,18 +21,21 @@ const experience = read('assets/css/experience.css');
 const refine = read('assets/css/refine.css');
 
 test('every article page carries the navigation column, search and page tools', () => {
+  /* The generator re-serialises the pages, so attributes arrive in a different
+   * order there than in hand-written markup. Each pattern below asserts the
+   * element and its class, never the order of its attributes. */
   for (const name of articles) {
     const html = readFileSync(join(articleRoot, name, 'index.html'), 'utf8');
     for (const [label, pattern] of [
-      ['navigation column', /<nav class="wiki-side"/],
-      ['page body wrapper', /<div class="page-body">/],
+      ['navigation column', /<nav\b[^>]*class="wiki-side"/],
+      ['page body wrapper', /<div\b[^>]*class="page-body"/],
       ['header search', /data-wiki-search/],
       ['appearance group', /id="wiki-display"/],
       ['frame behaviour', /assets\/js\/wiki-tools\.js/],
     ]) assert.match(html, pattern, `${name}: missing ${label}`);
     // one navigation column per page, and it closes with the page body
-    assert.equal((html.match(/<nav class="wiki-side"/g) || []).length, 1, `${name}: more than one navigation column`);
-    assert.equal((html.match(/<div class="page-body">/g) || []).length, 1, `${name}: more than one page body`);
+    assert.equal((html.match(/<nav\b[^>]*class="wiki-side"/g) || []).length, 1, `${name}: more than one navigation column`);
+    assert.equal((html.match(/<div\b[^>]*class="page-body"/g) || []).length, 1, `${name}: more than one page body`);
   }
 });
 

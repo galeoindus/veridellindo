@@ -337,6 +337,7 @@ form.panel .select { cursor: pointer; }
 
 /* Inline citation markers in the full article text. */
 .prose sup.cite a,
+.prose sup.note-ref a,
 .prose sup.reference a {
   font-size: 0.72em; padding: 0 2px; color: var(--copper-ink); text-decoration: none;
   font-variant-numeric: tabular-nums;
@@ -355,6 +356,7 @@ form.panel .select { cursor: pointer; }
   color: var(--copper-ink); font-variant-numeric: tabular-nums; font-weight: 600;
 }
 .reference-list li:target { background: color-mix(in srgb, var(--sage) 45%, transparent); border-radius: var(--radius-xs); }
+.note-list li::before { content: "Note " counter(ref); }
 
 /* Per-image credit and licence inside a gallery caption. */
 

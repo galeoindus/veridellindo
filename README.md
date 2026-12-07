@@ -63,12 +63,12 @@ disagree about who this site is.
 |---|---|
 | **Ask** — a question in your own words, answered from the best-matching article | `#/ask?q=…` |
 | **Search** — matching articles as cards | `#/search?q=…` |
-| **Article** — opens as a Veridellindo **breakdown**, not a Wikipedia page: evidence, numbered topic blocks whose lines run one sentence each, facts, sources, method. Two more tabs carry the full re-set text and the Markdown. | `#/article/<Title>` |
+| **Article** — opens as an encyclopaedia-style reader: original paragraph flow, section hierarchy, an infobox, inline citations, a persistent contents rail, references and source attribution. Translation and Markdown are available as secondary tools. | `#/article/<Title>` |
 | **On this day** — events, births, deaths and holidays for any date, as a timeline | `#/today` |
 | **Explore** — categories and the most-read articles right now | `#/explore` |
 | **Saved / Bookmarks** — kept on the device | `#/bookmarks` |
 | **Reading history** | `#/history` |
-| **Articles** — thirteen topics published as complete, indexable article pages: lead, quick facts, numbered table of contents, sections with inline citations, references, related topics | `/articles/<slug>/` |
+| **Articles** — curated, indexable article pages with a lead, infobox, hierarchical table of contents, sections with inline citations, references, notes, source attribution and related topics | `/articles/<slug>/` |
 | **Library** — one search across every free, keyless source Veridellindo knows, grouped by source and named | `#/library?q=…` |
 | **Work** — a book, paper or archive item, rendered in the same architecture as an article | `#/work?src=…&id=…` |
 | **Sources** — every source, what it is, and under which licence | `#/sources` |
@@ -171,7 +171,7 @@ and Google Books do not, and are deliberately absent.
 The Library searches all of them at once and names the source on every result.
 A source that is unreachable or rate-limited is reported as such and the rest
 still render. Wikipedia's sister projects use the same API shape, so they get
-the same full breakdown as an article; the others render as a *work* — title,
+the same full article-reading view as a Wikipedia-style article; the others render as a *work* — title,
 summary, metadata as facts, and a link to the source.
 
 ### The Evidence Desk redesign
@@ -229,7 +229,7 @@ and author, because a text licence does not cover the media.
 
 ### Stable article URLs
 
-`/articles/<slug>/` is a real path. Cloudflare Pages serves the thirteen
+`/articles/<slug>/` is a real path. Cloudflare Pages serves the twenty-two
 generated pages from disk and rewrites everything else under `/articles/*` to
 the app shell, which reads the slug out of the address bar. So a link can be
 shared, pasted, refreshed and crawled, and the canonical URL always matches

@@ -164,17 +164,21 @@ await send('Fetch.enable', { patterns: [
 
 await send('Page.navigate', { url: `${BASE}/#/article/ISRO` }).catch(() => {});
 
+/* The reading column is `#article-top` now. It used to be the body of a
+ * simulated tab widget (`#tab-panel-full`), which the article redesign replaced
+ * with semantic in-page navigation, so this check waited for a container that no
+ * longer exists and then dereferenced null. The column itself is the same one. */
 // Wait for the article itself, rather than guessing at a delay.
 let ready = false;
 for (let i = 0; i < 60; i += 1) {
   await sleep(300);
-  ready = await ev(`Boolean(document.querySelector('.article-title') && document.querySelector('#tab-panel-full .panel-wide'))`);
+  ready = await ev(`Boolean(document.querySelector('.article-title') && document.querySelector('#article-top'))`);
   if (ready) break;
 }
 console.log('article rendered:', ready);
 
 const before = await ev(`(() => {
-  const full = document.querySelector('#tab-panel-full .panel-wide');
+  const full = document.querySelector('#article-top');
   return {
     figures: full.querySelectorAll('figure').length,
     images: full.querySelectorAll('img').length,
@@ -226,7 +230,7 @@ const after = await ev(`(() => {
   const root = document.querySelector('#article-translate');
   const marked = root.querySelector('.translated-article') || root;
   const clone = marked.querySelector('.panel-wide') || marked;
-  const original = document.querySelector('#tab-panel-full .panel-wide');
+  const original = document.querySelector('#article-top');
   // The language and direction live on the translated block itself, which is
   // what assistive technology reads.
   return {

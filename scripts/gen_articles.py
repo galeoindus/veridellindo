@@ -46,7 +46,8 @@ BUILD = VERSION
 # The version comes from package.json (read above), never a hardcoded number:
 # a stale ?v= here meant the generated pages requested an asset address that no
 # release ever served, so the script was fetched from a cold cache every time.
-POINTS_SCRIPT = f'\n<script type="module" src="/assets/js/article-points.js?v={VERSION}" defer></script>'
+POINTS_SCRIPT = (f'\n<script type="module" src="/assets/js/article-points.js?v={VERSION}" defer></script>'
+                 f'\n<script type="module" src="/assets/js/article-tools.js?v={VERSION}" defer></script>')
 
 ORIGIN = "https://veridellindo.pages.dev"
 LANG = "en"

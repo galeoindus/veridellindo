@@ -9455,4 +9455,82 @@ html[data-theme="dark"] .composer .suggest {
   max-width: 100% !important;
 }
 
+/* ══════════════════════════════════════════════════════════════════════════
+   THREE REGIONS, THE WAY A REFERENCE PAGE IS LAID OUT
+   ══════════════════════════════════════════════════════════════════════════
+   From the structure report: a contents column on the left, a controlled
+   reading column in the middle (about 900-960 px), and page tools on the
+   right — separate from the site navigation, never one menu. Below 1200 px
+   the tools fold away and the page is one column, contents first. */
+@media (min-width: 1200px) {
+  .article-grid,
+  #main .article-grid {
+    grid-template-columns: var(--article-rail) minmax(0, 1fr) 232px;
+  }
+  .article-grid > .panel,
+  .article-grid > .panel.panel-wide,
+  #main .article-grid > .panel {
+    grid-column: 2;
+    max-width: 960px;
+    margin-inline: 0;
+  }
+  .page-tools {
+    grid-column: 3;
+    grid-row: 1;
+    position: sticky;
+    top: calc(var(--topbar-h, 62px) + 20px);
+    align-self: start;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+}
+
+.page-tools { display: none; }
+@media (min-width: 1200px) { .page-tools { display: block; } }
+
+.page-tools h2 {
+  margin: 0 0 10px;
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--faint);
+  border: 0;
+  padding: 0;
+}
+.page-tools ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.page-tools a,
+.page-tools button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.page-tools a:hover,
+.page-tools button:hover { background: var(--surface-2, #eef2f9); color: var(--text); }
+.page-tools a:focus-visible,
+.page-tools button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.page-tools .tools-note {
+  margin: 12px 0 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 11.5px;
+  color: var(--faint);
+}
+
+/* the contents entry the reader is currently in */
+.toc a.is-active {
+  color: var(--text);
+  font-weight: 600;
+  background: var(--surface-2, #eef2f9);
+  border-radius: 8px;
+}
+
 }

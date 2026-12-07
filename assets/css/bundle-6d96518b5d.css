@@ -1480,7 +1480,9 @@ a, button, .btn, .chip, .pill, .side-link, .tab, .depth-btn, .mode-btn {
 }
 .article-sub,
 .article-head .article-sub {
-  max-width: 82ch;
+  /* the text runs the column: a character cap here is what kept the article
+     in a ~700 px strip inside a 1600 px frame */
+  max-width: 100%;
 }
 
 /* --------------------------------------------------------- the facts box */
@@ -3512,7 +3514,7 @@ body { background-image: radial-gradient(70rem 35rem at 4% -12%, color-mix(in sr
   backdrop-filter: none;
 }
 .prose { line-height: 1.78; }
-.prose p, .prose li { max-width: 72ch; }
+.prose p, .prose li { max-width: 100%; }
 
 /* Consistent controls and accessible focus/target sizing. */
 button, input, textarea, select { font: inherit; }

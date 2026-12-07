@@ -273,7 +273,7 @@ form.panel .select { cursor: pointer; }
 }
 
 [data-view="article"] .wrap { max-width: var(--maxw); }
-[data-view="article"] .panel .prose { max-width: 78ch; }.toc-jump {
+[data-view="article"] .panel .prose { max-width: 100%; }.toc-jump {
   border: 1px solid var(--border-2);
   border-radius: var(--radius-lg);
   background: var(--surface);
@@ -332,8 +332,8 @@ form.panel .select { cursor: pointer; }
 .topic-block .topic-short p,
 .topic-block .topic-full p,
 .topic-block .topic-short,
-.topic-block .topic-full { max-width: 78ch; }
-.topic-block .line-list > li { max-width: 78ch; }
+.topic-block .topic-full { max-width: 100%; }
+.topic-block .line-list > li { max-width: 100%; }
 
 /* Inline citation markers in the full article text. */
 .prose sup.cite a,
@@ -344,7 +344,7 @@ form.panel .select { cursor: pointer; }
 .prose sup.cite a:hover { text-decoration: underline; }
 
 /* The reference list. */
-.reference-list { counter-reset: ref; margin: 0; padding: 0; list-style: none; max-width: 82ch; }
+.reference-list { counter-reset: ref; margin: 0; padding: 0; list-style: none; max-width: 100%; }
 .reference-list li {
   counter-increment: ref; position: relative; padding: 9px 0 9px 34px;
   border-bottom: 1px solid var(--border); font-size: 13.5px; color: var(--muted);
@@ -582,7 +582,7 @@ button, .btn, [role="button"], .tab, .chip, .depth-btn, .chip-btn {
 .panel-wide .prose,
 .panel-wide .topic-block .topic-short,
 .panel-wide .topic-block .topic-full,
-.panel-wide .topic-block .line-list > li { max-width: 88ch; }
+.panel-wide .topic-block .line-list > li { max-width: 100%; }
 
 /* The contents panel, above the answer, closed until asked for. */
 .toc-top { margin: 0 0 20px; }
@@ -638,7 +638,7 @@ button, .btn, [role="button"], .tab, .chip, .depth-btn, .chip-btn {
   color: var(--copper-ink); min-width: 1.4em; font-variant-numeric: tabular-nums;
 }
 .point-block .line-list { margin: 0; }
-.point-block .line-list > li { max-width: 88ch; }
+.point-block .line-list > li { max-width: 100%; }
 
 /* ======================================================================
    The article is one centred column
@@ -1370,7 +1370,7 @@ body::after { opacity: 0; }   /* the old grid belongs to the glass era */
 }
 /* Every block in the article shares one measure, so the headline, the
    facts, the pictures and the prose all line up. */
-.panel.panel-wide > * { max-width: 74ch; margin-inline: auto; }
+.panel.panel-wide > * { max-width: 100%; margin-inline: 0; }
 
 /* --- vertical rhythm: nothing sticks to anything --- */
 .lead-figure { margin: 0 auto 28px; }

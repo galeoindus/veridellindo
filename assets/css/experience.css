@@ -671,3 +671,35 @@ html[data-theme="dark"] .composer .suggest {
   text-transform: uppercase;
 }
 .infobox .factbox dd { color: var(--text); margin-top: 2px; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   THE TEXT ITSELF FILLS THE COLUMN
+   ══════════════════════════════════════════════════════════════════════════
+   The reader has asked repeatedly for the text to spread, and every time the
+   frame grew the words stayed in a ~700 px strip: a character cap (72ch, 78ch,
+   88ch) on paragraphs, list items and the reference list held them back. Those
+   caps are gone; this is the one rule that says so, at the top level of the
+   sheet that loads last. */
+.article-grid .prose p,
+.article-grid .prose li,
+.article-grid .prose ul,
+.article-grid .prose ol,
+.article-grid .prose .line-list,
+.article-grid .prose .line-list > li,
+.article-grid .prose .point-block,
+.article-grid .prose .topic-block,
+.article-grid .prose .reference-list,
+.article-grid .prose .reference-list > li,
+.panel .prose p,
+.panel .prose li,
+.prose > p,
+.prose > ul,
+.prose > ol,
+.prose > ul > li,
+.prose > ol > li,
+.art-body > p,
+.art-body > ul,
+.art-body > ul > li,
+.art-body > ol > li {
+  max-width: 100% !important;
+}

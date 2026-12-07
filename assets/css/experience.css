@@ -941,3 +941,223 @@ a:hover {
   padding: 0 !important;
 }
 .card-thumb img { border-radius: 0 !important; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   THE REFERENCE FRAME — navigation, contents, tools
+   ══════════════════════════════════════════════════════════════════════════
+   A Wikipedia article at desktop width is three regions: the site's own
+   navigation on the far left, the page itself in the middle with its contents
+   list pinned to the left of the text, and the page's tools on the right. This
+   site had the middle and the right; the navigation column was missing, so the
+   article began at the window edge and the spread did not read like a
+   reference page.
+
+   The model, at 1280 px and wider:
+
+     · a 152 px navigation column, pinned, that carries the same destinations
+       the top bar carries — so the top bar can drop them and become a search
+       bar, the way a reference site's header works
+     · the contents list at 208 px, pinned, then the reading column
+     · the tools column at 216 px, pinned
+
+   The reading column works out at about 890 px inside the 1600 px shell, which
+   is the measure Wikipedia lands on at 1920 px. Below 1280 px the navigation
+   column is not rendered and the page keeps the frame it had: contents first,
+   then the article, one column. */
+:root {
+  --wiki-nav: 152px;
+  --wiki-nav-gap: 20px;
+  --wiki-tools: 216px;
+}
+
+/* The column and the search bar only exist where there is room for them. The
+   markup is on every article page; this is the switch. */
+.wiki-side,
+.wiki-search { display: none; }
+
+@media (min-width: 1280px) {
+  /* the page becomes two regions: the navigation column, and everything else */
+  .page-article main#main,
+  .page-article #main.wrap {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--wiki-nav-gap);
+    /* the contents list is a margin column here, not a third of the page */
+    --article-rail: 208px;
+  }
+
+  .page-article main#main > .wiki-side {
+    display: block;
+    flex: 0 0 var(--wiki-nav);
+    position: sticky;
+    top: calc(var(--topbar-h, 62px) + 20px);
+    max-height: calc(100dvh - var(--topbar-h, 62px) - 40px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding-bottom: 32px;
+  }
+
+  .page-article main#main > .page-body {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+  }
+
+  /* The top bar stops repeating the navigation the column now carries, and
+     carries the one control a reference site's header is for: search. */
+  .page-article .topnav { display: none; }
+  .page-article .wiki-search { display: flex; }
+
+  /* Between 1280 and 1440 px there is room for the navigation column and the
+     contents, not for all three: the tools column folds away and the reading
+     column keeps its measure. The display controls are still one click away in
+     the header, which is where the gear lives on every other page. */
+  .page-article .article-grid,
+  .page-article #main .article-grid {
+    grid-template-columns: var(--article-rail) minmax(0, 1fr);
+    gap: 20px;
+  }
+  .page-article .page-tools { display: none; }
+}
+
+@media (min-width: 1440px) {
+  /* the tools column comes back once it does not cost the article its measure */
+  .page-article .article-grid,
+  .page-article #main .article-grid {
+    grid-template-columns: var(--article-rail) minmax(0, 1fr) var(--wiki-tools);
+  }
+  .page-article .page-tools {
+    grid-column: 3;
+    grid-row: 1;
+    display: block;
+  }
+}
+
+/* ── the navigation column ─────────────────────────────────────────────── */
+.wiki-side {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.wiki-side h2 {
+  margin: 20px 0 6px;
+  padding: 0;
+  border: 0;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: .085em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.wiki-side h2:first-child { margin-top: 4px; }
+.wiki-side ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+.wiki-side a {
+  display: block;
+  padding: 6px 9px;
+  border-radius: 8px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.wiki-side a:hover { background: var(--surface-2); color: var(--text); }
+.wiki-side a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wiki-side a[aria-current="page"] {
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 650;
+}
+.wiki-side-note {
+  margin: 22px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--faint);
+}
+
+/* ── the search bar in the header ──────────────────────────────────────── */
+.wiki-search {
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 6px;
+  max-width: 440px;
+  margin-inline: auto;
+  position: relative;
+}
+.wiki-search input {
+  width: 100%;
+  padding: 8px 12px 8px 34px;
+  border: 1px solid var(--border-2);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+.wiki-search input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+.wiki-search .wiki-search-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  color: var(--faint);
+  pointer-events: none;
+}
+.wiki-search button {
+  flex: 0 0 auto;
+  padding: 8px 14px;
+  border: 1px solid var(--border-2);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.wiki-search button:hover { border-color: var(--accent); }
+
+/* ── the tools column ──────────────────────────────────────────────────── */
+.page-tools .tool-group { display: grid; gap: 1px; margin: 0 0 18px; }
+.page-tools .tool-group:last-child { margin-bottom: 0; }
+.page-tools .tool-group .tool-label {
+  display: block;
+  padding: 7px 10px 2px;
+  font-size: 11.5px;
+  color: var(--faint);
+}
+
+@media (min-width: 1200px) {
+  /* Thirteen of the twenty-two article pages carry two boxes with the same
+   rows in them: the "Quick facts" summary above the text and the infobox
+   beside it. Wikipedia has one. On a wide screen the second copy cost the
+   reading column about 300 px and said nothing the first one had not said, so
+   the summary stands down where the infobox is already there. Below 1200 px
+   the infobox is a block above the prose and the summary above it reads as the
+   lead-in it was written to be, so it stays. */
+  .page-article .article-grid > .panel:has(.infobox) > .factbox { display: none; }
+}
+
+/* global-theme.js finds the theme control in the Appearance group and appends
+   its settings gear beside it. The column already carries a labelled entry for
+   the same dialog, so the gear would be a second control doing one job — the
+   defect this site has fixed twice elsewhere. */
+.page-tools .im-preferences-toggle { display: none !important; }
+
+@media (min-width: 1280px) {
+  /* The head, the actions and the related links belong to the content column,
+     not to the window: a reference page sets its title and its tabs flush with
+     the text, one contents column in from the navigation. Without this the
+     title started 228 px to the left of the paragraph under it. */
+  .page-article .page-body > .crumbs,
+  .page-article .page-body > .article-head,
+  .page-article .page-body > .article-actions,
+  .page-article .page-body > .sec {
+    margin-inline-start: calc(var(--article-rail) + 20px);
+  }
+}

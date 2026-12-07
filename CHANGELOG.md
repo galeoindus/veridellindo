@@ -29,6 +29,51 @@ The build id on every page is `<version>-<commit>`, written by
   injected launcher and the chat-list mark; both now carry a description.
 - **`scripts/health-check.mjs` now fails on `alt=""`,** not only on a missing
   attribute, so the defect cannot come back unnoticed.
+- **Two of the four surface presets still painted the retired palette.** Dark
+  clay used `#1d1730` and dark glass `rgba(25,20,34,.72)` — hue 248–254° against
+  the 221° navy page — so a reader who chose either got violet cards on a blue
+  site. Light clay used `#fdfbf7`, hue 40° on the same blue page. All four
+  presets now take their face from the theme's own `--surface` and `--im-glass`,
+  which is what soft and balanced already did.
+- **The article panel was carrying the container treatment.** `.panel` is in the
+  multimorphism list, and on an article page it is the surface every paragraph
+  sits on, so the glass preset put a blurred translucent sheet behind 900 px of
+  prose. The panel keeps its face and its corner and loses the blur, and under
+  glass it takes the opaque theme surface instead.
+- **`prefers-reduced-transparency` did not reach the glass preset.** The block
+  set `--surface-face` on `:root`, which the preset's own
+  `:root[data-surface-style="glass"]` outranked, so a reader who asked the system
+  for less transparency kept a 16 px blur. The block now overrides the preset.
+- **`bundle-972da44e4d.css` is gone.** Nine of the twenty-two article pages
+  loaded it while the other thirteen loaded `bundle-a03b30fb2c.css`, and those
+  nine then loaded `refine.css`, `brand-refresh.css` and `experience.css` again
+  as separate sheets — two cascades for one page family, and 422 KB of duplicate
+  stylesheet. Every article page now loads the one bundle, and the repo's own
+  "no stylesheet ships that no page asks for" test is what found it.
+- **The "Quick facts" box no longer repeats the infobox on a wide screen.**
+  Thirteen pages carried both, with the same rows in each; the second copy cost
+  the reading column about 300 px. It stands down at 1200 px and above, where
+  the infobox is beside the text, and stays as the lead-in below that.
+
+### Added
+- **The reference frame: a navigation column, the contents, the tools.** The
+  article page had a contents rail and a tools panel but no site navigation, so
+  it began at the window edge and did not read like a reference page. At 1280 px
+  and wider it is now three regions — a 152 px pinned navigation column, the
+  contents rail at 208 px beside the text, and the 216 px tools column — with
+  the title, the tabs and the related links set flush with the text rather than
+  with the window. The tools column folds between 1280 and 1440 px, where it
+  would cost the article its measure. Below 1280 px the page is the one column
+  it was.
+- **Search in the article header,** which is what a reference site's header is
+  for. The form submits into the hash router (`#/search?q=…`) rather than
+  reloading the page with a query the app ignores.
+- **An Appearance group in the tools column** — one theme switch and one entry
+  to the display settings, alongside the page tools that were already there.
+- **`scripts/wiki-frame.mjs`** applies the frame to the whole article library
+  and is idempotent (`--check` reports instead of writing), and
+  **`test/wiki-frame.test.mjs`** fails if a page, a bundle or a preset drifts
+  back. `npm run check` now includes the frame check.
 
 ## [6.12.5] - 2026-12-03
 

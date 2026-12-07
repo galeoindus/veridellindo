@@ -287,7 +287,10 @@ button:active:not(:disabled), .btn:active:not(:disabled) { transform: translateY
   --surface-hover-lift: -2px;
 }
 :root[data-surface-style="clay"] {
-  --surface-face: #fdfbf7;
+  /* The face is the theme's surface, not a warm cream literal: #fdfbf7 is hue
+     40° against a 218° page, so every clay card read as a yellow patch on a
+     blue page. Clay's identity is the pressed inset, not a different paper. */
+  --surface-face: var(--surface, #ffffff);
   --surface-shadow:
     inset -4px -4px 10px rgba(16, 24, 20, .14),
     inset 4px 4px 10px rgba(255, 255, 255, .92),
@@ -299,7 +302,7 @@ button:active:not(:disabled), .btn:active:not(:disabled) { transform: translateY
   --surface-hover-lift: -3px;
 }
 :root[data-surface-style="glass"] {
-  --surface-face: rgba(255, 255, 255, .72);
+  --surface-face: var(--im-glass, rgba(255, 255, 255, .72));
   --surface-shadow: 0 1px 2px rgba(16, 24, 20, .04), 0 18px 40px -24px rgba(16, 24, 20, .34);
   --surface-border: 1px solid rgba(255, 255, 255, .55);
   --surface-blur: blur(16px) saturate(1.25);
@@ -329,7 +332,10 @@ button:active:not(:disabled), .btn:active:not(:disabled) { transform: translateY
   --surface-border: 1px solid rgba(255, 255, 255, .12);
 }
 :root[data-theme="dark"][data-surface-style="clay"] {
-  --surface-face: #1d1730;
+  /* #1d1730 was the purple-black of a palette the site no longer uses: on the
+     navy page (#070d1a) it read as a violet card. The face follows the theme
+     surface, the same rule the soft and balanced presets already follow. */
+  --surface-face: var(--surface);
   --surface-shadow:
     inset -4px -4px 10px rgba(0, 0, 0, .6),
     inset 4px 4px 10px rgba(255, 255, 255, .06),
@@ -338,7 +344,9 @@ button:active:not(:disabled), .btn:active:not(:disabled) { transform: translateY
   --surface-border: 0;
 }
 :root[data-theme="dark"][data-surface-style="glass"] {
-  --surface-face: rgba(25, 20, 34, .72);
+  /* same leftover: rgba(25,20,34) is hue 248° on a 221° page. The theme owns
+     its own glass face in --im-glass. */
+  --surface-face: var(--im-glass, rgba(10, 16, 30, .82));
   --surface-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 18px 40px -24px rgba(0, 0, 0, .8);
   --surface-border: 1px solid rgba(255, 255, 255, .12);
 }
@@ -441,11 +449,37 @@ button:active:not(:disabled), .btn:active:not(:disabled) { transform: translateY
   -webkit-backdrop-filter: none !important;
   box-shadow: none !important;
 }
+/* The article panel is a reading surface, not a container: it holds every
+   paragraph of the page, so a blurred, translucent sheet behind the body text
+   is exactly what the reading surfaces are supposed to be spared. It keeps the
+   face and the corner, and loses the blur. */
+.page-article .article-grid > .panel,
+.page-article .article-grid > .panel.panel-wide {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+/* In the glass preset the translucent face is the whole point, and it is fine
+   on a card the reader looks at. Behind 900 px of prose it is a legibility
+   risk, so the panel under the text takes the opaque theme surface instead. */
+:root[data-surface-style="glass"] .page-article .article-grid > .panel,
+:root[data-surface-style="glass"] .page-article .article-grid > .panel.panel-wide {
+  background-color: var(--surface);
+}
+
 /* A reader who asks the system for less transparency gets opaque surfaces, and
    a reader who asks for less motion gets no lift. Both are honoured on top of
    whichever preset is active. */
 @media (prefers-reduced-transparency: reduce) {
   :root {
+    --surface-face: var(--surface);
+    --surface-blur: none;
+  }
+  /* The preset blocks below carry `:root[data-surface-style=…]`, which outranks
+     the plain `:root` above — so glass kept its translucent face and its 16 px
+     blur even for a reader who asked for neither. These two rules are the ones
+     that actually win. */
+  :root[data-surface-style="glass"],
+  :root[data-surface-style="clay"] {
     --surface-face: var(--surface);
     --surface-blur: none;
   }

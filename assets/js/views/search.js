@@ -129,7 +129,7 @@ function resultRow(hit, page, lang, rank) {
   const thumb = el('span', { class: 'sres-thumb' });
   if (page.thumb?.src) {
     thumb.append(el('img', {
-      src: cleanUrl(page.thumb.src), alt: '', loading: rank > 2 ? 'lazy' : 'eager', decoding: 'async',
+      src: cleanUrl(page.thumb.src), alt: hit.title || '', loading: rank > 2 ? 'lazy' : 'eager', decoding: 'async',
     }));
   } else {
     thumb.classList.add('placeholder');

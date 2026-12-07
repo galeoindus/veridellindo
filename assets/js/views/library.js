@@ -148,7 +148,7 @@ function itemCard(item, ctx) {
     : workHref(item.source, item.id);
   const node = el('a', { class: 'card', href });
   const thumb = el('div', { class: 'card-thumb' });
-  if (item.thumb) thumb.append(el('img', { src: cleanUrl(item.thumb), alt: '', loading: 'lazy', decoding: 'async' }));
+  if (item.thumb) thumb.append(el('img', { src: cleanUrl(item.thumb), alt: item.title || '', loading: 'lazy', decoding: 'async' }));
   else { thumb.classList.add('placeholder'); thumb.setAttribute('aria-hidden', 'true'); thumb.innerHTML = PLACEHOLDER; }
   node.append(thumb);
 

@@ -403,7 +403,7 @@ export function attachSuggest(textarea, ctx, onSelect = null) {
           class: 'suggest-item', href: '#', role: 'option',
           id: `${id}-option-${index}`, 'aria-selected': 'false',
         });
-        if (hit.thumb) row.append(el('img', { src: hit.thumb, alt: '', loading: 'lazy', width: '34', height: '34', decoding: 'async' }));
+        if (hit.thumb) row.append(el('img', { src: hit.thumb, alt: hit.title || '', loading: 'lazy', width: '34', height: '34', decoding: 'async' }));
         const text = el('span');
         text.append(el('span', { class: 'si-title', text: hit.title }));
         if (hit.description) text.append(el('span', { class: 'si-desc', text: hit.description }));

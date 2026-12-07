@@ -63,7 +63,7 @@ export function card(item, { tag = '', lang = '' } = {}) {
   const thumb = el('div', { class: 'card-thumb' });
   if (item.thumb?.src) {
     thumb.append(el('img', {
-      src: cleanUrl(item.thumb.src), alt: '', loading: 'lazy', decoding: 'async',
+      src: cleanUrl(item.thumb.src), alt: item.title || '', loading: 'lazy', decoding: 'async',
     }));
   } else {
     thumb.classList.add('placeholder');
@@ -84,7 +84,7 @@ export function card(item, { tag = '', lang = '' } = {}) {
 export function qCard({ question, extract, thumb, tag, sourceTitle }) {
   const node = el('a', { class: 'q-card', href: searchHref(question) });
   const thumbWrap = el('span', { class: 'q-thumb' });
-  if (thumb) thumbWrap.append(el('img', { src: cleanUrl(thumb), alt: '', loading: 'lazy', decoding: 'async' }));
+  if (thumb) thumbWrap.append(el('img', { src: cleanUrl(thumb), alt: question || '', loading: 'lazy', decoding: 'async' }));
   if (tag) thumbWrap.append(el('span', { class: 'q-tag', text: tag }));
   node.append(thumbWrap);
   const body = el('span', { class: 'q-body' });

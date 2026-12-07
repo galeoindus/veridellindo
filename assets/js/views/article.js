@@ -676,7 +676,7 @@ function leadFigure(pic, state) {
   const link = el('a', { href, target: '_blank', rel: 'noopener noreferrer' });
   link.append(el('img', {
     src: cleanUrl(pic.src),
-    alt: pic.alt || state.data?.title || '',
+    alt: pic.alt || state.data?.title || 'Lead image for this article',
     loading: 'eager', decoding: 'async', fetchpriority: 'high',
   }));
   fig.append(link);

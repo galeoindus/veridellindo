@@ -203,7 +203,7 @@ export function renderBookmarks(ctx) {
     for (const item of list) {
       const li = el('li', { class: 'saved-item' });
       const a = el('a', { class: 'saved-main', href: item.url || articleHref(item.title, item.lang) });
-      if (item.thumb) a.append(el('img', { src: cleanUrl(item.thumb), alt: '', loading: 'lazy' }));
+      if (item.thumb) a.append(el('img', { src: cleanUrl(item.thumb), alt: item.question || item.title || '', loading: 'lazy' }));
       else a.append(el('span', { class: 'saved-ph', 'aria-hidden': 'true' }));
       const text = el('span', { class: 'saved-text' });
       text.append(el('strong', { text: item.question || item.title }));

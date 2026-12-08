@@ -206,6 +206,10 @@ const DEFAULTS = {
      default: a reader asking a question should not have to switch it on. */
   deepSearch: true,
   liveMode: false,
+  /* Answer with no model: the reply is composed from the retrieved Wikimedia
+     sentences alone. Off by default; also the automatic fallback when the
+     model call fails, so a reader is never left with a dead end. */
+  noAi: false,
   voiceLang: "auto"
 };
 let settings = Object.assign({}, DEFAULTS);
@@ -1556,6 +1560,56 @@ function researchBlockFromEvidence(research){
     + (warnings.length ? "\nResearch limitations:\n" + warnings.map(w => "- " + w).join("\n") + "\n" : "");
 }
 
+/* Compose an answer with no model, from the evidence already retrieved.
+ * Returns null when the composer module has not loaded (it is an ES module and
+ * the shell is a classic script), so every caller must check. */
+function composeFromResearch(question, research){
+  const fn = (typeof window !== "undefined" && typeof window.composeNoModel === "function")
+    ? window.composeNoModel : null;
+  if (!fn || !research) return null;
+  try {
+    return fn({
+      question,
+      sources: Array.isArray(research.sources) ? research.sources : [],
+      intent: (research.plan && research.plan.intent) || "",
+      warnings: Array.isArray(research.warnings) ? research.warnings : []
+    });
+  } catch(e){
+    noteError(e, "no-model compose");
+    return null;
+  }
+}
+
+/* Render a composed, model-free answer: the text, the source rows, the media,
+ * the warnings and the follow-ups, exactly as a model answer would show them. */
+async function renderComposed(bub, bubWrap, text, research, composed, sources){
+  const cited = research && research.sources ? research.sources.length : 0;
+  bub.innerHTML = mdLite(composed.markdown, cited);
+  setRequestState("done");
+  if (research && research.sources && research.sources.length) addResearchSources(bub, research.sources);
+  if (research && research.media && research.media.length) addResearchMedia(bub, research.media);
+  if (research) addResearchWarnings(bub, research.warnings, research.ok === false);
+  addAmigoSignature(bub, "no-model", "Wikimedia sources");
+  if (bubWrap) addCopy(bubWrap, composed.markdown, true);
+  const follows = (composed.followUps && composed.followUps.length)
+    ? composed.followUps
+    : (research && research.followUps) || [];
+  if (follows.length) addFollowUps(bub, follows);
+  if (curHistory().length <= 3) autoTitle(curSkill);
+  curHistory().push({
+    role: "assistant", content: composed.markdown, sources: sources || null,
+    provider: "no-model", model: "Wikimedia sources",
+    research: {
+      ok: !!(research && research.ok),
+      sources: (research && research.sources) || [],
+      media: (research && research.media) || [],
+      warnings: (research && research.warnings) || [],
+      followUps: follows
+    }
+  });
+  await histSave();
+}
+
 /* The numbered source list under an answer. Each row is the row a [n] in the
    text points at, so clicking the marker opens the panel and highlights it. */
 function addResearchSources(bub, sources){
@@ -1781,6 +1835,27 @@ async function send(){
   }
   if (!sources) bub.innerHTML = '<span class="typing">' + dharmaHTML()
         + '<span class="sr-only">Amigo is responding</span></span>';
+
+  /* No-model mode. The evidence is already here, so the answer is composed
+   * from it: every line is a sentence quoted from a Wikimedia page with its
+   * [n], and the confidence note says what was read and how it was checked.
+   * Nothing can be invented because nothing is generated. */
+  if (settings.noAi){
+    const composed = composeFromResearch(text, research);
+    if (composed && composed.used && composed.used.length){
+      try {
+        await renderComposed(bub, bubWrap, text, research, composed, sources);
+      } catch(e){
+        noteError(e, "no-model render");
+      } finally {
+        if (bubWrap) bubWrap.classList.remove("answering");
+        setBusy(false); setRequestState("idle"); inputEl.focus();
+      }
+      scrollDown();
+      return;
+    }
+  }
+
   const cited = research && research.sources ? research.sources.length : 0;
   const sys = (await buildSystemPrompt())
     + researchBlockFromEvidence(research || { sources: [], evidence: "", warnings: ["Wikimedia research was not available."] });
@@ -1884,6 +1959,17 @@ async function send(){
       return;
     }
     setRequestState("error");
+    /* The model failed, but the evidence did not. Answer from it rather than
+     * showing a dead end: a reader who asked a question gets the sources that
+     * were found, quoted, with the same citations. */
+    const rescued = composeFromResearch(text, research);
+    if (rescued && rescued.used && rescued.used.length){
+      try {
+        await renderComposed(bub, bubWrap, text, research, rescued, sources);
+        bub.classList.remove("err");
+        return;
+      } catch(e){ noteError(e, "no-model rescue"); }
+    }
     bub.classList.add("err");
     bub.innerHTML = '<span class="err-line">'
       + '<span>' + esc(String(err && err.message ? err.message : "Something went wrong."))
@@ -2623,6 +2709,23 @@ function syncDeepBtn(){
   b.setAttribute("aria-disabled", "true");
   b.title = "Wikimedia-only research is always enabled before ordinary answers";
 }
+/* Answer without a model. The switch is a setting, not a per-turn toggle:
+ * a reader who wants quoted sources only should not have to re-pick it. */
+function syncNoAiBtn(){
+  const b = $("#btnNoAi"); if (!b) return;
+  b.classList.toggle("on", !!settings.noAi);
+  b.setAttribute("aria-pressed", String(!!settings.noAi));
+  b.title = settings.noAi
+    ? "No model: answers are composed from the Wikimedia sentences that were found, each quoted with its source"
+    : "Answer without a model — quote the sources instead of generating prose";
+}
+$("#btnNoAi")?.addEventListener("click", () => {
+  settings.noAi = !settings.noAi;
+  saveAllSettings();
+  syncNoAiBtn();
+  setToolMenu(false);
+});
+
 function setToolMenu(open){
   const m = $("#toolMenu"); const b = $("#plusBtn");
   if (m) m.classList.toggle("open", open);
@@ -3098,6 +3201,7 @@ $("#btnTest").addEventListener("click", async () => {
   });
   updateHeader();
   syncDeepBtn();
+  syncNoAiBtn();
   syncImgBtn();
   syncLiveBtn();
   renderAttBar();

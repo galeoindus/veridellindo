@@ -2299,6 +2299,76 @@ body:not(.amigo-chat) form[role="search"].searchbar:has(:focus-visible) {
   z-index: 70;
 }
 
+/* ══════════════════════════════════════════════════════════════════════════
+   Phone: what the measurements showed, and what is done about it.
+   Measured at 390 × 844, not guessed: the header pill was flush to y=0 and
+   lost its top corners; the floating Amigo button sat at bottom:70px, right on
+   top of the answer-depth row at y=699–798 and of the article's action buttons;
+   and the depth control wrapped to two rows, 99px tall, on a 44px control.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 860px) {
+  /* The glass header is a pill with rounded corners. At y=0 the top corners are
+     outside the viewport, so it read as a bar sliced off by the screen edge.
+     Keep the safe-area inset, but never less than a hairline of air. */
+  .topbar { padding-top: max(8px, env(safe-area-inset-top, 0px)); }
+
+  /* One row, scrolled sideways, instead of four pills stacked under a label.
+     The label stays as the row's first item and as the group's accessible
+     name; the row itself no longer wraps. */
+  .dash-depth {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .dash-depth::-webkit-scrollbar { display: none; }
+  .dash-depth > * { flex: 0 0 auto; }
+  .dash-depth .depth {
+    flex-wrap: nowrap;
+    width: max-content;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+  .dash-depth .depth-btn { white-space: nowrap; flex: 0 0 auto; }
+
+  /* The floating doorway is a fixed element over scrolling content. On a phone
+     it becomes a compact circle and moves clear of the bottom bar, so it stops
+     covering the last row of whatever the reader is reading. */
+  .amigo-launcher {
+    bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+    right: 12px;
+    padding: 0;
+    width: 46px;
+    height: 46px;
+    justify-content: center;
+    border-radius: 50%;
+  }
+  .amigo-launcher span { display: none; }
+  .amigo-launcher img,
+  .amigo-launcher .launcher-mark { width: 24px; height: 24px; margin: 0; }
+
+  /* ...and the page reserves the room it occupies, so nothing important can
+     scroll to rest underneath it. */
+  body.has-bottom-nav { padding-bottom: calc(58px + 62px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* At the narrowest phones the send button drops to its own full-width row
+   rather than being squeezed against the mode pills. */
+@media (max-width: 420px) {
+  .searchbar .composer-tools { flex-wrap: wrap; row-gap: 8px; }
+  .searchbar .composer-tools > button[type="submit"] {
+    flex: 1 1 100%;
+    margin-inline-start: 0;
+    min-height: 42px;
+  }
+}
+
 }
 @layer utilities {
 /* ── polish.css ── */

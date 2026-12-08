@@ -74,3 +74,34 @@ The endpoint emits `meta`, `delta`, `done` and `error` frames. `done` carries
 returns the whole answer at once is described as a completed response rather than
 a progressive stream. The client honours that flag instead of inventing a typing
 animation.
+
+## Answers with no model in them
+
+`Answer without AI · quotes the sources` in the composer menu switches the
+answer path from generation to selection. The turn is unchanged up to the
+research step: `/api/research` still plans the question and retrieves
+Wikimedia evidence. What changes is what happens next.
+
+`assets/js/answer-compose.js` reads the numbered evidence and composes the
+reply from it:
+
+1. The question's content words are kept and its interrogatives dropped, so a
+   sentence is scored on what was asked, not on the word "what".
+2. Every retrieved page is split into sentences — keeping abbreviations,
+   initials and a reign written as `(r. 1628-1658)` joined — and scored with
+   the same IDF-weighted ranker the reader uses (`rank.js`), with a bonus for a
+   page whose title names the subject and for the page's opening sentence.
+3. A claim is marked as corroborated when another page states it, tested twice:
+   shared word trigrams, and shared content words for a restatement in a
+   different order.
+4. The answer is assembled as an opening sentence, key points, per-page detail,
+   and a "How this was checked" note that names what was read and states that
+   no language model was used. Every line is a quoted sentence with its `[n]`.
+
+Two things follow from this and are worth stating plainly. The answer cannot
+contain a fact that is not in a retrieved page, because nothing is generated.
+And the answer is only as good as the retrieval: when nothing matches, the
+composer says so and cites nothing rather than filling the gap.
+
+The same composer is the fallback when the model call fails: a reader who asked
+a question gets the evidence that was found, quoted, instead of a dead end.

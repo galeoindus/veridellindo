@@ -194,14 +194,17 @@ function announce(text){
   setTimeout(() => { statusEl.textContent = String(text || ""); }, 40);
 }
 
-/* All model credentials live server-side in Cloudflare Worker secrets.
-   This browser app never receives or stores the OpenRouter or SerpApi keys. */
+/* The assistant runs on this site's own endpoint, on the Cloudflare Workers AI
+   binding. There is no provider key anywhere — not in this file, not in the
+   browser, not in Cloudflare secrets. */
 
 const DEFAULTS = {
   workerUrl: "",
   aiModel: "auto",
   skill: "auto", imageMode: false,
-  deepSearch: false,
+  /* Research before answering, the way a search-grounded assistant does. On by
+     default: a reader asking a question should not have to switch it on. */
+  deepSearch: true,
   connectors: { web: true, google: false, gkey: "", gcx: "", stack: true, hn: true, books: true, github: true, weather: true, trends: true, ghToken: "" },
   liveMode: false,
   voiceLang: "auto"
@@ -523,7 +526,7 @@ function safeExternalHref(raw){
 }
 const EMOJI = {smile:"\u{1F604}",grin:"\u{1F601}",joy:"\u{1F602}",wink:"\u{1F609}",heart:"\u2764\uFE0F",thumbsup:"\u{1F44D}",thumbsdown:"\u{1F44E}",fire:"\u{1F525}",rocket:"\u{1F680}",star:"\u2B50",sparkles:"\u2728",check:"\u2705",x:"\u274C",warning:"\u26A0\uFE0F",bulb:"\u{1F4A1}",book:"\u{1F4D8}",memo:"\u{1F4DD}",chart:"\u{1F4CA}",lock:"\u{1F512}",globe:"\u{1F310}",tada:"\u{1F389}",eyes:"\u{1F440}",thinking:"\u{1F914}",pray:"\u{1F64F}",wave:"\u{1F44B}",point_right:"\u{1F449}",zap:"\u26A1",clock:"\u{1F550}",calendar:"\u{1F4C5}",email:"\u2709\uFE0F",phone:"\u{1F4DE}",search:"\u{1F50D}",link:"\u{1F517}",gear:"\u2699\uFE0F",bug:"\u{1F41B}",package:"\u{1F4E6}",pin:"\u{1F4CC}",note:"\u{1F5D2}\uFE0F",info:"\u2139\uFE0F"};
 
-function mdLite(t){
+function mdLite(t, citeMax){
   const src = String(t == null ? "" : t).replace(/\r\n?/g, "\n");
   const codes = [];
   let s = src.replace(/```([a-zA-Z0-9+#._-]*)\n?([\s\S]*?)```/g, function(m, lang, code){
@@ -550,6 +553,15 @@ function mdLite(t){
     x = x.replace(/\[\^([^\]]+)\]/g, function(m, id){
       const k = noteIndex(id);
       return k < 0 ? m : '<sup class="fnref"><a href="#fn-' + k + '" title="' + id + '">' + (k + 1) + "</a></sup>";
+    });
+    /* Numbered source markers: [1], [2] — only up to the number of sources the
+       server actually returned, so a stray bracket in the text stays text. */
+    const max = Number(citeMax) || 0;
+    if (max > 0) x = x.replace(/\[(\d{1,2})\]/g, function(m, n){
+      const k = Number(n);
+      return (k >= 1 && k <= max)
+        ? '<sup class="cite" data-n="' + k + '" role="button" tabindex="0" title="Show source ' + k + '">[' + k + ']</sup>'
+        : m;
     });
     x = x.replace(/==([^=]+)==/g, "<mark>$1</mark>");
     x = x.replace(/~~([^~]+)~~/g, "<del>$1</del>");
@@ -752,10 +764,13 @@ function addMsg(role, text, opts){
   if (opts && opts.typing){ bub.innerHTML = '<span class="typing">'
     + dharmaHTML() + '<span class="sr-only">Amigo is thinking</span></span>'; }
   else if (opts && opts.raw){ bub.textContent = text || ""; bub.style.whiteSpace = "pre-wrap"; }
-  else { bub.innerHTML = mdLite(text); }
+  else { bub.innerHTML = mdLite(text, opts && opts.citeMax); }
   if (opts && opts.attachments && opts.attachments.length) addMsgAtt(bub, opts.attachments);
   if (opts && opts.image) addImage(bub, opts.image, opts.prompt);
-  if (opts && opts.sources && opts.sources.length) addSources(bub, opts.sources);
+  if (opts && opts.research && opts.research.sources && opts.research.sources.length){
+    addResearchSources(bub, opts.research.sources);
+    if (opts.research.followUps && opts.research.followUps.length) addFollowUps(bub, opts.research.followUps);
+  } else if (opts && opts.sources && opts.sources.length) addSources(bub, opts.sources);
   wrap.append(bub); chatEl.append(wrap);
   if (!(opts && opts.typing)) addCopy(wrap, text, role === "assistant");
   scrollDown();
@@ -1148,6 +1163,9 @@ function renderMsg(m){
     chatEl.append(renderDataCard(m));
   } else if (m.role === "user" || m.role === "assistant"){
     const o = {};
+    if (m.research && Array.isArray(m.research.sources) && m.research.sources.length){
+      o.research = m.research; o.citeMax = m.research.sources.length;
+    }
     if (m.sources) o.sources = m.sources;
     if (m.image){ o.image = m.image; o.prompt = m.imagePrompt; }
     if (m.attachments && m.attachments.length) o.attachments = m.attachments;
@@ -1222,7 +1240,7 @@ function updateEngineStatus(){
   const el = $("#engineStatus"); if (!el) return;
   if (!workerConfigured()){ el.textContent = "Connect Cloudflare"; return; }
   const route = selectedAiRoute();
-  el.textContent = route.provider === "auto" ? "Workers AI · Auto fallback" : engineLabel(route.provider, route.model);
+  el.textContent = route.provider === "auto" ? "Workers AI · Auto" : engineLabel(route.provider, route.model);
 }
 
 
@@ -1313,7 +1331,10 @@ function workerConfigured(){ return true; }
 
 async function workerRequest(path, options){
   const base = workerBase();
-  const target = base ? (base + path) : siteRoute(path);
+  /* The research route exists only on this site — the optional Worker does not
+     serve it — so a Worker URL set in Settings must not capture it. */
+  const localOnly = String(path).indexOf("/api/research") === 0;
+  const target = (base && !localOnly) ? (base + path) : siteRoute(path);
   if (target === null) return { results: [], configured: false };
   if (!target) throw new Error("This endpoint is not available on the site.");
   const init = Object.assign({ method: "GET", headers: { "Accept": "application/json" } }, options || {});
@@ -1322,7 +1343,10 @@ async function workerRequest(path, options){
     init.body = JSON.stringify(init.body);
   }
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 150000);
+  /* A research call carries its own, much shorter budget: a search that has not
+     answered in twelve seconds will not improve the answer. */
+  const timer = setTimeout(() => controller.abort(), (options && options.timeout) || 150000);
+  if (init.timeout !== undefined) delete init.timeout;
   /* A caller can hand in its own signal (the image path does), so the Stop
      button aborts the request that is actually running. Without this the image
      request owned a controller nobody could reach: the interface sat disabled
@@ -1351,9 +1375,10 @@ async function workerRequest(path, options){
 }
 function selectedAiRoute(){
   const id = String(settings.aiModel || "auto");
-  if (id === "auto") return { provider: "auto", model: WORKER_DEFAULT_MODEL };
+  /* One provider. Anything that is not a Workers AI model id takes the default
+     rather than reaching for a second provider that no longer exists. */
   if (id.indexOf("@cf/") === 0) return { provider: "workers-ai", model: id };
-  return { provider: "openrouter", model: id };
+  return { provider: "auto", model: WORKER_DEFAULT_MODEL };
 }
 
 /* ── P4-03: one owner for the active request ───────────────────────────────
@@ -1495,7 +1520,6 @@ function engineLabel(provider, model){
   const p = String(provider || "").toLowerCase(), m = String(model || "");
   if (m.indexOf("flux") >= 0) return "Workers AI · FLUX image";
   if (p.indexOf("workers") >= 0 || m.indexOf("@cf/") === 0) return "Workers AI · " + (m.indexOf("gemma-4") >= 0 ? "Gemma 4" : m.indexOf("llama-4") >= 0 ? "Llama 4 Scout" : m.indexOf("llama-3.2") >= 0 ? "Llama 3.2" : "Llama 3.3");
-  if (p.indexOf("openrouter") >= 0 || m.indexOf("openrouter/") === 0 || m.indexOf("meta-llama/") === 0) return "OpenRouter · " + (m === "openrouter/free" ? "Free Router" : "Llama");
   if (p === "workers-ai") return "Workers AI";
   return "AI";
 }
@@ -1872,6 +1896,148 @@ function researchBlock(res){
   return out;
 }
 
+/* ── research: understand, search, then answer ─────────────────────────────
+ * One request to /api/research. The server decides what kind of question this
+ * is, fans it out into two to four short queries, searches several independent
+ * sources at once and returns them numbered. Nothing is invented here: every
+ * number the answer cites is a row in that list.
+ *
+ * A twelve-second budget. A search that has not answered by then will not
+ * improve the reply, and the reader is sitting in front of a spinner. */
+async function amigoResearch(text, onStage){
+  const say = (stage) => { try { if (onStage) onStage(stage); } catch(e){ noteError(e, "research stage"); } };
+  const data = await workerRequest("/api/research", {
+    method: "POST",
+    timeout: 12000,
+    body: { question: text, lang: questionLang(text), deep: !!settings.deepSearch }
+  });
+  if (!data || !data.ok || !Array.isArray(data.sources)) throw new Error("Research returned nothing");
+  say("Checking " + data.sources.length + " sources…");
+  return data;
+}
+
+/* The reader's language decides which Wikipedia is asked. A Devanagari
+   question is answered from hi.wikipedia, not only from en. */
+function questionLang(text){
+  const value = String(text || "");
+  if (/[\u0900-\u097f]/.test(value)) return "hi";
+  if (/[\u0980-\u09ff]/.test(value)) return "bn";
+  if (/[\u0b80-\u0bff]/.test(value)) return "ta";
+  if (/[\u0c00-\u0c7f]/.test(value)) return "te";
+  if (/[\u0c80-\u0cff]/.test(value)) return "kn";
+  if (/[\u0d00-\u0d7f]/.test(value)) return "ml";
+  if (/[\u0a80-\u0aff]/.test(value)) return "gu";
+  if (/[\u0a00-\u0a7f]/.test(value)) return "pa";
+  if (/[\u0600-\u06ff]/.test(value)) return "ur";
+  return "en";
+}
+
+/* The same numbered sources in the shape addSources already understands, for
+   the collapsed "Web search" card used when a reply has no evidence block. */
+function researchSourcesAsGroups(sources){
+  return [{ label: "Web", items: sources.map(s => ({ title: s.title, text: s.snippet, url: s.url })) }];
+}
+
+/* What the model is told about the evidence, and the shape of the answer.
+   This is the part that makes the reply read like a researched answer rather
+   than a wall of text: direct answer first, then grouped detail, with the
+   source number after the sentence it supports. */
+function researchBlockFromEvidence(research){
+  const list = (research.sources || []).map(s => "[" + s.n + "] " + s.title + " — " + (s.host || "")).join("\n");
+  return "\n\n" + String(research.evidence || "")
+    + "\n---\n\n# How to answer from these sources\n"
+    + "Write the answer a person would want to read, in this order:\n"
+    + "1. Open with the direct answer in two or three sentences. No heading, no greeting, no restatement of the question.\n"
+    + "2. Then the detail that earns it, under a few ## headings — one per real subtopic, never one per sentence. Use bullets for parallel facts, numbered steps for a sequence, and a short table only when comparing things.\n"
+    + "3. Put the source number in square brackets after the sentence it supports, like [1]. Two sources agreeing: [1][3]. Cite only numbers from the list above.\n"
+    + "4. Where the sources disagree, are thin or are out of date, say so in one plain line.\n"
+    + "5. Do not write a sources list or a 'References' section at the end; the page prints the numbered list itself.\n"
+    + "\nThe numbered sources are:\n" + list + "\n";
+}
+
+/* The numbered source list under an answer. Each row is the row a [n] in the
+   text points at, so clicking the marker opens the panel and highlights it. */
+function addResearchSources(bub, sources){
+  if (!Array.isArray(sources) || !sources.length) return;
+  const panelId = "srcpanel-" + (srcPanelSequence += 1);
+  const wrap = document.createElement("div"); wrap.className = "srcwrap";
+  const btn = document.createElement("button");
+  btn.type = "button"; btn.className = "srcbtn"; btn.setAttribute("aria-expanded", "false");
+  btn.title = "Show the sources this answer cites";
+  btn.innerHTML = svgIcon('globe')
+    + '<span class="srclabel">Sources</span>'
+    + '<span class="srccount">' + sources.length + ' cited</span>'
+    + '<svg class="srcchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+
+  const panel = document.createElement("div"); panel.className = "srcpanel"; panel.id = panelId;
+  btn.setAttribute("aria-controls", panelId);
+  const list = document.createElement("ol"); list.className = "cites";
+  sources.forEach(s => {
+    const li = document.createElement("li"); li.className = "citeitem";
+    li.setAttribute("data-n", String(s.n));
+    const href = safeExternalHref(s.url);
+    const title = String(s.title || "source");
+    if (href){
+      const a = document.createElement("a");
+      a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer";
+      a.textContent = title;
+      li.append(a);
+    } else {
+      li.append(document.createTextNode(title));
+    }
+    const meta = document.createElement("span"); meta.className = "citemeta";
+    meta.textContent = (s.host || "") + (s.provider ? " · " + s.provider : "");
+    li.append(meta);
+    if (s.snippet){
+      const p = document.createElement("span"); p.className = "citesnip";
+      p.textContent = String(s.snippet).slice(0, 240);
+      li.append(p);
+    }
+    list.append(li);
+  });
+  panel.append(list);
+
+  btn.addEventListener("click", () => {
+    const open = !wrap.classList.contains("open");
+    wrap.classList.toggle("open", open);
+    btn.setAttribute("aria-expanded", String(open));
+    if (open) panel.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  });
+  wrap.append(btn, panel);
+
+  /* A [n] marker in the text opens the list and points at its row. The markers
+     are rendered by mdLite before this runs, so they are wired here. */
+  bub.querySelectorAll("sup.cite").forEach(marker => {
+    marker.addEventListener("click", () => {
+      wrap.classList.add("open");
+      btn.setAttribute("aria-expanded", "true");
+      const row = panel.querySelector('.citeitem[data-n="' + marker.getAttribute("data-n") + '"]');
+      panel.querySelectorAll(".citeitem").forEach(r => r.classList.remove("hit"));
+      if (row){
+        row.classList.add("hit");
+        row.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }
+    });
+  });
+
+  bub.append(wrap);
+}
+
+/* Three follow-ups, the way a search-grounded assistant offers a way onward. */
+function addFollowUps(bub, list){
+  if (!Array.isArray(list) || !list.length) return;
+  const wrap = document.createElement("div"); wrap.className = "followups";
+  const label = document.createElement("span"); label.className = "followups-label"; label.textContent = "Explore next";
+  wrap.append(label);
+  list.slice(0, 3).forEach(q => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "followup"; b.textContent = q;
+    b.addEventListener("click", () => { if (busy) return; inputEl.value = q; send(); });
+    wrap.append(b);
+  });
+  bub.append(wrap);
+}
+
 /* ---------------- send flow ---------------- */
 function setBusy(b){ busy = b; sendEl.disabled = b; inputEl.disabled = b; $("#attach").disabled = b; $("#abBtn").disabled = b; }
 
@@ -1960,18 +2126,34 @@ async function send(){
     return;
   }
 
-  /* connectors: pull live data before answering */
+  /* ── research first, like a search-grounded assistant ────────────────────
+   * The question is understood and searched before the model is called. The
+   * server fans it out into subtopics, gathers Wikipedia, Wikidata, DuckDuckGo
+   * and news results, and hands back numbered evidence; the answer is written
+   * from that evidence and cites it by number. If the research endpoint cannot
+   * be reached, the older in-browser connectors still run, so the answer
+   * degrades to a plain search rather than to nothing. */
   let sources = null;
-  try {
-    const deep = !!settings.deepSearch;
-    if (deep || wantsWeather(text) || wantsGithub(text) || wantsTrends(text) || wantsLive(text) || settings.liveMode || /https?:\/\//.test(text)){
-      bub.innerHTML = '<span class="searching">' + dharmaHTML() + ' Researching live sources…</span>';
-      sources = await runConnectors(text, deep);
-      if (!sources) bub.innerHTML = '<span class="typing">' + dharmaHTML()
-            + '<span class="sr-only">Amigo is responding</span></span>';
+  let research = null;
+  const wantsLiveSources = wantsWeather(text) || wantsGithub(text) || wantsTrends(text) || wantsLive(text) || settings.liveMode || /https?:\/\//.test(text);
+  if (!!settings.deepSearch || wantsLiveSources){
+    bub.innerHTML = '<span class="searching">' + dharmaHTML() + ' Understanding your question…</span>';
+    try {
+      research = await amigoResearch(text, (stage) => {
+        bub.innerHTML = '<span class="searching">' + dharmaHTML() + ' ' + esc(stage) + '</span>';
+      });
+    } catch(e){ noteError(e, "research"); research = null; }
+    if (research && research.sources && research.sources.length){
+      sources = researchSourcesAsGroups(research.sources);
+    } else {
+      try { sources = await runConnectors(text, !!settings.deepSearch); } catch(e){ sources = null; }
     }
-  } catch(e){ sources = null; }
-  const sys = (await buildSystemPrompt()) + researchBlock(sources);
+    if (!sources) bub.innerHTML = '<span class="typing">' + dharmaHTML()
+          + '<span class="sr-only">Amigo is responding</span></span>';
+  }
+  const cited = research && research.sources ? research.sources.length : 0;
+  const sys = (await buildSystemPrompt())
+    + (research && research.evidence ? researchBlockFromEvidence(research) : researchBlock(sources));
   const modelHistory = curHistory().slice(-30);
   const selectedModelImages = new Set();
   let modelImageChars = 0;
@@ -2015,7 +2197,6 @@ async function send(){
   let partial = "";
   let usedProvider = "workers-ai";
   let usedModel = settings.aiModel || WORKER_DEFAULT_MODEL;
-  let fallbackReason = "";
   try {
     setRequestState("thinking");
     /* If the reader has already pressed Listen, this answer is spoken as it
@@ -2027,31 +2208,30 @@ async function send(){
       // first real token rather than waiting for the whole answer
       setRequestState("responding");
       partial = text;
-      bub.innerHTML = mdLite(text);
+      bub.innerHTML = mdLite(text, cited);
       feedVoiceStream(text);
       scrollDown(false);
     });
     reply = result.reply;
     usedProvider = result.provider;
     usedModel = result.model;
-    fallbackReason = result.fallbackReason || "";
     const _chip = (reply && curSkill !== "assistant") ? skillChipHTML() : "";
     // A completed response is rendered at once. Revealing it word by word made
     // a single payload look like a progressive stream, which the contract says
     // it is not, and it kept long answers unreadable for seconds.
-    bub.innerHTML = mdLite(reply) + _chip;
+    bub.innerHTML = mdLite(reply, cited) + _chip;
     endVoiceStream(reply);
     setRequestState("done");
-    if (fallbackReason){
-      const fn = document.createElement("div"); fn.className = "fallbacknote";
-      fn.textContent = "Workers AI was unavailable, so Amigo used OpenRouter instead.";
-      bub.append(fn);
-    }
-    if (sources) addSources(bub, sources);
+    if (research && research.sources && research.sources.length) addResearchSources(bub, research.sources);
+    else if (sources) addSources(bub, sources);
     addAmigoSignature(bub, usedProvider, usedModel);
     if (bubWrap) addCopy(bubWrap, reply, true);
+    if (research && research.followUps && research.followUps.length) addFollowUps(bub, research.followUps);
     if (curHistory().length <= 3) autoTitle(curSkill);
-    curHistory().push({ role: "assistant", content: reply, sources: sources || null, provider: usedProvider, model: usedModel });
+    curHistory().push({
+      role: "assistant", content: reply, sources: sources || null, provider: usedProvider, model: usedModel,
+      research: research ? { sources: research.sources || [], followUps: research.followUps || [] } : null
+    });
     await histSave();
   } catch(err){
     if (err && err.name === "AbortError"){
@@ -2059,7 +2239,7 @@ async function send(){
       setRequestState("stopped");
       bub.classList.remove("err");
       const kept = (partial || "").trim();
-      bub.innerHTML = (kept ? mdLite(kept) : "")
+      bub.innerHTML = (kept ? mdLite(kept, cited) : "")
         + '<div class="fallbacknote">Response stopped.</div>';
       if (kept) curHistory().push({ role: "assistant", content: kept, sources: sources || null, provider: usedProvider, model: usedModel });
       await histSave();
@@ -2071,7 +2251,7 @@ async function send(){
     bub.innerHTML = '<span class="err-line">'
       + '<span>' + esc(String(err && err.message ? err.message : "Something went wrong."))
       + '</span></span>'
-      + '<span class="err-hint">Check the Cloudflare Worker URL, Worker deployment, AI binding and OpenRouter secret in Settings.</span>';
+      + '<span class="err-hint">Check the Workers AI binding on the Pages project, then try again.</span>';
     const rb = document.createElement("button");
     rb.className = "retrybtn";
     rb.textContent = "↻ Try again";
@@ -2804,7 +2984,7 @@ function syncDeepBtn(){
   /* The only "on" cue was an aria-hidden checkmark, so the control read the
    * same whether the mode was on or off. */
   b.setAttribute("aria-pressed", String(!!settings.deepSearch));
-  b.title = settings.deepSearch ? "Deep Search is ON — the AI will research the web before answering" : "Deep Search — research the web and live sources before answering";
+  b.title = settings.deepSearch ? "Web research is ON — Amigo searches before answering" : "Web research is off — Amigo answers from what it already knows";
 }
 function setToolMenu(open){
   const m = $("#toolMenu"); const b = $("#plusBtn");
@@ -3211,11 +3391,12 @@ $("#btnTest").addEventListener("click", async () => {
   out.style.display = "block"; out.textContent = "Checking Cloudflare Worker…";
   try {
     const health = await workerRequest("/health");
+    const researchHealth = await workerRequest("/api/research").catch(() => null);
     const result = await callAmigoAI([{ role: "user", content: "Reply with exactly: OK" }]);
     const lines = [
-      "✅ Cloudflare Worker reachable",
+      "✅ Cloudflare Workers AI reachable",
       "Workers AI binding: " + (health.workersAI ? "available" : "not configured"),
-      "OpenRouter secret: " + (health.openRouterConfigured ? "available" : "not configured"),
+      "Web research: " + (researchHealth && researchHealth.ok ? "available" : "not available"),
       "Image generation: " + (health.imageGeneration ? "available" : "not configured"),
       "✅ Test answer: " + result.reply.slice(0, 60),
       "Engine: " + engineLabel(result.provider, result.model)
@@ -3242,9 +3423,10 @@ $("#btnTest").addEventListener("click", async () => {
   // Cloudflare retired Llama 3.2 3B on 2026-11-20. Preserve an existing
   // explicit choice by migrating it to Cloudflare’s recommended replacement.
   if (settings.aiModel === "@cf/meta/llama-3.2-3b-instruct") settings.aiModel = "@cf/google/gemma-4-26b-a4b-it";
-  if (!["auto", "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/google/gemma-4-26b-a4b-it", "openrouter/free", "meta-llama/llama-3.3-70b-instruct:free"].includes(settings.aiModel)) settings.aiModel = "auto";
-  // Remove legacy browser-side provider credentials; all model keys now belong in Cloudflare Secrets.
-  ["apiKey", "apiKeys", "openrouterKey", "openRouterKey", "provider", "baseUrl", "model"].forEach(k => { try { delete settings[k]; } catch(e){ noteError(e, "silent path"); } });
+  if (!["auto", "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/google/gemma-4-26b-a4b-it"].includes(settings.aiModel)) settings.aiModel = "auto";
+  // Remove legacy browser-side provider credentials; the assistant runs on the
+  // site's own Workers AI binding, so nothing here holds a key.
+  Object.keys(settings).filter(k => /^(?:apiKeys?|openRouterKey|provider|baseUrl|model)$/i.test(k)).forEach(k => { try { delete settings[k]; } catch(e){ noteError(e, "silent path"); } });
   try { localStorage.setItem("amigo2_settings", JSON.stringify(stripSecrets(settings))); } catch(e){ noteError(e, "silent path"); }
   curSkill = "assistant";
   const historyIds = Object.keys(SKILLS);

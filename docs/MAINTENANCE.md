@@ -47,16 +47,18 @@ One answer, in one place, so the docs stop disagreeing:
 |---|---|
 | `wrangler.toml` `[ai]` | Declares the `AI` binding used by the Pages Function; verify the binding is enabled for production and preview in Cloudflare Pages settings |
 | Pages Function binding | `env.AI` must be available to `functions/api/chat.js` in production and preview |
-| Dashboard secrets | Optional `OPENROUTER_API_KEY_1..12` values (legacy single key `OPENROUTER_API_KEY` is also read); the list is rotated per request so no single key takes every call |
-| Default request path | The handler attempts Cloudflare Workers AI first when the client sends `provider: "auto"` |
-| Fallback | The handler may try its fixed OpenRouter free-model allowlist when a key exists and Workers AI fails; an explicit OpenRouter choice is also supported |
+| Dashboard secrets | None. No Function in this repository reads a provider key; the twelve `OPENROUTER_API_KEY_*` slots and the single legacy key were removed with the second provider |
+| Default request path | Workers AI, always. The client sends a model id; the Function checks it against a server-owned allowlist and otherwise takes the default |
+| Fallback | None. A turn either answers or reports that it could not; there is no second provider to switch to |
+| Research | `/api/research` runs before the answer: query fan-out plus Wikipedia, Wikidata, DuckDuckGo and GDELT, returned as numbered sources |
 | Google Gemini | Not integrated in this checkout; add a dedicated server-side adapter only after the API, budget, grounding and citation contracts are approved |
 
-The active Pages Function does not read `AI_PROVIDER`, `WORKERS_AI_MODEL`,
+The active Pages Functions do not read `AI_PROVIDER`, `WORKERS_AI_MODEL`,
 `OPENROUTER_FREE_ONLY`, `ENABLE_PAID_AI`, `ALLOW_PAID_FALLBACK` or
 `OPENROUTER_MODEL_TIER`. Do not treat those legacy template values as active
-runtime controls. The current model ids and OpenRouter free list are hard-coded
-in `functions/api/chat.js` and should be changed through a reviewed code change.
+runtime controls. The model ids are hard-coded in `functions/api/chat.js` and
+`functions/api/research.js` and should be changed through a reviewed code
+change.
 
 ## What each failure means
 
@@ -129,36 +131,31 @@ upload: the values live in the project's settings and are injected into the
 Functions as `env`. A `.env` file is useful for exactly one thing — pasting the
 list into the dashboard once — and that is what `cloudflare.env.example` is for.
 
-**The file.** `cloudflare.env.example` holds only `NAME=value` lines and no
-comments, on purpose: the dashboard's bulk editor imports every line it is
-given as a variable, so a `#` line becomes a variable called `#…`. Copy the
-whole file, fill in the twelve numbered keys, paste.
+**The file.** `cloudflare.env.example` is empty of variables on purpose: the
+assistant runs on the Workers AI `AI` binding, which is set in the Pages project
+settings rather than as a text secret. There is nothing to bulk-import.
 
 **Where it goes.**
 
 1. Cloudflare dashboard → Workers & Pages → **veridellindo** → Settings →
    Variables and Secrets.
 2. Use **Bulk edit** (or *Import .env*) and paste the filled file.
-3. The twelve `OPENROUTER_API_KEY_*` lines are credentials. Cloudflare adds bulk
-   lines as **Plaintext** by default — change those twelve to **Secret**, or add
-   them one at a time with *Add → Secret*. A plaintext key is readable by anyone
-   who can open the project settings.
+3. If you do add a secret for another reason, Cloudflare adds bulk lines as
+   **Plaintext** by default — change them to **Secret**, or add them one at a
+   time with *Add → Secret*. A plaintext key is readable by anyone who can open
+   the project settings.
 4. Save, then redeploy. Variables set after a deployment do not reach the build
    that is already running; the Functions pick them up on the next deployment.
 
-**By CLI, if you prefer.** This sets one secret at a time and needs no file:
+**By CLI, if you prefer.** Nothing is needed for the assistant:
 
 ```bash
-npx wrangler pages secret put OPENROUTER_API_KEY_1 --project-name veridellindo
-npx wrangler pages secret put OPENROUTER_API_KEY_2 --project-name veridellindo
-# … through _12
+npx wrangler pages secret list --project-name veridellindo
 ```
 
-The current Pages Function uses the `AI` binding and optional OpenRouter keys.
-Add OpenRouter credentials as encrypted Cloudflare Pages secrets, never as
-plaintext variables or committed file contents. Local development uses
-`.dev.vars` (ignored by Git); the checked-in `.dev.vars.example` lists only the
-key names the current Function reads. The separate optional `amigo-worker/`
+The Pages Functions use the `AI` binding and no credential. Local development
+uses `.dev.vars` (ignored by Git); the checked-in `.dev.vars.example` is empty
+because no Function reads a key. The separate optional `amigo-worker/`
 project has its own configuration and secret contract; do not mix its values
 with the Pages Function without explicitly changing the client endpoint.
 

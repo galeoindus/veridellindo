@@ -121,15 +121,18 @@ if (sentryDsn) {
   }
 }
 
-const envExample = await readFile(join(ROOT, '.env.example'), 'utf8').catch(() => '');
 for (const file of files.filter((item) => /(^|[\\/])\.env(?:\.|$)/.test(item) && !item.endsWith('.env.example'))) {
   errors.push(`Local environment secret file must not be tracked: ${relative(ROOT, file)}`);
 }
-/* The chat Function rotates twelve key slots (chat.js MAX_OPENROUTER_KEYS).
-   This loop used to stop at six, so deleting slots 7-12 passed the audit. */
-const OPENROUTER_KEY_SLOTS = 12;
-for (let i = 1; i <= OPENROUTER_KEY_SLOTS; i += 1) {
-  if (!new RegExp(`^OPENROUTER_API_KEY_${i}=`, 'm').test(envExample)) errors.push(`.env.example missing OPENROUTER_API_KEY_${i}`);
+/* No Function reads a provider key: the assistant answers on the Workers AI
+   binding. This check used to demand twelve OPENROUTER_API_KEY_* slots in
+   .env.example; it now demands the opposite, so the example file cannot quietly
+   reintroduce a credential the code no longer reads. */
+for (const file of ['.env.example', '.dev.vars.example', 'cloudflare.env.example']) {
+  const text = await readFile(join(ROOT, file), 'utf8').catch(() => '');
+  if (/^\s*(?:OPENROUTER|OPENAI|ANTHROPIC|GEMINI)_[A-Z0-9_]*\s*=/m.test(text)) {
+    errors.push(`${file} names a provider key — the assistant runs on the Workers AI binding`);
+  }
 }
 for (const file of files.filter((item) => /\.(?:js|mjs|html|json|toml|ya?ml)$/.test(item))) {
   const source = await readFile(file, 'utf8').catch(() => '');

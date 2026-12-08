@@ -152,8 +152,8 @@
     {
       id: 'amigo',
       test: /(?:\bwho (?:is|are) amigo\b)|(?:\bwhat is amigo\b)|(?:amigo kaun|amigo kya)/i,
-      en: 'Amigo is the assistant you are talking to. It runs on this site’s own endpoint (Cloudflare Workers AI, with OpenRouter as a fallback), keeps your chat history in this browser, can research live sources such as Wikipedia and Wikidata before answering, read a file or photo you attach, speak an answer aloud, and draw an image when you ask for one.',
-      hi: 'Amigo वही असिस्टेंट है जिससे आप बात कर रहे हैं। यह साइट के अपने एंडपॉइंट पर चलता है (Cloudflare Workers AI, ज़रूरत पर OpenRouter), आपकी चैट हिस्ट्री इसी ब्राउज़र में रखता है, जवाब देने से पहले विकिपीडिया और विकिडेटा जैसे लाइव सोर्स देख सकता है, आपकी भेजी फ़ाइल या फ़ोटो पढ़ सकता है, जवाब बोलकर सुना सकता है, और कहने पर चित्र बना सकता है।',
+      en: 'Amigo is the assistant you are talking to. It runs on this site’s own endpoint (Cloudflare Workers AI), keeps your chat history in this browser, can research live sources such as Wikipedia and Wikidata before answering, read a file or photo you attach, speak an answer aloud, and draw an image when you ask for one.',
+      hi: 'Amigo वही असिस्टेंट है जिससे आप बात कर रहे हैं। यह साइट के अपने एंडपॉइंट पर चलता है (Cloudflare Workers AI), आपकी चैट हिस्ट्री इसी ब्राउज़र में रखता है, जवाब देने से पहले विकिपीडिया और विकिडेटा जैसे लाइव सोर्स देख सकता है, आपकी भेजी फ़ाइल या फ़ोटो पढ़ सकता है, जवाब बोलकर सुना सकता है, और कहने पर चित्र बना सकता है।',
     },
     {
       id: 'wikipedia',

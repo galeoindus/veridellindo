@@ -10,7 +10,7 @@
     // The exact origins allowed to call this Worker. No trailing slash.
     // The site is https://veridellindo.pages.dev; add localhost for local work.
     "ALLOWED_ORIGINS": "https://veridellindo.pages.dev,http://localhost:4173",
-    // Sent to OpenRouter as HTTP-Referer. Must be a full URL.
+    // The site's own origin. Kept for CORS and for the image route's links.
     "SITE_ORIGIN": "https://veridellindo.pages.dev"
   }
 }

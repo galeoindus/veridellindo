@@ -110,7 +110,7 @@
       <div class="mdiv"></div>
       <button id="btnImg" class="mitem" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2a8.8 8.8 0 0 0 0 17.6c1.1 0 1.9-.8 1.9-1.9 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8h2.1a4.6 4.6 0 0 0 4.6-4.6c0-3.9-4.2-6.9-9.4-6.9Z"/><circle cx="7.9" cy="10.4" r="1.15"/><circle cx="11.4" cy="7.6" r="1.15"/><circle cx="15.4" cy="9.2" r="1.15"/></svg><span>Create images</span><span class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.9 12.4 4.6 4.6 9.6-9.6"/></svg></span></button>
       <button id="btnLive" class="mitem" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.4 16 4.8-4.8 3.4 3.4 5.4-5.4"/><path d="M14.6 9.2h4.4v4.4"/><path d="M4 20.4h16"/></svg><span>Live trends</span><span class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.9 12.4 4.6 4.6 9.6-9.6"/></svg></span></button>
-      <button id="btnDeep" class="mitem" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2"/><path d="M12 3.4c2.2 2.3 3.4 5.3 3.4 8.6s-1.2 6.3-3.4 8.6c-2.2-2.3-3.4-5.3-3.4-8.6s1.2-6.3 3.4-8.6Z"/></svg><span>Deep search the web</span><span class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.9 12.4 4.6 4.6 9.6-9.6"/></svg></span></button>
+      <button id="btnDeep" class="mitem" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2"/><path d="M12 3.4c2.2 2.3 3.4 5.3 3.4 8.6s-1.2 6.3-3.4 8.6c-2.2-2.3-3.4-5.3-3.4-8.6s1.2-6.3 3.4-8.6Z"/></svg><span>Research the web before answering</span><span class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.9 12.4 4.6 4.6 9.6-9.6"/></svg></span></button>
     </div>
   </div>
 
@@ -131,14 +131,12 @@
       <input type="text" id="inWorkerUrl" placeholder="https://amigo-ai.your-subdomain.workers.dev" autocomplete="url" spellcheck="false">
       <label for="inAiModel" style="display:block;margin-top:12px">AI engine</label>
       <select id="inAiModel">
-        <option value="auto">Auto — Workers AI first, OpenRouter fallback</option>
+        <option value="auto">Auto — the best available Workers AI model</option>
         <option value="@cf/meta/llama-3.3-70b-instruct-fp8-fast">Workers AI — Llama 3.3 70B</option>
         <option value="@cf/meta/llama-4-scout-17b-16e-instruct">Workers AI — Llama 4 Scout (vision)</option>
         <option value="@cf/google/gemma-4-26b-a4b-it">Workers AI — Google Gemma 4 26B A4B (efficient)</option>
-        <option value="openrouter/free">OpenRouter — Free Router</option>
-        <option value="meta-llama/llama-3.3-70b-instruct:free">OpenRouter — Llama 3.3 70B (free)</option>
       </select>
-      <div class="hint">OpenRouter credentials stay inside Cloudflare Worker Secrets. The browser only calls this Worker URL. Auto mode prioritises Workers AI and falls back to OpenRouter when needed.</div>
+      <div class="hint">Every model here runs on this site’s own Cloudflare Workers AI binding. There is no key to paste and no second provider: leave it on Auto unless you have a reason to pin one.</div>
     </div>
 
     <div class="field" id="fVoice">

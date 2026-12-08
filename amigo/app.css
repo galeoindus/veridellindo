@@ -165,6 +165,27 @@ body.dark .bubble a{color:#9db4ff}
 .srcwrap.open .srcpanel{display:block; animation:srcIn .16s ease}
 @keyframes srcIn{from{opacity:0; transform:translateY(-4px)} to{opacity:1; transform:none}}
 .srcpanel .srcmeta{margin-top:0}
+/* numbered citations: the [n] markers in the text, and the list they point at */
+sup.cite{display:inline-block; font-size:.62em; font-weight:600; line-height:1; vertical-align:super;
+  color:var(--ink); background:var(--hover); border:1px solid var(--line); border-radius:5px;
+  padding:1px 3px; margin:0 1px; cursor:pointer; white-space:nowrap}
+sup.cite:hover{background:var(--line); border-color:var(--line2)}
+.cites{list-style:none; counter-reset:cite; margin:0; padding:0; display:flex; flex-direction:column; gap:9px}
+.citeitem{position:relative; padding-left:24px; font-size:.74rem; line-height:1.45; white-space:normal}
+.citeitem::before{counter-increment:cite; content:counter(cite); position:absolute; left:0; top:0;
+  width:17px; height:17px; border-radius:5px; background:var(--hover); border:1px solid var(--line);
+  font-size:.62rem; font-weight:600; display:grid; place-items:center; color:var(--muted)}
+.citeitem.hit::before{background:var(--btn); color:var(--btnink); border-color:var(--btn)}
+.citeitem a{color:var(--ink); text-decoration:none; font-weight:600}
+.citeitem a:hover{text-decoration:underline}
+.citeitem .citemeta{display:block; color:var(--muted); font-size:.66rem; margin-top:1px}
+.citeitem .citesnip{display:block; color:var(--muted); font-size:.68rem; margin-top:3px}
+/* the way onward after an answer */
+.followups{display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; white-space:normal}
+.followups-label{font-size:.6rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); align-self:center; margin-right:2px}
+.followup{font:inherit; font-size:.72rem; color:var(--ink); background:transparent; border:1px solid var(--line);
+  border-radius:99px; padding:5px 11px; cursor:pointer; text-align:left; transition:background .14s, border-color .14s}
+.followup:hover{background:var(--hover); border-color:var(--line2)}
 /* files waiting to be sent */
 .attbar{display:flex; flex-wrap:wrap; gap:6px; padding:0 2px 7px}
 .attbar:empty{display:none}

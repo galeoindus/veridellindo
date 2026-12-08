@@ -8,13 +8,15 @@
  * `AI` binding the Pages project already declares, so the chat works the
  * moment the site is deployed, with no Worker to create and no key to paste.
  *
- * Providers, in order:
- *   1. Cloudflare Workers AI — no provider key required; daily included usage applies.
- *   2. OpenRouter `:free` models — only if OPENROUTER_API_KEY_* is set.
+ * One provider: Cloudflare Workers AI, on the `AI` binding. There is no second
+ * provider, no key rotation and no secret to configure. An earlier build read
+ * twelve `OPENROUTER_API_KEY_*` slots and rotated them per request; that whole
+ * structure is gone, because a site that answers from one binding is simpler to
+ * reason about and cannot half-work when a key is missing.
  *
  * Contract: POST { messages, model?, max_tokens?, temperature?, stream? }
  *   → JSON { choices: [{ message: { content } }], provider, model }
- *   → or an SSE stream of { type: "delta" | "done" | "error" } frames
+ *   → or an SSE stream of { type: "meta" | "delta" | "done" | "error" } frames
  *
  * Nothing about the caller is stored, and no key ever reaches the browser.
  */
@@ -27,15 +29,6 @@ const WORKERS_STRONG = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 const WORKERS_VISION = '@cf/meta/llama-4-scout-17b-16e-instruct';
 
 const WORKERS_MODELS = new Set([WORKERS_MODEL, WORKERS_STRONG, WORKERS_VISION]);
-
-/* Free OpenRouter ids, tried in order. The router picks whatever is free and
-   available; the explicit ids are fallbacks for when it is busy. */
-const OPENROUTER_FREE = [
-  'openrouter/free',
-  'meta-llama/llama-3.3-70b-instruct:free',
-  'deepseek/deepseek-chat-v3-0324:free',
-  'qwen/qwen-2.5-72b-instruct:free',
-];
 
 const MAX_MESSAGES = 40;
 /* This endpoint has a deliberate 8 MiB app-level ceiling. It is lower than
@@ -92,58 +85,21 @@ function textOf(result) {
   return '';
 }
 
-/* Twelve keys, not six.
- *
- * A free OpenRouter tier is rate-limited per key, and the chat used to stop at
- * OPENROUTER_API_KEY_6 — anything past it was silently ignored, which looked
- * like "the extra keys do nothing". Every slot from 1 to 12 is read now, plus
- * the unnumbered legacy name.
- *
- * The list is also rotated per request: with several keys configured, every
- * call used to start at key 1, so key 1 took the rate limit for the whole site
- * while the rest sat idle. Each request now starts one slot further along, and
- * the fallback still walks the whole list from there. */
-const MAX_OPENROUTER_KEYS = 12;
-let keyCursor = 0;
-
-/**
- * Every configured key, in slot order, with no side effect.
- *
- * Anything that only asks "is there a key at all" must use this. The rotating
- * accessor below advances the cursor each time it is called, and it used to be
- * the only way in — so one chat request advanced it twice (once for the
- * `hasOpenRouter` check, once inside runOpenRouter) and a GET health check
- * advanced it as well. The rotation was meant to happen once per request.
- */
-export function listOpenRouterKeys(env) {
-  const keys = [];
-  for (let i = 1; i <= MAX_OPENROUTER_KEYS; i += 1) {
-    const key = String(env?.[`OPENROUTER_API_KEY_${i}`] || '').trim();
-    if (key && !keys.includes(key)) keys.push(key);
-  }
-  const legacy = String(env?.OPENROUTER_API_KEY || '').trim();
-  if (legacy && !keys.includes(legacy)) keys.push(legacy);
-  return keys;
-}
-
-/** The keys for this request, starting one slot further along each time. */
-export function openRouterKeys(env) {
-  const keys = listOpenRouterKeys(env);
-  if (keys.length < 2) return keys;
-  keyCursor = (keyCursor + 1) % keys.length;
-  return [...keys.slice(keyCursor), ...keys.slice(0, keyCursor)];
-}
-
 /* ── Workers AI ─────────────────────────────────────────────────────────── */
+
+/** The model this request will actually run on: the client's choice when it
+ *  is one of the three the site offers, the default otherwise. A vision
+ *  request always takes the vision model, whatever was asked for. */
+export function pickModel(model, messages) {
+  if (hasImage(messages)) return WORKERS_VISION;
+  return WORKERS_MODELS.has(model) ? model : WORKERS_MODEL;
+}
 
 async function runWorkersAI(env, messages, model, maxTokens, temperature) {
   if (!env?.AI || typeof env.AI.run !== 'function') {
     throw new Error('Workers AI is not bound to this deployment');
   }
-  const vision = hasImage(messages);
-  const chosen = vision
-    ? WORKERS_VISION
-    : (WORKERS_MODELS.has(model) ? model : WORKERS_MODEL);
+  const chosen = pickModel(model, messages);
   const result = await env.AI.run(chosen, {
     messages,
     max_tokens: maxTokens,
@@ -159,8 +115,7 @@ async function streamWorkersAI(env, messages, model, maxTokens, temperature, sen
   if (!env?.AI || typeof env.AI.run !== 'function') {
     throw new Error('Workers AI is not bound to this deployment');
   }
-  const vision = hasImage(messages);
-  const chosen = vision ? WORKERS_VISION : (WORKERS_MODELS.has(model) ? model : WORKERS_MODEL);
+  const chosen = pickModel(model, messages);
   const stream = await env.AI.run(chosen, {
     messages,
     max_tokens: maxTokens,
@@ -171,13 +126,8 @@ async function streamWorkersAI(env, messages, model, maxTokens, temperature, sen
   const reader = stream.getReader();
   const decoder = new TextDecoder();
   let buffer = '';
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    buffer += decoder.decode(value, { stream: true });
-    const lines = buffer.split('\n');
-    buffer = lines.pop() || '';
-    for (const line of lines) {
+  const drain = (block, final) => {
+    for (const line of block.split('\n')) {
       const trimmed = line.trim();
       if (!trimmed.startsWith('data:')) continue;
       const payload = trimmed.slice(5).trim();
@@ -189,116 +139,38 @@ async function streamWorkersAI(env, messages, model, maxTokens, temperature, sen
           full += piece;
           send({ type: 'delta', text: piece });
         }
-      } catch { /* a partial frame; the next read completes it */ }
+      } catch {
+        /* A partial frame on a normal read is completed by the next one; a
+         * malformed tail at the end is ignored rather than fatal. */
+        if (final) continue;
+      }
     }
+  };
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split('\n');
+    buffer = lines.pop() || '';
+    drain(lines.join('\n'), false);
   }
   // The stream can close without a trailing newline, which left a complete
   // final frame sitting in the buffer and turned a good answer into "empty".
   buffer += decoder.decode();
-  for (const line of buffer.split('\n')) {
-    const trimmed = line.trim();
-    if (!trimmed.startsWith('data:')) continue;
-    const payload = trimmed.slice(5).trim();
-    if (!payload || payload === '[DONE]') continue;
-    try {
-      const event = JSON.parse(payload);
-      const piece = event.response ?? event.delta ?? '';
-      if (piece) { full += piece; send({ type: 'delta', text: piece }); }
-    } catch { /* a genuinely malformed tail is ignored, not fatal */ }
-  }
+  drain(buffer, true);
   if (!full.trim()) throw new Error('Workers AI streamed an empty answer');
   return { text: full, provider: 'workers-ai', model: chosen };
 }
 
-/* ── OpenRouter, free models only ───────────────────────────────────────── */
-
-/* Four free models times twelve key slots is forty-eight upstream calls for one
- * message. At the route's twelve messages a minute that is 576 calls a minute
- * from a single address, and a 429 was answered by retrying the SAME key with
- * the next model — the fastest possible way to have every key throttled. So:
- * one deadline for the whole attempt, a hard cap on how many calls are made,
- * and a status-aware branch that moves off a limited or rejected key instead of
- * hammering it. */
-const OPENROUTER_DEADLINE_MS = 25_000;
-const OPENROUTER_MAX_ATTEMPTS = 6;
-const OPENROUTER_COOLDOWN_MS = 30_000;      // a key that said 429
-const OPENROUTER_DEAD_MS = 10 * 60_000;     // a key that said 401/403
-const keyCooldown = new Map();
-
-function keyIsCooling(key) {
-  const until = keyCooldown.get(key) || 0;
-  if (until > Date.now()) return true;
-  if (until) keyCooldown.delete(key);
-  return false;
-}
-
-async function runOpenRouter(env, messages, maxTokens, temperature, request) {
-  const keys = openRouterKeys(env);
-  if (!keys.length) throw new Error('No OpenRouter key is configured');
-  const origin = request.headers.get('origin') || `https://${new URL(request.url).host}`;
-  const deadline = Date.now() + OPENROUTER_DEADLINE_MS;
-  let attempts = 0;
-  let lastError = 'OpenRouter did not answer';
-
-  for (const model of OPENROUTER_FREE) {
-   for (const key of keys) {
-    const remaining = deadline - Date.now();
-    if (attempts >= OPENROUTER_MAX_ATTEMPTS || remaining < 1500) throw new Error(lastError);
-    if (keyIsCooling(key)) continue;
-    attempts += 1;
-    try {
-      const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          authorization: `Bearer ${key}`,
-          'content-type': 'application/json',
-          // OpenRouter uses these for attribution and rate-limit tiering.
-          'HTTP-Referer': origin,
-          'X-Title': 'Amigo — Veridellindo',
-        },
-        body: JSON.stringify({ model, messages, max_tokens: maxTokens, temperature, stream: false }),
-        signal: AbortSignal.timeout ? AbortSignal.timeout(Math.min(remaining, 60_000)) : undefined,
-      });
-      if (response.status === 429) {
-        /* This key is out of allowance. Park it and move to the next one; the
-         * same key with a different model would simply be refused again. */
-        keyCooldown.set(key, Date.now() + OPENROUTER_COOLDOWN_MS);
-        lastError = `OpenRouter 429 on ${model}`;
-        continue;
-      }
-      if (response.status === 401 || response.status === 403) {
-        keyCooldown.set(key, Date.now() + OPENROUTER_DEAD_MS);
-        lastError = `OpenRouter ${response.status} on ${model}`;
-        continue;
-      }
-      if (!response.ok) {
-        lastError = `OpenRouter ${response.status} on ${model}`;
-        continue; // a retired or busy free id is a reason to try the next one
-      }
-      const data = await response.json();
-      const text = data?.choices?.[0]?.message?.content;
-      if (!text || !String(text).trim()) {
-        lastError = `OpenRouter returned an empty answer for ${model}`;
-        continue;
-      }
-      return { text: String(text), provider: 'openrouter', model: data.model || model };
-    } catch (error) {
-      lastError = error?.message || lastError;
-    }
-   }
-  }
-  throw new Error(lastError);
-}
-
-
-/* ── F-03: a caller rate limit ─────────────────────────────────────────────
+/* ── a caller rate limit ───────────────────────────────────────────────────
  * The same-origin check stops ordinary cross-site browser requests, but a
  * script outside a browser can omit the Origin header entirely. These counters
  * are per isolate — a fast local guard, not a global quota. A Cloudflare WAF
  * rate limit in front of /api/* is still required for real traffic.
  *
- * The counter itself lives in ./_limit.js so /api/answer cannot drift away from
- * it: this endpoint had a limit, that one had none. */
+ * The counter itself lives in ./_limit.js so /api/answer and /api/research
+ * cannot drift away from it.
+ */
 const CHAT_WINDOW_MS = 60_000;
 const CHAT_PER_MINUTE = 12;
 const overLimit = createLimiter({ windowMs: CHAT_WINDOW_MS, limit: CHAT_PER_MINUTE });
@@ -333,10 +205,10 @@ export async function onRequestPost({ request, env = {} }) {
   }
 
   // A 1024 default truncated long answers mid-sentence. The ceiling is what
-  // the free models can actually emit, not an arbitrary small number.
+  // the models can actually emit, not an arbitrary small number.
   const maxTokens = Math.max(256, Math.min(Number(body.max_tokens) || 2048, 8192));
   // Number(undefined) is NaN, and NaN is not nullish, so `?? 0.6` never fired and
-  // the provider received NaN. Validate after conversion, then clamp.
+  // the model received NaN. Validate after conversion, then clamp.
   const rawTemperature = Number(body.temperature);
   const temperature = Number.isFinite(rawTemperature)
     ? Math.max(0, Math.min(rawTemperature, 1.5))
@@ -344,41 +216,15 @@ export async function onRequestPost({ request, env = {} }) {
   const model = String(body.model || '').slice(0, 120);
   const wantsStream = Boolean(body.stream);
 
-  /* Auto: Workers AI first, OpenRouter only if Workers AI is unavailable.
-     Workers AI needs no provider key, but its included daily allocation is
-     capped; usage beyond it can require a paid Workers plan. */
-  /* The picker in the UI sends provider and model. They used to be ignored: a
-     non-Workers model was quietly replaced by the default Workers model, so the
-     label could show one thing and the answer come from another. The requested
-     provider is honoured against server-owned allowlists now. */
-  const requestedProvider = String(body.provider || 'auto').toLowerCase();
-  const hasOpenRouter = listOpenRouterKeys(env).length > 0;
+  /* The picker in the UI sends a model. It used to be ignored: a model the
+   * server did not recognise was quietly replaced by the default, so the label
+   * could show one thing and the answer come from another. It is honoured
+   * against a server-owned allowlist now — and only that allowlist. */
   let deltaSent = false;
-  const sawDelta = () => deltaSent;
 
-  const runWorkers = async (send) => (wantsStream && send
+  const runOnce = async (send) => (wantsStream && send
     ? streamWorkersAI(env, messages, model, maxTokens, temperature, send)
     : runWorkersAI(env, messages, model, maxTokens, temperature));
-
-  const runOnce = async (send) => {
-    if (requestedProvider === 'openrouter') {
-      if (!hasOpenRouter) throw new Error('OpenRouter was requested but no key is configured');
-      return runOpenRouter(env, messages, maxTokens, temperature, request);
-    }
-    if (requestedProvider === 'workers-ai') {
-      return runWorkers(send);   // an explicit choice does not fall back silently
-    }
-    try {
-      return await runWorkers(send);
-    } catch (workersError) {
-      if (!hasOpenRouter) throw workersError;
-      // F-08: once a delta has been shown, swapping to another provider would
-      // replace one answer with a different one under the same bubble. Stop and
-      // say so instead of pretending the text came from one place.
-      if (sawDelta()) throw new Error('The model stopped mid-answer. Send again to retry.');
-      return runOpenRouter(env, messages, maxTokens, temperature, request);
-    }
-  };
 
   if (wantsStream) {
     const encoder = new TextEncoder();
@@ -431,7 +277,6 @@ export async function onRequestGet({ env = {} }) {
   return json({
     ok: true,
     workersAI: Boolean(env?.AI && typeof env.AI.run === 'function'),
-    openRouter: listOpenRouterKeys(env).length > 0,
     defaultModel: WORKERS_MODEL,
     models: [...WORKERS_MODELS],
   });

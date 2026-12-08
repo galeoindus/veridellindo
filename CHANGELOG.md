@@ -11,6 +11,45 @@ The build id on every page is `<version>-<commit>`, written by
 
 ## [Unreleased]
 
+### Removed
+- **The twelve-key second provider is gone.** `functions/api/chat.js` read
+  `OPENROUTER_API_KEY_1..12` (plus the unnumbered legacy name), rotated them per
+  request, parked the ones that answered 429 or 401, and fell back to a free-model
+  list when Workers AI failed. The site now has one provider and one binding:
+  Cloudflare Workers AI. The key reader, the rotation cursor, the cooldown map,
+  the free-model list and the fallback branch were deleted, along with the
+  `openRouter` field on the health route, the two OpenRouter entries in the
+  Settings model picker, the key names in `.env.example`, `.dev.vars.example` and
+  `cloudflare.env.example`, the `openrouter.ai` entry in `_headers`, and the
+  optional Worker's copy of the same fallback. The site audit now fails if an
+  example env file names a provider key at all, which is the opposite of the rule
+  it enforced before — the check and the code cannot drift apart again.
+
+### Added
+- **`/api/research`: the question is understood and searched before it is
+  answered.** Every message now goes through a search layer that does what a
+  search-grounded assistant does, on the server where there is no CORS: it
+  classifies the question (definition, comparison, how-to, news, task), fans it
+  out into two to four short queries — the question itself, each side of a
+  comparison, the named entities, and a news query when the question is
+  time-sensitive — optionally asks a small Workers AI planner for the subtopics
+  and validates its reply, then searches Wikipedia in the reader's language and
+  in English, Wikidata, the DuckDuckGo instant answer and GDELT news
+  concurrently. Results are de-duplicated by URL, scored by how much of the
+  question each one covers, capped at eight and numbered. A slow or broken
+  upstream contributes nothing; it never fails the question.
+- **Numbered citations, a source card and follow-ups under every researched
+  answer.** The reply is written from the numbered evidence and cites it as
+  `[1]`, `[2]`; those markers render as small chips that open the numbered
+  source list and highlight the row they came from. Three follow-up questions
+  follow the answer, and the whole set survives a reload because it is stored
+  with the message.
+- **Research is on by default.** `deepSearch` used to be an off-by-default
+  toggle, so a reader had to know it existed before an answer could cite
+  anything. It now defaults to on, keeps its switch (relabelled "Research the
+  web before answering"), and the older in-browser connectors still run as the
+  fallback if `/api/research` cannot be reached.
+
 ### Fixed
 - **Every image on the site now has a real alt text.** Bing Webmaster Tools
   reported "Alt attribute for images is missing" on all twenty-three article

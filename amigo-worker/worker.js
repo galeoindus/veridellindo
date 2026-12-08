@@ -1,6 +1,5 @@
 const DEFAULT_WORKERS_MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const VISION_WORKERS_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct";
-const DEFAULT_OPENROUTER_MODEL = "openrouter/free";
 const IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell";
 const MAX_REQUEST_CHARS = 16 * 1024 * 1024;
 const MAX_MESSAGES = 40;
@@ -27,7 +26,7 @@ function allowedOrigin(origin, env, { requireOrigin = false } = {}) {
   return configured.includes(origin);
 }
 
-/* The three routes below cost money — Workers AI, OpenRouter, SerpAPI — and had
+/* The three routes below cost money — Workers AI and SerpAPI — and had
  * no limit at all. This is the same guard `functions/api/image.js` uses: a
  * per-caller minute window, a minimum gap between calls, and a daily cap. The
  * counters live in one isolate, so they are a fast guard and not a global
@@ -218,54 +217,6 @@ async function runWorkersAI(env, messages, requestedModel, maxTokens, temperatur
   return { text, model };
 }
 
-async function runOpenRouter(env, messages, requestedModel, maxTokens, temperature, request) {
-  const apiKey = env.OPENROUTER_API_KEY || env.OPENROUTER_KEY;
-  if (!apiKey) throw new Error("OPENROUTER_API_KEY secret is not configured on this Worker");
-  // Free ids come and go on OpenRouter. The router id is the durable choice,
-  // and these are the explicit fallbacks tried in order if it is rejected.
-  const FREE_FALLBACKS = [
-    DEFAULT_OPENROUTER_MODEL,
-    "meta-llama/llama-3.3-70b-instruct:free",
-    "deepseek/deepseek-chat-v3-0324:free",
-    "qwen/qwen-2.5-72b-instruct:free"
-  ];
-  const knownModels = new Set(FREE_FALLBACKS);
-  // The free router automatically picks a model with vision when the prompt contains images.
-  const selected = hasImages(messages) ? DEFAULT_OPENROUTER_MODEL : requestedModel;
-  const model = knownModels.has(selected) ? selected : (env.OPENROUTER_MODEL || DEFAULT_OPENROUTER_MODEL);
-  const headers = {
-    "Authorization": `Bearer ${apiKey}`,
-    "Content-Type": "application/json"
-  };
-  // OpenRouter reads HTTP-Referer and X-Title for attribution and rate-limit
-  // tiering. A browser sends Origin, but a same-origin fetch or curl sends
-  // neither, so fall back to the configured site origin rather than omitting
-  // the header entirely.
-  const origin = request.headers.get("Origin");
-  const referer = (origin && /^https?:\/\//i.test(origin)) ? origin : String(env.SITE_ORIGIN || "").trim();
-  if (/^https?:\/\//i.test(referer)) headers["HTTP-Referer"] = referer;
-  headers["X-Title"] = "Amigo AI";
-  const upstream = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-    method: "POST",
-    headers,
-    body: JSON.stringify({ model, messages, max_tokens: maxTokens, temperature, stream: false }),
-    signal: AbortSignal.timeout ? AbortSignal.timeout(85000) : undefined
-  });
-  const raw = await upstream.text();
-  let data = {};
-  try { data = raw ? JSON.parse(raw) : {}; } catch (_) { data = {}; }
-  if (!upstream.ok) {
-    /* The provider's own body names the model, the route and the account
-     * state. It goes to the log, and the caller gets the status only. */
-    console.error("openrouter", upstream.status, String(raw).slice(0, 500));
-    throw new Error(`OpenRouter error ${upstream.status}`);
-  }
-  const choice = data.choices && data.choices[0];
-  const text = choice && choice.message && (choice.message.content || choice.message.reasoning);
-  if (!text || !String(text).trim()) throw new Error("OpenRouter returned an empty response");
-  return { text: String(text), model: data.model || model };
-}
-
 async function handleChat(request, env) {
   const limited = await readTextLimited(request, MAX_REQUEST_CHARS);
   if (limited.tooLarge) return json({ error: "Request is too large. Reduce the attached file or image size." }, 413, request, env);
@@ -280,34 +231,13 @@ async function handleChat(request, env) {
      * for a deterministic reply silently got a sampled one. */
     const requestedTemperature = Number(body.temperature);
     const temperature = Math.max(0, Math.min(Number.isFinite(requestedTemperature) ? requestedTemperature : 0.4, 1.5));
-    const provider = ["auto", "workers-ai", "openrouter"].includes(body.provider) ? body.provider : "auto";
     const requestedModel = String(body.model || DEFAULT_WORKERS_MODEL).slice(0, 140);
-    const imageInput = hasImages(messages);
 
-    if (provider === "openrouter") {
-      const result = await runOpenRouter(env, messages, requestedModel, maxTokens, temperature, request);
-      return json({ choices: [{ message: { role: "assistant", content: result.text } }], provider: "openrouter", model: result.model }, 200, request, env);
-    }
-
-    if (provider === "workers-ai") {
-      const result = await runWorkersAI(env, messages, requestedModel, maxTokens, temperature);
-      return json({ choices: [{ message: { role: "assistant", content: result.text } }], provider: "workers-ai", model: result.model }, 200, request, env);
-    }
-
-    try {
-      const result = await runWorkersAI(env, messages, requestedModel, maxTokens, temperature);
-      return json({ choices: [{ message: { role: "assistant", content: result.text } }], provider: "workers-ai", model: result.model }, 200, request, env);
-    } catch (workersError) {
-      if (!(env.OPENROUTER_API_KEY || env.OPENROUTER_KEY)) throw workersError;
-      const fallbackModel = imageInput ? DEFAULT_OPENROUTER_MODEL : (env.OPENROUTER_MODEL || DEFAULT_OPENROUTER_MODEL);
-      const result = await runOpenRouter(env, messages, fallbackModel, maxTokens, temperature, request);
-      return json({
-        choices: [{ message: { role: "assistant", content: result.text } }],
-        provider: "openrouter",
-        model: result.model,
-        fallbackReason: "Workers AI was unavailable"
-      }, 200, request, env);
-    }
+    /* One provider. An earlier version could hand the turn to a second
+     * provider when Workers AI failed; that path is gone, along with its key,
+     * so a failure is reported as a failure instead of being papered over. */
+    const result = await runWorkersAI(env, messages, requestedModel, maxTokens, temperature);
+    return json({ choices: [{ message: { role: "assistant", content: result.text } }], provider: "workers-ai", model: result.model }, 200, request, env);
   } catch (error) {
     /* A malformed request is the caller's to fix, not a gateway failure: the
      * Pages function answers 400 for the same input, and a client cannot tell
@@ -395,7 +325,6 @@ export default {
         ok: true,
         app: "Amigo AI",
         workersAI: !!env.AI,
-        openRouterConfigured: !!(env.OPENROUTER_API_KEY || env.OPENROUTER_KEY),
         imageGeneration: !!env.AI,
         serpApiConfigured: !!env.SERPAPI_KEY,
         defaultModel: DEFAULT_WORKERS_MODEL,

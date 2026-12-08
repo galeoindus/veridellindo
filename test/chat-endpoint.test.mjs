@@ -59,7 +59,6 @@ test('the endpoint reports what the deployment can do', async () => {
   const res = await onRequestGet({ env: aiEnv() });
   const body = await res.json();
   assert.equal(body.workersAI, true);
-  assert.equal(body.openRouter, false);
   assert.ok(Array.isArray(body.models) && body.models.length >= 3);
   assert.ok(body.models.includes('@cf/google/gemma-4-26b-a4b-it'));
   assert.ok(!body.models.includes('@cf/meta/llama-3.2-3b-instruct'));

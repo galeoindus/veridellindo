@@ -9,8 +9,14 @@ No Worker URL, no key in the browser.
    (`role="log"`), and short status text goes into `#chatStatus`
    (`role="status"`, `aria-live="polite"`). The two are separate on purpose: a
    log would otherwise announce every streamed token.
-2. `amigo/app.js` calls `/api/chat`. `functions/api/chat.js` runs Workers AI
-   first and falls back to OpenRouter free models only when a key exists.
+2. `amigo/app.js` calls `/api/research` first. `functions/api/research.js`
+   understands the question, fans it out into two to four short queries and
+   gathers numbered sources from Wikipedia (in the reader's language and in
+   English), Wikidata, DuckDuckGo and GDELT news. The reply is written from
+   those numbered rows and cites them as `[1]`, `[2]`.
+3. `amigo/app.js` then calls `/api/chat`. `functions/api/chat.js` answers on
+   Cloudflare Workers AI — the only provider, and the only binding it reads.
+   There is no second provider and no key.
 3. `/api/image` draws pictures with FLUX.1 schnell.
 
 ## Appearance

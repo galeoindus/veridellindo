@@ -92,7 +92,7 @@
         <li><strong>Wikidata</strong> — structured facts behind a topic.</li>
         <li><strong>Wikimedia Commons</strong> — image credits and licences.</li>
       </ul>
-      <p>All of these are public and keyless, and search requests go straight from your browser to Wikimedia. When AI chat is used, the question and the selected source excerpts are sent to the same-origin <code>/api/chat</code> Pages Function, which calls the configured OpenRouter model or the Cloudflare Workers AI binding. Credentials stay on the server and are never sent to the browser.</p>
+      <p>All of these are public and keyless, and search requests go straight from your browser to Wikimedia. When AI chat is used, the question and the selected source excerpts are sent to the same-origin <code>/api/chat</code> Pages Function, which searches the web for numbered sources and then answers on the Cloudflare Workers AI binding. Credentials stay on the server and are never sent to the browser.</p>
 
       <h2>How sentences are chosen</h2>
       <p>The default ranker is a keyword overlap score: each word in your question is weighted by how rare it is across the article, and sentences that match are scored higher. A sentence containing a date or a number, and one that opens a paragraph, get a small bonus. The optional <strong>Understand meaning</strong> switch instead loads a small open sentence-embedding model (about 23 MB, once) and re-orders the same sentences by cosine similarity to your question. Either way, the sentences themselves are never rewritten.</p>

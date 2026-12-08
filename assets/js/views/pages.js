@@ -303,8 +303,7 @@ const CREDITS = [
   { name: 'Wikidata', role: 'Facts and identifiers', href: 'https://www.wikidata.org', initials: 'WD', logo: `${PROVIDERS}/wikidata.svg` },
   { name: 'Wikimedia Commons', role: 'Images and their licences', href: 'https://commons.wikimedia.org', initials: 'WC', logo: `${PROVIDERS}/commons.png` },
   { name: 'Cloudflare Pages', role: 'Hosting and delivery', href: 'https://www.cloudflare.com', initials: 'CF', logo: `${PROVIDERS}/cloudflare.png` },
-  { name: 'Workers AI', role: 'Answers when OpenRouter is unavailable', href: 'https://developers.cloudflare.com/workers-ai/', initials: 'AI', logo: `${PROVIDERS}/cloudflare.png` },
-  { name: 'OpenRouter', role: 'The language model behind chat answers', href: 'https://openrouter.ai', initials: 'OR', logo: 'https://openrouter.ai/favicon.ico' },
+  { name: 'Workers AI', role: 'The model that answers in Amigo chat', href: 'https://developers.cloudflare.com/workers-ai/', initials: 'AI', logo: `${PROVIDERS}/cloudflare.png` },
   { name: 'Sarvam AI', role: 'AI-assisted development contribution for parts of the code, writing and audits; not the live chat backend', href: 'https://www.sarvam.ai', initials: 'SA' },
   { name: 'Google Translate', role: 'Machine translation of articles', href: 'https://translate.google.com', initials: 'GT', logo: `${PROVIDERS}/translate.png` },
   { name: 'MyMemory', role: 'Fallback translation service', href: 'https://mymemory.translated.net', initials: 'MM', logo: 'https://mymemory.translated.net/favicon.ico' },
@@ -470,7 +469,7 @@ const STATIC = {
     body: [
       'Veridellindo is an independent reader for the free knowledge published by the Wikimedia projects. Its reader views find relevant material, organise it into a shorter reading experience, and link back to the published source. Amigo at /amigo/ is a separate conversational assistant.',
       'The article-reader views present material from published sources and should be distinguished from Amigo responses, which may be AI-generated. A model-generated explanation is not itself a primary source: readers should open the linked evidence and check important claims against it.',
-      'Search and article reading happen in your browser: requests go directly to the public Wikimedia APIs. Veridellindo also provides Amigo at /amigo/. When you send a message there, the conversation context is sent to this site’s same-origin /api/chat endpoint and forwarded to the AI provider selected or configured for the deployment. Cloudflare Workers AI is the default provider path; OpenRouter may be used when it is explicitly selected or configured as a fallback. Amigo conversation history is stored in your browser. Translate is a separate, user-initiated feature that sends the selected article text to its translation service. Do not send passwords, payment details, or other sensitive information to Amigo.'
+      'Search and article reading happen in your browser: requests go directly to the public Wikimedia APIs. Veridellindo also provides Amigo at /amigo/. When you send a message there, the conversation context is sent to this site’s same-origin /api/chat endpoint and forwarded to the AI provider selected or configured for the deployment. Cloudflare Workers AI is the only provider: it searches the web for sources and answers from them. Amigo conversation history is stored in your browser. Translate is a separate, user-initiated feature that sends the selected article text to its translation service. Do not send passwords, payment details, or other sensitive information to Amigo.'
     ],
   },
   privacy: {
@@ -478,7 +477,7 @@ const STATIC = {
     body: [
       'No account is required for reading or for using Amigo. Search and article requests are sent directly from your browser to the public Wikimedia APIs, which may process request data under Wikimedia’s own privacy policy.',
       'Bookmarks, reading history and preferences are stored in your browser. Amigo conversation history is stored locally in IndexedDB on your device. Clearing this site’s browser data removes those local records.',
-      'When you send a message to Amigo, the message and the conversation context needed to answer it are sent to this site’s /api/chat endpoint. The endpoint uses Cloudflare Workers AI by default when available and can use OpenRouter when that provider is selected or configured as a fallback. The configured AI provider receives the text needed to generate the response and handles it under its own terms and privacy policy. The site does not expose provider credentials to the browser. Do not submit passwords, payment details, or other sensitive information.',
+      'When you send a message to Amigo, the message and the conversation context needed to answer it are sent to this site’s /api/chat endpoint. The endpoint uses Cloudflare Workers AI, and searches the web for numbered sources before it answers. The configured AI provider receives the text needed to generate the response and handles it under its own terms and privacy policy. The site does not expose provider credentials to the browser. Do not submit passwords, payment details, or other sensitive information.',
       'Translation is a separate, user-initiated feature. When you press Translate, the selected article text is sent to the configured machine-translation service, which processes it under its own terms. The original article is not modified.',
       'The optional “Understand meaning” feature downloads a small model from a public CDN the first time you switch it on. It runs entirely on your device; your questions are not sent anywhere for it.',
       'No analytics and no session replay runs on this site. The one third-party analytics script it used, Microsoft Clarity, was removed in version 6.12.0: its loader file, its script tag on every page and its Content-Security-Policy allowances are all gone. Nothing records which pages you open or what you click, and no page-view data is sent to a third party.',
@@ -556,7 +555,6 @@ const CREDIT_GROUPS = [
     items: [
       { name: 'Cloudflare Pages', what: 'Serves the static website, custom headers and deployment output close to readers.', detail: 'Hosting and delivery', licence: 'Platform service', href: 'https://pages.cloudflare.com/', logo: `${PROVIDERS}/cloudflare.png`, initials: 'CF' },
       { name: 'Cloudflare Workers AI', what: 'Optional server-side answer generation when that binding is configured. Provider credentials stay on the server.', detail: 'Optional AI runtime', licence: 'Platform service', href: 'https://developers.cloudflare.com/workers-ai/', logo: `${PROVIDERS}/cloudflare.png`, initials: 'AI' },
-      { name: 'OpenRouter', what: 'Configurable language-model gateway used by the optional chat-answer endpoint. It is not the owner of Veridellindo.', detail: 'AI model gateway', licence: 'Platform service', href: 'https://openrouter.ai/', logo: 'https://openrouter.ai/favicon.ico', initials: 'OR' },
       { name: 'GitHub', what: 'The public source repository, issue history, review trail and automation workflows used to maintain the project.', detail: 'Source collaboration', licence: 'Project code: MIT', href: SITE.repo, logo: 'https://github.com/favicon.ico', initials: 'GH' },
     ],
   },
@@ -740,7 +738,7 @@ export function renderCredits() {
   sarvamCopy.append(el('a', { class: 'credit-official-link', href: 'https://www.sarvam.ai/brand-guidelines', target: '_blank', rel: 'noopener noreferrer', text: 'Official brand and logo guidelines ↗' }));
   sarvam.append(sarvamCopy);
   ai.append(sarvam);
-  ai.append(el('p', { class: 'credit-disclosure-note', text: 'Attribution note: this acknowledgement does not mean the website is “powered by Sarvam AI”, sponsored by Sarvam, or endorsed by the company. The current chat runtime is configured separately through Cloudflare Workers AI and/or OpenRouter. Sarvam AI’s brand guidelines limit use of their marks to Sarvam products and services and to use with permission, so their logo is not used anywhere on this site; the name appears as text.' }));
+  ai.append(el('p', { class: 'credit-disclosure-note', text: 'Attribution note: this acknowledgement does not mean the website is “powered by Sarvam AI”, sponsored by Sarvam, or endorsed by the company. The current chat runtime runs on this site’s own Cloudflare Workers AI binding. Sarvam AI’s brand guidelines limit use of their marks to Sarvam products and services and to use with permission, so their logo is not used anywhere on this site; the name appears as text.' }));
   wrap.append(ai);
 
   /* --- contributors ---------------------------------------------------- */
@@ -790,7 +788,7 @@ export function renderCredits() {
     '<li><strong>Wikidata</strong> — CC0 1.0.</li>',
     '<li><strong>Wikimedia Commons images</strong> — each file carries its own author credit and licence.</li>',
     '<li><strong>Brand marks</strong> — logos remain the property of their respective owners and are shown to identify the relevant project or service. Follow the owner’s current brand rules and get any required permission before publication.</li>',
-    '<li><strong>Independent project</strong> — Veridellindo is not endorsed by or affiliated with the Wikimedia Foundation, Sarvam AI, Cloudflare, OpenRouter, GitHub or the Government of India.</li>',
+    '<li><strong>Independent project</strong> — Veridellindo is not endorsed by or affiliated with the Wikimedia Foundation, Sarvam AI, Cloudflare, GitHub or the Government of India.</li>',
   ].join('') }));
   legal.append(el('p', { class: 'ask-note', text: 'Something missing, wrong, or listed without permission? Use the Feedback page and it will be corrected.' }));
   wrap.append(legal);

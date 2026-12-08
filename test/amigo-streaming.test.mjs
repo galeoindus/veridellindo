@@ -35,7 +35,7 @@ test('the client consumes server-sent events', () => {
 
 test('deltas render before the answer is complete', () => {
   assert.match(app, /setRequestState\("responding"\)/);
-  assert.match(app, /bub\.innerHTML = mdLite\(text\)/);
+  assert.match(app, /bub\.innerHTML = mdLite\(text(?:, [^)]*)?\)/);
 });
 
 test('the Stop control exists and is hidden until a request runs', () => {

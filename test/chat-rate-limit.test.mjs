@@ -1,24 +1,18 @@
-/* The chat endpoint's caller limit, and the OpenRouter key rotation.
+/* The chat endpoint's caller limit.
  *
- * Two defects pinned here:
- *   1. the 429 built by `json(body, 429, { 'retry-after': '60' })` dropped the
- *      header, because `json()` took no third argument — the client was told to
- *      wait and never told how long;
- *   2. `openRouterKeys()` advances a shared cursor every time it is called, and
- *      it was the only way to read the list, so one request advanced it twice
- *      and a GET health check advanced it as well.
+ * The defect pinned here: the 429 built by
+ * `json(body, 429, { 'retry-after': '60' })` dropped the header, because
+ * `json()` took no third argument — the client was told to wait and never told
+ * how long.
+ *
+ * The key-rotation cases that used to live in this file went with the rotation
+ * itself: the endpoint answers on the Workers AI binding and has no keys.
  */
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { onRequestPost, onRequestGet, openRouterKeys, listOpenRouterKeys } from '../functions/api/chat.js';
-
-const envWithKeys = (n) => {
-  const env = {};
-  for (let i = 1; i <= n; i += 1) env[`OPENROUTER_API_KEY_${i}`] = `key-${i}`;
-  return env;
-};
+import { onRequestPost } from '../functions/api/chat.js';
 
 const post = (ip) => onRequestPost({
   request: new Request('https://veridellindo.pages.dev/api/chat', {
@@ -26,8 +20,8 @@ const post = (ip) => onRequestPost({
     headers: { 'content-type': 'application/json', 'cf-connecting-ip': ip },
     body: JSON.stringify({ messages: [{ role: 'user', content: 'hello' }] }),
   }),
-  // No AI binding and no OpenRouter key: every allowed call fails fast with 503,
-  // which is what makes the limit itself the thing under test.
+  // No AI binding: every allowed call fails fast with 503, which is what makes
+  // the limit itself the thing under test.
   env: {},
 });
 
@@ -85,33 +79,6 @@ test('two callers do not share one allowance', async () => {
   assert.equal(status, 429);
   const other = await post('198.51.100.5');
   assert.notEqual(other.status, 429, 'a second caller starts with its own count');
-});
-
-test('listOpenRouterKeys has no side effect, so asking twice gives the same order', () => {
-  const env = envWithKeys(3);
-  const first = listOpenRouterKeys(env);
-  const second = listOpenRouterKeys(env);
-  assert.deepEqual(first, ['key-1', 'key-2', 'key-3']);
-  assert.deepEqual(second, first);
-});
-
-test('openRouterKeys rotates once per call', () => {
-  const env = envWithKeys(3);
-  const a = openRouterKeys(env);
-  const b = openRouterKeys(env);
-  assert.notEqual(a[0], b[0]);
-  assert.deepEqual(new Set(a), new Set(['key-1', 'key-2', 'key-3']));
-});
-
-test('a GET health check does not disturb the rotation', async () => {
-  const env = envWithKeys(3);
-  const before = listOpenRouterKeys(env);
-  await onRequestGet({ env });
-  await onRequestGet({ env });
-  assert.deepEqual(listOpenRouterKeys(env), before);
-  const response = await onRequestGet({ env });
-  const body = await response.json();
-  assert.equal(body.openRouter, true);
 });
 
 test('a caller cannot pick its own rate-limit bucket through X-Forwarded-For', async () => {

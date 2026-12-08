@@ -33,8 +33,7 @@ pages_build_output_dir = "."
 binding = "AI"
 
 # ── AI routing ────────────────────────────────────────────────────────────
-# The current /api/chat Function owns its model allowlists in code. It tries
-# Workers AI first and may fall back to its fixed OpenRouter free-model list
-# when one of the OPENROUTER_API_KEY_* secrets is configured. Do not add
-# AI_PROVIDER / paid-model flags here unless the Function is changed to read
-# and enforce them.
+# One provider, one binding. /api/chat answers on Workers AI and /api/research
+# uses the same binding to plan a question and fan it out into searches. There
+# is no second provider and no key to set, so there are no AI_PROVIDER or
+# model flags here: the Functions own their model allowlists in code.

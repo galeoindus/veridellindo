@@ -1,0 +1,95 @@
+/* The headers a reader never sees, and the browser obeys.
+ *
+ * _headers is not code, so nothing else in the suite would notice if the CSP
+ * quietly regained a host that the client no longer uses. It did: after the
+ * chat became Wikimedia-only, connect-src still named DuckDuckGo, GDELT,
+ * Stack Exchange, Hacker News, two weather APIs and — the ones that matter —
+ * two public CORS proxies, api.allorigins.win and corsproxy.io. A proxy in
+ * connect-src is an exfiltration path for anything that ever runs on the page,
+ * whether or not today's code calls it.
+ *
+ * These tests hold the line: the policy keeps the directives that make an
+ * injected string harmless, and the hosts that were retired stay retired.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const RAW = readFileSync(new URL('../_headers', import.meta.url), 'utf8');
+
+/** The global block: the first `/*` section, which applies to every response. */
+const GLOBAL = (() => {
+  const start = RAW.indexOf('\n/*\n');
+  assert.ok(start >= 0, 'the global header block is missing');
+  const end = RAW.indexOf('\n#', start);
+  return RAW.slice(start, end < 0 ? undefined : end);
+})();
+
+function directive(name) {
+  const line = GLOBAL.split('\n').find((l) => l.trim().toLowerCase().startsWith(`${name.toLowerCase()}:`));
+  return line ? line.slice(line.indexOf(':') + 1).trim() : '';
+}
+
+test('the CSP is present and has the directives that bound an injection', () => {
+  const csp = directive('Content-Security-Policy');
+  assert.ok(csp.length > 100, 'no Content-Security-Policy');
+  assert.match(csp, /default-src 'self'/);
+  assert.match(csp, /object-src 'none'/);
+  assert.match(csp, /frame-ancestors 'none'/);
+  assert.match(csp, /base-uri 'self'/);
+  assert.match(csp, /form-action 'self'/);
+});
+
+test('script-src allows no inline, no eval, and no wildcard origin', () => {
+  const csp = directive('Content-Security-Policy');
+  const script = (csp.match(/script-src ([^;]*)/) || [])[1] || '';
+  assert.doesNotMatch(script, /'unsafe-inline'/, 'an inline script allowance defeats the policy');
+  assert.doesNotMatch(script, /'unsafe-eval'/, 'eval must not be allowed');
+  assert.doesNotMatch(script, /(^|\s)\*(\s|$)/, 'a wildcard origin in script-src');
+  assert.doesNotMatch(script, /https:\/\/(?!cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|static\.cloudflareinsights\.com)[a-z0-9.-]+/i,
+    'script-src names a host that is not a known CDN');
+});
+
+test('the retired search providers are not reachable from the page', () => {
+  const csp = directive('Content-Security-Policy');
+  const connect = (csp.match(/connect-src ([^;]*)/) || [])[1] || '';
+  for (const host of [
+    'api.duckduckgo.com',
+    'api.gdeltproject.org',
+    'api.stackexchange.com',
+    'hn.algolia.com',
+    'api.open-meteo.com',
+    'geocoding-api.open-meteo.com',
+  ]) {
+    assert.ok(!connect.includes(host), `connect-src still allows the retired provider ${host}`);
+  }
+});
+
+test('no public CORS proxy is allowed to carry the page\u2019s requests', () => {
+  const csp = directive('Content-Security-Policy');
+  const connect = (csp.match(/connect-src ([^;]*)/) || [])[1] || '';
+  for (const proxy of ['allorigins.win', 'corsproxy.io', 'cors-anywhere', 'thingproxy', 'cors.eu.org']) {
+    assert.ok(!connect.includes(proxy), `connect-src still allows the public proxy ${proxy}`);
+  }
+});
+
+test('Wikimedia is still reachable — the policy was trimmed, not emptied', () => {
+  const csp = directive('Content-Security-Policy');
+  const connect = (csp.match(/connect-src ([^;]*)/) || [])[1] || '';
+  assert.match(connect, /'self'/, 'same-origin API calls must stay allowed');
+  for (const host of ['*.wikipedia.org', 'www.wikidata.org', 'commons.wikimedia.org']) {
+    assert.ok(connect.includes(host), `connect-src lost ${host}`);
+  }
+});
+
+test('transport and framing protections are still set', () => {
+  assert.match(directive('Strict-Transport-Security'), /max-age=31536000/);
+  assert.match(directive('Strict-Transport-Security'), /includeSubDomains/);
+  assert.equal(directive('X-Content-Type-Options'), 'nosniff');
+  assert.equal(directive('X-Frame-Options'), 'DENY');
+  assert.match(directive('Referrer-Policy'), /strict-origin-when-cross-origin/);
+  assert.match(directive('Permissions-Policy'), /camera=\(\)/);
+  assert.match(directive('Permissions-Policy'), /payment=\(\)/);
+  assert.equal(directive('Cross-Origin-Opener-Policy'), 'same-origin');
+  assert.equal(directive('X-Permitted-Cross-Domain-Policies'), 'none');
+});

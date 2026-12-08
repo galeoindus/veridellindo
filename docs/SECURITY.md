@@ -31,3 +31,26 @@ else exploit it before it is fixed.
   dropped, remove the two hosts from `_headers` in the same change.
 - No `innerHTML` with model output: markdown is escaped first, then our own tags
   are introduced, and links are limited to http(s).
+
+## connect-src after the Wikimedia-only change
+
+The chat stopped using external search providers, but `connect-src` kept their
+hosts. A policy that allows a host the code no longer calls is not harmless: it
+is permission waiting for a reason. Two of the entries were public CORS
+proxies — `api.allorigins.win` and `corsproxy.io` — and a proxy in `connect-src`
+lets anything that ever runs on the page relay a request off-site with no
+preflight and no origin check.
+
+Removed: `api.duckduckgo.com`, `api.gdeltproject.org`, `api.stackexchange.com`,
+`hn.algolia.com`, `api.open-meteo.com`, `geocoding-api.open-meteo.com`,
+`api.allorigins.win`, `corsproxy.io`. None of them appears anywhere in
+`assets/js/`, `amigo/` or `functions/`; the libraries the site still reads
+(`cdn.jsdelivr.net`, `cdnjs.cloudflare.com` for pdf.js), translation
+(`translate.googleapis.com`, `api.mymemory.translated.net`), the open-library
+and archive hosts the Research Desk uses, and the Wikimedia families all stay.
+
+`test/security-headers.test.mjs` now holds the line: the retired providers and
+the public proxies must not return, `script-src` may not regain
+`'unsafe-inline'`, `'unsafe-eval'` or a wildcard, and the transport, framing and
+permissions headers must stay set. A future feature that needs a new host adds
+it deliberately, with a test change, rather than by re-widening the policy.

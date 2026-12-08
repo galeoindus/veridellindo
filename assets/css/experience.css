@@ -551,13 +551,6 @@ html[data-theme="dark"] .composer .suggest {
   line-height: 1.5;
   margin: 0 0 18px;
 }
-.infobox-title {
-  margin: 0 0 10px;
-  font-weight: 700;
-  font-size: 14.5px;
-  text-align: center;
-  color: var(--text);
-}
 .infobox-image { margin: 0 0 10px; }
 .infobox-image img {
   display: block;

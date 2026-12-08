@@ -57,23 +57,18 @@ button:active:not(:disabled), .btn:active:not(:disabled) { transform: translateY
   .side-link:hover, .bottom-nav a:hover { background: color-mix(in srgb, var(--accent, #2f4bd8) 8%, transparent); }
 }
 
-/* ── the chat: rhythm, not decoration ──────────────────────────────────── */
-/* A thread reads as a stack of answers, so the gap between turns is the most
-   important measurement on the page. It is set once here rather than in five
-   layered sheets. */
-.chat-thread, .thread, .messages { scroll-behavior: smooth; }
-@media (prefers-reduced-motion: reduce) {
-  .chat-thread, .thread, .messages { scroll-behavior: auto; }
+/* ── the chat: rhythm,not decoration ──────────────────────────────────── */
+/* A thread reads as a stack of answers,.thread,.messages { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { .thread,.messages { scroll-behavior: auto; }
 }
 
-/* The streaming caret: a quiet pulse at the end of the sentence being written,
-   never a blinking block that fights the text. */
+/* The streaming caret: a quiet pulse at the end of the sentence being written,never a blinking block that fights the text. */
 
-/* Answers arrive rather than appear. Short, and out of the way. */
+/* Answers arrive rather than appear. Short,and out of the way. */
 /* ── small type details ────────────────────────────────────────────────── */
-/* Numbers that change — counts, timings, versions — must not reflow the line
+/* Numbers that change — counts,timings,versions — must not reflow the line
    they sit in as they change. */
-.foot-version, .foot-build, .credit-build, .meta, .meta-row, .src-count, .kbd {
+.foot-version,.foot-build,.credit-build,.meta,.kbd {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
 }
@@ -235,17 +230,8 @@ button:active:not(:disabled), .btn:active:not(:disabled) { transform: translateY
   -webkit-backdrop-filter: none !important;
   box-shadow: none !important;
 }
-/* reading surfaces: never glass, never clay */
-.prose,
-.art-body,
-.answer-body,
-.qa-answer .line-list,
-.method-note,
-.scope-note,
-.credit-section p,
-.credit-disclosure-note,
-.credit-stack-description,
-.article-shell p {
+/* reading surfaces: never glass,never clay */
+.prose,.art-body,.qa-answer .line-list,.method-note,.scope-note,.credit-section p,.credit-disclosure-note,.credit-stack-description,.article-shell p {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
@@ -352,31 +338,7 @@ button:active:not(:disabled), .btn:active:not(:disabled) { transform: translateY
 }
 
 /* ── the surfaces that take the treatment ───────────────────────────────── */
-.card,
-.panel,
-.datacard,
-.intro-card,
-.rail-card,
-.q-card,
-.cat-card,
-.dash-action,
-.dash-hero .aotd,
-.aotd,
-.answer-card,
-.topic-block,
-.src-group,
-.factbox,
-.credit-stack-card,
-.credit-person-card,
-.credit-identity,
-.credit-sarvam-card,
-.empty-mark,
-.welcome-block,
-.suggestion-card,
-.starters button,
-.im-preferences-panel,
-.saved-item,
-.im-card {
+.card,.panel,.datacard,.intro-card,.rail-card,.q-card,.cat-card,.dash-action,.dash-hero .aotd,.aotd,.answer-card,.topic-block,.src-group,.factbox,.credit-stack-card,.credit-person-card,.credit-identity,.credit-sarvam-card,.welcome-block,.suggestion-card,.im-preferences-panel,.saved-item {
   background-color: var(--surface-face);
   box-shadow: var(--surface-shadow);
   border: var(--surface-border);
@@ -427,21 +389,7 @@ button:active:not(:disabled), .btn:active:not(:disabled) { transform: translateY
 }
 
 /* ── what never takes it ────────────────────────────────────────────────── */
-.prose,
-.art-body,
-.answer-body,
-.qa-answer .line-list,
-.qa-lines,
-.qa-line,
-.points-list,
-.method-note,
-.scope-note,
-.credit-section p,
-.credit-disclosure-note,
-.credit-stack-description,
-.article-shell p,
-.factbox dl,
-.src-group .sc-meta {
+.prose,.art-body,.qa-answer .line-list,.qa-lines,.qa-line,.method-note,.scope-note,.credit-section p,.credit-disclosure-note,.credit-stack-description,.article-shell p,.factbox dl,.src-group .sc-meta {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }

@@ -79,8 +79,7 @@
 }
 
 /* Shared media and cards should align to a single edge and never overflow. */
-.card, .source-card, .topic-card, .src-card, .suggestion-card,
-.article-panel, .factbox, .panel-wide {
+.card,.source-card,.topic-card,.suggestion-card,.factbox,.panel-wide {
   border-radius: var(--amigo-radius-md);
 }
 img, video, iframe { max-width: 100%; }

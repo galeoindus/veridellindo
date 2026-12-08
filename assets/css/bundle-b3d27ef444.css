@@ -316,8 +316,6 @@ a.card { text-decoration: none; }
 
 .factbox h2, .factbox h3 { margin: 0px; padding: 12px 15px; font-family: var(--font-body); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.1em; background: var(--surface-2); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; gap: 8px; align-items: center; color: var(--muted); font-weight: 600; }
 
-.factbox-src { font-size: 11px; letter-spacing: 0px; text-transform: none; }
-
 .factbox dl { margin: 0px; }
 
 .factbox .row { display: grid; grid-template-columns: 40% 1fr; gap: 10px; padding: 10px 15px; border-bottom: 1px solid var(--border); font-size: 13.5px; }
@@ -360,10 +358,6 @@ a.card { text-decoration: none; }
 .tab { border: 0px; background: transparent; font-style: inherit; font-variant: inherit; font-stretch: inherit; line-height: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-language-override: inherit; font-family: var(--font-body); font-size: 13.5px; font-weight: 500; color: var(--muted); cursor: pointer; padding: 9px 15px; border-radius: var(--radius-xs); }
 
 .tab:hover { color: var(--text); }
-
-.tabpanel[hidden] { display: none; }
-
-.tabpanel { animation: 0.3s ease 0s 1 normal both running rise; }
 
 .gallery { columns: 150px 2; column-gap: 12px; }
 
@@ -505,7 +499,7 @@ a.card { text-decoration: none; }
 
 .md hr { border-right: 0px; border-bottom: 0px; border-left: 0px; border-image: none; border-top: 1px solid var(--border-2); margin: 22px 0px; }
 
-.md strong { font-weight: 600; }.md-raw { margin-top: 14px; border: 1px solid var(--border-2); border-radius: var(--radius-sm); background: var(--surface-2); padding: 14px 16px; white-space: pre-wrap; word-break: break-word; font-family: var(--mono); font-size: 12.5px; line-height: 1.6; color: var(--muted); max-width: var(--measure); }
+.md strong { font-weight: 600; }
 
 @media (max-width: 700px) {
   .topbar-inner { gap: 8px; padding: 10px 12px; }
@@ -573,7 +567,7 @@ a.card { text-decoration: none; }
 .article-grid { max-width: 100%; margin-left: auto; margin-right: auto; }
 
 .article-grid.rail-open { max-width: var(--maxw); }
-.article-head, .ask-head, .article-actions, .tabs, .answer-card, .md-raw, .ask-note { max-width: 100%; margin-left: auto; margin-right: auto; }
+.article-head,.ask-head,.article-actions,.tabs,.answer-card,.ask-note { max-width: 100%; margin-left: auto; margin-right: auto; }
 
 .prose { max-width: 100%; }
 
@@ -730,7 +724,7 @@ a.card { text-decoration: none; }
 .wrap, .wrap-narrow { max-width: var(--card-w); }
 
 .article-grid, .article-grid.rail-open { max-width: var(--card-w); }
-.article-head, .ask-head, .article-actions, .tabs, .answer-card, .md-raw, .ask-note { max-width: var(--card-w); }
+.article-head,.ask-head,.article-actions,.tabs,.answer-card,.ask-note { max-width: var(--card-w); }
 
 .page { max-width: var(--card-w); position: relative; border: 1px solid var(--border-2); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow); padding: 30px 32px 34px; overflow: hidden; }
 
@@ -1867,11 +1861,8 @@ form.panel .select { cursor: pointer; }
 .crumbs a:hover { color: var(--accent); }
 .crumbs [aria-current="page"] { color: var(--text); font-weight: 600; }
 
-/* Reading measure for the breakdown: 65-85 characters a line, not 110. */
-.topic-block .topic-short p,
-.topic-block .topic-full p,
-.topic-block .topic-short,
-.topic-block .topic-full { max-width: 100%; }
+/* Reading measure for the breakdown: 65-85 characters a line,not 110. */
+.topic-block .topic-short p,.topic-block .topic-full p,.topic-block .topic-full { max-width: 100%; }
 .topic-block .line-list > li { max-width: 100%; }
 
 /* Inline citation markers in the full article text. */
@@ -2120,10 +2111,7 @@ button, .btn, [role="button"], .tab, .chip, .depth-btn, .chip-btn {
    the answer, and every control is one row. */
 
 .panel-wide { max-width: none; width: 100%; }
-.panel-wide .prose,
-.panel-wide .topic-block .topic-short,
-.panel-wide .topic-block .topic-full,
-.panel-wide .topic-block .line-list > li { max-width: 100%; }
+.panel-wide .prose,.panel-wide .topic-block .line-list > li { max-width: 100%; }
 
 /* The contents panel, above the answer, closed until asked for. */
 .toc-top { margin: 0 0 20px; }
@@ -2501,11 +2489,7 @@ body::after { opacity: 0; }   /* the old grid belongs to the glass era */
    3 · CLAYMORPHISM — the content layer
    ====================================================================== */
 
-.panel, .answer-card, .sec:has(> .sec-head), .source-card, .page,
-.src-group, .topic-block, .factbox, .toc, .toc-jump, .rail-card,
-.howstep, .ask-note, .method-note, .langbar, .aotd, .evidence,
-.scope-note, .saved-item, .state, .error-box, .md-raw, .rail-actions,
-.article-grid .panel {
+.panel,.answer-card,.sec:has(> .sec-head),.source-card,.page,.src-group,.topic-block,.factbox,.toc,.toc-jump,.rail-card,.howstep,.ask-note,.method-note,.langbar,.aotd,.evidence,.scope-note,.saved-item,.state,.error-box,.article-grid .panel {
   background: var(--clay-face);
   border: 0;
   border-radius: var(--clay-r-lg);
@@ -3125,11 +3109,7 @@ body::before {
 [data-theme="dark"] body::before { opacity: .78; }
 
 /* Surfaces: one glass sheet for every panel and card. */
-.panel, .answer-card, .sec:has(> .sec-head), .source-card, .page,
-.src-group, .topic-block, .factbox, .toc, .toc-jump, .rail-card,
-.howstep, .ask-note, .method-note, .langbar, .aotd, .evidence,
-.scope-note, .saved-item, .state, .error-box, .md-raw, .rail-actions,
-.card, .q-card, .cat-card, .dash-action, .topic-card, .dash-hero {
+.panel,.answer-card,.sec:has(> .sec-head),.source-card,.page,.src-group,.topic-block,.factbox,.toc,.toc-jump,.rail-card,.howstep,.ask-note,.method-note,.langbar,.aotd,.evidence,.scope-note,.saved-item,.state,.error-box,.card,.q-card,.cat-card,.dash-action,.topic-card,.dash-hero {
   background: var(--glass-bg);
   -webkit-backdrop-filter: blur(20px) saturate(1.5);
   backdrop-filter: blur(20px) saturate(1.5);
@@ -4026,23 +4006,12 @@ html, body { max-width: 100%; overflow-x: hidden; }
 }
 .credit-timeline .credit-when { display: block; font-size: 12.5px; color: var(--faint); letter-spacing: .04em; text-transform: uppercase; margin-bottom: 2px; }
 .credit-timeline strong { display: block; font-size: 15.5px; margin-bottom: 3px; }
-.credit-timeline p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; max-width: 62ch; }.credit-people { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.credit-people li {
-  display: grid;
-  grid-template-columns: minmax(140px, 1.1fr) minmax(0, 2fr) auto;
-  gap: 4px 16px;
-  align-items: baseline;
-  padding: 11px 14px;
-  background: var(--surface);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-sm);
-}
+.credit-timeline p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; max-width: 62ch; }
 .credit-person-name { font-weight: 600; font-size: 14.5px; }
 .credit-person-role { color: var(--muted); font-size: 13.5px; line-height: 1.45; }@media (max-width: 620px) {
   .credit-maker { grid-template-columns: 1fr; justify-items: start; padding: 18px; }
   .credit-avatar { width: 76px; height: 76px; }
   .credit-name { font-size: 23px; }
-  .credit-people li { grid-template-columns: 1fr auto; }
   .credit-person-role { grid-column: 1 / -1; }
 }
 /* ------------------------------------------------------------------------
@@ -6794,17 +6763,6 @@ img.image-fallback {
   object-fit: cover;
   background: var(--surface-2);
 }
-
-/* Credits: logo-led identities rather than text-only contributor rows. */
-.src-brand {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  min-height: 42px;
-  margin: 0 0 10px;
-}
-
-.src-brand h3 { margin: 0; }
 .src-brand-mark,
 .credit-person-avatar {
   position: relative;
@@ -6835,8 +6793,6 @@ img.image-fallback {
   padding: 5px;
   background: var(--surface);
 }
-
-.src-brand-initials,
 .credit-person-initials { position: relative; z-index: 0; }
 
 .credit-person-avatar {
@@ -6885,13 +6841,6 @@ img.image-fallback {
   object-fit: contain;
 }
 
-.credit-people li {
-  grid-template-columns: 42px minmax(120px, 1.1fr) minmax(0, 2fr) auto;
-  align-items: center;
-  border: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
-  box-shadow: none;
-}
-
 .credit-person-name { line-height: 1.35; }
 
 .credit-avatar img {
@@ -6904,7 +6853,6 @@ img.image-fallback {
 }
 
 @media (max-width: 620px) {
-  .credit-people li { grid-template-columns: 42px minmax(0, 1fr) auto; }
   .credit-person-role { grid-column: 2 / -1; }
 }
 
@@ -7197,8 +7145,7 @@ body > .im-theme-toggle { position: fixed; top: max(14px, env(safe-area-inset-to
 }
 
 /* Shared media and cards should align to a single edge and never overflow. */
-.card, .source-card, .topic-card, .src-card, .suggestion-card,
-.article-panel, .factbox, .panel-wide {
+.card,.source-card,.topic-card,.suggestion-card,.factbox,.panel-wide {
   border-radius: var(--amigo-radius-md);
 }
 img, video, iframe { max-width: 100%; }
@@ -7528,9 +7475,9 @@ body.amigo-chat .dock {
 }
 body.amigo-chat .stage { width: 100%; }
 
-/* a topic or index grid is a card list, not prose: it keeps the column but
+/* a topic or index grid is a card list,not prose: it keeps the column but
    loses the narrow text measure */
-.topics-grid, .index-grid, .grid-2, .suggestion-grid { max-width: 100%; }
+.topics-grid,.suggestion-grid { max-width: 100%; }
 
 /* ── the header's controls are one control, repeated ──────────────────────
    The row used to mix a 40 px circle for the two language buttons, a 42 px
@@ -7656,8 +7603,6 @@ body.amigo-chat .empty-mark {
   width: 96px; height: 96px;
   margin-bottom: 18px;
 }
-/* the halo ring that used to sit behind the icon */
-body.amigo-chat .empty-mark::after,
 body.amigo-chat .brand .mark::after { content: none; }
 body.amigo-chat .brand .mark img,
 body.amigo-chat .empty-mark img {
@@ -7699,18 +7644,13 @@ body.amigo-chat .empty-mark img {
   from { clip-path: inset(0 0 100% 0); opacity: .45; }
   to   { clip-path: inset(0 0 0 0); opacity: 1; }
 }
-
-.src-cards > * { animation: card-rise .34s cubic-bezier(.2,.8,.2,1) both; }
-.src-cards > *:nth-child(2) { animation-delay: .05s; }
-.src-cards > *:nth-child(3) { animation-delay: .1s; }
-.src-cards > *:nth-child(4) { animation-delay: .15s; }
 @keyframes card-rise {
   from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .a-body.revealing .md, .src-cards > * { animation: none !important; }
+  .a-body.revealing .md { animation: none !important; }
 }
 /* ══════════════════════════════════════════════════════════════════════════
    THE CHAT'S CONTROLS, ON ONE GRID
@@ -7739,10 +7679,7 @@ body.amigo-chat .top .im-theme-toggle.im-preferences-toggle {
   height: 40px;
   min-height: 40px;
 }
-body.amigo-chat .top button,
-body.amigo-chat .top .rail-toggle,
-body.amigo-chat .top .im-theme-toggle,
-body.amigo-chat .top .im-preferences-toggle {
+body.amigo-chat .top button,body.amigo-chat .top .im-theme-toggle,body.amigo-chat .top .im-preferences-toggle {
   width: 40px; height: 40px; min-width: 40px; min-height: 40px;
   padding: 0;
   display: inline-grid;
@@ -7751,8 +7688,6 @@ body.amigo-chat .top .im-preferences-toggle {
   box-sizing: border-box;
 }
 body.amigo-chat .top svg { width: 18px; height: 18px; flex: 0 0 auto; }
-/* the spacer keeps the title left and the tools right without a ragged edge */
-body.amigo-chat .top .top-title,
 body.amigo-chat .top .chat-title { margin-inline-end: auto; }
 body.amigo-chat .top > :last-child { margin-inline-end: 0; }
 
@@ -7789,10 +7724,7 @@ body.amigo-chat .composer textarea { align-self: center; padding-block: 8px; }
     width: 36px; min-width: 36px;
     height: 36px; min-height: 36px;
   }
-  body.amigo-chat .top button,
-  body.amigo-chat .top .rail-toggle,
-  body.amigo-chat .top .im-theme-toggle,
-  body.amigo-chat .top .im-preferences-toggle {
+  body.amigo-chat .top button,body.amigo-chat .top .im-theme-toggle,body.amigo-chat .top .im-preferences-toggle {
     width: 36px; height: 36px; min-width: 36px; min-height: 36px;
   }
   body.amigo-chat .top svg { width: 17px; height: 17px; }
@@ -7898,18 +7830,12 @@ body.amigo-chat .page-context[hidden] { display: none; }
   margin: 0;
   flex: none;
 }
-#im-preferences.im-theme-toggle { margin-inline-start: 0; }
-
-
-/* ── one assistant mark per answer ───────────────────────────────────────
-   Every answer carried two: the real .amigo-avatar image, and a legacy
+#im-preferences.im-theme-toggle { margin-inline-start: 0; } and a legacy
    .a::before that painted the Veridellindo facet behind it. Restoring a thread
-   (Saved → Back, or reopening from the rail) rebuilt both, which is the
+   (Saved → Back, or reopening from the rail) rebuilt both,which is the
    crossed-marks the reader saw. The avatar is the one character; the legacy
-   marker is removed here, in the last sheet of every bundle. */
-body.amigo-chat article.a::before,
-body.amigo-chat .a::before,
-body.amigo-chat .a-body::before {
+   marker is removed here,in the last sheet of every bundle. */
+body.amigo-chat article.a::before,body.amigo-chat .a::before,body.amigo-chat .a-body::before {
   content: none;
   display: none;
   background: none;
@@ -8090,7 +8016,6 @@ body.amigo-chat .a-actions {
   opacity: .55;
   transition: opacity .18s ease;
 }
-body.amigo-chat .a:hover .a-actions,
 body.amigo-chat .a:focus-within .a-actions { opacity: 1; }
 body.amigo-chat .a-actions button {
   border-radius: 999px;
@@ -8182,23 +8107,18 @@ button:active:not(:disabled), .btn:active:not(:disabled) { transform: translateY
   .side-link:hover, .bottom-nav a:hover { background: color-mix(in srgb, var(--accent, #2f4bd8) 8%, transparent); }
 }
 
-/* ── the chat: rhythm, not decoration ──────────────────────────────────── */
-/* A thread reads as a stack of answers, so the gap between turns is the most
-   important measurement on the page. It is set once here rather than in five
-   layered sheets. */
-.chat-thread, .thread, .messages { scroll-behavior: smooth; }
-@media (prefers-reduced-motion: reduce) {
-  .chat-thread, .thread, .messages { scroll-behavior: auto; }
+/* ── the chat: rhythm,not decoration ──────────────────────────────────── */
+/* A thread reads as a stack of answers,.thread,.messages { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { .thread,.messages { scroll-behavior: auto; }
 }
 
-/* The streaming caret: a quiet pulse at the end of the sentence being written,
-   never a blinking block that fights the text. */
+/* The streaming caret: a quiet pulse at the end of the sentence being written,never a blinking block that fights the text. */
 
-/* Answers arrive rather than appear. Short, and out of the way. */
+/* Answers arrive rather than appear. Short,and out of the way. */
 /* ── small type details ────────────────────────────────────────────────── */
-/* Numbers that change — counts, timings, versions — must not reflow the line
+/* Numbers that change — counts,timings,versions — must not reflow the line
    they sit in as they change. */
-.foot-version, .foot-build, .credit-build, .meta, .meta-row, .src-count, .kbd {
+.foot-version,.foot-build,.credit-build,.meta,.kbd {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
 }
@@ -8360,17 +8280,8 @@ button:active:not(:disabled), .btn:active:not(:disabled) { transform: translateY
   -webkit-backdrop-filter: none !important;
   box-shadow: none !important;
 }
-/* reading surfaces: never glass, never clay */
-.prose,
-.art-body,
-.answer-body,
-.qa-answer .line-list,
-.method-note,
-.scope-note,
-.credit-section p,
-.credit-disclosure-note,
-.credit-stack-description,
-.article-shell p {
+/* reading surfaces: never glass,never clay */
+.prose,.art-body,.qa-answer .line-list,.method-note,.scope-note,.credit-section p,.credit-disclosure-note,.credit-stack-description,.article-shell p {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
@@ -8477,31 +8388,7 @@ button:active:not(:disabled), .btn:active:not(:disabled) { transform: translateY
 }
 
 /* ── the surfaces that take the treatment ───────────────────────────────── */
-.card,
-.panel,
-.datacard,
-.intro-card,
-.rail-card,
-.q-card,
-.cat-card,
-.dash-action,
-.dash-hero .aotd,
-.aotd,
-.answer-card,
-.topic-block,
-.src-group,
-.factbox,
-.credit-stack-card,
-.credit-person-card,
-.credit-identity,
-.credit-sarvam-card,
-.empty-mark,
-.welcome-block,
-.suggestion-card,
-.starters button,
-.im-preferences-panel,
-.saved-item,
-.im-card {
+.card,.panel,.datacard,.intro-card,.rail-card,.q-card,.cat-card,.dash-action,.dash-hero .aotd,.aotd,.answer-card,.topic-block,.src-group,.factbox,.credit-stack-card,.credit-person-card,.credit-identity,.credit-sarvam-card,.welcome-block,.suggestion-card,.im-preferences-panel,.saved-item {
   background-color: var(--surface-face);
   box-shadow: var(--surface-shadow);
   border: var(--surface-border);
@@ -8552,21 +8439,7 @@ button:active:not(:disabled), .btn:active:not(:disabled) { transform: translateY
 }
 
 /* ── what never takes it ────────────────────────────────────────────────── */
-.prose,
-.art-body,
-.answer-body,
-.qa-answer .line-list,
-.qa-lines,
-.qa-line,
-.points-list,
-.method-note,
-.scope-note,
-.credit-section p,
-.credit-disclosure-note,
-.credit-stack-description,
-.article-shell p,
-.factbox dl,
-.src-group .sc-meta {
+.prose,.art-body,.qa-answer .line-list,.qa-lines,.qa-line,.method-note,.scope-note,.credit-section p,.credit-disclosure-note,.credit-stack-description,.article-shell p,.factbox dl,.src-group .sc-meta {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }

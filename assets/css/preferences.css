@@ -288,9 +288,9 @@ body.amigo-chat .dock {
 }
 body.amigo-chat .stage { width: 100%; }
 
-/* a topic or index grid is a card list, not prose: it keeps the column but
+/* a topic or index grid is a card list,not prose: it keeps the column but
    loses the narrow text measure */
-.topics-grid, .index-grid, .grid-2, .suggestion-grid { max-width: 100%; }
+.topics-grid,.suggestion-grid { max-width: 100%; }
 
 /* ── the header's controls are one control, repeated ──────────────────────
    The row used to mix a 40 px circle for the two language buttons, a 42 px
@@ -416,8 +416,6 @@ body.amigo-chat .empty-mark {
   width: 96px; height: 96px;
   margin-bottom: 18px;
 }
-/* the halo ring that used to sit behind the icon */
-body.amigo-chat .empty-mark::after,
 body.amigo-chat .brand .mark::after { content: none; }
 body.amigo-chat .brand .mark img,
 body.amigo-chat .empty-mark img {
@@ -459,18 +457,13 @@ body.amigo-chat .empty-mark img {
   from { clip-path: inset(0 0 100% 0); opacity: .45; }
   to   { clip-path: inset(0 0 0 0); opacity: 1; }
 }
-
-.src-cards > * { animation: card-rise .34s cubic-bezier(.2,.8,.2,1) both; }
-.src-cards > *:nth-child(2) { animation-delay: .05s; }
-.src-cards > *:nth-child(3) { animation-delay: .1s; }
-.src-cards > *:nth-child(4) { animation-delay: .15s; }
 @keyframes card-rise {
   from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .a-body.revealing .md, .src-cards > * { animation: none !important; }
+  .a-body.revealing .md { animation: none !important; }
 }
 /* ══════════════════════════════════════════════════════════════════════════
    THE CHAT'S CONTROLS, ON ONE GRID
@@ -499,10 +492,7 @@ body.amigo-chat .top .im-theme-toggle.im-preferences-toggle {
   height: 40px;
   min-height: 40px;
 }
-body.amigo-chat .top button,
-body.amigo-chat .top .rail-toggle,
-body.amigo-chat .top .im-theme-toggle,
-body.amigo-chat .top .im-preferences-toggle {
+body.amigo-chat .top button,body.amigo-chat .top .im-theme-toggle,body.amigo-chat .top .im-preferences-toggle {
   width: 40px; height: 40px; min-width: 40px; min-height: 40px;
   padding: 0;
   display: inline-grid;
@@ -511,8 +501,6 @@ body.amigo-chat .top .im-preferences-toggle {
   box-sizing: border-box;
 }
 body.amigo-chat .top svg { width: 18px; height: 18px; flex: 0 0 auto; }
-/* the spacer keeps the title left and the tools right without a ragged edge */
-body.amigo-chat .top .top-title,
 body.amigo-chat .top .chat-title { margin-inline-end: auto; }
 body.amigo-chat .top > :last-child { margin-inline-end: 0; }
 
@@ -549,10 +537,7 @@ body.amigo-chat .composer textarea { align-self: center; padding-block: 8px; }
     width: 36px; min-width: 36px;
     height: 36px; min-height: 36px;
   }
-  body.amigo-chat .top button,
-  body.amigo-chat .top .rail-toggle,
-  body.amigo-chat .top .im-theme-toggle,
-  body.amigo-chat .top .im-preferences-toggle {
+  body.amigo-chat .top button,body.amigo-chat .top .im-theme-toggle,body.amigo-chat .top .im-preferences-toggle {
     width: 36px; height: 36px; min-width: 36px; min-height: 36px;
   }
   body.amigo-chat .top svg { width: 17px; height: 17px; }
@@ -658,18 +643,12 @@ body.amigo-chat .page-context[hidden] { display: none; }
   margin: 0;
   flex: none;
 }
-#im-preferences.im-theme-toggle { margin-inline-start: 0; }
-
-
-/* ── one assistant mark per answer ───────────────────────────────────────
-   Every answer carried two: the real .amigo-avatar image, and a legacy
+#im-preferences.im-theme-toggle { margin-inline-start: 0; } and a legacy
    .a::before that painted the Veridellindo facet behind it. Restoring a thread
-   (Saved → Back, or reopening from the rail) rebuilt both, which is the
+   (Saved → Back, or reopening from the rail) rebuilt both,which is the
    crossed-marks the reader saw. The avatar is the one character; the legacy
-   marker is removed here, in the last sheet of every bundle. */
-body.amigo-chat article.a::before,
-body.amigo-chat .a::before,
-body.amigo-chat .a-body::before {
+   marker is removed here,in the last sheet of every bundle. */
+body.amigo-chat article.a::before,body.amigo-chat .a::before,body.amigo-chat .a-body::before {
   content: none;
   display: none;
   background: none;
@@ -850,7 +829,6 @@ body.amigo-chat .a-actions {
   opacity: .55;
   transition: opacity .18s ease;
 }
-body.amigo-chat .a:hover .a-actions,
 body.amigo-chat .a:focus-within .a-actions { opacity: 1; }
 body.amigo-chat .a-actions button {
   border-radius: 999px;

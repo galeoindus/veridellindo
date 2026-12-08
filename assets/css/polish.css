@@ -136,17 +136,6 @@ img.image-fallback {
   object-fit: cover;
   background: var(--surface-2);
 }
-
-/* Credits: logo-led identities rather than text-only contributor rows. */
-.src-brand {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  min-height: 42px;
-  margin: 0 0 10px;
-}
-
-.src-brand h3 { margin: 0; }
 .src-brand-mark,
 .credit-person-avatar {
   position: relative;
@@ -177,8 +166,6 @@ img.image-fallback {
   padding: 5px;
   background: var(--surface);
 }
-
-.src-brand-initials,
 .credit-person-initials { position: relative; z-index: 0; }
 
 .credit-person-avatar {
@@ -227,13 +214,6 @@ img.image-fallback {
   object-fit: contain;
 }
 
-.credit-people li {
-  grid-template-columns: 42px minmax(120px, 1.1fr) minmax(0, 2fr) auto;
-  align-items: center;
-  border: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
-  box-shadow: none;
-}
-
 .credit-person-name { line-height: 1.35; }
 
 .credit-avatar img {
@@ -246,7 +226,6 @@ img.image-fallback {
 }
 
 @media (max-width: 620px) {
-  .credit-people li { grid-template-columns: 42px minmax(0, 1fr) auto; }
   .credit-person-role { grid-column: 2 / -1; }
 }
 

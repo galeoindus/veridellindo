@@ -328,11 +328,8 @@ form.panel .select { cursor: pointer; }
 .crumbs a:hover { color: var(--accent); }
 .crumbs [aria-current="page"] { color: var(--text); font-weight: 600; }
 
-/* Reading measure for the breakdown: 65-85 characters a line, not 110. */
-.topic-block .topic-short p,
-.topic-block .topic-full p,
-.topic-block .topic-short,
-.topic-block .topic-full { max-width: 100%; }
+/* Reading measure for the breakdown: 65-85 characters a line,not 110. */
+.topic-block .topic-short p,.topic-block .topic-full p,.topic-block .topic-full { max-width: 100%; }
 .topic-block .line-list > li { max-width: 100%; }
 
 /* Inline citation markers in the full article text. */
@@ -581,10 +578,7 @@ button, .btn, [role="button"], .tab, .chip, .depth-btn, .chip-btn {
    the answer, and every control is one row. */
 
 .panel-wide { max-width: none; width: 100%; }
-.panel-wide .prose,
-.panel-wide .topic-block .topic-short,
-.panel-wide .topic-block .topic-full,
-.panel-wide .topic-block .line-list > li { max-width: 100%; }
+.panel-wide .prose,.panel-wide .topic-block .line-list > li { max-width: 100%; }
 
 /* The contents panel, above the answer, closed until asked for. */
 .toc-top { margin: 0 0 20px; }
@@ -962,11 +956,7 @@ body::after { opacity: 0; }   /* the old grid belongs to the glass era */
    3 · CLAYMORPHISM — the content layer
    ====================================================================== */
 
-.panel, .answer-card, .sec:has(> .sec-head), .source-card, .page,
-.src-group, .topic-block, .factbox, .toc, .toc-jump, .rail-card,
-.howstep, .ask-note, .method-note, .langbar, .aotd, .evidence,
-.scope-note, .saved-item, .state, .error-box, .md-raw, .rail-actions,
-.article-grid .panel {
+.panel,.answer-card,.sec:has(> .sec-head),.source-card,.page,.src-group,.topic-block,.factbox,.toc,.toc-jump,.rail-card,.howstep,.ask-note,.method-note,.langbar,.aotd,.evidence,.scope-note,.saved-item,.state,.error-box,.article-grid .panel {
   background: var(--clay-face);
   border: 0;
   border-radius: var(--clay-r-lg);
@@ -1586,11 +1576,7 @@ body::before {
 [data-theme="dark"] body::before { opacity: .78; }
 
 /* Surfaces: one glass sheet for every panel and card. */
-.panel, .answer-card, .sec:has(> .sec-head), .source-card, .page,
-.src-group, .topic-block, .factbox, .toc, .toc-jump, .rail-card,
-.howstep, .ask-note, .method-note, .langbar, .aotd, .evidence,
-.scope-note, .saved-item, .state, .error-box, .md-raw, .rail-actions,
-.card, .q-card, .cat-card, .dash-action, .topic-card, .dash-hero {
+.panel,.answer-card,.sec:has(> .sec-head),.source-card,.page,.src-group,.topic-block,.factbox,.toc,.toc-jump,.rail-card,.howstep,.ask-note,.method-note,.langbar,.aotd,.evidence,.scope-note,.saved-item,.state,.error-box,.card,.q-card,.cat-card,.dash-action,.topic-card,.dash-hero {
   background: var(--glass-bg);
   -webkit-backdrop-filter: blur(20px) saturate(1.5);
   backdrop-filter: blur(20px) saturate(1.5);
@@ -2487,23 +2473,12 @@ html, body { max-width: 100%; overflow-x: hidden; }
 }
 .credit-timeline .credit-when { display: block; font-size: 12.5px; color: var(--faint); letter-spacing: .04em; text-transform: uppercase; margin-bottom: 2px; }
 .credit-timeline strong { display: block; font-size: 15.5px; margin-bottom: 3px; }
-.credit-timeline p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; max-width: 62ch; }.credit-people { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.credit-people li {
-  display: grid;
-  grid-template-columns: minmax(140px, 1.1fr) minmax(0, 2fr) auto;
-  gap: 4px 16px;
-  align-items: baseline;
-  padding: 11px 14px;
-  background: var(--surface);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-sm);
-}
+.credit-timeline p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; max-width: 62ch; }
 .credit-person-name { font-weight: 600; font-size: 14.5px; }
 .credit-person-role { color: var(--muted); font-size: 13.5px; line-height: 1.45; }@media (max-width: 620px) {
   .credit-maker { grid-template-columns: 1fr; justify-items: start; padding: 18px; }
   .credit-avatar { width: 76px; height: 76px; }
   .credit-name { font-size: 23px; }
-  .credit-people li { grid-template-columns: 1fr auto; }
   .credit-person-role { grid-column: 1 / -1; }
 }
 /* ------------------------------------------------------------------------

@@ -1,14 +1,8 @@
 /* Every host the browser actually fetches must be in the page's own CSP.
- *
- * Amigo's live research calls DuckDuckGo, the GitHub search API, Open-Meteo
- * (weather and its geocoder) and HN Algolia. None of them were in
- * `connect-src`, so the site's own Content-Security-Policy blocked every one of
- * those lookups in production and the feature failed silently — the request
- * never left the browser.
- *
- * This test reads the hosts out of the client code and checks them against
- * `_headers`, so the next provider added cannot be forgotten.
- */
+ * Research retrieval now runs server-side through the Wikimedia-only Pages
+ * Function. This test still checks remaining client integrations, while the
+ * source-boundary test below prevents old third-party search connectors from
+ * returning to the chat bundle. */
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -143,17 +137,15 @@ test('every host the client fetches is allowed by connect-src', () => {
   assert.deepEqual(missing, [], `these fetch targets are blocked by the site's own CSP: ${missing.join(', ')}`);
 });
 
-test('the research providers Amigo calls are named explicitly', () => {
-  const allowed = connectSrc();
-  for (const origin of [
-    'https://api.duckduckgo.com',
-    'https://api.github.com',
-    'https://api.open-meteo.com',
-    'https://geocoding-api.open-meteo.com',
-    'https://hn.algolia.com',
-  ]) {
-    assert.ok(covered(origin, allowed), `${origin} is missing from connect-src`);
-  }
+test('the chat bundle no longer contains third-party search providers', () => {
+  const app = readFileSync(join(ROOT, 'amigo', 'app.js'), 'utf8');
+  for (const pattern of [
+    /api\.duckduckgo\.com/i, /api\.github\.com\/search/i,
+    /api\.open-meteo\.com/i, /geocoding-api\.open-meteo\.com/i,
+    /hn\.algolia\.com/i, /api\.gdeltproject\.org/i,
+    /serpapi\.com/i, /googleapis\.com\/customsearch/i,
+    /api\.allorigins\.win/i, /corsproxy\.io/i,
+  ]) assert.doesNotMatch(app, pattern, `legacy external research endpoint remains: ${pattern}`);
 });
 
 /* A host held in a constant is as blocked as a literal one. The connectors this

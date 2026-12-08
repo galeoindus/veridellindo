@@ -50,7 +50,7 @@ One answer, in one place, so the docs stop disagreeing:
 | Dashboard secrets | None. No Function in this repository reads a provider key; the twelve `OPENROUTER_API_KEY_*` slots and the single legacy key were removed with the second provider |
 | Default request path | Workers AI, always. The client sends a model id; the Function checks it against a server-owned allowlist and otherwise takes the default |
 | Fallback | None. A turn either answers or reports that it could not; there is no second provider to switch to |
-| Research | `/api/research` runs before the answer: query fan-out plus Wikipedia, Wikidata, DuckDuckGo and GDELT, returned as numbered sources |
+| Research | `/api/research` runs before every ordinary text answer: query fan-out plus Wikipedia, Wikidata, Wikimedia Commons and relevant Wikimedia sister projects only; third-party search providers are disabled |
 | Google Gemini | Not integrated in this checkout; add a dedicated server-side adapter only after the API, budget, grounding and citation contracts are approved |
 
 The active Pages Functions do not read `AI_PROVIDER`, `WORKERS_AI_MODEL`,

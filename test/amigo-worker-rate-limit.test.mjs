@@ -11,3 +11,14 @@ test('worker caller limiter stays bounded without clearing all caller windows', 
   assert.match(worker, /callerHits\.delete\(oldestKey\)/);
   assert.doesNotMatch(worker, /callerHits\.clear\(\)/);
 });
+
+test('legacy Worker search endpoint is permanently disabled', async () => {
+  const { default: app } = await import('../amigo-worker/worker.js');
+  const response = await app.fetch(new Request('https://amigo-worker.example/api/search', {
+    method: 'GET',
+    headers: { Origin: 'https://veridellindo.pages.dev' },
+  }), { ALLOWED_ORIGINS: 'https://veridellindo.pages.dev' });
+  assert.equal(response.status, 410);
+  const body = await response.json();
+  assert.match(body.error, /External search providers are disabled/);
+});

@@ -10,23 +10,18 @@ import { readFileSync } from 'node:fs';
 
 const app = readFileSync(new URL('../amigo/app.js', import.meta.url), 'utf8');
 
-test('settings are stripped of secrets before they are stored', () => {
-  assert.match(app, /function stripSecrets\(/);
-  assert.match(app, /localStorage\.setItem\("amigo2_settings", JSON\.stringify\(stripSecrets\(settings\)\)\)/);
-  assert.ok(!/setItem\("amigo2_settings", JSON\.stringify\(settings\)\)/.test(app),
-    'a raw settings object is still written to storage');
+test('legacy third-party search credentials are discarded during settings migration', () => {
+  assert.match(app, /delete s\.connectors/);
+  assert.match(app, /Object\.assign\(\{\}, DEFAULTS, s\)/);
+  assert.match(app, /localStorage\.setItem\("amigo2_settings", JSON\.stringify\(settings\)\)/);
+  assert.doesNotMatch(app, /SESSION_SECRETS|stripSecrets|withSecrets/);
+  assert.doesNotMatch(app, /inGKey|inGCx|inGhTok/);
 });
 
-test('a stored secret is lifted into the session and erased from storage', () => {
-  assert.match(app, /function withSecrets\(/);
-  assert.match(app, /SESSION_SECRETS/);
-  assert.match(app, /settings = Object\.assign\(\{\}, DEFAULTS, withSecrets\(s\)\)/);
-});
-
-test('the session secret keys are the ones that were being persisted', () => {
-  const block = app.slice(app.indexOf('const SESSION_SECRETS'), app.indexOf('const SESSION_SECRETS') + 120);
-  assert.match(block, /ghToken/);
-  assert.match(block, /gkey/);
+test('chat settings no longer accept third-party search provider keys', () => {
+  assert.doesNotMatch(app, /SERPAPI_KEY|googleSearch|serpSearch|ghSearch|gdeltSearch/);
+  assert.match(app, /Mandatory research and source discipline/);
+  assert.match(app, /Wikimedia-only research is always enabled/);
 });
 
 test('every active request carries an id', () => {

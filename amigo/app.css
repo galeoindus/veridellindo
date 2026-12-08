@@ -1033,3 +1033,16 @@ body.dark .msg.me .bubble{background:linear-gradient(140deg,rgba(72,76,140,.38),
   .amigo-chat .sarvline .site-version { color: var(--ink); }
   .amigo-chat .sarvline .site-version .is-stale { color: var(--red); }
 }
+
+/* Wikimedia-only research context */
+@layer components {
+  .wiki-media{margin-top:12px; max-width:100%;}
+  .wiki-media-title{font-size:.65rem; color:var(--muted); font-weight:650; letter-spacing:.035em; margin:0 0 7px;}
+  .wiki-media-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(112px,1fr)); gap:8px;}
+  .wiki-media-item{display:flex; flex-direction:column; gap:4px; min-width:0; overflow:hidden; border:1px solid var(--line); border-radius:11px; padding:5px; color:var(--ink); text-decoration:none; background:var(--panel);}
+  .wiki-media-item:hover{border-color:var(--line2); background:var(--hover);}
+  .wiki-media-item img{display:block; width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:7px; background:var(--hover);}
+  .wiki-media-item span{font-size:.66rem; line-height:1.3; overflow-wrap:anywhere;}
+  .wiki-media-item small{font-size:.58rem; color:var(--muted); line-height:1.3; overflow-wrap:anywhere;}
+  .wiki-research-note{margin-top:10px; padding:8px 10px; border-left:2px solid var(--line2); color:var(--muted); font-size:.69rem; line-height:1.45;}
+}

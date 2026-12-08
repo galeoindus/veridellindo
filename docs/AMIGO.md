@@ -10,14 +10,16 @@ No Worker URL, no key in the browser.
    (`role="status"`, `aria-live="polite"`). The two are separate on purpose: a
    log would otherwise announce every streamed token.
 2. `amigo/app.js` calls `/api/research` first. `functions/api/research.js`
-   understands the question, fans it out into two to four short queries and
-   gathers numbered sources from Wikipedia (in the reader's language and in
-   English), Wikidata, DuckDuckGo and GDELT news. The reply is written from
-   those numbered rows and cites them as `[1]`, `[2]`.
+   understands the question, plans up to three focused queries, and gathers
+   numbered evidence only from Wikipedia (in the reader's language and in
+   English), Wikidata, Wikimedia Commons and contextually relevant Wikimedia
+   sister projects. No third-party search engine, news aggregator, arbitrary
+   URL or non-Wikimedia website is queried. The reply is written from those
+   numbered rows and cites them as `[1]`, `[2]`.
 3. `amigo/app.js` then calls `/api/chat`. `functions/api/chat.js` answers on
    Cloudflare Workers AI — the only provider, and the only binding it reads.
    There is no second provider and no key.
-3. `/api/image` draws pictures with FLUX.1 schnell.
+4. `/api/image` draws pictures with FLUX.1 schnell.
 
 ## Appearance
 
@@ -62,10 +64,8 @@ The migration from the old localStorage records is non-destructive: a record is
 copied into the database the first time it is seen, and the local copy is removed
 only after the write has succeeded.
 
-Small preferences stay in localStorage. Personal credentials (the GitHub token,
-the Google key) are held in memory for the session only and are never written to
-localStorage, IndexedDB, exports or logs. Provider keys belong in Cloudflare
-secrets, server-side.
+Small preferences stay in localStorage. Legacy third-party search connector credentials are discarded during settings
+migration. The chat no longer accepts or stores those provider keys.
 
 ## Streaming contract
 

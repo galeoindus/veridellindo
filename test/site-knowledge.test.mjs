@@ -126,26 +126,19 @@ test('the matcher answers real questions from the real library, and refuses the 
   }
 });
 
-test('the chat page loads the record before the app that reads it', () => {
-  const record = chatPage.indexOf('/assets/js/site-knowledge.js');
-  const chat = chatPage.indexOf('/amigo/app.js');
-  assert.ok(record !== -1, 'the chat page does not load the site record');
-  assert.ok(record < chat, 'the site record is loaded after the app that uses it');
-  assert.match(chatPage.slice(record, record + 120), /\?v=/, 'the record is loaded without a version');
+test('chat does not load or use the site record as a substitute for Wikimedia research', () => {
+  assert.doesNotMatch(chatPage, /assets\/js\/site-knowledge\.js/);
+  assert.doesNotMatch(app, /siteFactAnswer|siteFactsPrompt|Answered from this site/);
+  assert.doesNotMatch(app, /siteArticleItems|This site's own articles/);
 });
 
-test('the app grounds the model and answers exact facts from the record', () => {
-  assert.match(app, /function siteFactsPrompt\(/);
-  assert.match(app, /function siteFactAnswer\(/);
-  assert.match(app, /sys \+= "\\n\\n" \+ siteFacts/, 'the facts are not appended to the system prompt');
-  assert.match(app, /const siteFact = \(!atts\.length && !settings\.imageMode\) \? siteFactAnswer\(text\) : null;/);
-  assert.match(app, /Answered from this site/);
-});
-
-test('the site\u2019s own articles are offered to the research step', () => {
-  assert.match(app, /async function siteArticleItems\(/);
-  assert.match(app, /assets\/data\/library\.json/);
-  assert.match(app, /add\("This site's own articles", siteArticleItems\(q\)\)/);
+test('every ordinary text turn must use the Wikimedia evidence block with no connector fallback', () => {
+  assert.match(app, /Every ordinary chat turn is researched before answer generation/);
+  assert.match(app, /await amigoResearch\(text/);
+  assert.match(app, /\+ researchBlockFromEvidence\(research/);
+  assert.doesNotMatch(app, /runConnectors|serpSearch|googleSearch|ddg\(|gdeltSearch|weatherFor|readUrl/);
+  assert.match(app, /Wikimedia-only research is always enabled/);
+  assert.match(chatPage, /Wikimedia research · always on/);
 });
 
 test('every article the library lists is one the site publishes', () => {

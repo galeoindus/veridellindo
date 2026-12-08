@@ -7,6 +7,7 @@ kept in one folder so the repository root stays readable.
 | Document | Read it when |
 |---|---|
 | [MAINTENANCE.md](MAINTENANCE.md) | You want the runbook: what to run, how often, and what each failure means. |
+| [EMIKO_WIKIMEDIA_CHAT_AUDIT_REPORT_EN.md](EMIKO_WIKIMEDIA_CHAT_AUDIT_REPORT_EN.md) | English source-code audit and Wikimedia-only Amigo research redesign report for v6.12.40. |
 | [DESIGN.md](DESIGN.md) | You are changing anything visual — identity, tokens, surfaces, motion, reading width. |
 | [QUALITY.md](QUALITY.md) | You need to know what was actually verified, on which commit, and what was not. |
 | [AUDIT.md](AUDIT.md) | You want the history of what was found and fixed, release by release. |

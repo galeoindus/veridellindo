@@ -12,7 +12,7 @@ Worker because the site itself is static: the `AI` binding lives here, and the
 browser never sees a credential because there is none to see.
 
 ```
-worker.js          the whole backend — chat, vision, images, optional search
+worker.js          the whole backend — chat, vision and images
 wrangler.jsonc     binding, allowed origins, site origin
 package.json       wrangler, nothing else
 ```
@@ -36,7 +36,7 @@ which needs no deployment at all.
 | `GET /health` | Which bindings this Worker can see. |
 | `POST /v1/chat/completions` | Workers AI. Vision when an image is attached. |
 | `POST /v1/images/generations` | FLUX.1 schnell on Workers AI. |
-| `GET /api/search?q=…` | Optional SerpApi proxy; returns `configured: false` when no key is set. |
+| `GET /api/search` | Retired; returns HTTP 410. External search providers are disabled. |
 
 ## Deploy
 
@@ -56,13 +56,7 @@ because it differs per Cloudflare account.
 
 ## Secrets
 
-There is one provider and it needs no key: Cloudflare Workers AI is reached
-through the `AI` binding in `wrangler.jsonc`. `SERPAPI_KEY` is the only optional
-secret, and only for the search proxy route:
-
-```bash
-npx wrangler secret put SERPAPI_KEY   # optional
-```
+The Worker uses Cloudflare Workers AI through the `AI` binding in `wrangler.jsonc`. It does not accept or store any search-provider API keys. The main Pages deployment performs evidence retrieval through its Wikimedia-only `/api/research` route.
 
 An earlier version of this Worker also carried a fallback to a second provider
 across twelve numbered key slots. That structure is gone from the Worker, from

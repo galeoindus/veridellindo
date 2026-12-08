@@ -6,7 +6,7 @@ const MAX_MESSAGES = 40;
 
 /* A request with no `Origin` used to be allowed outright, which made the
  * allow-list meaningless: `curl` sends no Origin, so any script on the internet
- * could spend this Worker's Workers AI quota and its SERPAPI key. A browser
+ * could spend this Worker's Workers AI quota. A browser
  * always sends Origin on a cross-origin POST (and on a same-origin one), so a
  * POST without one is not the app. GETs keep working without it, because a
  * uptime monitor has no Origin either. */
@@ -26,8 +26,8 @@ function allowedOrigin(origin, env, { requireOrigin = false } = {}) {
   return configured.includes(origin);
 }
 
-/* The three routes below cost money — Workers AI and SerpAPI — and had
- * no limit at all. This is the same guard `functions/api/image.js` uses: a
+/* The two routes below cost money — Workers AI chat and image generation —
+ * and are rate-limited. This is the same guard `functions/api/image.js` uses: a
  * per-caller minute window, a minimum gap between calls, and a daily cap. The
  * counters live in one isolate, so they are a fast guard and not a global
  * quota; put a Cloudflare WAF rate limit in front of the Worker for that. */
@@ -269,30 +269,6 @@ async function handleImage(request, env) {
   }
 }
 
-async function handleSearch(url, request, env) {
-  const apiKey = env.SERPAPI_KEY;
-  if (!apiKey) return json({ results: [], configured: false }, 200, request, env);
-  const q = String(url.searchParams.get("q") || "").trim().slice(0, 220);
-  if (!q) return json({ results: [] }, 200, request, env);
-  try {
-    const endpoint = new URL("https://serpapi.com/search.json");
-    endpoint.searchParams.set("engine", "google");
-    endpoint.searchParams.set("num", "6");
-    endpoint.searchParams.set("q", q);
-    endpoint.searchParams.set("api_key", apiKey);
-    const response = await fetch(endpoint.toString(), { signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined });
-    const data = await response.json();
-    if (!response.ok || data.error) throw new Error(data.error || `SerpApi error ${response.status}`);
-    const results = (data.organic_results || []).slice(0, 6).map(item => ({
-      title: item.title || "Search result",
-      text: (item.snippet || "") + (item.displayed_link ? ` · ${item.displayed_link}` : ""),
-      url: item.link
-    })).filter(item => item.url);
-    return json({ results, configured: true }, 200, request, env);
-  } catch (error) {
-    return json({ error: error && error.message ? error.message : "Search failed", results: [] }, 502, request, env);
-  }
-}
 
 export default {
   async fetch(request, env) {
@@ -309,8 +285,7 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(request, env) });
 
     // Everything that spends a provider's quota goes through the guard first.
-    const metered = (isPost && (url.pathname === "/v1/chat/completions" || url.pathname === "/v1/images/generations"))
-      || (request.method === "GET" && url.pathname === "/api/search");
+    const metered = isPost && (url.pathname === "/v1/chat/completions" || url.pathname === "/v1/images/generations");
     if (metered) {
       const verdict = throttle(request);
       if (!verdict.ok) {
@@ -326,14 +301,14 @@ export default {
         app: "Amigo AI",
         workersAI: !!env.AI,
         imageGeneration: !!env.AI,
-        serpApiConfigured: !!env.SERPAPI_KEY,
+        externalSearchProviders: false,
         defaultModel: DEFAULT_WORKERS_MODEL,
         visionModel: VISION_WORKERS_MODEL
       }, 200, request, env);
     }
     if (request.method === "POST" && url.pathname === "/v1/chat/completions") return handleChat(request, env);
     if (request.method === "POST" && url.pathname === "/v1/images/generations") return handleImage(request, env);
-    if (request.method === "GET" && url.pathname === "/api/search") return handleSearch(url, request, env);
+    if (request.method === "GET" && url.pathname === "/api/search") return json({ error: "External search providers are disabled. Use the Wikimedia-only research endpoint on the main site." }, 410, request, env);
     return json({ error: "Not found" }, 404, request, env);
   }
 };

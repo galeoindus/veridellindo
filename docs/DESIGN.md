@@ -79,6 +79,45 @@ If the two ever disagree, the stylesheet wins and this table is wrong.
 
 Legacy aliases (`--bg`, `--surface`, `--panel`, `--text`, `--ink`, `--muted`, `--border`, `--accent`) are mapped by `design-system.css` so existing components migrate without a wholesale rewrite.
 
+## The direction: a reading room
+
+The identity above still holds — the mark, the promise, the indigo. What changed
+is the world the interface is built from, and it comes from the product's own
+name: *veri-* (true) and *-dell* (a small valley, a sheltered place). The product
+is a quiet place where things are checked, so the interface is a reading room —
+warm paper under a lamp in the light theme, ink in the dark one, and one indigo
+thread for the action that matters.
+
+`assets/css/unslop.css` is that direction, and it is the last stylesheet on every
+page. It is unlayered and outside the bundle for the same reason
+`brand-refresh.css` is: it is the override layer, and a page that lost its link
+would lose the direction. It redefines the `--im-*` tokens, the `--radius-*`
+scale, the elevation tokens (`--sheen`, `--clay-shade`, `--glow-*` are now
+`none` or `transparent`) and the component shapes. The legacy sheets still hold
+the layout; this sheet holds the look.
+
+What the direction decides, so a later change does not undo it by accident:
+
+- **One accent.** Teal is retired as a second accent (`--accent-2`,
+  `--copper`, `--warm` all resolve to ink or to the indigo). A screen may use the
+  accent for its primary action, its selection and one figure.
+- **A section is a section.** Only items are cards. The home page's bands are a
+  heading, a hairline and their contents — not eight equal rounded panels.
+- **Labels are sentence case, at a size.** Uppercase with 0.1em tracking is a
+  costume for a label that has no size to argue with.
+- **No gradient text, no coloured glows, no glass on a reading surface.** Paper
+  gets a hairline and, at most, one soft shadow.
+- **Meta is mono.** Source credits, counts and the clock are evidence, so they
+  are set in `--mono` with tabular figures.
+- **Radius follows size.** 6–8px for keys and tags, 8–10 for controls, 12 for
+  cards, 16 for panels. Never a pill on a text field.
+
+The method is unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)),
+CC BY 4.0, vendored under `.agents/skills/unslop/` with its credit and licence
+intact. If a future change to this design is proposed, run its audit first: the
+signs list in `references/signs.md` is the checklist this direction was built
+against.
+
 ## Multimorphism usage rules
 
 ### Glassmorphism

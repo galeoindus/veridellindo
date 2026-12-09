@@ -11,7 +11,32 @@ The build id on every page is `<version>-<commit>`, written by
 
 ## [Unreleased]
 
+### Changed
+- **The site has a design direction: the reading room.** The interface was a
+  cool-blue dashboard: gradient text in the headline, two radial washes and a
+  masked grid behind every page, nine uppercase wide-tracked labels, teal
+  competing with indigo as a second accent, and every band on the home page
+  wrapped in its own rounded card, so three columns of equal cards left nothing
+  to lead. `assets/css/unslop.css` is the new sheet and it is loaded last on
+  every page, unlayered, so it settles the ramp, the type and the surfaces over
+  the legacy sheets without a single `!important` on a layout rule. Light is
+  warm paper, dark is ink, the accent is the brand's indigo used once or twice
+  per screen, headings are the existing serif at weight 500, and meta lines —
+  source credits, view counts, the clock — are set in mono so a fact reads as a
+  fact. The method is unslop by Damir Sokolovsky, CC BY 4.0, vendored under
+  `.agents/skills/unslop/` with its credit intact; `docs/DESIGN.md` records the
+  direction next to the tokens it overrides.
+
 ### Removed
+- **The decoration that was pretending to be information.** The trend rail drew
+  a sparkline on every row from one of four fixed polylines, so every fifth row
+  repeated the first and the shape described nothing; `trendRow` is rank, name
+  and views now. The rail's "Today's wisdom" card quoted the opening line of the
+  same article the "Article of the day" section shows a few hundred pixels to
+  the left, so the rail starts with what is actually new. The "Article of the
+  day" badge inside the "Article of the day" section said the same words twice.
+  The research desk painted four icon families (violet, saffron, cyan, green)
+  on tiles that all meant "a suggestion".
 - **The twelve-key second provider is gone.** `functions/api/chat.js` read
   `OPENROUTER_API_KEY_1..12` (plus the unnumbered legacy name), rotated them per
   request, parked the ones that answered 429 or 401, and fell back to a free-model

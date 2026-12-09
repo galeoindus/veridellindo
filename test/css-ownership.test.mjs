@@ -27,7 +27,11 @@ test('exactly one stylesheet declares the search card', () => {
 test('the owner still carries the unified card rules', () => {
   const css = readFileSync(new URL(OWNER, DIR), 'utf8');
   assert.match(css, /THE search card/, 'the canonical block is missing');
-  assert.match(css, /\.searchbar[\s\S]{0,400}border-radius: 28px/);
+  /* The card's radius is 12px since the reading-room direction: 28px is a pill,
+     and a pill on a text field reads as a badge rather than as somewhere to
+     type. The assertion keeps its job — the geometry stays declared here, in
+     one place — with the value the design now uses. */
+  assert.match(css, /\.searchbar[\s\S]{0,400}border-radius: 12px/);
 });
 
 test('no sheet styles the card through a pseudo-element', () => {

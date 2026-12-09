@@ -136,7 +136,7 @@ import { answerFor, toMarkdown } from './research-answer.js';
   function renderLeftList() {
     const list = $('[data-left-list]');
     const isSaved = view === 'saved';
-    $('[data-left-list-title]').textContent = isSaved ? 'SAVED SOURCES' : view === 'history' ? 'RECENT SEARCHES' : 'RECENT TOPICS';
+    $('[data-left-list-title]').textContent = isSaved ? 'Saved sources' : view === 'history' ? 'Recent searches' : 'Recent topics';
     if (isSaved) {
       const items = savedSearches.savedSources.slice(0, 8);
       list.innerHTML = items.length ? items.map((s) => `<button class="rail-topic" type="button" data-open-saved="${esc(idFor(s))}" title="Open ${esc(s.title)}"><span>${icons.bookmark}</span><span>${esc(s.title)}</span></button>`).join('') : '<div class="rail-empty">Saved articles will appear here.</div>';

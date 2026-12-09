@@ -1184,7 +1184,7 @@ function showHero(){
   const d = document.createElement("div"); d.className = "hero";
   d.innerHTML =
     '<section class="amigo-chat-welcome" aria-labelledby="amigoChatGreeting">' +
-      '<div class="amigo-chat-copy"><span class="amigo-chat-label">EVERY ANSWER, WITH ITS SOURCE</span>' +
+      '<div class="amigo-chat-copy"><span class="amigo-chat-label">Every answer, with its source</span>' +
         '<h2 id="amigoChatGreeting">Hi, I’m Amigo.</h2>' +
         '<p>Ask me to research something, draft a piece of writing, explain a topic or plan a piece of work — and I will show you where the answer came from.</p>' +
         '<span class="amigo-chat-note">Live sources, cited as we go. Answers are grounded in Wikipedia, Wikidata and Wikimedia projects.</span></div>' +

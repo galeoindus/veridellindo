@@ -1,0 +1,1232 @@
+@charset "utf-8";
+/* ══════════════════════════════════════════════════════════════════════════
+   Veridellindo — the reading room
+   ══════════════════════════════════════════════════════════════════════════
+
+   One sheet, loaded last, unlayered, on every page. It is the site's design
+   direction, not a patch: it sets the ramp, the type, the controls and the
+   surfaces, and every page inherits them because every page loads this file.
+
+   The method is unslop by Damir Sokolovsky (@heydamir), CC BY 4.0 —
+   https://github.com/heydamir/unslop. The direction was taken from the product
+   itself, not from a moodboard:
+
+     · The name is veri- (true) + dell (a small valley, a sheltered place). The
+       product is a quiet place where things are checked.
+     · The promise is "every answer, with its source". The interface's job is
+       to make a claim and its citation legible together.
+
+   So the world is a reading room: warm paper under a lamp, ink for the dark
+   theme, one indigo thread for the action that matters. What came out of the
+   audit and why each change is here:
+
+     · Purple-to-blue gradient text in the headline        → solid ink
+     · Radial colour washes and a grid behind the page     → plain paper
+     · Every section wrapped in an equal rounded card      → sections are
+       sections; only the items inside them are cards, so hierarchy exists
+     · Uppercase wide-tracked labels on nine surfaces      → sentence case
+     · Teal competing with indigo as a second accent       → one accent
+     · Glass, clay and neumorphic shadows on the same card → one surface step
+       and a hairline
+     · Sparklines on every trend row                       → rank, name, views
+     · A pill badge above the headline, pills everywhere   → quiet text, and
+       radius chosen by element size
+     · Cards lifting on hover and flying in on load        → still, one fade
+
+   Nothing here changes a route, a behaviour or a word of copy that carries
+   meaning. It changes how the site looks, which is what was asked for.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. The ramp ──────────────────────────────────────────────────────────
+   Light is warm paper: the page is a sheet, the card is a lighter sheet laid
+   on it, and the hairline is the edge of the paper, never a shadow. Dark is
+   ink: near-black with a blue cast, so the brand's indigo still reads as the
+   light in the room rather than as a colour on a grey box. */
+
+:root {
+  --im-bg: #f6f3ec;
+  --im-surface: #fffdf8;
+  --im-surface-2: #ece5d8;
+  --im-text: #1b1815;
+  --im-muted: #5c5346;
+  --im-faint: #6b6355;
+  --im-border: #e2dbcd;
+  --im-border-strong: #cfc6b4;
+  --im-accent: #2f4bd8;
+  --im-accent-soft: #e8e9f6;
+  --im-warm: #5c5346;
+
+  --im-shadow-sm: 0 1px 2px rgba(27, 24, 21, .05);
+  --im-shadow: 0 6px 20px -14px rgba(27, 24, 21, .22);
+  --im-shadow-lg: 0 20px 44px -28px rgba(27, 24, 21, .26);
+  --im-clay-shadow: none;
+  --im-inset-shadow: none;
+  --im-glass: #fffdf8;
+  --im-glass-border: #e2dbcd;
+
+  --im-radius-sm: 8px;
+  --im-radius-md: 12px;
+  --im-radius-lg: 16px;
+  --im-motion: cubic-bezier(.22, 1, .36, 1);
+
+  /* The legacy aliases the older sheets read from. */
+  --bg: var(--im-bg);
+  --surface: var(--im-surface);
+  --surface-2: var(--im-surface-2);
+  --panel: var(--im-surface);
+  --panel-2: var(--im-surface-2);
+  --panel-soft: var(--im-surface-2);
+  --text: var(--im-text);
+  --ink: var(--im-text);
+  --ink-2: var(--im-muted);
+  --muted: var(--im-muted);
+  --faint: var(--im-faint);
+  --border: var(--im-border);
+  --border-2: var(--im-border-strong);
+  --line: var(--im-border);
+  --line-2: var(--im-border-strong);
+  --accent: var(--im-accent);
+  --primary: var(--im-accent);
+  --on-primary: #ffffff;
+  --focus: var(--im-accent);
+
+  /* The second accent is retired. It used to paint section headings, trend
+     sparklines, badges and the selected answer depth in teal while indigo
+     painted the buttons — two accents on one screen means neither leads. */
+  --accent-2: var(--im-muted);
+  --copper: var(--im-accent);
+  --copper-ink: var(--im-text);
+  --copper-deep: #233aa8;
+  --forest: var(--im-accent);
+  --forest-ink: var(--im-text);
+  --sage: var(--im-surface-2);
+  --sand: var(--im-surface-2);
+  --link: var(--im-accent);
+  --ok: #1f6b47;
+  --warn: #8a4a24;
+  --danger: #a32b2b;
+
+  /* Geometry. Small things small. */
+  --radius-xl: 16px;
+  --radius-lg: 14px;
+  --radius: 12px;
+  --radius-sm: 10px;
+  --radius-xs: 8px;
+
+  /* Elevation, reduced to what a sheet of paper actually needs: a hairline,
+     and one soft shadow for things that float over the page. */
+  --elev-1: 0 1px 2px rgba(27, 24, 21, .05);
+  --elev-2: 0 6px 20px -14px rgba(27, 24, 21, .22);
+  --elev-3: 0 20px 44px -28px rgba(27, 24, 21, .26);
+  --float-1: var(--elev-1);
+  --float-2: var(--elev-2);
+  --sheen: none;
+  --clay-shade: transparent;
+  --clay-light: transparent;
+  --glow-a: transparent;
+  --glow-b: transparent;
+  --glow-c: transparent;
+
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --topbar-h: 60px;
+
+  /* Type. A serif for reading aloud, the system sans for working, and mono
+     for the things that are evidence: source lines, counts, the clock. */
+  --font-head: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Tiro Devanagari Hindi', serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Devanagari', 'Helvetica Neue', Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+html[data-theme="dark"] {
+  --im-bg: #0b0e14;
+  --im-surface: #12161f;
+  --im-surface-2: #1a1f2a;
+  --im-text: #eceff4;
+  --im-muted: #a2a9b6;
+  --im-faint: #8b93a2;
+  --im-border: #232936;
+  --im-border-strong: #333b4b;
+  --im-accent: #8aa8ff;
+  --im-accent-soft: #1a2338;
+  --im-warm: #a2a9b6;
+
+  --im-shadow-sm: 0 1px 2px rgba(0, 0, 0, .4);
+  --im-shadow: 0 8px 24px -16px rgba(0, 0, 0, .7);
+  --im-shadow-lg: 0 24px 52px -30px rgba(0, 0, 0, .8);
+  --im-glass: #12161f;
+  --im-glass-border: #232936;
+
+  --bg: var(--im-bg); --surface: var(--im-surface); --surface-2: var(--im-surface-2);
+  --panel: var(--im-surface); --panel-2: var(--im-surface-2); --panel-soft: var(--im-surface-2);
+  --text: var(--im-text); --ink: var(--im-text); --ink-2: var(--im-muted);
+  --muted: var(--im-muted); --faint: var(--im-faint);
+  --border: var(--im-border); --border-2: var(--im-border-strong);
+  --line: var(--im-border); --line-2: var(--im-border-strong);
+  --accent: var(--im-accent); --primary: var(--im-accent); --focus: var(--im-accent);
+  --on-primary: #0b0e14;
+  --accent-2: var(--im-muted); --copper: var(--im-accent); --copper-ink: var(--im-text);
+  --copper-deep: #a9c0ff; --forest: var(--im-accent); --forest-ink: var(--im-text);
+  --sage: var(--im-surface-2); --sand: var(--im-surface-2); --link: var(--im-accent);
+  --ok: #7fc4a5; --warn: #e0a271; --danger: #f08a8a;
+  --elev-1: 0 1px 2px rgba(0, 0, 0, .4);
+  --elev-2: 0 8px 24px -16px rgba(0, 0, 0, .7);
+  --elev-3: 0 24px 52px -30px rgba(0, 0, 0, .8);
+  --float-1: var(--elev-1); --float-2: var(--elev-2);
+  --clay-shade: transparent; --clay-light: transparent;
+  --glow-a: transparent; --glow-b: transparent; --glow-c: transparent;
+}
+
+/* Sepia was a third palette with its own warm hexes. It is the light ramp now,
+   so a reader who chose it keeps the choice and the sheet stays consistent. */
+html[data-theme="sepia"] {
+  --bg: var(--im-bg); --surface: var(--im-surface); --surface-2: var(--im-surface-2);
+  --panel: var(--im-surface); --panel-soft: var(--im-surface-2);
+  --text: var(--im-text); --ink: var(--im-text); --ink-2: var(--im-muted);
+  --muted: var(--im-muted); --faint: var(--im-faint);
+  --border: var(--im-border); --border-2: var(--im-border-strong);
+  --line: var(--im-border); --line-2: var(--im-border-strong);
+  --accent: var(--im-accent); --primary: var(--im-accent); --focus: var(--im-accent);
+  --copper: var(--im-accent); --copper-ink: var(--im-text); --link: var(--im-accent);
+  --sheen: none; --clay-shade: transparent; --clay-light: transparent;
+}
+
+/* ── 2. The page ──────────────────────────────────────────────────────────
+   Two radial washes and a masked grid used to sit behind every page, at 6–42 %
+   alpha. They are what made the product read as a template: decoration where
+   there should be paper. */
+
+body::before,
+body::after,
+.grain { content: none; display: none; background: none; }
+
+body {
+  background: var(--im-bg);
+  background-image: none;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--im-text);
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-head);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  color: var(--im-text);
+}
+
+a { color: var(--im-accent); }
+a:hover { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+
+:focus-visible { outline: 2px solid var(--im-accent); outline-offset: 2px; border-radius: 4px; }
+
+::selection { background: color-mix(in srgb, var(--im-accent) 22%, transparent); }
+
+/* ── 3. Labels ────────────────────────────────────────────────────────────
+   Nine surfaces shouted in uppercase with 0.1–0.16em tracking: section heads,
+   panel heads, source groups, answer heads, table heads, footers, kickers.
+   Uppercase with wide tracking is a costume for a label that has no size to
+   argue with. These get a size and a colour instead, in sentence case. */
+
+.sec:has(> .sec-head) > .sec-head h2,
+.sec-head h2,
+.dash-band-head h2,
+.panel-head,
+.answer-card h2,
+.factbox h2,
+.factbox h3,
+.toc h3,
+.src-group h3,
+.md h2,
+.qa-label,
+.qa-answer h2,
+.foot-col strong,
+.sc-kind,
+.side-heading,
+.kicker,
+.dash-hero-badge,
+.rail-head h3,
+.section-label,
+.band-label {
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: var(--font-body);
+  font-weight: 600;
+  color: var(--im-muted);
+}
+
+/* Section headings are the page's outline, so they are the largest of these
+   and they read as headings, not as eyebrows. */
+.sec:has(> .sec-head) > .sec-head h2,
+.sec-head h2,
+.dash-band-head h2 {
+  font-family: var(--font-head);
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--im-text);
+  line-height: 1.2;
+}
+
+.sec-head .more,
+.rail-more {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--im-muted);
+}
+.rail-more:hover { color: var(--im-accent); }
+
+.dash-band-head p { color: var(--im-muted); font-size: 14px; }
+
+/* The research desk kept four more of the same label: its kicker, its rail
+   section titles, its suggestion label and its footnote. */
+.welcome-kicker,
+.rail-section-title,
+.suggestion-label,
+.search-footnote,
+.amigo-chat-label,
+.field-label {
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--im-muted);
+}
+#research-app .welcome-kicker { letter-spacing: 0; }
+.welcome-kicker { font-size: 13px; color: var(--im-muted); }
+.welcome-kicker svg, .kicker-icon { color: var(--im-muted); }
+.kicker-icon { background: none; border-radius: 0; }
+
+/* The four suggestion tiles on the research desk each had a differently
+   coloured icon square — violet, saffron, cyan, green. One tint, one meaning. */
+.suggestion-icon,
+.icon-violet,
+.icon-saffron,
+.icon-cyan,
+.icon-green {
+  background: var(--im-surface-2);
+  color: var(--im-muted);
+  border-radius: 8px;
+}
+/* Four tint families (violet, saffron, cyan, green) painted icon squares, the
+   active rail row and the selected result count. They are surfaces now, and
+   the one accent is left for the action. */
+:root, html[data-theme="dark"], html[data-theme="sepia"] {
+  --violet-soft: var(--im-surface-2);
+  --orange-soft: var(--im-surface-2);
+  --teal-soft: var(--im-surface-2);
+  --green-soft: var(--im-surface-2);
+  --amber-soft: var(--im-surface-2);
+  --saffron-soft: var(--im-surface-2);
+}
+
+/* The research desk's own welcome panel and its eyebrow labels. */
+.welcome-block {
+  border-radius: 0;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.welcome-subtitle, .honesty-note p { color: var(--im-muted); }
+.eyebrow {
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--im-muted);
+}
+.results-title-row h2, .welcome-block h2 { font-family: var(--font-head); font-weight: 500; letter-spacing: -0.02em; }
+.outline-button, .text-icon-button, .rail-topic, .count-pill, .nav-pill { border-radius: 8px; }
+.rail-topic span:first-child { background: var(--im-surface-2); border-radius: 8px; color: var(--im-muted); }
+.count-pill { background: transparent; border: 1px solid var(--im-border); color: var(--im-muted); }
+.rail-link { border-radius: 8px; }
+.rail-link.is-active { background: var(--im-surface-2); color: var(--im-text); }
+.privacy-mini { background: transparent; border-radius: 8px; }
+.rail-divider { background: var(--im-border); }
+
+.suggestion-card { border-radius: 12px; box-shadow: none; }
+.suggestion-card:hover { transform: none; border-color: var(--im-border-strong); box-shadow: none; }
+.honesty-note { background: transparent; border: 1px solid var(--im-border); border-radius: 12px; }
+.search-box { border-radius: 12px; box-shadow: none; background: var(--im-surface); }
+.search-box:focus-within { box-shadow: none; border-color: var(--im-border-strong); }
+.search-submit { border-radius: 8px; }
+
+/* The research welcome card: one sheet, no glow. */
+.main-column, .welcome-block, .main-scroll { background: transparent; }
+.workspace { background: transparent; }
+.left-rail { background: transparent; border-inline-end: 1px solid var(--im-border); }
+.site-link { background: none; color: var(--im-accent); border-radius: 8px; padding: 8px 10px; }
+.icon-button { border-radius: 8px; }
+.status-dot { box-shadow: none; }
+.footer-orb { background: var(--im-muted); }
+
+/* Meta and evidence are set in mono, so a reader can tell a fact from a
+   sentence at a glance. */
+.src-credit,
+.trend-meta,
+.trend-rank,
+.hero-clock strong,
+.credit-facts dd,
+.card-meta,
+.q-tag {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ── 4. Chrome ────────────────────────────────────────────────────────────
+   Glass on the sticky bar was a blur with a white inner highlight. It is a
+   sheet of paper with an edge now, which is what a bar over text should be. */
+
+.topbar,
+.top,
+.chat-header,
+.topbar-actions,
+.suggest,
+.lang-menu,
+.im-theme-toggle,
+.bottom-nav {
+  background: var(--im-surface);
+  background-image: none;
+  border-color: var(--im-border);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+.topbar { border-bottom: 1px solid var(--im-border); }
+.bottom-nav { border-top: 1px solid var(--im-border); }
+
+.topbar-inner { gap: 14px; padding: 10px 20px; }
+
+.brand-mark,
+.brand-mark img { border-radius: 8px; background: none; }
+.brand-text strong { font-size: 17px; font-weight: 500; letter-spacing: -0.01em; }
+.brand-text small { color: var(--im-muted); font-size: 11px; letter-spacing: 0; }
+
+.topnav a,
+.topnav .link {
+  font-size: 14px;
+  color: var(--im-muted);
+  border-radius: 8px;
+  padding: 7px 10px;
+}
+.topnav a:hover { color: var(--im-text); background: var(--im-surface-2); text-decoration: none; }
+
+.im-theme-toggle { border: 1px solid var(--im-border); border-radius: 8px; box-shadow: none; }
+.im-theme-toggle:hover { transform: none; border-color: var(--im-border-strong); box-shadow: none; }
+
+/* The left rail: a list of places, not a column of pills. */
+/* The left column had a 34px corner radius and a drop shadow on a transparent
+   box: an invisible card whose shadow still painted. It is a column with an
+   edge now, which is all a navigation column needs. */
+.side,
+.app-side,
+aside.side,
+aside.app-side {
+  background: transparent;
+  background-image: none;
+  border-inline-end: 1px solid var(--im-border);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 8px 12px 32px;
+}
+
+.side-heading {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--im-faint);
+  margin: 18px 0 6px;
+  padding: 0 10px;
+}
+
+.side-link {
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 14px;
+  color: var(--im-muted);
+  gap: 10px;
+  min-height: 36px;
+  border: 1px solid transparent;
+}
+.side-link svg { width: 17px; height: 17px; opacity: .85; }
+.side-link:hover { background: var(--im-surface-2); color: var(--im-text); }
+.side-link.is-active,
+.side-link[aria-current="page"] {
+  background: var(--im-accent-soft);
+  color: var(--im-accent);
+  border-color: transparent;
+  font-weight: 500;
+}
+.side-note { font-size: 12px; line-height: 1.55; color: var(--im-faint); padding: 0 10px; }
+
+/* The right rail: three lists with hairlines between them. It was three
+   rounded cards of equal weight beside a column of rounded cards, so nothing
+   on the page led. */
+/* The rail ran to the window edge, so the last word of every line of the
+   quote was clipped. It keeps its own inset now. */
+.app-rail { background: transparent; border: 0; gap: 0; padding: 0 24px 32px 0; }
+.rail-card,
+.rail-card.wisdom {
+  background: transparent;
+  background-image: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 18px 0;
+  border-top: 1px solid var(--im-border);
+}
+.rail-card:first-child { border-top: 0; padding-top: 0; }
+.rail-card:hover { box-shadow: none; transform: none; }
+.rail-head { margin-bottom: 10px; }
+.rail-head h3 { font-size: 12.5px; font-weight: 600; color: var(--im-muted); letter-spacing: 0; }
+.rail-card.wisdom blockquote {
+  margin: 0 0 8px;
+  font-family: var(--font-head);
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--im-text);
+}
+.rail-card.wisdom cite { font-size: 12.5px; color: var(--im-muted); font-style: normal; }
+
+.trend-row { border-radius: 8px; padding: 7px 6px; gap: 10px; min-height: 0; }
+.trend-row:hover { background: var(--im-surface-2); }
+.trend-rank { font-size: 12px; color: var(--im-faint); width: 14px; }
+.trend-name { font-size: 14px; font-weight: 500; color: var(--im-text); }
+.trend-meta { font-size: 11.5px; color: var(--im-muted); }
+/* A sparkline drawn from a fixed four-point polyline was the same shape on
+   every row: it was a decoration pretending to be data. */
+.trend-spark { display: none; }
+
+.src-row { border-radius: 8px; padding: 7px 6px; }
+.src-row:hover { background: var(--im-surface-2); }
+.src-mark { font-family: var(--mono); font-size: 12px; color: var(--im-muted); }
+.src-name { font-size: 14px; }
+.src-kind { font-size: 12px; color: var(--im-muted); }
+
+/* The assistant's launcher: one solid action, no gradient, no coloured glow. */
+.amigo-launcher {
+  background: var(--im-accent);
+  background-image: none;
+  border: 0;
+  border-radius: 999px;
+  color: var(--on-primary);
+  box-shadow: 0 8px 20px -12px rgba(27, 24, 21, .45);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.amigo-launcher:hover { filter: none; background: var(--im-accent); box-shadow: 0 10px 24px -12px rgba(27, 24, 21, .5); }
+.amigo-launcher span { font-weight: 500; letter-spacing: 0; }
+
+/* ── 5. The hero ──────────────────────────────────────────────────────────
+   The hero was a clay card with a pill badge above a centred headline whose
+   second half was painted in a gradient. Now it is the page's own opening
+   paragraph: no card, no badge chip, one solid ink headline, and the composer
+   is the only raised surface, because it is the only thing to pick up. */
+
+.dash-hero {
+  background: transparent;
+  background-image: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 56px 0 8px;
+  text-align: start;
+  align-items: stretch;
+}
+
+.dash-hero h1 {
+  font-size: clamp(34px, 4.6vw, 54px);
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  font-weight: 500;
+  margin: 0 0 14px;
+  max-width: 20ch;
+  text-align: start;
+}
+
+/* The gradient, gone. The second half of the headline is the same ink as the
+   first, because a headline is one sentence. */
+.dash-hero h1 .dash-grad,
+.site-intro h1 .grad,
+.welcome-block h1 span,
+.welcome-block h1 .grad,
+.research-desk h1 span {
+  background: none;
+  background-image: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  -webkit-text-fill-color: currentColor;
+  color: inherit;
+}
+
+.dash-hero > p {
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--im-muted);
+  max-width: 58ch;
+  text-align: start;
+  margin: 0 0 26px;
+}
+
+/* The badge above the headline. It is real information, so it stays — as a
+   line of meta text, not as a pill floating over the headline. */
+.dash-hero-badge {
+  background: none;
+  background-image: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  margin: 0 0 14px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--im-muted);
+  gap: 7px;
+  align-self: flex-start;
+}
+.dash-hero-badge svg { color: var(--im-accent); width: 15px; height: 15px; }
+
+.example-prompts { gap: 8px; justify-content: flex-start; }
+.example-prompts button,
+.dash-hero .chips .chip,
+.chip,
+.chip-btn,
+.pill {
+  border-radius: 8px;
+  border: 1px solid var(--im-border);
+  background: var(--im-surface);
+  color: var(--im-text);
+  font-size: 13.5px;
+  font-weight: 500;
+  padding: 7px 12px;
+  box-shadow: none;
+  transform: none;
+}
+.example-prompts button:hover,
+.chip:hover,
+.chip-btn:hover { background: var(--im-surface-2); border-color: var(--im-border-strong); color: var(--im-text); }
+.dash-hero .chip-btn.is-active,
+.chip.is-active,
+.chip-btn[aria-pressed="true"] {
+  background: var(--im-accent);
+  border-color: var(--im-accent);
+  color: var(--on-primary);
+}
+
+/* Answer depth was a row of pills with the selected one filled in teal. */
+.depth-label { font-size: 13px; color: var(--im-muted); }
+.depth { gap: 4px; }
+.depth-btn,
+.dash-hero .depth-btn {
+  border-radius: 8px;
+  border: 1px solid var(--im-border);
+  background: transparent;
+  color: var(--im-text);
+  font-size: 13.5px;
+  padding: 6px 11px;
+  box-shadow: none;
+}
+.dash-hero .depth-btn.is-active,
+.depth-btn.is-active,
+.depth-btn[aria-pressed="true"],
+.dash-hero .depth-btn[aria-pressed="true"] {
+  background: var(--im-accent);
+  border-color: var(--im-accent);
+  color: var(--on-primary);
+}
+
+/* The clock: a value in mono, not a chip. */
+.hero-clock,
+.dash-hero .hero-clock {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  gap: 8px;
+  color: var(--im-muted);
+  font-size: 12.5px;
+}
+.hero-clock strong { color: var(--im-text); font-weight: 500; }
+.dash-hero .hero-clock span { color: var(--im-muted); }
+
+.dash-clock-line { justify-content: flex-start; margin: 14px 0 0; }
+
+.trust-strip {
+  justify-content: flex-start;
+  color: var(--im-muted);
+  font-size: 12.5px;
+  gap: 16px;
+  margin-top: 14px;
+}
+.dash-hero .trust-strip { color: var(--im-muted); }
+.dash-hero .trust-strip li::before { color: var(--im-accent); }
+
+/* ── 6. Sections ──────────────────────────────────────────────────────────
+   The largest single change. Every band on the home page was a rounded card
+   with a border and a shadow, inside a column, beside two other columns of
+   cards. Nothing could be more important than anything else. A section is now
+   a section — a heading, a hairline, its items — and only the items are cards. */
+
+.sec,
+.sec:has(> .sec-head),
+.sec.panel,
+.dash .sec {
+  background: transparent;
+  background-image: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 40px 0 0;
+}
+.sec:has(> .sec-head) > .sec-head,
+.sec-head {
+  border-bottom: 1px solid var(--im-border);
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+  gap: 12px;
+  align-items: baseline;
+}
+.sec::before,
+.answer-card::before,
+.panel::before,
+.topic-block::before,
+.sec-head::after,
+.sec:has(> .sec-head) > .sec-head::after {
+  display: none;
+  content: none;
+  background: none;
+}
+
+/* Article of the day: a picture and its text, side by side, on the page. */
+.aotd {
+  background: transparent;
+  background-image: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  gap: 28px;
+  align-items: start;
+}
+/* The picture matches the height of the text beside it. Before, the column
+   ended 116px above the text and left a gap that read as a broken layout. */
+.aotd-media {
+  align-self: stretch;
+  border-radius: 12px;
+  box-shadow: none;
+  border: 1px solid var(--im-border);
+  overflow: hidden;
+  background: var(--im-surface-2);
+}
+.aotd-media img {
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+  border-radius: 0;
+  border: 0;
+}
+
+/* Picture of the day keeps the same paper edge as the article beside it. */
+.potd-card {
+  background: transparent;
+  background-image: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+}
+.potd-media,
+.potd-media img {
+  border-radius: 12px;
+  border: 1px solid var(--im-border);
+  box-shadow: none;
+  overflow: hidden;
+}
+.potd-card figcaption { font-size: 13px; line-height: 1.6; color: var(--im-muted); }
+.potd-card figcaption strong { font-family: var(--font-head); font-size: 17px; font-weight: 500; color: var(--im-text); }
+.aotd-body { padding: 0; gap: 10px; }
+.aotd-body h2 { font-size: 28px; font-weight: 500; letter-spacing: -0.02em; margin: 0; }
+.aotd-body > p { font-size: 15.5px; line-height: 1.7; color: var(--im-muted); }
+.aotd-body > p em { color: var(--im-muted); font-style: normal; font-size: 13.5px; }
+
+/* ── 7. Items ─────────────────────────────────────────────────────────────
+   Cards keep a border and a hairline shadow, and stop moving under the
+   pointer: a grid of twelve cards that each lift 2px is a page that twitches. */
+
+.card,
+.q-card,
+.cat-card,
+.dash-action,
+.topic-card,
+.howstep,
+.source-card,
+.suggestion-card,
+.saved-item,
+.state,
+.error-box,
+.topic-block,
+.factbox,
+.method-note,
+.scope-note,
+.ask-note,
+.langbar,
+.evidence,
+.toc,
+.toc-jump,
+.panel,
+.answer-card,
+.src-group,
+.query-summary,
+.content-option,
+.page,
+.wrap > .page,
+.wrap-narrow > .page {
+  background: var(--im-surface);
+  background-image: none;
+  border: 1px solid var(--im-border);
+  border-radius: 12px;
+  box-shadow: none;
+  transition: border-color .15s var(--im-motion), background-color .15s var(--im-motion);
+}
+@media (hover: hover) {
+  .card:hover,
+  .q-card:hover,
+  .cat-card:hover,
+  .dash-action:hover,
+  .topic-card:hover,
+  .howstep:hover,
+  .source-card:hover,
+  .suggestion-card:hover {
+    box-shadow: none;
+    transform: none;
+    border-color: var(--im-border-strong);
+    background: var(--im-surface);
+  }
+}
+
+.card-thumb,
+.q-thumb,
+.card-thumb img,
+.q-thumb img { border-radius: 8px; }
+
+.card-body h3,
+.q-body h3 { font-family: var(--font-head); font-size: 18px; font-weight: 500; letter-spacing: -0.01em; }
+.card-body p,
+.q-body p { color: var(--im-muted); font-size: 13.5px; line-height: 1.6; }
+
+.dash-action { padding: 16px; gap: 6px; }
+.dash-action h3 { font-family: var(--font-body); font-size: 14px; font-weight: 600; letter-spacing: 0; }
+.dash-action p { font-size: 13px; color: var(--im-muted); }
+.dash-action .ic,
+.cat-card .ic,
+.topic-card .ic,
+.feature .ic,
+.site-intro .intro-card .ic {
+  color: var(--im-muted);
+  background: none;
+  border-radius: 0;
+}
+.dash-action .ic svg,
+.cat-card .ic svg { width: 18px; height: 18px; }
+
+/* How it works: the numbered disc becomes a number in a hairline circle, and
+   the connectors between the steps go. */
+.howstep { padding: 18px; }
+.howstep::before {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: transparent;
+  border: 1px solid var(--im-border-strong);
+  color: var(--im-muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  margin-bottom: 12px;
+}
+[data-theme="dark"] .howstep::before { background: transparent; color: var(--im-muted); }
+.howstep::after { display: none; content: none; }
+.howstep h3 { font-family: var(--font-body); font-size: 14px; font-weight: 600; letter-spacing: 0; margin-bottom: 4px; }
+.howstep p { font-size: 13px; line-height: 1.6; color: var(--im-muted); }
+
+/* ── 8. Badges and buttons ────────────────────────────────────────────────
+   A badge on a card was a filled pill with a gradient. Where a tag carries
+   real information it is now a quiet label; where it only repeated the section
+   heading it is gone from the markup. */
+
+.badge,
+.card-meta .badge,
+.q-tag {
+  background: none;
+  background-image: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--im-muted);
+}
+.badge.accent,
+.badge.is-accent {
+  background: none;
+  color: var(--im-muted);
+  border: 0;
+  padding: 0;
+}
+.q-tag {
+  background: var(--im-surface);
+  border: 1px solid var(--im-border);
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 11px;
+}
+
+.btn,
+.btn-primary,
+.btn-ghost,
+.search-submit,
+.primary-new,
+.mode,
+.mode-btn {
+  border-radius: 8px;
+  box-shadow: none;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.btn { padding: 9px 15px; font-size: 14px; border: 1px solid var(--im-border-strong); background: var(--im-surface); color: var(--im-text); }
+.btn:hover { border-color: var(--im-text); background: var(--im-surface); }
+
+/* One solid accent fill, no gradient, no glow, and the label in the on-accent
+   ink that reaches 4.5:1. */
+.btn-primary,
+.search-submit,
+.primary-new,
+.btn-primary:hover,
+.search-submit:hover,
+.primary-new:hover {
+  background: var(--im-accent);
+  background-image: none;
+  border-color: var(--im-accent);
+  color: var(--on-primary);
+  filter: none;
+}
+.btn-primary:hover,
+.search-submit:hover { background: color-mix(in srgb, var(--im-accent) 88%, #000); }
+[data-theme="dark"] .btn-primary { background: var(--im-accent); color: var(--on-primary); border-color: var(--im-accent); }
+[data-theme="dark"] .btn-primary:hover { background: color-mix(in srgb, var(--im-accent) 88%, #fff); color: var(--on-primary); }
+
+.btn-ghost { background: transparent; border-color: var(--im-border); color: var(--im-text); }
+.btn-ghost:hover { background: var(--im-surface-2); }
+
+.mode { background: var(--im-surface-2); border-radius: 8px; padding: 2px; }
+.mode-btn { font-size: 12.5px; padding: 5px 9px; border-radius: 6px; }
+.mode-btn.is-active { background: var(--im-surface); box-shadow: none; border: 1px solid var(--im-border); }
+
+/* ── 9. The small bands ───────────────────────────────────────────────────
+   The Hindi nudge was a full-width card with a filled pill button; it is a
+   line with a text action, because it is a suggestion, not a destination. */
+
+.nudge {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--im-border);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 14px 0;
+  margin-top: 32px;
+  gap: 12px;
+  justify-content: space-between;
+  font-size: 14px;
+  color: var(--im-muted);
+}
+.nudge .btn { padding: 7px 13px; font-size: 13.5px; }
+
+/* The search card is owned by mobile.css: its geometry is declared there and
+   nowhere else, which is what keeps it the same shape on every page. This sheet
+   does not name its selector at all — the composer's radius, surface and single
+   solid submit button were changed in that owner sheet, not here.
+
+/* ── 10. Reading surfaces ─────────────────────────────────────────────────
+   An article is paper. The brand sheet already flattens it; this keeps the
+   prose measure and the citation lines consistent with the rest of the site. */
+
+.prose { line-height: 1.75; }
+.prose h2, .prose h3 { font-family: var(--font-head); font-weight: 500; letter-spacing: -0.015em; }
+.prose a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+
+.site-intro h1,
+.welcome-block h1,
+.article-title {
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+.intro-card {
+  background: var(--im-surface);
+  border: 1px solid var(--im-border);
+  border-radius: 12px;
+  box-shadow: none;
+}
+.intro-card h2 { font-family: var(--font-body); font-size: 14.5px; font-weight: 600; letter-spacing: 0; }
+.intro-card p { font-size: 13.5px; line-height: 1.6; color: var(--im-muted); }
+
+.intro-links a { font-size: 13.5px; color: var(--im-accent); }
+
+.kicker { font-size: 12.5px; color: var(--im-muted); }
+
+/* ── 11. Footer ───────────────────────────────────────────────────────────
+   Four columns of uppercase labels on a translucent bar. The labels are
+   sentence case and the bar is the page. */
+
+.site-foot {
+  background: transparent;
+  border-top: 1px solid var(--im-border);
+  box-shadow: none;
+  color: var(--im-muted);
+  font-size: 13.5px;
+}
+.foot-col strong { font-size: 12.5px; font-weight: 600; color: var(--im-faint); letter-spacing: 0; }
+.foot-col a { color: var(--im-muted); }
+.foot-col a:hover { color: var(--im-accent); }
+.foot-brand strong { font-family: var(--font-head); font-size: 16px; font-weight: 500; color: var(--im-text); }
+
+/* ── 12. Motion ───────────────────────────────────────────────────────────
+   One curve, short. Nothing flies in from four directions, nothing breathes,
+   nothing parallaxes. */
+
+.dash-action,
+.cat-card,
+.q-card,
+.howstep,
+.rail-card,
+.card {
+  animation: none;
+  will-change: auto;
+  transition-duration: .15s;
+  transition-timing-function: var(--im-motion);
+}
+.btn, .chip, .chip-btn, .depth-btn, .mode-btn, .side-link, .trend-row, .src-row {
+  transition: background-color .15s var(--im-motion), border-color .15s var(--im-motion), color .15s var(--im-motion);
+}
+.btn:active, .chip:active, .depth-btn:active { transform: scale(.985); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+/* ── 14. The assistant's own page ─────────────────────────────────────────
+   /amigo/ is a separate application with its own stylesheet and its own token
+   names (--amigo-*). It was still painted in the old cool blue with two radial
+   washes behind it, a glass welcome panel and a three-stop gradient on the
+   reader's own messages. Retinting its tokens carries the direction across
+   without touching a single component of that app. */
+
+:root {
+  --amigo-accent: var(--im-accent);
+  --amigo-accent-2: var(--im-accent);
+  --amigo-warm: var(--im-muted);
+  --amigo-page: var(--im-bg);
+  --amigo-panel: var(--im-surface);
+  --amigo-card: var(--im-surface);
+  --amigo-ink: var(--im-text);
+  --amigo-muted: var(--im-muted);
+  --amigo-line: var(--im-border);
+  --amigo-shadow: var(--im-shadow-sm);
+}
+
+body.dark,
+html[data-theme="dark"] body {
+  --amigo-page: var(--im-bg);
+  --amigo-panel: var(--im-surface);
+  --amigo-card: var(--im-surface);
+  --amigo-ink: var(--im-text);
+  --amigo-muted: var(--im-muted);
+  --amigo-line: var(--im-border);
+  --amigo-shadow: var(--im-shadow-sm);
+}
+
+body.amigo-chat {
+  background: var(--im-bg);
+  background-image: none;
+  color: var(--im-text);
+  font-family: var(--font-body);
+}
+body.dark.amigo-chat { background: var(--im-bg); background-image: none; }
+
+body.amigo-chat .shell,
+body.amigo-chat .app,
+body.amigo-chat .sList { background: transparent; }
+
+body.amigo-chat .app > header,
+body.amigo-chat .sTop { border-color: var(--im-border); background: transparent; }
+
+body.amigo-chat .sNew {
+  background: var(--im-accent);
+  background-image: none;
+  border: 1px solid var(--im-accent);
+  border-radius: 8px;
+  color: var(--on-primary);
+  font-weight: 500;
+  box-shadow: none;
+}
+body.amigo-chat .sNew:hover { filter: none; background: color-mix(in srgb, var(--im-accent) 88%, #000); border-color: transparent; }
+
+body.amigo-chat .hbtn {
+  border-radius: 8px;
+  border-color: var(--im-border);
+  color: var(--im-muted);
+}
+body.amigo-chat .hbtn:hover { background: var(--im-surface-2); border-color: var(--im-border-strong); color: var(--im-text); }
+
+/* The welcome panel was a glass card with a gradient behind the copy. */
+body.amigo-chat .hero .hstar {
+  width: 72px; height: 72px;
+  border: 1px solid var(--im-border);
+  border-radius: 12px;
+  background: var(--im-surface);
+  box-shadow: none;
+}
+body.dark.amigo-chat .hero .hstar { background: var(--im-surface); box-shadow: none; }
+body.amigo-chat .hero .hstar .lgimg { width: 56px; height: 56px; }
+
+body.amigo-chat .hero h2 {
+  font-family: var(--font-head);
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--im-text);
+}
+body.amigo-chat .hero h2 .g {
+  background: none;
+  background-image: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  color: inherit;
+}
+body.amigo-chat .hero p { color: var(--im-muted); font-size: 16px; line-height: 1.65; }
+
+/* The welcome panel was the largest object on the page: 30px radius, a 20/52
+   shadow and a radial wash in two brand colours behind the greeting. */
+body.amigo-chat .amigo-chat-welcome {
+  border: 1px solid var(--im-border);
+  border-radius: 12px;
+  background: var(--im-surface);
+  background-image: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+body.dark.amigo-chat .amigo-chat-welcome { background: var(--im-surface); background-image: none; box-shadow: none; }
+body.amigo-chat .amigo-chat-label {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--im-muted);
+}
+body.amigo-chat .amigo-chat-note { color: var(--im-muted); font-size: 13px; }
+
+body.amigo-chat .gcard {
+  border: 1px solid var(--im-border);
+  border-radius: 12px;
+  background: var(--im-surface);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  min-height: 68px;
+}
+body.amigo-chat .gcard:hover {
+  transform: none;
+  border-color: var(--im-border-strong);
+  box-shadow: none;
+}
+body.amigo-chat .gcard .gi {
+  background: var(--im-surface-2);
+  background-image: none;
+  border-radius: 8px;
+  color: var(--im-muted);
+}
+body.amigo-chat .gcard .gt { color: var(--im-muted); font-size: 13.5px; }
+body.amigo-chat .hero .gcard { animation: none; }
+
+/* Bubbles: a hairline and a corner, not a glass panel. The reader's own message
+   is the one filled surface, in the accent, without a gradient. */
+body.amigo-chat .msg.ai .bubble {
+  border: 1px solid var(--im-border);
+  border-radius: 12px;
+  background: var(--im-surface);
+  color: var(--im-text);
+  box-shadow: none;
+}
+body.dark.amigo-chat .msg.ai .bubble { box-shadow: none; }
+body.amigo-chat .msg.me .bubble {
+  border: 1px solid var(--im-accent);
+  border-radius: 12px;
+  background: var(--im-accent);
+  background-image: none;
+  color: var(--on-primary);
+  box-shadow: none;
+}
+body.amigo-chat .msg.me .bubble a { color: var(--on-primary); }
+
+body.amigo-chat .composer {
+  border: 1px solid var(--im-border-strong);
+  border-radius: 12px;
+  background: var(--im-surface);
+  box-shadow: 0 1px 2px rgba(27, 24, 21, .04);
+}
+body.amigo-chat .menu,
+body.amigo-chat .modal { border-radius: 12px; border-color: var(--im-border); background: var(--im-surface); }
+body.amigo-chat .mitem { border-radius: 8px; }
+body.amigo-chat .btn { border-radius: 8px; }
+body.amigo-chat .btn.primary {
+  background: var(--im-accent);
+  background-image: none;
+  border-color: var(--im-accent);
+  color: var(--on-primary);
+}
+body.amigo-chat .engine-status .status-dot,
+body.amigo-chat .status-dot { box-shadow: none; }
+
+@media (max-width: 860px) {
+  body.amigo-chat .hero { padding: 24px 8px; }
+  body.amigo-chat .gcard { min-height: 60px; padding: 12px 14px; }
+}
+
+/* ── 13. Small screens ────────────────────────────────────────────────────
+   The hero drops to a 34px headline, the section padding tightens, and the
+   side rails become full-width lists rather than cards. */
+
+@media (max-width: 860px) {
+  .dash-hero { padding: 28px 0 0; }
+  .dash-hero h1 { font-size: clamp(30px, 8vw, 38px); max-width: none; }
+  .dash-hero > p { font-size: 15.5px; }
+  .sec, .sec:has(> .sec-head) { padding: 32px 0 0; }
+  .sec:has(> .sec-head) > .sec-head h2,
+  .sec-head h2,
+  .dash-band-head h2 { font-size: 21px; }
+  .aotd { gap: 16px; }
+  .aotd-body h2 { font-size: 22px; }
+  .rail-card { padding: 14px 0; }
+}
+
+@media (max-width: 620px) {
+  .trust-strip { gap: 12px; }
+  .example-prompts button, .chip, .chip-btn { font-size: 13px; padding: 7px 10px; }
+}

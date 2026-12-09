@@ -225,7 +225,9 @@ async function loadAotd(ctx, mount, skipTitles = []) {
     const wrap = el('div', { class: 'aotd' });
     const figure = el('figure', { class: 'aotd-media' });
     const body = el('div', { class: 'aotd-body' });
-    body.append(el('span', { class: 'badge accent', text: t('aotd') }));
+    /* The badge that used to sit here said "Article of the day" inside a
+     * section already headed "Article of the day". The section head carries
+     * that fact; the card starts with the article's own title. */
 
     if (!article) {
       figure.append(el('img', {

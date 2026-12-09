@@ -466,17 +466,15 @@ async function fillRail() {
 
     rail.innerHTML = '';
 
-    // Today's wisdom — the opening line of a random article.
-    const wisdom = featured.article || (rows[0] ? await api.summary(lang, rows[0].title).catch(() => null) : null);
-    if (wisdom?.extract) {
-      const card = el('div', { class: 'rail-card wisdom' });
-      const head = el('div', { class: 'rail-head' });
-      head.append(el('h3', { text: t('todaysWisdom') }));
-      card.append(head);
-      card.append(el('blockquote', { text: `“${clamp(wisdom.extract, 180)}”` }));
-      card.append(el('cite', { text: `— ${wisdom.title}` }));
-      rail.append(card);
-    }
+    /* "Today's wisdom" used to open the rail with the opening line of the
+     * featured article — which is the same article, and the same sentence, the
+     * "Article of the day" section shows a few hundred pixels to the left. The
+     * same words twice on one screen is not a second fact. The rail now starts
+     * with what is actually new: what people are reading, and where it comes
+     * from. `featured` is still fetched because the trending fallback below
+     * reads it. */
+    const wisdom = featured.article || null;
+    void wisdom;
 
     // Trending
     if (rows.length) {

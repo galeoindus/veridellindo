@@ -124,15 +124,14 @@ export function srcRow(source, { link = true } = {}) {
     : el('div', { class: 'src-row', html: inner });
 }
 
-/** Trend row with a rank, a name, a view count and a spark line. */
+/* Trend row: a rank, a name and a view count.
+ *
+ * There was a sparkline here, drawn from one of four fixed polylines picked by
+ * rank — so every fifth row drew exactly the same line as the first, and the
+ * shape said nothing about the data. A decoration that imitates a chart is
+ * worse than no chart: it invites a reading that is not there. The number is
+ * the evidence, so the number is what stays. */
 export function trendRow(item, rank) {
-  const sparks = [
-    '0.0,2.0 46.0,18.0',
-    '0.0,2.0 23.0,11.2 46.0,18.0',
-    '0.0,2.0 15.3,9.1 30.7,14.4 46.0,18.0',
-    '0.0,2.0 11.5,8.4 23.0,13.1 34.5,16.4 46.0,18.0',
-  ];
-  const points = sparks[(rank - 1) % sparks.length];
   return el('a', {
     class: 'trend-row',
     href: articleHref(item.title),
@@ -141,10 +140,7 @@ export function trendRow(item, rank) {
       <span class="trend-body">
         <span class="trend-name">${esc(item.title)}</span>
         <span class="trend-meta">${item.views ? `${compactNumber(item.views)} views` : esc(item.meta || '')}</span>
-      </span>
-      <svg class="trend-spark" viewBox="0 0 46 20" fill="none" aria-hidden="true">
-        <polyline points="${points}" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></polyline>
-      </svg>`,
+      </span>`,
   });
 }
 

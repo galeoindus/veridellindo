@@ -146,6 +146,14 @@ for (const file of await walk(ROOT)) {
   if (!/assets\/css\/experience\.css/.test(html) && /<\/head>/i.test(html)) {
     html = html.replace(/<\/head>/i, `  <link rel="stylesheet" href="/assets/css/experience.css?v=${build}">\n</head>`);
   }
+  // The design direction: the reading-room sheet. It is the last stylesheet on
+  // every page, unlayered, so it settles the ramp, the type and the surfaces
+  // over every legacy sheet without a single !important. Kept out of the
+  // bundle for the same reason the brand sheet is: it is the override layer,
+  // and a page that lost its link would lose the direction.
+  if (!/assets\/css\/unslop\.css/.test(html) && /<\/head>/i.test(html)) {
+    html = html.replace(/<\/head>/i, `  <link rel="stylesheet" href="/assets/css/unslop.css?v=${build}">\n</head>`);
+  }
   // One theme controller for the whole site, including static articles and
   // utility pages, so a reader's choice follows them across every route.
   if (!/assets\/js\/global-theme\.js/.test(html) && /<\/head>/i.test(html)) {
@@ -304,6 +312,7 @@ const SHEET_LAYER = {
   // base sheets. It was missing here, so a page that linked it could not be
   // bundled at all — `npm run articles` produced such pages and the stamp died.
   'brand-refresh.css': 'overrides',
+  'unslop.css': 'overrides',
   'mobile.css': 'responsive',
   'responsive.css': 'responsive',
   'polish.css': 'utilities',
@@ -373,7 +382,7 @@ for (const file of await walk(ROOT)) {
   /* Sheets that must keep their own <link> rather than disappear into the
    * bundle: both are the override layer, loaded after everything else, and a
    * page that loses the link loses the brand system as far as the HTML shows. */
-  const KEEP_SEPARATE = new Set(['brand-refresh.css', 'experience.css']);
+  const KEEP_SEPARATE = new Set(['brand-refresh.css', 'experience.css', 'unslop.css']);
   const sheets = [...html.matchAll(LINK_RE)].map((m) => m[1]).filter((n) => !KEEP_SEPARATE.has(n));
   if (sheets.length < 2) continue;
 

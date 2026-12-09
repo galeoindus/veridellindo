@@ -294,10 +294,13 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   padding: 14px 14px 12px;
-  border-radius: 28px;
+  /* A field is a field: the 28px pill read as a badge, and a pill is the one
+     shape that says "label" rather than "type here". 12px matches the card
+     radius beside it. */
+  border-radius: 12px;
   background: var(--surface);
   border: 1px solid var(--border-2);
-  box-shadow: 0 1px 2px rgba(16, 24, 20, .05), 0 14px 36px -20px rgba(16, 24, 20, .32);
+  box-shadow: 0 1px 2px rgba(27, 24, 21, .04), 0 12px 30px -22px rgba(27, 24, 21, .4);
   transition: none;
 }
 /* Locked: the card does not grow, lift, glow or animate on hover or focus. The
@@ -306,7 +309,7 @@
 .searchbar:focus-within,
 .composer .searchbar:focus-within {
   border-color: color-mix(in srgb, var(--text) 30%, var(--border-2));
-  box-shadow: 0 1px 2px rgba(16, 24, 20, .05), 0 14px 36px -20px rgba(16, 24, 20, .32);
+  box-shadow: 0 1px 2px rgba(27, 24, 21, .04), 0 12px 30px -22px rgba(27, 24, 21, .4);
   outline: 0;
   transform: none;
 }
@@ -369,7 +372,7 @@
   .searchbar { max-width: 760px; margin-inline: auto; }
 }
 @media (max-width: 560px) {
-  .searchbar { padding: 12px 12px 10px; border-radius: 24px; }
+  .searchbar { padding: 12px 12px 10px; border-radius: 12px; }
   .searchbar .composer-tools > button[type="submit"] { min-height: 42px; min-width: 42px; }
 }
 
@@ -395,8 +398,8 @@
 .searchbar {
   background: var(--surface);
   border: 1px solid var(--border-2);
-  border-radius: 28px;
-  box-shadow: 0 1px 2px rgba(16, 24, 20, .05), 0 14px 36px -20px rgba(16, 24, 20, .30);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(27, 24, 21, .04), 0 12px 30px -22px rgba(27, 24, 21, .4);
   padding: 16px 16px 12px;
 }
 body.dark .searchbar,
@@ -727,7 +730,7 @@ body.amigo-chat.amigo-chat .composer.composer textarea,
   background: var(--surface);
   border: 1px solid var(--border-2);
   border-bottom-width: 1px;
-  border-radius: 26px;
+  border-radius: 12px;
   padding: 16px 20px;
   box-shadow: none;
 }
@@ -742,7 +745,7 @@ body.amigo-chat.amigo-chat .composer.composer textarea,
 @media (max-width: 560px) {
   .searchbar textarea,
   .searchbar input[type="search"],
-  .searchbar input[type="text"] { border-radius: 22px; padding: 14px 16px; }
+  .searchbar input[type="text"] { border-radius: 10px; padding: 14px 16px; }
 }
 
 /* the assistant's composer, same pill */
@@ -750,15 +753,15 @@ body.amigo-chat .composer,
 .composer {
   background: var(--surface) !important;
   border: 1px solid var(--border-2) !important;
-  border-radius: 26px !important;
+  border-radius: 12px !important;
   padding: 8px 8px 8px 16px !important;
-  box-shadow: var(--surface-shadow) !important;
+  box-shadow: 0 1px 2px rgba(27, 24, 21, .04), 0 12px 30px -22px rgba(27, 24, 21, .4) !important;
 }
 /* Focus adds nothing: same hairline, same shadow, no bloom. */
 body.amigo-chat .composer:focus-within,
 .composer:focus-within {
   border-color: var(--border-2) !important;
-  box-shadow: var(--surface-shadow) !important;
+  box-shadow: 0 1px 2px rgba(27, 24, 21, .04), 0 12px 30px -22px rgba(27, 24, 21, .4) !important;
   outline: 0 !important;
 }
 
@@ -768,12 +771,12 @@ body.amigo-chat .composer:focus-within,
    its wrapper so nothing can square it off again. */
 .searchbar,
 .composer {
-  border-radius: 26px !important;
+  border-radius: 12px !important;
 }
 .searchbar textarea,
 .searchbar input,
 .composer textarea {
-  border-radius: 26px !important;
+  border-radius: 12px !important;
   border: 1px solid var(--border-2) !important;
   background: var(--surface) !important;
   padding: 16px 20px !important;
@@ -789,7 +792,7 @@ body.amigo-chat .composer:focus-within,
   background: var(--surface) !important;
   border: 1px solid var(--border-2) !important;
   border-bottom-width: 1px !important;
-  border-radius: 26px !important;
+  border-radius: 12px !important;
   box-shadow: var(--surface-shadow, none) !important;
 }
 .searchbar textarea,
@@ -806,7 +809,7 @@ body.amigo-chat .composer:focus-within,
 .searchbar:focus-within,
 .composer:focus-within {
   border-color: color-mix(in srgb, var(--text) 30%, var(--border-2));
-  box-shadow: 0 1px 2px rgba(16, 24, 20, .05), 0 14px 36px -20px rgba(16, 24, 20, .32);
+  box-shadow: 0 1px 2px rgba(27, 24, 21, .04), 0 12px 30px -22px rgba(27, 24, 21, .4);
   outline: 0;
 }
 .searchbar:focus-within textarea,
@@ -957,7 +960,7 @@ body:not(.amigo-chat) .composer,
 .composer .searchbar,
 .dash-hero .searchbar {
   padding: 12px;
-  border-radius: 32px;
+  border-radius: 12px;
   /* the surface system (refine.css) owns the face, the shadow and the blur;
      this sheet owns the card's geometry, and reads the tokens here so the card
      follows whichever preset is active */
@@ -972,7 +975,7 @@ body:not(.amigo-chat) .composer,
   .composer .searchbar,
   .dash-hero .searchbar {
     padding: 12px !important;
-    border-radius: 32px !important;
+    border-radius: 12px !important;
   }
 }
 
@@ -1043,27 +1046,26 @@ body:not(.amigo-chat) .composer,
 }
 
 /* Theme-aware finish for the canonical search card. Keep its ownership in this sheet. */
+/* The composer is one sheet of paper with an edge. It used to be a glass card:
+   a 145deg gradient, a 20px backdrop blur and a white inset highlight, all on
+   the surface a reader types into. Paper needs none of them. */
 .composer .searchbar {
   position: relative;
   isolation: isolate;
-  border: 1px solid color-mix(in srgb, var(--im-border-strong) 78%, transparent);
-  border-radius: 28px;
-  background: linear-gradient(145deg,
-    color-mix(in srgb, var(--im-surface) 94%, white 6%),
-    color-mix(in srgb, var(--im-surface-2) 84%, transparent));
-  box-shadow: 0 16px 38px -26px color-mix(in srgb, var(--im-text) 30%, transparent),
-    inset 0 1px 0 color-mix(in srgb, white 74%, transparent);
-  -webkit-backdrop-filter: saturate(150%) blur(20px);
-  backdrop-filter: saturate(150%) blur(20px);
+  border: 1px solid var(--im-border-strong);
+  border-radius: 12px;
+  background: var(--im-surface);
+  box-shadow: 0 1px 2px rgba(27, 24, 21, .04), 0 12px 30px -22px rgba(27, 24, 21, .4);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   transition: none;
 }
 /* Locked on purpose: the card never moves, grows or glows. Focus keeps exactly
    the resting shadow — no accent halo, no third ring — and only the hairline
    steps to a neutral tone. */
 .composer .searchbar:focus-within {
-  border-color: var(--im-border-strong);
-  box-shadow: 0 16px 38px -26px color-mix(in srgb, var(--im-text) 30%, transparent),
-    inset 0 1px 0 color-mix(in srgb, white 74%, transparent);
+  border-color: color-mix(in srgb, var(--im-text) 34%, var(--im-border-strong));
+  box-shadow: 0 1px 2px rgba(27, 24, 21, .04), 0 12px 30px -22px rgba(27, 24, 21, .4);
   outline: 0;
 }
 .composer .searchbar > textarea {
@@ -1081,13 +1083,15 @@ body:not(.amigo-chat) .composer,
   background: color-mix(in srgb, var(--im-text) 8%, var(--im-surface));
   border-color: color-mix(in srgb, var(--im-text) 24%, transparent);
 }
+/* One solid accent, no three-stop gradient, no glow. */
 .composer .searchbar button[type="submit"] {
-  background: linear-gradient(118deg, #4338ca 0%,#2f4bd8 52%,#1a63d8 100%);
+  background: var(--im-accent);
   border: 0;
-  color: #fff;
-  box-shadow: 0 6px 14px -9px color-mix(in srgb, var(--im-text) 55%, transparent);
+  border-radius: 8px;
+  color: var(--on-primary);
+  box-shadow: none;
 }
-.composer .searchbar button[type="submit"]:hover { filter: brightness(1.06); }
+.composer .searchbar button[type="submit"]:hover { background: color-mix(in srgb, var(--im-accent) 88%, #000); filter: none; }
 .composer .suggest {
   z-index: 100;
   max-height: min(420px, 52dvh);

@@ -12,6 +12,40 @@ The build id on every page is `<version>-<commit>`, written by
 ## [Unreleased]
 
 ### Changed
+- **The design was rebuilt from three studies, not from taste.** The previous
+  pass had a direction but it was one opinion, and it left the site flat: bands
+  with no card, a 40-character reading column on the article page, and a page
+  sheet that ran full width with 400px of empty card beside every paragraph.
+  This pass starts from measurement. Six published design systems (IBM Carbon,
+  Atlassian, GOV.UK, Material 3, Radix Colors, Open Props) were read at the
+  source for the colour ramp; Wikipedia's Vector 2022, Stripe Docs and MDN were
+  measured live at four viewports for the layout; and four design skills were
+  installed under `.agents/skills/` for the craft rules. `assets/css/unslop.css`
+  now carries a measured palette (warm paper `#FAF6EC`, ink `#14120D`, one
+  blue-indigo accent `#1E4FA3`, every text role ≥ 4.5:1 on both the page and the
+  card), a nine-step type scale (prose 17/27 at 66ch, interface 15/22), the
+  8/16/24/32/48/64/96 spacing steps, and a card system with a real hierarchy.
+- **The article page reads at 66 characters again.** Its columns were
+  208 / 433 / 252 at 1440 — a 40-character line, because the fact box floated
+  inside a prose box that was itself capped at the reading measure. The contents
+  rail and the tools rail now give that width back (`--article-rail`,
+  `--wiki-tools`), and the tools rail stands down below 1600px.
+- **The page sheet hugs its text.** `/help/`, `/how-it-works/`, `/topics/` and
+  `/questions/` ran a full-width card with the prose pinned to the left edge.
+  It is now the reading measure plus its padding, centred, with the page head on
+  the same measure so the two do not start at different left edges. The width
+  needed an `!important` to beat one in `app.css`; that is noted where it sits.
+
+### Added
+- **Four design skills, vendored with their licences:** `heydamir/unslop`
+  (CC BY 4.0), `jakob-meyer/unaverage` (Apache-2.0), `plugin87/ux-ui-agent-skills`
+  (MIT, six skills and four rule files), `oil-oil/oil-ui` (MIT). Text only — no
+  images, no build scripts, no browser automation. `.agents/skills/INSTALL.md`
+  records what each one contributes and what was deliberately left out.
+- `docs/DESIGN.md` now carries the measured ramp, the type and spacing scales
+  and the rules the direction sets, so a later change cannot undo it by accident.
+
+### Removed
 - **The site has a design direction: the reading room.** The interface was a
   cool-blue dashboard: gradient text in the headline, two radial washes and a
   masked grid behind every page, nine uppercase wide-tracked labels, teal

@@ -81,42 +81,80 @@ Legacy aliases (`--bg`, `--surface`, `--panel`, `--text`, `--ink`, `--muted`, `-
 
 ## The direction: a reading room
 
-The identity above still holds — the mark, the promise, the indigo. What changed
-is the world the interface is built from, and it comes from the product's own
-name: *veri-* (true) and *-dell* (a small valley, a sheltered place). The product
-is a quiet place where things are checked, so the interface is a reading room —
-warm paper under a lamp in the light theme, ink in the dark one, and one indigo
-thread for the action that matters.
+The identity above still holds — the mark, the promise, the accent family a
+reader can pick. What changed is the world the interface is built from, and it
+comes from the product's own name: *veri-* (true) and *-dell* (a small valley, a
+sheltered place). The product is a quiet place where things are checked, so the
+interface is a reading room: warm paper under a lamp in the light theme, ink in
+the dark one, and one blue-indigo thread for the action that matters.
 
-`assets/css/unslop.css` is that direction, and it is the last stylesheet on every
-page. It is unlayered and outside the bundle for the same reason
-`brand-refresh.css` is: it is the override layer, and a page that lost its link
-would lose the direction. It redefines the `--im-*` tokens, the `--radius-*`
-scale, the elevation tokens (`--sheen`, `--clay-shade`, `--glow-*` are now
-`none` or `transparent`) and the component shapes. The legacy sheets still hold
-the layout; this sheet holds the look.
+`assets/css/unslop.css` is that direction. It is the last stylesheet on every
+page, unlayered and outside the bundle for the same reason `brand-refresh.css`
+is: it is the override layer, and a page that lost its link would lose the
+direction.
 
-What the direction decides, so a later change does not undo it by accident:
+### Where the numbers come from
 
-- **One accent.** Teal is retired as a second accent (`--accent-2`,
-  `--copper`, `--warm` all resolve to ink or to the indigo). A screen may use the
-  accent for its primary action, its selection and one figure.
-- **A section is a section.** Only items are cards. The home page's bands are a
-  heading, a hairline and their contents — not eight equal rounded panels.
+Nothing in that sheet was chosen by eye. Three studies came first:
+
+1. **Colour.** Six published systems were read at the source — IBM Carbon,
+   Atlassian, GOV.UK, Material 3, Radix Colors, Open Props. All six keep the
+   ground neutral and spend hue on one action colour; two ship a warm-tinted
+   neutral for exactly this job (Carbon's warm gray, Radix's `sand`). Every
+   value below was measured with the WCAG 2.1 relative-luminance formula.
+2. **Layout.** Wikipedia's Vector 2022, Stripe Docs and MDN's shell were
+   measured live at 1440 / 1024 / 768 / 390px. They run 102–110 characters of
+   prose and buy the eye back with a rail; this site takes the rail and spends
+   it on 66ch, because the product is an answer with its source, not an
+   encyclopedia page.
+3. **Craft.** The rules vendored under `.agents/skills/` (unslop, unaverage,
+   ux-ui-review, oil-ui) agree on four: outer spacing exceeds inner spacing, one
+   accent per screen, radius follows element size, and nothing decorative may
+   imitate data.
+
+### The ramp
+
+| Role | Light | Dark | Measured against the page |
+|---|---|---|---|
+| page | `#FAF6EC` | `#14120D` | — |
+| card | `#FFFDF7` | `#1C1913` | 1.06 / 1.07 |
+| raised | `#FFFFFF` | `#2C261C` | 1.08 / 1.14 |
+| hairline | `#DCD2BE` | `#443D2F` | 1.39 / 1.74 (decorative only) |
+| text | `#1C1915` | `#F4EFE3` | 16.23 / 16.31 |
+| secondary | `#4B4437` | `#C6BEA9` | 8.92 / 10.11 |
+| muted | `#6B6252` | `#9C9280` | 5.57 / 6.09 |
+| accent | `#1E4FA3` | `#9BB8F0` | 7.20 / 9.36 |
+| accent-soft | `#E6EAF6` | `#26324C` | accent text on it: 6.46 / 6.40 |
+| positive | `#0C6B3D` | `#6FD79B` | 6.11 / 10.58 |
+| negative | `#A6201A` | `#F08A80` | 6.84 / 7.71 |
+
+Every text role clears 4.5:1 on the page *and* on the card, not only on white.
+The hairline is decorative and is never the only thing separating two controls.
+
+### The rules the direction sets
+
+- **One accent.** Teal is retired (`--accent-2`, `--copper`, `--warm` resolve to
+  ink or to the accent). A screen may use the accent for its primary action, its
+  selection and one figure.
+- **Radius follows size.** 6–8px for tags and keys, 8–10 for controls, 12 for
+  cards, 16 for panels. A nested radius is the outer radius minus the padding.
+  Never a pill on a text field.
+- **Spacing steps.** 8 / 16 / 24 / 32 / 48 / 64 / 96, and nothing between them.
+  Sections are 64px apart on desktop, 48 on a phone; inside a group, 16.
+- **Type.** Prose 17/27 in the serif at a 66-character measure; interface 15/22
+  in the system sans; captions 13/18. Nine steps, nothing between them.
 - **Labels are sentence case, at a size.** Uppercase with 0.1em tracking is a
   costume for a label that has no size to argue with.
-- **No gradient text, no coloured glows, no glass on a reading surface.** Paper
-  gets a hairline and, at most, one soft shadow.
 - **Meta is mono.** Source credits, counts and the clock are evidence, so they
   are set in `--mono` with tabular figures.
-- **Radius follows size.** 6–8px for keys and tags, 8–10 for controls, 12 for
-  cards, 16 for panels. Never a pill on a text field.
+- **No gradient text, no coloured glow, no glass on a reading surface.** Paper
+  gets a hairline and, at most, one soft shadow.
+- **A card is a sheet on a sheet.** It reacts by darkening its hairline, never
+  by moving.
 
-The method is unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)),
-CC BY 4.0, vendored under `.agents/skills/unslop/` with its credit and licence
-intact. If a future change to this design is proposed, run its audit first: the
-signs list in `references/signs.md` is the checklist this direction was built
-against.
+If a change to this design is proposed, run unslop's audit first: the signs list
+in `.agents/skills/unslop/references/signs.md` is the checklist this direction
+was built against.
 
 ## Multimorphism usage rules
 

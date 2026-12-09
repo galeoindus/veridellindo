@@ -5592,7 +5592,7 @@ a, button, .btn, .chip, .pill, .side-link, .tab, .depth-btn, .mode-btn {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 6px;
-  padding: 14px 14px 12px;
+  padding: 16px 16px 12px;
   /* A field is a field: the 28px pill read as a badge, and a pill is the one
      shape that says "label" rather than "type here". 12px matches the card
      radius beside it. */
@@ -6353,7 +6353,7 @@ body:not(.amigo-chat) .composer,
   isolation: isolate;
   border: 1px solid var(--im-border-strong);
   border-radius: 12px;
-  background: var(--im-surface);
+  background: var(--im-raised, var(--im-surface));
   box-shadow: 0 1px 2px rgba(27, 24, 21, .04), 0 12px 30px -22px rgba(27, 24, 21, .4);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;

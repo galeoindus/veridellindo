@@ -172,6 +172,44 @@ export function paragraphsToPoints(root) {
        sentence is exactly the block of text a reader asked not to see. */
     if (list.children.length) p.replaceWith(list);
   }
+  dedupeFigureAlt(root);
+  return root;
+}
+
+/* Wikipedia puts the same words in a figure's alt text and in its caption, so a
+ * screen reader reads the caption twice — axe reports it as image-redundant-alt
+ * on every article page that has pictures. Where the two are the same, the
+ * caption is the text and the image is decoration. */
+export function dedupeFigureAlt(root) {
+  /* Wikipedia marks a picture up two ways: `<figure><figcaption>` on newer
+   * pages and `<div class="thumb"><div class="thumbcaption">` on the older
+   * ones, which is most of them. Both are checked, because fixing one left the
+   * other still reading its caption twice. */
+  const pairs = [
+    ['figure', 'figcaption'],
+    ['.tsingle', '.thumbcaption'],
+    ['.thumb', '.thumbcaption'],
+    ['.thumbinner', '.thumbcaption'],
+  ];
+  for (const [box, cap] of pairs) {
+    for (const holder of root.querySelectorAll(box)) {
+      const img = holder.querySelector('img[alt]');
+      const caption = holder.querySelector(cap);
+      if (!img || !caption) continue;
+      /* Wikipedia's alt text carries the spacing of the template it came from:
+       * `" Devānampiyasa Asoka", … Edict of Ashoka .` against a caption of
+       * `"Devānampiyasa Asoka", … Edict of Ashoka.` — the same words, a space
+       * in two different places. Compare them as a reader hears them. */
+      const norm = (t) => t
+        .replace(/\s+/g, ' ')
+        .replace(/\s+([.,;:!?])/g, '$1')
+        .replace(/(["“”])\s+/g, '$1')
+        .trim();
+      const alt = norm(img.getAttribute('alt'));
+      const text = norm(caption.textContent);
+      if (alt && alt === text) img.setAttribute('alt', '');
+    }
+  }
   return root;
 }
 

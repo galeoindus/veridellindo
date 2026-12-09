@@ -11,6 +11,37 @@ The build id on every page is `<version>-<commit>`, written by
 
 ## [Unreleased]
 
+### Fixed
+- **The credits page had no cards.** `experience.css` turns a source list, a
+  credit list and a contents rail into rows — a hairline, no box — with
+  `!important`. That is right for a list and wrong for the credits page, where
+  the same class sits inside a three-column grid: the box was removed and the
+  page became three columns of loose text with a line under them. A card in a
+  grid is a card again; the row treatment stays for rows.
+- **Every category icon had a grey square behind it.** The tiles were
+  neumorphic — a clay face, a 14px radius, two inset shadows and a drop shadow.
+  Clearing the background left the shadows, so a square floated behind each
+  glyph. The shadow is cleared too, and every icon now sits in one fixed box on
+  one centre line, at one size per role.
+- **A loading spinner drew across half the page.** The rule that sizes an icon
+  to fill its tile caught `.state .ic` as well, and its 34px spinner was
+  stretched to the whole card. The spinner is excluded by name.
+- **Two contrast and 118 link failures, from axe.** The version stamp on the
+  chat page was drawn at 72% opacity, which turned a 5.6:1 grey into 3.12:1;
+  links inside sentences were distinguished by colour alone on ten pages and
+  are underlined now. axe reports no serious or critical violation on the site.
+- **A bare "Search:" link on the empty Ask page.** It pointed at a search for
+  no question. It only renders when there is a question to search for, and the
+  hero's trust line no longer stacks above the page's own label.
+- **The credits page's labels were pills.** "AN INDEPENDENT KNOWLEDGE PROJECT"
+  sat in a rounded grey bar that wrapped onto two lines and hung over the card
+  edge on a phone; the maker's 150px portrait pushed the name a screen down. The
+  labels are captions, the maker is a byline, and the identity banner is a card
+  instead of a two-stop radial wash.
+- **Eight topic cards in two columns on a 390px phone** are 170px wide, which
+  wraps "Science & Technology" and clips "Computer Science". One column below
+  620px, for topics, categories and question cards.
+
 ### Changed
 - **A fetched article is read in the site's own architecture.** The live reader
   rendered an article as prose while every other surface — the answer view, the

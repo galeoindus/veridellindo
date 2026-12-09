@@ -775,6 +775,12 @@ main#main .page,
    190px columns. */
 .howsteps { grid-template-columns: 1fr 1fr; gap: 16px; }
 @media (max-width: 560px) { .howsteps { grid-template-columns: 1fr; } }
+/* Eight topic cards in two columns on a 390px phone are 170px wide, which
+   wraps "Science & Technology" onto two lines and clips "Computer Science".
+   One column, one card per row. */
+@media (max-width: 620px) {
+  .topics-grid, .cat-grid, .q-grid { grid-template-columns: 1fr; }
+}
 
 /* Items react by darkening their hairline, never by moving: a grid of twelve
    cards that each lift 2px is a page that twitches under the pointer. */
@@ -803,6 +809,10 @@ main#main .page,
 .dash-action { gap: 8px; }
 .dash-action h3 { font-family: var(--font-body); font-size: var(--t-ui); line-height: 22px; font-weight: 600; letter-spacing: 0; margin: 8px 0 4px; }
 .dash-action p { font-size: 14px; line-height: 21px; color: var(--im-muted); }
+/* The icon tiles were neumorphic: a clay face, a 14px radius and three
+   shadows — two inset, one drop. `background: none` cleared the face but left
+   the shadows, so every category showed a grey square sitting behind its
+   glyph. The shadow goes too. */
 .dash-action .ic,
 .cat-card .ic,
 .topic-card .ic,
@@ -811,6 +821,7 @@ main#main .page,
   color: var(--im-accent);
   background: none;
   border-radius: 0;
+  box-shadow: none;
 }
 .dash-action .ic svg,
 .cat-card .ic svg { width: 20px; height: 20px; }
@@ -831,6 +842,241 @@ main#main .page,
 .howstep::after { display: none; content: none; }
 .howstep h3 { font-family: var(--font-body); font-size: var(--t-ui); font-weight: 600; letter-spacing: 0; margin: 0 0 6px; }
 .howstep p { font-size: 14px; line-height: 21px; color: var(--im-muted); }
+
+/* ── 8b. The card the sheets had switched off ────────────────────────────
+   experience.css turns a source list, a credit list and a contents rail into
+   ROWS — a hairline, no box — with `!important`, so a page of citations does
+   not become a wall of tiles. That is right for a list. It is wrong for the
+   credits page, where the same class sits inside a three-column GRID: the box
+   was removed and the result was three columns of loose text with a line under
+   them, which is what a reader reported as "no cards here".
+   A card in a grid is a card; a row in a list is a row. */
+
+.credit-stack-grid .credit-stack-card {
+  background: var(--im-raised) !important;
+  border: 1px solid var(--im-border-strong) !important;
+  border-radius: var(--im-radius-md) !important;
+  box-shadow: none !important;
+  padding: 20px !important;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.credit-stack-grid .credit-stack-card:hover {
+  transform: none;
+  border-color: var(--im-accent) !important;
+  box-shadow: none;
+}
+.credit-stack-grid .credit-stack-card:focus-visible { outline: 2px solid var(--im-accent); outline-offset: 2px; }
+
+/* ── 8c. Icons sit in a box, on one line ─────────────────────────────────
+   The same icon appeared at 24, 28, 38 and 54px with three different vertical
+   alignments, so a row of tiles read as scattered and one of them always
+   looked pushed down. One box, one centre line, one size per role. */
+
+:is(.credit-logo-frame, .credit-tile, .suggestion-icon, .src-mark,
+    .dash-action .ic, .cat-card .ic, .topic-card .ic, .feature .ic,
+    .rail-topic > span:first-child, .state .ic, .howstep .ic) {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  line-height: 1;
+  vertical-align: middle;
+  overflow: hidden;
+}
+/* Only the tiles whose svg is the whole tile. `.state .ic` is not one of them:
+   its spinner is 34px inside a much larger box, and sizing it to fill the box
+   drew a ring across half the page. */
+:is(.credit-logo-frame, .credit-tile, .suggestion-icon, .src-mark,
+    .dash-action .ic, .cat-card .ic, .topic-card .ic, .feature .ic,
+    .rail-topic > span:first-child) > svg,
+:is(.credit-logo-frame, .credit-tile) > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+/* The credits header row: tile on the left, role chip on the right, both on
+   the same centre line, neither floating. */
+.credit-stack-card-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.credit-logo-frame {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--im-border);
+  background: var(--im-surface);
+  color: var(--im-muted);
+}
+.credit-logo-fallback { font-family: var(--mono); font-size: 13px; font-weight: 500; letter-spacing: 0; }
+.credit-role-chip {
+  margin-inline-start: auto;
+  max-width: 62%;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: var(--im-surface-2);
+  color: var(--im-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-align: end;
+}
+.credit-stack-name { font-family: var(--font-head); font-size: 17px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 6px; }
+.credit-stack-description { font-size: 13.5px; line-height: 21px; color: var(--im-muted); }
+.credit-stack-licence { font-family: var(--mono); font-size: 11.5px; color: var(--im-faint); border-top: 1px solid var(--im-border); padding-top: 10px; }
+.credit-stack-open { font-size: 13px; font-weight: 500; color: var(--im-accent); }
+
+/* ── 8d. The credits page, put back into the card system ─────────────────
+   Its identity banner carried a two-stop radial wash, a 28px radius and a clay
+   shadow, and its labels were pills: the project name sat inside a rounded
+   grey bar, and on a phone that bar wrapped onto two lines and hung over the
+   card's edge. The maker's photo was 150px on a phone with the byline label
+   underneath it, so the name arrived a screen below the face. Both are cards
+   with a byline now. */
+
+.credit-identity {
+  background: var(--im-surface);
+  background-image: none;
+  border: 1px solid var(--im-border-strong);
+  border-radius: var(--im-radius-md);
+  box-shadow: none;
+  padding: 24px;
+  overflow: visible;
+}
+.credit-identity-brand { align-items: start; gap: 20px; }
+.credit-identity-mark { width: 64px; height: 64px; border-radius: 12px; box-shadow: none; }
+.credit-identity-copy h2 { font-size: var(--t-h2); line-height: 34px; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 8px; }
+.credit-identity-copy p { font-size: var(--t-ui); line-height: 23px; color: var(--im-muted); max-width: 62ch; }
+.credit-identity-tags { gap: 8px; margin-top: 16px; }
+.credit-origin-chip,
+.credit-identity-chip {
+  border-radius: 6px;
+  border: 1px solid var(--im-border);
+  background: var(--im-surface-2);
+  color: var(--im-muted);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 9px;
+  letter-spacing: 0;
+}
+
+/* Every label on this page that was a pill becomes a caption above its value. */
+.credit-identity .kicker,
+.credit-who .kicker,
+.credit-maker-v2 .credit-who .kicker,
+.credit-person-kind {
+  display: block;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  margin: 0 0 4px;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--im-faint);
+}
+
+/* The maker: a byline, not a portrait with a caption under it. */
+.credit-maker,
+.credit-maker-v2 {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  background: var(--im-surface);
+  border: 1px solid var(--im-border-strong);
+  border-radius: var(--im-radius-md);
+  box-shadow: none;
+  padding: 20px;
+  margin: 16px 0;
+}
+.credit-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--im-surface-2);
+  flex: 0 0 auto;
+}
+.credit-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.credit-avatar .credit-initials { font-size: 20px; }
+.credit-name { font-size: 22px; line-height: 28px; font-weight: 600; margin: 0 0 6px; }
+.credit-who p { font-size: 14px; line-height: 22px; color: var(--im-muted); margin: 0 0 8px; }
+.credit-links a { font-size: 14px; }
+
+/* The facts and the timeline join the same card system. */
+.credit-facts { gap: 12px; }
+.credit-facts > div {
+  background: var(--im-surface);
+  border: 1px solid var(--im-border-strong);
+  border-radius: var(--im-radius-sm);
+  padding: 14px 16px;
+  box-shadow: none;
+}
+.credit-facts dt { font-family: var(--font-body); font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--im-faint); margin-bottom: 4px; }
+.credit-facts dd { font-size: var(--t-ui); color: var(--im-text); margin: 0; }
+.credit-section { margin-top: 48px; }
+.credit-timeline {
+  background: var(--im-surface);
+  border: 1px solid var(--im-border-strong);
+  border-radius: var(--im-radius-md);
+  padding: 8px 20px;
+  margin: 0;
+  list-style: none;
+}
+.credit-timeline li { padding: 16px 0; border-bottom: 1px solid var(--im-border); }
+.credit-timeline li:last-child { border-bottom: 0; }
+.credit-timeline .credit-when {
+  display: block;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--im-faint);
+  margin-bottom: 4px;
+}
+.credit-timeline strong { font-size: var(--t-ui); font-weight: 600; }
+.credit-timeline p { font-size: 14px; line-height: 21px; color: var(--im-muted); margin: 4px 0 0; }
+
+@media (max-width: 620px) {
+  .credit-identity { padding: 18px; }
+  .credit-identity-brand { gap: 14px; }
+  .credit-identity-mark { width: 52px; height: 52px; }
+  .credit-identity-copy h2 { font-size: 22px; line-height: 28px; }
+  .credit-maker, .credit-maker-v2 { gap: 14px; padding: 16px; align-items: start; }
+  .credit-avatar { width: 52px; height: 52px; }
+  .credit-name { font-size: 19px; line-height: 25px; }
+}
+
+/* A link inside a sentence is underlined, not just coloured: colour alone is
+   not a distinction a reader with a colour deficiency can see. axe reports
+   this on ten pages. */
+:where(p, li, dd, dt, blockquote, figcaption, td) a,
+.src-group a,
+.references a,
+.reflist a,
+.article-meta a,
+.rank-line a,
+.credit-stack-card a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+/* The version stamp was the one line on the chat page under 4.5:1. */
+.site-version, .foot-version, .foot-build, #appVersion, #appBuild {
+  color: var(--im-faint);
+  /* It was drawn at 72% opacity, which is what turned a 5.6:1 grey into 3.12:1
+     — axe reports it as the one contrast failure on the site. */
+  opacity: 1;
+}
 
 /* ── 9. The three feature panels ──────────────────────────────────────────
    Article of the day, picture of the day, and the answer panel. Each is a card

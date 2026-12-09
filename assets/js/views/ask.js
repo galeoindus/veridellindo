@@ -37,7 +37,9 @@ export async function renderAsk(ctx, route) {
   const wrap = el('div', { class: 'wrap-narrow' });
   const question = (route.query.q || route.params.title || '').replace(/_/g, ' ').trim();
 
-  wrap.append(el('span', { class: 'kicker', text: t('heroBadge') }));
+  /* Two labels stacked above one heading — the hero's trust line and then
+   * "Ask" — was clutter on the page that already says Ask in its title. */
+  if (question) wrap.append(el('span', { class: 'kicker', text: t('heroBadge') }));
   wrap.append(askHead(ctx, question));
   wrap.append(composerBlock(ctx, question));
 
@@ -83,9 +85,14 @@ function askHead(ctx, question) {
   const qa = el('div', { class: 'qa-q' });
   qa.append(el('span', { class: 'qa-label', text: t('ask') }));
   qa.append(el('h1', { class: 'qa-question', text: question || t('askQuestion') }));
-  const alt = el('p', { class: 'qa-alt' });
-  alt.append(el('a', { href: searchHref(question, { lang: ctx.state.contentLang }), text: `${t('searchMode')}: ${question}` }));
-  qa.append(alt);
+  /* The same question in search mode. With no question yet it rendered as a
+   * bare "Search:" link pointing at nothing, which read as a broken control on
+   * the empty Ask page. */
+  if (question) {
+    const alt = el('p', { class: 'qa-alt' });
+    alt.append(el('a', { href: searchHref(question, { lang: ctx.state.contentLang }), text: `${t('searchMode')}: ${question}` }));
+    qa.append(alt);
+  }
   head.append(qa);
   return head;
 }

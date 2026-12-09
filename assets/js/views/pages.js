@@ -630,7 +630,7 @@ export function renderCredits() {
   });
   identityBrand.append(mark);
   const identityCopy = el('div', { class: 'credit-identity-copy' });
-  identityCopy.append(el('span', { class: 'kicker', text: 'AN INDEPENDENT KNOWLEDGE PROJECT' }));
+  identityCopy.append(el('span', { class: 'kicker', text: 'An independent knowledge project' }));
   identityCopy.append(el('h2', { text: 'Veridellindo' }));
   identityCopy.append(el('p', { text: 'A reader and research interface for open knowledge — bringing Wikipedia articles, references and optional AI explanations into one calm workspace.' }));
   identityBrand.append(identityCopy);
@@ -655,7 +655,7 @@ export function renderCredits() {
   avatar.append(photo, el('span', { class: 'credit-initials', text: 'BK' }));
   maker.append(avatar);
   const who = el('div', { class: 'credit-who' });
-  who.append(el('span', { class: 'kicker', text: 'CREATED AND MAINTAINED BY' }));
+  who.append(el('span', { class: 'kicker', text: 'Created and maintained by' }));
   who.append(el('h2', { class: 'credit-name', text: 'Bhola Kumar' }));
   who.append(el('p', { text: 'The project is independently designed, written and maintained by its creator. The maintainer reviews and takes responsibility for the site’s code, content presentation and releases.' }));
   const links = el('p', { class: 'credit-links' });

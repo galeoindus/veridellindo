@@ -504,9 +504,14 @@ async function repaintFull(ctx, state) {
       number: section.number,
     }));
   }
+  /* On a wide screen the picture and the facts float beside the opening
+   * paragraphs, which is where Wikipedia puts them. On a phone they go AFTER
+   * the lead instead: a 330px picture plus a fact box in front of the first
+   * sentence is the whole fold spent before the article starts. */
+  const narrow = window.matchMedia('(max-width: 760px)').matches;
   const firstProse = articleSections[0]?.querySelector('.art-body');
-  if (infobox && firstProse) firstProse.prepend(infobox);
-  else if (infobox) content.append(infobox);
+  if (infobox && !narrow && firstProse) firstProse.prepend(infobox);
+  else if (infobox && !narrow) content.append(infobox);
 
   /* How this page was put together, in one quiet line: the ranking is not a
    * decoration, it is the reason the order can be trusted. */
@@ -524,6 +529,11 @@ async function repaintFull(ctx, state) {
   } else {
     if (rankLine) content.append(rankLine);
     articleSections.forEach((section) => content.append(section));
+  }
+
+  if (infobox && narrow) {
+    const anchor = rankLine || articleSections[0];
+    if (anchor) anchor.after(infobox);
   }
 
   /* The article is read the way the rest of the site is read: one sentence to

@@ -12,6 +12,29 @@ The build id on every page is `<version>-<commit>`, written by
 ## [Unreleased]
 
 ### Changed
+- **A fetched article is read in the site's own architecture.** The live reader
+  rendered an article as prose while every other surface — the answer view, the
+  published article pages, the translated reader — read in lines. The owner
+  asked for one shape: a fetched article now splits each section into sentence
+  lines under its numbered heading, through the same `paragraphsToPoints`
+  splitter the published pages already ran, so a sentence keeps its own links
+  and citation markers and there is one citation handling on the site, not two.
+  Pictures, tables, the fact box and the references are left as they are; a
+  picture is not a sentence.
+- **The phone article no longer opens with chrome.** Seven stacked lines of
+  metadata, five action buttons in three rows, eight language buttons and an
+  open contents rail of 47 links sat between the title and the first sentence —
+  about 1,600px, so a reader never saw the article. Now: the metadata is one
+  line, the actions are one row that scrolls sideways, the language bar and the
+  contents rail fold on a narrow screen, the fact box folds under the picture,
+  and the lead picture is capped at 200px. The first sentences are on the first
+  screen.
+- The "Ranked by relevance · N of M sentences matched" line is back, as one
+  quiet note above the sections. It was removed for being a claim about the
+  page rather than the article; the owner reads it as the reason the order can
+  be trusted, which is a fair reading, so it returns at caption size.
+
+### Added
 - **The design was rebuilt from three studies, not from taste.** The previous
   pass had a direction but it was one opinion, and it left the site flat: bands
   with no card, a 40-character reading column on the article page, and a page

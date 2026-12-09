@@ -13,14 +13,12 @@ test('SPA article puts Translate beside Markdown before the article body', async
   assert.doesNotMatch(source, /mount\.append\(panelFull, translateRow/);
 });
 
-test('the published pages and the translated reader share one point renderer, and the reader no longer flattens', async () => {
-  /* The redesign took the sentence-by-sentence split out of the in-app article
-   * reader, which now renders the article's own paragraphs, headings, lists and
-   * tables (test/article-reader-redesign.test.mjs holds that side of it). The
-   * published static pages and the translated reader still use the shared
-   * splitter, so both keep one point vocabulary and one citation handling.
-   * This test used to assert that the reader called it too, which the redesign
-   * deliberately reversed. */
+test('the published pages, the translated reader and the live reader share one point renderer', async () => {
+  /* One architecture, three callers. The published static pages split their
+   * prose into lines, the translated reader splits what it re-renders, and the
+   * in-app article reader splits a fetched article the same way — so a reader
+   * meets one shape and one citation handling everywhere on the site. The owner
+   * asked for exactly this after the reader had been prose-only for a release. */
   const [staticPipeline, article, translated, parser] = await Promise.all([
     read('../assets/js/article-points.js'),
     read('../assets/js/views/article.js'),
@@ -29,8 +27,10 @@ test('the published pages and the translated reader share one point renderer, an
   ]);
   assert.match(staticPipeline, /querySelectorAll\('\.prose'\).*paragraphsToPoints/s);
   assert.match(translated, /paragraphsToPoints\(body\)/);
-  assert.doesNotMatch(article, /paragraphsToPoints/,
-    'the article reader must render the article as an article, not as sentence lines');
+  assert.match(article, /paragraphsToPoints/,
+    'the article reader must render a fetched article in the same lines as everywhere else');
+  assert.match(article, /import \{[^}]*paragraphsToPoints[^}]*\} from '\.\.\/parse\.js'/,
+    'the reader uses the shared splitter, not a second implementation');
   assert.match(parser, /className = 'line-list qa-lines'/);
   assert.match(parser, /className = 'qa-line'/);
   assert.match(parser, /SENTENCE_END = \//);

@@ -9,7 +9,7 @@
 import { el, clamp, esc, cleanUrl, prefersReducedMotion } from '../ui.js';
 import { icon } from '../icons.js';
 import { t } from '../i18n.js';
-import { clean, wordCount, proseText, splitArticle, fileKeyOf } from '../parse.js';
+import { clean, wordCount, proseText, splitArticle, fileKeyOf, paragraphsToPoints } from '../parse.js';
 import { composeAnswer, factsFromInfobox } from '../answer.js';
 import { articleToMarkdown } from '../markdown.js';
 import {
@@ -172,7 +172,17 @@ function render(ctx, mount, state) {
   mount.append(head);
   mount.append(actionsRow(ctx, state));
 
-  mount.append(languageBar(state));
+  /* Eight language buttons are 400px of a phone's first screen — the whole
+   * fold, before one sentence of the article. They fold away on a narrow
+   * screen and stay in the open on a wide one. */
+  const langBar = languageBar(state);
+  if (langBar) {
+    const folded = el('details', { class: 'lang-fold' });
+    if (!window.matchMedia('(max-width: 760px)').matches) folded.setAttribute('open', '');
+    folded.append(el('summary', { text: t('otherLanguages') || 'Other languages' }));
+    folded.append(langBar);
+    mount.append(folded);
+  }
 
   /* The article is the primary reading surface. Translation and Markdown
      export are secondary tools, not competing article tabs. */
@@ -461,7 +471,17 @@ async function repaintFull(ctx, state) {
     : null;
   if (infobox) {
     if (leadPic) infobox.append(leadFigure(leadPic, state));
-    if (factbox) infobox.append(factbox);
+    /* On a phone the facts box is 870px tall — a wall of table before the
+     * first sentence, which is where a reader gives up. Wikipedia folds its
+     * infobox on a phone for the same reason. The picture stays; the facts
+     * open on a tap, and are open already on a wide screen. */
+    if (factbox) {
+      const folded = el('details', { class: 'facts-fold' });
+      if (!window.matchMedia('(max-width: 760px)').matches) folded.setAttribute('open', '');
+      folded.append(el('summary', { text: t('facts') }));
+      folded.append(factbox);
+      infobox.append(folded);
+    }
   }
 
   // The evidence strip that used to sit here — "Ranked by relevance · 42 of 310
@@ -487,7 +507,37 @@ async function repaintFull(ctx, state) {
   const firstProse = articleSections[0]?.querySelector('.art-body');
   if (infobox && firstProse) firstProse.prepend(infobox);
   else if (infobox) content.append(infobox);
-  articleSections.forEach((section) => content.append(section));
+
+  /* How this page was put together, in one quiet line: the ranking is not a
+   * decoration, it is the reason the order can be trusted. */
+  const rankLine = composed?.meta?.sentences
+    ? el('p', {
+      class: 'rank-line',
+      text: `Ranked by relevance · ${composed.meta.matched} of ${composed.meta.sentences} sentences matched across ${topics.length} sections of “${state.data.title}”. Sentences are quoted from the article; Veridellindo only orders them.`,
+    })
+    : null;
+
+  if (rankLine && articleSections.length) {
+    content.append(articleSections[0]);
+    content.append(rankLine);
+    articleSections.slice(1).forEach((section) => content.append(section));
+  } else {
+    if (rankLine) content.append(rankLine);
+    articleSections.forEach((section) => content.append(section));
+  }
+
+  /* The article is read the way the rest of the site is read: one sentence to
+   * a line, under the section it belongs to, with the sentence's own links and
+   * citation markers carried across. This is the same splitter the static
+   * article pages have always run (`assets/js/article-points.js`), so a fetched
+   * article and a published one now have the same architecture instead of two.
+   * Figures, tables, the fact box and the references are left alone: a picture
+   * is not a sentence.
+   *
+   * It runs here, after the sections are in the document, because the splitter
+   * skips a paragraph that is not connected — called on a detached section it
+   * did nothing at all and the page stayed prose. */
+  articleSections.forEach((section) => paragraphsToPoints(section));
 
   // A picture must never appear twice on one page. The splitter no longer
   // repeats a section's children, but this is the guarantee.
@@ -519,7 +569,11 @@ async function repaintFull(ctx, state) {
 
 /** Build a persistent contents rail in the same order as the article. */
 function articleToc(topics, { lead = false, references = false, notes = false, method = false } = {}) {
-  const rail = el('details', { class: 'toc-rail', open: '', 'data-article-toc': '' });
+  /* Open on a wide screen, where it is a rail beside the text. Closed on a
+   * phone, where 47 section links sat between the title and the first sentence
+   * and the reader had to scroll a contents page to reach the article. */
+  const rail = el('details', { class: 'toc-rail', 'data-article-toc': '' });
+  if (!window.matchMedia('(max-width: 760px)').matches) rail.setAttribute('open', '');
   const summary = el('summary', { class: 'toc-summary' });
   summary.append(el('span', { text: 'Contents' }));
   summary.append(el('small', { text: `${topics.length} sections` }));

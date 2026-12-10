@@ -85,21 +85,30 @@ p {
   margin: 0 0 var(--vd-space-4);
 }
 
-/* One link treatment: the accent, underlined, with the underline clearing the
-   descenders. The old sheets coloured links without underlining them, which
-   left every link in a sentence invisible to a reader who cannot tell the two
-   colours apart. */
+/* Links are the accent colour and nothing else: no rule is drawn under a name,
+   a card, a list row or a footer link. A line under everything is noise, not
+   hierarchy. Only a link inside a sentence is underlined, because there the
+   colour alone is not enough to find it, and the underline arrives on hover
+   for everything else. */
 a {
   color: var(--vd-accent);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
-  text-decoration-color: color-mix(in srgb, var(--vd-accent) 42%, transparent);
-  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+  text-decoration: none;
+  transition: color 0.15s ease;
 }
 a:hover {
   color: var(--vd-accent-deep);
-  text-decoration-color: currentColor;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+.prose p a,
+.art-body p a,
+.credit-disclosure-note a,
+.credit-section p a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: color-mix(in srgb, var(--vd-accent) 40%, transparent);
 }
 /* A card, a button and a chip are not a link in a sentence: they keep their
    own treatment and lose the underline. */
@@ -149,9 +158,9 @@ a.skip-link,
 .sec-head,
 .section-head {
   display: block;
-  border-bottom: 1px solid var(--vd-line);
-  padding-bottom: var(--vd-space-3);
-  margin: 0 0 var(--vd-space-5);
+  border-bottom: 0;
+  padding-bottom: 0;
+  margin: 0 0 var(--vd-space-4);
 }
 .sec-head h2,
 .section-head h2 {
@@ -184,6 +193,13 @@ hr,
   border: 0;
   border-top: 1px solid var(--vd-line);
   margin: var(--vd-space-5) 0;
+}
+/* A heading never draws its own rule. */
+h1,
+h2,
+h3,
+h4 {
+  border-bottom: 0;
 }
 
 /* Focus is one visible ring, never a glow. */

@@ -322,8 +322,6 @@ header.topbar {
 .credit-stack-description { flex: 1 1 auto; }
 .credit-stack-licence {
   margin-top: auto;
-  padding-top: var(--vd-space-3);
-  border-top: 1px solid var(--vd-line);
   color: var(--vd-muted);
 }
 .credit-stack-card-top {
@@ -519,4 +517,129 @@ textarea::placeholder {
   border-radius: var(--vd-radius-pill);
   flex: 0 0 auto;
   white-space: nowrap;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   AMIGO — one centred shell, one header, one column
+   ══════════════════════════════════════════════════════════════════════════
+   Measured at 1440: the sidebar held 0–329 and the conversation 413–1313, so
+   the chat sat left of centre with 127px of dead space on the right; the
+   identity appeared twice (sidebar wordmark and the header again); five icon
+   buttons crowded the right edge; and the build line was pinned against the
+   composer. Each of those is fixed here, by the numbers they were measured
+   with. */
+
+/* The shell is centred as one object: rail, conversation and composer share
+   one axis instead of leaning left. */
+/* The shell is rail + conversation, so the centring belongs to the wrapper:
+   with only .app constrained the rail stayed pinned at x=0 and the pair still
+   leaned left (rail 0–286, conversation to 1440). */
+.amigo-chat {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+}
+.amigo-chat .app {
+  width: 100%;
+  min-width: 0;
+}
+
+/* The conversation is one column: the header, the transcript, the composer
+   and the build line all sit on the same 900px measure, centred. */
+.amigo-chat .app > main,
+.amigo-chat .app > header,
+.amigo-chat .app .composer,
+.amigo-chat .app footer {
+  width: min(100%, 900px);
+  margin-inline: auto;
+}
+
+/* The wordmark belongs to the rail. The header repeated it beside a menu
+   button, so the page said "Amigo" twice within 330px. */
+.amigo-chat .app > header .brand {
+  display: none;
+}
+@media (max-width: 900px) {
+  .amigo-chat .app > header .brand {
+    display: flex;
+  }
+}
+
+/* One row of controls, one size, one gap, separated from the title. */
+.amigo-chat .app > header {
+  min-height: 64px;
+  padding: 12px var(--vd-space-4);
+  gap: var(--vd-space-2);
+  border-bottom: 1px solid var(--vd-line);
+  background: var(--vd-surface);
+}
+.amigo-chat .app > header .hbtns {
+  display: flex;
+  align-items: center;
+  gap: var(--vd-space-2);
+  margin-left: auto;
+}
+.amigo-chat .app > header .hbtn,
+.amigo-chat .app > header .hbtn.menu {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--vd-line);
+  border-radius: var(--vd-radius-control);
+  background: var(--vd-surface);
+  color: var(--vd-ink-2);
+}
+.amigo-chat .app > header .hbtn:hover {
+  background: var(--vd-surface-2);
+  color: var(--vd-ink);
+}
+
+/* The transcript: one measure, one rhythm, and a top edge that is not a void. */
+.amigo-chat .app > main {
+  padding: var(--vd-space-5) var(--vd-space-4) var(--vd-space-4);
+}
+
+/* The composer sits on the same axis and clears the build line. */
+.amigo-chat .app .composer {
+  margin: var(--vd-space-3) auto var(--vd-space-2);
+  border: 1px solid var(--vd-line-strong);
+  border-radius: var(--vd-radius-card);
+  background: var(--vd-surface);
+  box-shadow: var(--vd-shadow-2);
+}
+.amigo-chat .app footer {
+  margin: 0 auto var(--vd-space-2);
+  padding: var(--vd-space-2) 0;
+  text-align: center;
+  font-size: var(--vd-text-xs);
+  color: var(--vd-faint);
+}
+
+/* The rail: one width, a hairline, and a real hierarchy. */
+.amigo-chat .app > aside,
+.amigo-chat .app .rail {
+  border-right: 1px solid var(--vd-line);
+  background: var(--vd-surface);
+}
+.amigo-chat .app .sBrand {
+  padding: var(--vd-space-4) var(--vd-space-4) var(--vd-space-3);
+}
+
+@media (max-width: 900px) {
+  .amigo-chat .app > header {
+    min-height: 58px;
+    padding: 8px var(--vd-space-3);
+  }
+  .amigo-chat .app > header .hbtn {
+    width: 36px;
+    height: 36px;
+  }
+  .amigo-chat .app > main {
+    padding: var(--vd-space-4) var(--vd-space-3);
+  }
+  .amigo-chat .app footer {
+    font-size: 10.5px;
+  }
 }

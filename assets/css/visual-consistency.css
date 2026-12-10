@@ -303,3 +303,65 @@ textarea::placeholder {
   object-fit: cover;
   border-radius: inherit;
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   CARDS — the credits and sources surfaces are cards, not open rows
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* A provider logo was drawn at the size of its tile and then clipped by the
+   tile's own 5px padding, so every mark on Sources & attribution lost an edge
+   — the Cloudflare cloud, the Commons mark, the Google Translate glyph. The
+   image is inset by the padding now and contained, so the whole logo shows. */
+.credit-tile > img,
+.credit-tile.has-logo > img,
+.credit-logo-frame > img {
+  position: absolute !important;
+  inset: 5px !important;
+  width: calc(100% - 10px) !important;
+  height: calc(100% - 10px) !important;
+  margin: 0 !important;
+  border-radius: 7px;
+  background: #fff;
+  object-fit: contain !important;
+  object-position: center !important;
+}
+
+/* experience.css turns any credit list into hairlines, which is right for a
+   citation list and wrong for the credits page: a grid of people and projects
+   lost its boxes and the page became open text with lines under it. Inside a
+   grid, a card is a card again; the row treatment stays for rows. */
+.credit-grid .credit-card,
+.credit-stack-grid .credit-stack-card,
+.credit-people-grid .credit-person-card,
+.credit-owner {
+  border: 1px solid var(--im-border) !important;
+  border-bottom: 1px solid var(--im-border) !important;
+  border-radius: var(--vl-card-radius) !important;
+  background-color: var(--im-surface) !important;
+  box-shadow: var(--im-shadow-sm) !important;
+  padding: 18px !important;
+}
+.credit-people-grid .credit-person-card {
+  grid-template-columns: 54px minmax(0, 1fr);
+  align-content: start;
+}
+.credit-stack-grid .credit-stack-card {
+  padding: 20px !important;
+}
+
+/* The maker card is the one card on the page that is a byline, not a grid
+   cell: it keeps its box and its own padding. */
+.credit-maker.credit-maker-v2 {
+  border: 1px solid var(--im-border) !important;
+  border-radius: var(--vl-card-radius) !important;
+  background-color: var(--im-surface) !important;
+  box-shadow: var(--im-shadow-sm) !important;
+  padding: 20px !important;
+}
+
+/* Five quick links in a two-column phone grid left the fifth card alone in a
+   row of its own, half the page wide. app.css pins every child to
+   `grid-column: auto !important`, so the last card needs the same weight. */
+@media (max-width: 640px) {
+  .dash-actions > :last-child:nth-child(odd) { grid-column: 1 / -1 !important; }
+}

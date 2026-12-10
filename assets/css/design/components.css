@@ -7,10 +7,77 @@
  */
 
 /* ── Page frame ─────────────────────────────────────────────────────────── */
-.page,
+/* The whole composition is one centred column. It used to fill the window and
+   lean left, with the rails pinned to the edges, so the reading column sat off
+   centre on a wide screen. The article reader is excluded: its own spread —
+   navigation, contents, text, facts panel — is deliberately left as it is. */
 .app-shell,
-main {
+.workspace,
+.page,
+.shell,
+.wrap,
+.site-shell {
+  max-width: var(--vd-content);
+  margin-inline: auto;
   color: var(--vd-ink);
+}
+
+.app-shell:not([data-view='article']),
+.workspace:not([data-view='article']),
+.page:not(.page-article) {
+  width: 100%;
+}
+
+/* The reading column and its cards sit centred inside that frame. */
+.welcome-block,
+.dash-hero,
+.dash-actions,
+.chips,
+.dash-depth,
+.composer,
+.search-card,
+.hero {
+  margin-inline: auto;
+}
+
+/* ── Article reader: untouched ──────────────────────────────────────────── */
+/* The reader has its own composition and its own type. Nothing in this design
+   layer redraws it: no frame width, no link underline, no heading rule. */
+[data-view='article'],
+.page-article,
+.article-shell,
+.art-body,
+.prose {
+  max-width: none;
+  margin-inline: 0;
+}
+[data-view='article'] a,
+.page-article a,
+.article-shell a,
+.art-body a,
+.prose a {
+  text-decoration: none;
+  color: var(--vd-accent);
+}
+[data-view='article'] a:hover,
+.page-article a:hover,
+.art-body a:hover,
+.prose a:hover {
+  text-decoration: underline;
+}
+[data-view='article'] h2,
+.page-article h2,
+.art-body h2,
+.prose h2 {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+[data-view='article'] .art-body,
+.page-article .art-body,
+.art-body {
+  font-size: inherit;
+  line-height: inherit;
+  max-width: none;
 }
 
 /* ── Header ─────────────────────────────────────────────────────────────── */
@@ -442,7 +509,9 @@ textarea::placeholder {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--vd-muted);
-  margin-right: var(--vd-space-2);
+  align-self: center;
+  margin: 0 var(--vd-space-3) 0 0;
+  line-height: 1;
 }
 .depth .chip,
 .depth-btn,

@@ -198,26 +198,16 @@ hr,
   color: var(--vd-ink);
 }
 
-/* Reading surfaces: one measure, one line height, no texture behind text. */
-.prose,
-.art-body,
+/* Reading surfaces: one measure, one line height, no texture behind text.
+   The article reader is not one of these — it keeps the composition it had. */
 .answer-card .core {
   max-width: var(--vd-measure);
   color: var(--vd-ink-2);
   line-height: 1.75;
   background-image: none !important;
 }
-.prose p,
-.art-body p {
+.answer-card .core p {
   margin: 0 0 1.15em;
-}
-.prose h2,
-.art-body h2 {
-  margin: 1.9em 0 0.6em;
-}
-.prose h3,
-.art-body h3 {
-  margin: 1.5em 0 0.5em;
 }
 
 /* Tables scroll inside their own box rather than widening the page. */

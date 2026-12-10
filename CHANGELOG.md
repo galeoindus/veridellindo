@@ -11,6 +11,17 @@ The build id on every page is `<version>-<commit>`, written by
 
 ## [Unreleased]
 
+### Fixed
+- **The new frame leaned left and the article reader was redrawn.** The
+  composition filled the window with the rails pinned to its edges, so the
+  reading column sat off centre on a wide screen. The whole frame is one
+  centred column now, and the hero, the composer and the card grids sit
+  centred inside it. The article reader is excluded from the design layer
+  entirely: its spread, its type, its heading rules and its links are the ones
+  it had before.
+- **The answer-depth label collided with its first chip.** The label is on the
+  chips' centre line with a gap of its own.
+
 ### Changed
 - **A new design system, authored for this site.** `assets/css/design/` holds
   three files and nothing else decides the look: `tokens.css` (the palette, the

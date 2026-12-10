@@ -1,0 +1,48 @@
+# Third-party notices
+
+This site ships no third-party CSS framework, icon set, animation library or
+JavaScript dependency at runtime. Every stylesheet under `assets/css/design/`,
+every component rule and every icon used by the interface is authored for this
+project and lives in this repository.
+
+## Development-only packages
+
+These are installed by `npm ci` for checks and tests. They are not shipped to
+the browser and are not part of the deployed site.
+
+| Package | Version | Licence | Purpose |
+| --- | --- | --- | --- |
+| axe-core | 4.14.x | MPL-2.0 | Accessibility audit run by `npm run check:a11y` |
+| jsdom | 29.x | MIT | DOM tests in `test/` |
+| sharp | 0.35.x | Apache-2.0 | Image generation in `scripts/brand-assets.mjs` |
+| ws | 8.23.x | MIT | Browser checks over the Chrome DevTools protocol |
+
+## Reference only, no code included
+
+The redesign took *rules* from published design guidance and wrote its own
+implementation: one 24px icon box with a 2px stroke, one spacing ladder, one
+`prefers-reduced-motion` guard, and one card geometry. No CSS, SVG, markup or
+font file from another project is copied into this repository. Projects that
+were read for reference, with their licences, are recorded in the review notes
+in `docs/`:
+
+- Bootstrap — MIT (code), CC BY 3.0 (documentation)
+- HTML5 Boilerplate — MIT
+- Normalize.css — MIT
+- Pure.css — BSD-3-Clause
+- Tabler Icons — MIT
+- Lucide — ISC (a named Feather-derived subset under MIT)
+- AOS — MIT
+- Swiper — MIT
+- Animate.css — Hippocratic License 2.1 in current versions (not used here)
+- React Bits — MIT + Commons Clause (not used here)
+- shadcn/ui, Magic UI — MIT (not used here)
+- Aceternity UI — free-tier terms not published (not used here)
+- Cruip Open React Template — self-declared GPL with a contradictory
+  no-redistribution clause (not used here)
+
+## Content and data
+
+Wikipedia article text is CC BY-SA 4.0. Wikidata is CC0 1.0. Wikimedia Commons
+files carry their own licence, shown with each image. Provider marks are shown
+for identification only and remain the property of their owners.

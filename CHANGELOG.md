@@ -12,6 +12,34 @@ The build id on every page is `<version>-<commit>`, written by
 ## [Unreleased]
 
 ### Changed
+- **A new design system, authored for this site.** `assets/css/design/` holds
+  three files and nothing else decides the look: `tokens.css` (the palette, the
+  type pairing, one 4px spacing ladder, card/control/tile radii, three shadows,
+  the content width and the reading measure), `base.css` (one reset, one type
+  scale, one link treatment, one focus ring, one section-heading pattern) and
+  `components.css` (header, navigation, buttons, chips, cards, grids, lists,
+  forms, the article reader and the footer). `scripts/stamp-build.mjs` links
+  the three after every legacy sheet, so one authority decides what a card,
+  a control and a heading are on all 31 pages.
+  The legacy sheets resolve their own variable names — `--bg`, `--surface`,
+  `--text`, `--accent`, `--border`, `--im-*`, `--clay-*`, `--glass-*` — from
+  the new tokens, so the palette, the radii and the shadows change everywhere
+  without editing twenty-three files. Clay, glass and neumorphic relief are
+  neutralised rather than removed, so a tile cannot draw a shadow the design
+  does not have.
+  The palette is new: warm bone paper, near-black ink, one deep pine accent and
+  a terracotta second, with a dark theme built from the same names. The display
+  face is a book serif resolved from the reader's own system, so no webfont
+  request delays the first paint.
+  Card geometry is now one rule for every card family: a hairline edge, a 12px
+  corner, 20px of inner air, no shadow at rest and no translation on hover. A
+  card inside a grid keeps its box — the legacy rule that turned any credit
+  list into hairlines no longer reaches a grid.
+  `THIRD-PARTY-NOTICES.md` records the development-only packages and the
+  projects read for reference, with their licences.
+
+
+### Changed
 - **One final visual layer for the whole site.** `assets/css/visual-consistency.css`
   is linked after the shared overrides on every entry point by
   `scripts/stamp-build.mjs`, and carries the same build id as the rest of the

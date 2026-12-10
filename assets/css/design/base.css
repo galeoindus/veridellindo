@@ -1,0 +1,249 @@
+/* Veridellindo — base layer.
+ *
+ * One reset, one type scale, one rhythm. This file decides how text looks on
+ * every page; page sheets keep their own compositions, but they inherit these
+ * sizes, colours and spacings instead of inventing their own.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--vd-bg);
+  color: var(--vd-ink);
+  font-family: var(--vd-font-body);
+  font-size: var(--vd-text-base);
+  line-height: 1.65;
+  font-synthesis-weight: none;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Headings are the book serif, tight and quiet. Nothing on the site draws a
+   second display face, and nothing draws a gradient through a word. */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.article-title,
+.qa-question,
+.hero h1,
+.sec-head h2 {
+  font-family: var(--vd-font-display);
+  font-weight: 600;
+  color: var(--vd-ink);
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  margin: 0 0 var(--vd-space-3);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  text-wrap: balance;
+}
+
+h1,
+.hero h1 {
+  font-size: clamp(32px, 4.4vw, 52px);
+  line-height: 1.1;
+  letter-spacing: -0.028em;
+}
+h2,
+.sec-head h2 {
+  font-size: clamp(23px, 2.4vw, 30px);
+  letter-spacing: -0.02em;
+}
+h3 {
+  font-size: var(--vd-text-xl);
+}
+h4 {
+  font-size: var(--vd-text-lg);
+  font-family: var(--vd-font-body);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+p,
+li,
+dd,
+dt,
+blockquote {
+  text-wrap: pretty;
+}
+
+p {
+  margin: 0 0 var(--vd-space-4);
+}
+
+/* One link treatment: the accent, underlined, with the underline clearing the
+   descenders. The old sheets coloured links without underlining them, which
+   left every link in a sentence invisible to a reader who cannot tell the two
+   colours apart. */
+a {
+  color: var(--vd-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: color-mix(in srgb, var(--vd-accent) 42%, transparent);
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+a:hover {
+  color: var(--vd-accent-deep);
+  text-decoration-color: currentColor;
+}
+/* A card, a button and a chip are not a link in a sentence: they keep their
+   own treatment and lose the underline. */
+a.card,
+a.credit-card,
+a.credit-stack-card,
+a.credit-person-card,
+a.dash-action,
+a.q-card,
+a.cat-card,
+a.topic-card,
+a.source-card,
+a.btn,
+a.chip,
+a.tab,
+a.brand,
+a.side-link,
+a.nav-link,
+a.rail-more,
+a.skip-link,
+.btn,
+.chip {
+  text-decoration: none;
+}
+
+/* Labels: one mono voice for eyebrows, chips, meta and table heads. */
+.eyebrow,
+.kicker,
+.suggestion-label,
+.rail-head h2,
+.credit-stack-licence,
+.credit-role-chip,
+.credit-person-kind,
+.meta,
+.source-meta,
+.dash-kicker,
+.welcome-kicker {
+  font-family: var(--vd-font-mono);
+  font-size: var(--vd-text-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--vd-muted);
+}
+
+/* Section headings: serif title over one hairline, with an optional mono
+   eyebrow above it. This replaces the gradient rules and the ornament bars. */
+.sec-head,
+.section-head {
+  display: block;
+  border-bottom: 1px solid var(--vd-line);
+  padding-bottom: var(--vd-space-3);
+  margin: 0 0 var(--vd-space-5);
+}
+.sec-head h2,
+.section-head h2 {
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+.sec-head p,
+.section-head p {
+  margin: var(--vd-space-2) 0 0;
+  color: var(--vd-muted);
+  font-size: var(--vd-text-sm);
+  max-width: 72ch;
+}
+
+/* The ornament bars and gradient rules the old direction drew before a panel
+   are removed: the design has one edge, not two. */
+.panel::before,
+.answer-card::before,
+.src-group::before,
+.card::before,
+.credit-card::before {
+  display: none !important;
+  content: none !important;
+  background: none !important;
+}
+
+hr,
+.rule {
+  border: 0;
+  border-top: 1px solid var(--vd-line);
+  margin: var(--vd-space-5) 0;
+}
+
+/* Focus is one visible ring, never a glow. */
+:focus-visible {
+  outline: 2px solid var(--vd-focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--vd-accent) 22%, transparent);
+  color: var(--vd-ink);
+}
+
+/* Reading surfaces: one measure, one line height, no texture behind text. */
+.prose,
+.art-body,
+.answer-card .core {
+  max-width: var(--vd-measure);
+  color: var(--vd-ink-2);
+  line-height: 1.75;
+  background-image: none !important;
+}
+.prose p,
+.art-body p {
+  margin: 0 0 1.15em;
+}
+.prose h2,
+.art-body h2 {
+  margin: 1.9em 0 0.6em;
+}
+.prose h3,
+.art-body h3 {
+  margin: 1.5em 0 0.5em;
+}
+
+/* Tables scroll inside their own box rather than widening the page. */
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+img,
+video {
+  max-width: 100%;
+}
+/* An inline icon is not a picture: it keeps its drawn size instead of being
+   squeezed to the width of the button it sits in. */
+svg {
+  max-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

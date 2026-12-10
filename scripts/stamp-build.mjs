@@ -160,6 +160,15 @@ for (const file of await walk(ROOT)) {
   if (!/assets\/css\/visual-consistency\.css/.test(html) && /<\/head>/i.test(html)) {
     html = html.replace(/<\/head>/i, `  <link rel="stylesheet" href="/assets/css/visual-consistency.css?v=${build}">\n</head>`);
   }
+  // The design system: tokens, base and components, authored for this site.
+  // Loaded last so one authority decides the palette, the type and the card
+  // geometry on every page, bundled or standalone.
+  for (const sheet of ['design/tokens.css', 'design/base.css', 'design/components.css']) {
+    const href = `/assets/css/${sheet}`;
+    if (!html.includes(href) && /<\/head>/i.test(html)) {
+      html = html.replace(/<\/head>/i, `  <link rel="stylesheet" href="${href}?v=${build}">\n</head>`);
+    }
+  }
   // One theme controller for the whole site, including static articles and
   // utility pages, so a reader's choice follows them across every route.
   if (!/assets\/js\/global-theme\.js/.test(html) && /<\/head>/i.test(html)) {

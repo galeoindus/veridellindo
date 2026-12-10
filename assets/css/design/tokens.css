@@ -1,0 +1,233 @@
+/* Veridellindo — design tokens.
+ *
+ * The one place the site's colour, type, spacing and geometry are decided.
+ * Every value below is authored for this project: the palette, the scale and
+ * the type pairing are ours, and nothing here is copied from another site or
+ * library. Components read these names only; a change made here reaches every
+ * page because the legacy sheets already resolve their own variables from the
+ * same names (--bg, --surface, --text, --accent, --border, --im-*).
+ */
+
+:root,
+html[data-theme='light'] {
+  color-scheme: light;
+
+  /* Paper and ink: a warm bone surface, near-black text, one deep accent. */
+  --vd-bg: #f2f1ec;
+  --vd-surface: #ffffff;
+  --vd-surface-2: #e9e7e0;
+  --vd-surface-3: #f7f6f2;
+  --vd-ink: #15171a;
+  --vd-ink-2: #33383d;
+  --vd-muted: #5c6167;
+  --vd-faint: #8a9096;
+  --vd-line: #dcd8cf;
+  --vd-line-strong: #c6c1b5;
+  --vd-accent: #1d6b57;
+  --vd-accent-deep: #14503f;
+  --vd-accent-soft: #e3efea;
+  --vd-warm: #b4573a;
+  --vd-warm-soft: #f6e7e0;
+  --vd-ok: #1d6b57;
+  --vd-warn: #8a5a12;
+  --vd-danger: #a4342a;
+  --vd-focus: #1d6b57;
+
+  /* Elevation: one hairline shadow at rest, one soft lift on hover. */
+  --vd-shadow-1: 0 1px 2px rgba(21, 23, 26, 0.05);
+  --vd-shadow-2: 0 10px 24px -14px rgba(21, 23, 26, 0.35);
+  --vd-shadow-3: 0 24px 48px -28px rgba(21, 23, 26, 0.45);
+
+  /* Geometry: a card is 12px, a control 9px, a badge a pill. */
+  --vd-radius-card: 12px;
+  --vd-radius-control: 9px;
+  --vd-radius-tile: 10px;
+  --vd-radius-pill: 999px;
+
+  /* Spacing: one 4px ladder, used everywhere. */
+  --vd-space-1: 4px;
+  --vd-space-2: 8px;
+  --vd-space-3: 12px;
+  --vd-space-4: 16px;
+  --vd-space-5: 24px;
+  --vd-space-6: 32px;
+  --vd-space-7: 48px;
+  --vd-space-8: 64px;
+
+  /* Type: a book serif for headings, the system sans for reading, mono for
+     labels. No webfont request, so the first paint never waits on a font. */
+  --vd-font-display: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  --vd-font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --vd-font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+
+  --vd-text-xs: 11.5px;
+  --vd-text-sm: 13px;
+  --vd-text-base: 15px;
+  --vd-text-lg: 17px;
+  --vd-text-xl: 21px;
+  --vd-text-2xl: 27px;
+  --vd-text-3xl: 36px;
+
+  --vd-content: 1180px;
+  --vd-measure: 68ch;
+  --vd-header-h: 60px;
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+
+  --vd-bg: #0c0e10;
+  --vd-surface: #14171a;
+  --vd-surface-2: #1b1f23;
+  --vd-surface-3: #101316;
+  --vd-ink: #edebe6;
+  --vd-ink-2: #d3d6d8;
+  --vd-muted: #98a0a6;
+  --vd-faint: #767e84;
+  --vd-line: #272c31;
+  --vd-line-strong: #3a4046;
+  --vd-accent: #5bc0a0;
+  --vd-accent-deep: #7ad3b6;
+  --vd-accent-soft: #123028;
+  --vd-warm: #e08a62;
+  --vd-warm-soft: #2e211b;
+  --vd-ok: #5bc0a0;
+  --vd-warn: #d8a54a;
+  --vd-danger: #e2715f;
+  --vd-focus: #7ad3b6;
+
+  --vd-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --vd-shadow-2: 0 12px 28px -16px rgba(0, 0, 0, 0.7);
+  --vd-shadow-3: 0 26px 52px -30px rgba(0, 0, 0, 0.85);
+}
+
+/* The legacy sheets resolve their own names from the palette above, so the
+   whole site follows one decision instead of twenty-three. */
+:root,
+html[data-theme='light'],
+html[data-theme='dark'] {
+  --bg: var(--vd-bg);
+  --surface: var(--vd-surface);
+  --surface-2: var(--vd-surface-2);
+  --panel: var(--vd-surface);
+  --panel-2: var(--vd-surface-2);
+  --panel-soft: var(--vd-surface-3);
+  --text: var(--vd-ink);
+  --ink: var(--vd-ink);
+  --ink-2: var(--vd-ink-2);
+  --muted: var(--vd-muted);
+  --faint: var(--vd-faint);
+  --border: var(--vd-line);
+  --border-2: var(--vd-line-strong);
+  --line: var(--vd-line);
+  --line-2: var(--vd-line-strong);
+  --hair: var(--vd-line);
+  --accent: var(--vd-accent);
+  --primary: var(--vd-accent);
+  --accent-2: var(--vd-accent-deep);
+  --accent-soft: var(--vd-accent-soft);
+  --link: var(--vd-accent);
+  --focus: var(--vd-focus);
+  --ok: var(--vd-ok);
+  --warn: var(--vd-warn);
+  --danger: var(--vd-danger);
+  --on-primary: #ffffff;
+  --forest: var(--vd-accent);
+  --forest-ink: var(--vd-accent-deep);
+  --copper: var(--vd-warm);
+  --copper-ink: var(--vd-warm);
+  --copper-deep: var(--vd-warm);
+  --sage: var(--vd-accent-soft);
+  --sand: var(--vd-surface-2);
+  --ivory: var(--vd-bg);
+  --charcoal: var(--vd-ink);
+
+  --im-bg: var(--vd-bg);
+  --im-surface: var(--vd-surface);
+  --im-surface-2: var(--vd-surface-2);
+  --im-raised: var(--vd-surface);
+  --im-text: var(--vd-ink);
+  --im-muted: var(--vd-muted);
+  --im-faint: var(--vd-faint);
+  --im-border: var(--vd-line);
+  --im-border-strong: var(--vd-line-strong);
+  --im-accent: var(--vd-accent);
+  --im-accent-soft: var(--vd-accent-soft);
+  --im-warm: var(--vd-warm);
+  --im-shadow-sm: var(--vd-shadow-1);
+  --im-shadow: var(--vd-shadow-2);
+  --im-shadow-lg: var(--vd-shadow-3);
+  --im-clay-shadow: none;
+  --im-inset-shadow: none;
+  --im-glass: var(--vd-surface);
+  --im-glass-border: var(--vd-line);
+  --im-radius-sm: var(--vd-radius-control);
+  --im-radius-md: var(--vd-radius-card);
+  --im-radius-lg: calc(var(--vd-radius-card) + 4px);
+
+  --radius-xl: calc(var(--vd-radius-card) + 6px);
+  --radius-lg: var(--vd-radius-card);
+  --radius: var(--vd-radius-card);
+  --radius-sm: var(--vd-radius-control);
+  --radius-xs: 7px;
+  --r-md: var(--vd-radius-control);
+  --r-lg: var(--vd-radius-card);
+  --r-xl: calc(var(--vd-radius-card) + 4px);
+  --r-card: var(--vd-radius-card);
+  --r-block: var(--vd-radius-card);
+  --r-pill: var(--vd-radius-pill);
+
+  --shadow-sm: var(--vd-shadow-1);
+  --shadow: var(--vd-shadow-2);
+  --shadow-lg: var(--vd-shadow-3);
+  --elev-1: var(--vd-shadow-1);
+  --elev-2: var(--vd-shadow-2);
+  --elev-3: var(--vd-shadow-3);
+  --lift-1: var(--vd-shadow-1);
+  --lift-2: var(--vd-shadow-2);
+
+  --font-head: var(--vd-font-display);
+  --font-display: var(--vd-font-display);
+  --font-body: var(--vd-font-body);
+  --mono: var(--vd-font-mono);
+  --maxw: var(--vd-content);
+  --measure: var(--vd-measure);
+  --topbar-h: var(--vd-header-h);
+}
+
+/* Surfaces the old sheets painted as clay, glass or neumorphic relief resolve
+   to the flat palette above; the relief variables are neutralised so a tile
+   cannot draw a shadow the design does not have. */
+:root,
+html[data-theme='light'],
+html[data-theme='dark'] {
+  --clay-face: var(--vd-surface);
+  --clay-hi: transparent;
+  --clay-lo: transparent;
+  --clay-drop: none;
+  --clay-shadow: none;
+  --glass-bg: var(--vd-surface);
+  --glass-bg-strong: var(--vd-surface);
+  --glass-line: var(--vd-line);
+  --glass-hi: none;
+  --glass-drop: none;
+  --glass-shadow: none;
+  --neo-face: var(--vd-surface);
+  --neo-edge: var(--vd-line);
+  --neo-in: none;
+  --aura-1: transparent;
+  --aura-2: transparent;
+  --aura-3: transparent;
+  --glow: none;
+  --glow-a: transparent;
+  --glow-b: transparent;
+  --glow-c: transparent;
+  --sheen: none;
+  --float-1: var(--vd-shadow-1);
+  --float-2: var(--vd-shadow-2);
+  --surface-shadow: var(--vd-shadow-1);
+  --surface-radius: var(--vd-radius-card);
+  --surface-border: 1px solid var(--vd-line);
+  --surface-face: var(--vd-surface);
+  --paper-tooth: none;
+}

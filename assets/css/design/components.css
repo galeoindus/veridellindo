@@ -1,0 +1,453 @@
+/* Veridellindo — components.
+ *
+ * Header, navigation, buttons, chips, cards, tiles, lists, forms and footer.
+ * Each component is declared once, here. The legacy sheets still describe the
+ * same boxes; where they used !important to win, this file answers with the
+ * same weight so one authority decides what a card is.
+ */
+
+/* ── Page frame ─────────────────────────────────────────────────────────── */
+.page,
+.app-shell,
+main {
+  color: var(--vd-ink);
+}
+
+/* ── Header ─────────────────────────────────────────────────────────────── */
+.topbar,
+.site-header,
+header.topbar {
+  background: color-mix(in srgb, var(--vd-bg) 88%, var(--vd-surface)) !important;
+  border-bottom: 1px solid var(--vd-line) !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.brand,
+.brand-lockup,
+.sBrand {
+  gap: var(--vd-space-2);
+  align-items: center;
+}
+
+/* The mark sits in one tile at every size, and the artwork fills that tile
+   instead of being drawn larger than it and clipped by the frame. */
+.brand-mark,
+.credit-tile,
+.credit-logo-frame,
+.dash-action .ic,
+.cat-card .ic,
+.topic-card .ic,
+.suggestion-icon {
+  border-radius: var(--vd-radius-tile) !important;
+  border: 1px solid var(--vd-line) !important;
+  background: var(--vd-surface) !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+.brand-mark img,
+.brand-mark svg,
+.credit-tile img,
+.credit-logo-frame img,
+.dash-action .ic svg,
+.cat-card .ic svg,
+.topic-card .ic svg,
+.suggestion-icon svg {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* Navigation: plain words, one accent underline on the current route. */
+.nav-link,
+.site-nav a,
+.topbar-nav a {
+  color: var(--vd-ink-2);
+  font-size: var(--vd-text-sm);
+  font-weight: 500;
+  padding: var(--vd-space-2) var(--vd-space-3);
+  border-radius: var(--vd-radius-control);
+  text-decoration: none;
+}
+.nav-link:hover,
+.site-nav a:hover,
+.topbar-nav a:hover {
+  background: var(--vd-surface-2);
+  color: var(--vd-ink);
+}
+.nav-link[aria-current='page'],
+.nav-link.is-active {
+  color: var(--vd-accent);
+  background: var(--vd-accent-soft);
+}
+
+/* ── Buttons ────────────────────────────────────────────────────────────── */
+.btn {
+  font-family: var(--vd-font-body);
+  font-size: var(--vd-text-sm);
+  font-weight: 600;
+  min-height: 40px;
+  padding: 0 var(--vd-space-4);
+  border-radius: var(--vd-radius-control);
+  border: 1px solid var(--vd-line-strong);
+  background: var(--vd-surface);
+  color: var(--vd-ink);
+  box-shadow: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.btn:hover {
+  background: var(--vd-surface-2);
+  border-color: var(--vd-muted);
+  transform: none;
+}
+.btn-primary,
+.btn.primary,
+.search-submit {
+  background: var(--vd-accent) !important;
+  border-color: var(--vd-accent) !important;
+  color: #fff !important;
+}
+.btn-primary:hover,
+.search-submit:hover {
+  background: var(--vd-accent-deep) !important;
+  border-color: var(--vd-accent-deep) !important;
+}
+.btn-ghost {
+  background: transparent;
+  border-color: var(--vd-line);
+}
+.btn-icon,
+.icon-button,
+.tiny-action {
+  border-radius: var(--vd-radius-control);
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--vd-line);
+  background: var(--vd-surface);
+  color: var(--vd-ink-2);
+}
+.btn-icon svg,
+.icon-button svg,
+.tiny-action svg,
+.btn-icon img,
+.icon-button img {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+.btn-icon:hover,
+.icon-button:hover,
+.tiny-action:hover {
+  background: var(--vd-surface-2);
+  color: var(--vd-ink);
+}
+
+/* ── Chips and badges ───────────────────────────────────────────────────── */
+.chip,
+.tab,
+.credit-role-chip,
+.credit-person-kind,
+.credit-origin-chip,
+.credit-identity-chip,
+.tag,
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 var(--vd-space-3);
+  border: 1px solid var(--vd-line);
+  border-radius: var(--vd-radius-pill);
+  background: var(--vd-surface);
+  color: var(--vd-ink-2);
+  font-family: var(--vd-font-body);
+  font-size: var(--vd-text-xs);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  text-decoration: none;
+  box-shadow: none;
+  width: max-content;
+  max-width: 100%;
+  justify-self: start;
+  align-self: start;
+}
+.chip:hover,
+.tab:hover {
+  border-color: var(--vd-muted);
+  background: var(--vd-surface-2);
+}
+.chip.is-active,
+.tab.is-active,
+.chip[aria-pressed='true'] {
+  background: var(--vd-accent-soft);
+  border-color: var(--vd-accent);
+  color: var(--vd-accent-deep);
+}
+
+/* ── Cards ──────────────────────────────────────────────────────────────── */
+/* One card: white on paper, a hairline edge, a 12px corner, 20px of inner
+   air, and no shadow at rest. The box is never removed because the card sits
+   in a grid — a grid of cards is a grid of cards, not a list of lines. */
+.card,
+.q-card,
+.cat-card,
+.topic-card,
+.dash-action,
+.howstep,
+.suggestion-card,
+.source-card,
+.result-card,
+.answer-card,
+.content-option,
+.query-summary,
+.panel,
+.credit-card,
+.credit-owner,
+.credit-stack-card,
+.credit-person-card,
+.credit-stack-grid .credit-stack-card,
+.credit-people-grid .credit-person-card,
+.credit-grid .credit-card {
+  border: 1px solid var(--vd-line) !important;
+  border-radius: var(--vd-radius-card) !important;
+  background: var(--vd-surface) !important;
+  background-image: none !important;
+  box-shadow: var(--vd-shadow-1) !important;
+  padding: var(--vd-space-5) !important;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover,
+  .q-card:hover,
+  .cat-card:hover,
+  .topic-card:hover,
+  .dash-action:hover,
+  .howstep:hover,
+  .suggestion-card:hover,
+  .source-card:hover,
+  .result-card:hover,
+  .credit-card:hover,
+  .credit-stack-card:hover,
+  .credit-person-card:hover {
+    border-color: var(--vd-line-strong) !important;
+    box-shadow: var(--vd-shadow-2) !important;
+    transform: none !important;
+  }
+}
+
+/* A card's internal rule is a hairline, and its footer travels to the bottom
+   so a row of cards lines up on one baseline. */
+.credit-stack-card {
+  display: flex;
+  flex-direction: column;
+}
+.credit-stack-description { flex: 1 1 auto; }
+.credit-stack-licence {
+  margin-top: auto;
+  padding-top: var(--vd-space-3);
+  border-top: 1px solid var(--vd-line);
+  color: var(--vd-muted);
+}
+.credit-stack-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vd-space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--vd-space-4);
+}
+
+/* Grids: one gap, one column rule, equal cells. */
+.dash-actions,
+.cat-grid,
+.q-grid,
+.topics-grid,
+.howsteps,
+.credit-stack-grid,
+.credit-people-grid,
+.credit-grid,
+.article-grid,
+.suggestion-grid,
+.source-grid {
+  display: grid;
+  gap: var(--vd-space-4);
+  align-items: stretch;
+}
+.credit-stack-grid,
+.credit-people-grid,
+.credit-grid {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+/* ── Lists ──────────────────────────────────────────────────────────────── */
+/* A list of citations stays a list: a hairline between rows and no box. */
+.source-list,
+.src-list,
+.rail-list {
+  display: block;
+}
+.source-list > * + *,
+.src-list > * + * {
+  border-top: 1px solid var(--vd-line);
+}
+
+/* The licences block: one row per licence, the name in ink, the rest muted. */
+.credit-section ul,
+.credit-section ol,
+.prose ul,
+.prose ol {
+  padding-left: 1.15em;
+  margin: 0 0 var(--vd-space-4);
+}
+.credit-section li,
+.prose li {
+  margin-bottom: var(--vd-space-2);
+  line-height: 1.65;
+}
+.credit-section li::marker {
+  color: var(--vd-accent);
+}
+
+/* ── Forms ──────────────────────────────────────────────────────────────── */
+input,
+select,
+textarea {
+  font-family: var(--vd-font-body);
+  font-size: var(--vd-text-base);
+  color: var(--vd-ink);
+  background: var(--vd-surface);
+  border: 1px solid var(--vd-line-strong);
+  border-radius: var(--vd-radius-control);
+  min-height: 40px;
+  padding: 0 var(--vd-space-3);
+}
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid var(--vd-focus);
+  outline-offset: 1px;
+  border-color: var(--vd-accent);
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--vd-faint);
+  text-overflow: ellipsis;
+}
+
+/* ── Article reader ─────────────────────────────────────────────────────── */
+.art-body,
+.prose {
+  font-size: var(--vd-text-lg);
+  line-height: 1.78;
+}
+.art-body h2,
+.prose h2 {
+  border-bottom: 1px solid var(--vd-line);
+  padding-bottom: var(--vd-space-2);
+}
+.infobox,
+.factbox,
+.toc,
+.wikitable {
+  border: 1px solid var(--vd-line);
+  border-radius: var(--vd-radius-card);
+  background: var(--vd-surface);
+}
+.wikitable th {
+  background: var(--vd-surface-2);
+  color: var(--vd-ink);
+  font-weight: 650;
+}
+
+/* ── Footer ─────────────────────────────────────────────────────────────── */
+.site-footer,
+.footer,
+.main-footer {
+  border-top: 1px solid var(--vd-line);
+  background: var(--vd-surface);
+  color: var(--vd-muted);
+  padding: var(--vd-space-6) 0;
+  font-size: var(--vd-text-sm);
+}
+.site-footer a,
+.footer a,
+.main-footer a {
+  color: var(--vd-ink-2);
+  text-decoration: none;
+}
+.site-footer a:hover,
+.footer a:hover {
+  color: var(--vd-accent);
+  text-decoration: underline;
+}
+
+/* ── Small screens ──────────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .card,
+  .panel,
+  .q-card,
+  .cat-card,
+  .topic-card,
+  .dash-action,
+  .howstep,
+  .suggestion-card,
+  .source-card,
+  .answer-card,
+  .credit-stack-card,
+  .credit-person-card,
+  .credit-card,
+  .credit-owner {
+    padding: var(--vd-space-4) !important;
+  }
+  .credit-stack-grid,
+  .credit-people-grid,
+  .credit-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dash-actions > :last-child:nth-child(odd) {
+    grid-column: 1 / -1 !important;
+  }
+}
+
+/* ── Composer rows ──────────────────────────────────────────────────────── */
+/* The example chips and the answer-depth row are one column of controls under
+   the search box. They used to centre themselves inside different widths, so
+   each row started at a different x and the page read as shifted. Every row
+   starts at the same left edge now and wraps from there. */
+.chips,
+.dash-depth,
+.depth,
+.depth-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--vd-space-2);
+  margin-top: var(--vd-space-3);
+}
+.depth-label {
+  font-family: var(--vd-font-mono);
+  font-size: var(--vd-text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--vd-muted);
+  margin-right: var(--vd-space-2);
+}
+.depth .chip,
+.depth-btn,
+.mode-btn {
+  border-radius: var(--vd-radius-pill);
+  flex: 0 0 auto;
+  white-space: nowrap;
+}

@@ -599,14 +599,17 @@ function creditGroupCard(item) {
     class: 'credit-stack-card', href: item.href, target: '_blank', rel: 'noopener noreferrer',
     'aria-label': `${item.name}: ${item.what}`,
   });
-  const top = el('div', { class: 'credit-stack-card-top' });
-  top.append(creditLogo(item));
-  top.append(el('span', { class: 'credit-role-chip', text: item.detail }));
-  card.append(top);
-  card.append(el('h3', { class: 'credit-stack-name', text: item.name }));
-  card.append(el('p', { class: 'credit-stack-description', text: item.what }));
-  card.append(el('span', { class: 'credit-stack-licence', text: item.licence }));
-  card.append(el('span', { class: 'credit-stack-open', text: 'Visit official website ↗', 'aria-hidden': 'true' }));
+  /* The mark is a direct child of the card and the text sits in one column
+     beside it. It used to share a flex row with the role chip, so a chip that
+     wrapped pushed the mark to a different height on that card alone. */
+  card.append(creditLogo(item));
+  const body = el('div', { class: 'credit-stack-body' });
+  body.append(el('span', { class: 'credit-role-chip', text: item.detail }));
+  body.append(el('h3', { class: 'credit-stack-name', text: item.name }));
+  body.append(el('p', { class: 'credit-stack-description', text: item.what }));
+  body.append(el('span', { class: 'credit-stack-licence', text: item.licence }));
+  body.append(el('span', { class: 'credit-stack-open', text: 'Visit official website ↗', 'aria-hidden': 'true' }));
+  card.append(body);
   return card;
 }
 
@@ -768,11 +771,14 @@ export function renderCredits() {
       );
       personAvatar.append(image);
     }
+    /* Same shape as the project cards: one mark, one column of text. */
     card.append(personAvatar);
-    card.append(el('span', { class: 'credit-person-kind', text: person.kind }));
-    card.append(el('h3', { class: 'credit-person-name', text: person.name }));
-    card.append(el('p', { class: 'credit-person-role', text: person.role }));
-    if (person.href) card.append(el('span', { class: 'credit-person-open', text: 'Profile / project ↗', 'aria-hidden': 'true' }));
+    const personBody = el('div', { class: 'credit-person-body' });
+    personBody.append(el('span', { class: 'credit-person-kind', text: person.kind }));
+    personBody.append(el('h3', { class: 'credit-person-name', text: person.name }));
+    personBody.append(el('p', { class: 'credit-person-role', text: person.role }));
+    if (person.href) personBody.append(el('span', { class: 'credit-person-open', text: 'Profile / project ↗', 'aria-hidden': 'true' }));
+    card.append(personBody);
     peopleGrid.append(card);
   }
   people.append(peopleGrid);

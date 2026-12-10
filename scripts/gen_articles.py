@@ -532,8 +532,34 @@ def build(title):
         sec["number"] = numbers.get(sec["id"], "")
 
     infobox = None
+    infobox_image = None
     raw_infobox = BeautifulSoup(p["text"], "lxml").select_one("table.infobox")
     if raw_infobox:
+        # Prefer the image actually embedded in Wikipedia's infobox. The
+        # pageimages thumbnail is useful for search cards and social metadata,
+        # but it can select a different representative image than the article
+        # author placed in the infobox. Keep both roles separate.
+        source_img = raw_infobox.select_one("img")
+        if source_img:
+            source = str(source_img.get("src") or "").strip()
+            if source.startswith("//"):
+                source = "https:" + source
+            elif source.startswith("/"):
+                source = "https://en.wikipedia.org" + source
+            if source.startswith("https://upload.wikimedia.org/"):
+                def image_dimension(value, fallback):
+                    try:
+                        dimension = int(str(value).strip())
+                        return dimension if 1 <= dimension <= 12000 else fallback
+                    except (TypeError, ValueError):
+                        return fallback
+                infobox_image = {
+                    "src": source,
+                    "srcset": str(source_img.get("srcset") or "").strip(),
+                    "width": image_dimension(source_img.get("width"), 640),
+                    "height": image_dimension(source_img.get("height"), 480),
+                    "alt": strip_noise(source_img.get("alt") or p["title"]),
+                }
         facts = []
         for tr in raw_infobox.select("tr"):
             th, td = tr.find("th"), tr.find("td")
@@ -556,6 +582,18 @@ def build(title):
             infobox = facts
 
     thumb = (page.get("thumbnail") or {}).get("source", "")
+    # When the original page has no dedicated infobox image, the pageimages
+    # thumbnail remains a safe fallback. Do not replace a source infobox photo
+    # with a generic page thumbnail when one is available.
+    if not infobox_image and thumb:
+        thumb_data = page.get("thumbnail") or {}
+        infobox_image = {
+            "src": thumb,
+            "srcset": "",
+            "width": int(thumb_data.get("width") or 640),
+            "height": int(thumb_data.get("height") or 480),
+            "alt": p["title"],
+        }
     lead_text = strip_noise(page.get("extract") or "")
 
     return {
@@ -565,6 +603,7 @@ def build(title):
         "description": page.get("description", ""),
         "leadText": lead_text,
         "thumb": thumb,
+        "infoboxImage": infobox_image,
         "infobox": infobox,
         "sections": section_html,
         "leadHtml": "".join(lead_html),
@@ -745,11 +784,19 @@ def page_html(art, related, article_map=None):
     out.append('      <div class="panel">\n')
     out.append(f'        <div class="prose" id="article-content">\n')
 
-    if art["infobox"] or art["thumb"]:
+    infobox_image = art.get("infoboxImage") or ({} if not art.get("thumb") else {
+        "src": art["thumb"], "srcset": "", "width": 640, "height": 480,
+        "alt": art["title"],
+    })
+    if art["infobox"] or infobox_image:
         out.append('        <aside class="infobox" aria-label="Article facts">\n')
-        if art["thumb"]:
+        if infobox_image.get("src"):
+            srcset = f' srcset="{html.escape(infobox_image["srcset"], quote=True)}"' if infobox_image.get("srcset") else ""
+            width = int(infobox_image.get("width") or 640)
+            height = int(infobox_image.get("height") or 480)
+            alt = infobox_image.get("alt") or art["title"]
             out.append(f'          <figure class="infobox-image">\n'
-                       f'            <img src="{html.escape(art["thumb"], quote=True)}" alt="{html.escape(art["title"], quote=True)}" width="800" height="450" loading="eager" decoding="async">\n'
+                       f'            <img src="{html.escape(infobox_image["src"], quote=True)}"{srcset} alt="{html.escape(alt, quote=True)}" width="{width}" height="{height}" loading="eager" fetchpriority="high" decoding="async">\n'
                        f'            <figcaption>{html.escape(art["title"])}</figcaption>\n'
                        f'          </figure>\n')
         if art["infobox"]:

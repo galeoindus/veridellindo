@@ -1,9 +1,9 @@
 {
   "name": "veridellindo",
-  "version": "6.12.57",
+  "version": "7.0.0",
   "private": true,
   "type": "module",
-  "description": "Veridellindo — a privacy-first Wikimedia research and discovery platform with Amigo multi-turn AI conversation, cited answers and local chat history.",
+  "description": "Veridellindo \u2014 a privacy-first Wikimedia research and discovery platform with Amigo multi-turn AI conversation, cited answers and local chat history.",
   "homepage": "https://veridellindo.pages.dev/",
   "repository": {
     "type": "git",

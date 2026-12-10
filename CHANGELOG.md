@@ -1,5 +1,22 @@
 # Changelog
 
+## 7.0.0 — 2026-12-10
+
+### Editorial reconstruction
+- Introduced a paper-and-ink design system with a measured editorial layout, serif article typography and a restrained teal/blue accent.
+- Added the final `editorial-v7.css` layer to all site pages and kept it outside generated legacy bundles.
+- Reworked the home information order around a single question entry point; removed repeated quick-action and secondary search bands.
+- Rebuilt the Wikipedia-inspired article presentation while preserving source HTML order, Wikimedia image URLs, captions, intrinsic dimensions and alignment semantics.
+- Updated future article generation to prefer the source article's own Wikimedia infobox image, with the pageimages thumbnail retained as fallback and for social/search metadata.
+- Replaced Amigo's non-functional always-on research switch with an informational indicator.
+- Preserved the Google Search Console and Bing Webmaster Tools site-verification values exactly.
+- Retained the existing QA architecture and added seven v7 regression tests for metadata, home layout, Amigo control semantics and article media fidelity.
+
+### Validation notes
+- New v7 regression tests: 7/7 passed.
+- 416/425 full-suite tests passed; nine browser-DOM test files could not load because `jsdom` is incomplete in the supplied environment. `npm run check` passed. The deep audit reports no blocking problems and three CSS-maintenance warnings. Headless browser visual verification was not available; see `docs/RELEASE-7.0.0.md`.
+
+
 Every release that changed the shipped site. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [semantic versioning](https://semver.org/): a major version means the reading

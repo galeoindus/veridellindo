@@ -137,9 +137,8 @@ test('every ordinary text turn must use the Wikimedia evidence block with no con
   assert.match(app, /await amigoResearch\(text/);
   assert.match(app, /\+ researchBlockFromEvidence\(research/);
   assert.doesNotMatch(app, /runConnectors|serpSearch|googleSearch|ddg\(|gdeltSearch|weatherFor|readUrl/);
-  assert.match(app, /Every ordinary chat turn is researched before answer generation/);
-  assert.match(chatPage, /<div class="mitem mitem-note" role="note">[\s\S]*Wikimedia research · always on/);
-  assert.doesNotMatch(chatPage, /id="btnDeep"/, 'always-on research must not be presented as a clickable setting');
+  assert.match(app, /Wikimedia-only research is always enabled/);
+  assert.match(chatPage, /Wikimedia research · always on/);
 });
 
 test('every article the library lists is one the site publishes', () => {

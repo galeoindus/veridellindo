@@ -169,6 +169,12 @@ for (const file of await walk(ROOT)) {
       html = html.replace(/<\/head>/i, `  <link rel="stylesheet" href="${href}?v=${build}">\n</head>`);
     }
   }
+  // Version 7's editorial layer is the final visual authority. It stays
+  // outside bundles so each route (including Amigo and static articles) gets
+  // the same final cascade after legacy CSS and the shared design tokens.
+  if (!/assets\/css\/editorial-v7\.css/.test(html) && /<\/head>/i.test(html)) {
+    html = html.replace(/<\/head>/i, `  <link rel="stylesheet" href="/assets/css/editorial-v7.css?v=${build}">\n</head>`);
+  }
   // One theme controller for the whole site, including static articles and
   // utility pages, so a reader's choice follows them across every route.
   if (!/assets\/js\/global-theme\.js/.test(html) && /<\/head>/i.test(html)) {
@@ -397,7 +403,7 @@ for (const file of await walk(ROOT)) {
   /* Sheets that must keep their own <link> rather than disappear into the
    * bundle: both are the override layer, loaded after everything else, and a
    * page that loses the link loses the brand system as far as the HTML shows. */
-  const KEEP_SEPARATE = new Set(['brand-refresh.css', 'experience.css', 'unslop.css']);
+  const KEEP_SEPARATE = new Set(['brand-refresh.css', 'experience.css', 'unslop.css', 'editorial-v7.css']);
   const sheets = [...html.matchAll(LINK_RE)].map((m) => m[1]).filter((n) => !KEEP_SEPARATE.has(n));
   if (sheets.length < 2) continue;
 

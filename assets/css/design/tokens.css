@@ -1,46 +1,38 @@
-/* Veridellindo — design tokens.
- *
- * The one place the site's colour, type, spacing and geometry are decided.
- * Every value below is authored for this project: the palette, the scale and
- * the type pairing are ours, and nothing here is copied from another site or
- * library. Components read these names only; a change made here reaches every
- * page because the legacy sheets already resolve their own variables from the
- * same names (--bg, --surface, --text, --accent, --border, --im-*).
+/* Veridellindo 7.0 — editorial archive design tokens.
+ * One semantic palette drives the app, article reader, reference pages and Amigo.
+ * The visual language is deliberately typographic: ink, paper, rules and one
+ * restrained accent. Components must not invent their own surface effects.
  */
-
 :root,
 html[data-theme='light'] {
   color-scheme: light;
+  --vd-bg: #f4f1e9;
+  --vd-surface: #fffdf8;
+  --vd-surface-2: #ece7dc;
+  --vd-surface-3: #f8f5ee;
+  --vd-ink: #202932;
+  --vd-ink-2: #35424c;
+  --vd-muted: #58636b;
+  --vd-faint: #737d82;
+  --vd-line: #d8d1c4;
+  --vd-line-strong: #bdb4a5;
+  --vd-accent: #25566d;
+  --vd-accent-deep: #183f53;
+  --vd-accent-soft: #e3eaeb;
+  --vd-warm: #9a593e;
+  --vd-warm-soft: #f1e5dc;
+  --vd-ok: #28644f;
+  --vd-warn: #815a23;
+  --vd-danger: #9b3e36;
+  --vd-focus: #1d6279;
 
-  /* Cool paper and deep ink. The indigo action colour follows the supplied
-     hexagonal brand mark; cyan is reserved for secondary information. */
-  --vd-bg: #f5f8fd;
-  --vd-surface: #ffffff;
-  --vd-surface-2: #e9effb;
-  --vd-surface-3: #f8faff;
-  --vd-ink: #101a33;
-  --vd-ink-2: #34415f;
-  --vd-muted: #556080;
-  --vd-faint: #64708b;
-  --vd-line: #dde4f3;
-  --vd-line-strong: #c5cfe6;
-  --vd-accent: #2f4bd8;
-  --vd-accent-deep: #243bb7;
-  --vd-accent-soft: #e6ecfd;
-  --vd-warm: #0e93ad;
-  --vd-warm-soft: #e4f5f8;
-  --vd-ok: #16734a;
-  --vd-warn: #87530b;
-  --vd-danger: #a72d35;
-  --vd-focus: #2f4bd8;
+  --vd-shadow-1: 0 1px 2px rgba(32, 41, 50, .045);
+  --vd-shadow-2: 0 7px 18px -14px rgba(32, 41, 50, .22);
+  --vd-shadow-3: none;
 
-  --vd-shadow-1: 0 1px 2px rgba(18, 32, 74, 0.05);
-  --vd-shadow-2: 0 12px 28px -18px rgba(18, 32, 74, 0.24);
-  --vd-shadow-3: 0 24px 48px -28px rgba(18, 32, 74, 0.3);
-
-  --vd-radius-card: 14px;
-  --vd-radius-control: 10px;
-  --vd-radius-tile: 10px;
+  --vd-radius-card: 5px;
+  --vd-radius-control: 4px;
+  --vd-radius-tile: 3px;
   --vd-radius-pill: 999px;
 
   --vd-space-1: 4px;
@@ -52,53 +44,50 @@ html[data-theme='light'] {
   --vd-space-7: 48px;
   --vd-space-8: 64px;
 
-  --vd-font-display: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', 'Tiro Devanagari Hindi', 'Noto Serif Devanagari', Georgia, serif;
-  --vd-font-body: system-ui, -apple-system, 'Segoe UI', 'Noto Sans Devanagari', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --vd-font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+  --vd-font-display: Georgia, 'Times New Roman', 'Noto Serif', serif;
+  --vd-font-body: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --vd-font-reading: Georgia, 'Times New Roman', 'Noto Serif', serif;
+  --vd-font-mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
 
-  --vd-text-xs: 12px;
+  --vd-text-xs: 11px;
   --vd-text-sm: 13px;
   --vd-text-base: 15px;
   --vd-text-lg: 17px;
   --vd-text-xl: 21px;
-  --vd-text-2xl: 27px;
-  --vd-text-3xl: 36px;
+  --vd-text-2xl: 29px;
+  --vd-text-3xl: 42px;
 
-  --vd-content: 1180px;
-  --vd-measure: 68ch;
+  --vd-content: 1480px;
+  --vd-measure: 72ch;
   --vd-header-h: 64px;
 }
 
 html[data-theme='dark'] {
   color-scheme: dark;
-
-  --vd-bg: #070d1a;
-  --vd-surface: #111a2e;
-  --vd-surface-2: #1a2440;
-  --vd-surface-3: #0c1527;
-  --vd-ink: #eef2fb;
-  --vd-ink-2: #d0d9ef;
-  --vd-muted: #a7b3cd;
-  --vd-faint: #9aa8c4;
-  --vd-line: #243052;
-  --vd-line-strong: #36456b;
-  --vd-accent: #7ea6ff;
-  --vd-accent-deep: #a8c2ff;
-  --vd-accent-soft: #16264a;
-  --vd-warm: #4fd6e6;
-  --vd-warm-soft: #142d3e;
-  --vd-ok: #6fd79b;
-  --vd-warn: #e0b16d;
-  --vd-danger: #f08a80;
-  --vd-focus: #9bb8ff;
-
-  --vd-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.32);
-  --vd-shadow-2: 0 12px 28px -16px rgba(0, 0, 0, 0.68);
-  --vd-shadow-3: 0 26px 52px -30px rgba(0, 0, 0, 0.82);
+  --vd-bg: #171d22;
+  --vd-surface: #202930;
+  --vd-surface-2: #29343b;
+  --vd-surface-3: #1c242a;
+  --vd-ink: #eee9df;
+  --vd-ink-2: #d8d4ca;
+  --vd-muted: #b0b8b9;
+  --vd-faint: #929da0;
+  --vd-line: #3a464c;
+  --vd-line-strong: #536169;
+  --vd-accent: #9ac1ca;
+  --vd-accent-deep: #c0d9dc;
+  --vd-accent-soft: #283a41;
+  --vd-warm: #d09a7a;
+  --vd-warm-soft: #382d28;
+  --vd-ok: #8ec3a8;
+  --vd-warn: #d7b57a;
+  --vd-danger: #e29a90;
+  --vd-focus: #a6cfd7;
+  --vd-shadow-1: 0 1px 2px rgba(0, 0, 0, .18);
+  --vd-shadow-2: 0 7px 18px -14px rgba(0, 0, 0, .5);
+  --vd-shadow-3: none;
 }
 
-/* The legacy sheets resolve their own names from the palette above, so the
-   whole site follows one decision instead of twenty-three. */
 :root,
 html[data-theme='light'],
 html[data-theme='dark'] {
@@ -127,7 +116,7 @@ html[data-theme='dark'] {
   --ok: var(--vd-ok);
   --warn: var(--vd-warn);
   --danger: var(--vd-danger);
-  --on-primary: #ffffff;
+  --on-primary: #fff;
   --forest: var(--vd-accent);
   --forest-ink: var(--vd-accent-deep);
   --copper: var(--vd-warm);
@@ -152,33 +141,33 @@ html[data-theme='dark'] {
   --im-warm: var(--vd-warm);
   --im-shadow-sm: var(--vd-shadow-1);
   --im-shadow: var(--vd-shadow-2);
-  --im-shadow-lg: var(--vd-shadow-3);
+  --im-shadow-lg: none;
   --im-clay-shadow: none;
   --im-inset-shadow: none;
   --im-glass: var(--vd-surface);
   --im-glass-border: var(--vd-line);
   --im-radius-sm: var(--vd-radius-control);
   --im-radius-md: var(--vd-radius-card);
-  --im-radius-lg: calc(var(--vd-radius-card) + 4px);
+  --im-radius-lg: 7px;
 
-  --radius-xl: calc(var(--vd-radius-card) + 6px);
+  --radius-xl: 7px;
   --radius-lg: var(--vd-radius-card);
   --radius: var(--vd-radius-card);
   --radius-sm: var(--vd-radius-control);
-  --radius-xs: 7px;
+  --radius-xs: 3px;
   --r-md: var(--vd-radius-control);
   --r-lg: var(--vd-radius-card);
-  --r-xl: calc(var(--vd-radius-card) + 4px);
+  --r-xl: 7px;
   --r-card: var(--vd-radius-card);
   --r-block: var(--vd-radius-card);
   --r-pill: var(--vd-radius-pill);
 
   --shadow-sm: var(--vd-shadow-1);
   --shadow: var(--vd-shadow-2);
-  --shadow-lg: var(--vd-shadow-3);
+  --shadow-lg: none;
   --elev-1: var(--vd-shadow-1);
   --elev-2: var(--vd-shadow-2);
-  --elev-3: var(--vd-shadow-3);
+  --elev-3: none;
   --lift-1: var(--vd-shadow-1);
   --lift-2: var(--vd-shadow-2);
 
@@ -189,14 +178,7 @@ html[data-theme='dark'] {
   --maxw: var(--vd-content);
   --measure: var(--vd-measure);
   --topbar-h: var(--vd-header-h);
-}
 
-/* Surfaces the old sheets painted as clay, glass or neumorphic relief resolve
-   to the flat palette above; the relief variables are neutralised so a tile
-   cannot draw a shadow the design does not have. */
-:root,
-html[data-theme='light'],
-html[data-theme='dark'] {
   --clay-face: var(--vd-surface);
   --clay-hi: transparent;
   --clay-lo: transparent;
@@ -221,7 +203,7 @@ html[data-theme='dark'] {
   --sheen: none;
   --float-1: var(--vd-shadow-1);
   --float-2: var(--vd-shadow-2);
-  --surface-shadow: var(--vd-shadow-1);
+  --surface-shadow: none;
   --surface-radius: var(--vd-radius-card);
   --surface-border: 1px solid var(--vd-line);
   --surface-face: var(--vd-surface);

@@ -1,0 +1,112 @@
+{
+  "articles/Artificial_intelligence/index.html": {
+    "imageCount": 19,
+    "figureCount": 16,
+    "sha256": "3ae10277ba9f84ac88d749f0fc91dc683f0737cf8237ad30abb59c932fd7ee40"
+  },
+  "articles/Ashoka/index.html": {
+    "imageCount": 61,
+    "figureCount": 22,
+    "sha256": "ba043a87cce90667c9279bc3f102c9a7059fbe0de4b44ca130042b5265609ba8"
+  },
+  "articles/Ayurveda/index.html": {
+    "imageCount": 13,
+    "figureCount": 9,
+    "sha256": "4b8f638634f37b477f5d104917f6ec677d0701daebe4e94c30b13d3425eb9420"
+  },
+  "articles/Black_hole/index.html": {
+    "imageCount": 23,
+    "figureCount": 20,
+    "sha256": "a98db630ed190c8e4a556bf82f76ef0c67765de9cf4f4accd300b48519a88871"
+  },
+  "articles/Chandrayaan-2/index.html": {
+    "imageCount": 29,
+    "figureCount": 12,
+    "sha256": "242d1b085c54966777820057200ec0587e1c13b124b1eeb5b4fb5ed153c8f029"
+  },
+  "articles/Chandrayaan-3/index.html": {
+    "imageCount": 29,
+    "figureCount": 6,
+    "sha256": "a00e3be2bc726d70d15eff7ea16f4ddb42195df6ce53e5e4d5ef26ed9e074551"
+  },
+  "articles/Chess/index.html": {
+    "imageCount": 322,
+    "figureCount": 26,
+    "sha256": "598dd5ecbcbca7c447188e60062ba852ad4f1e56a04261a514f2a39d0665a23b"
+  },
+  "articles/Climate_change/index.html": {
+    "imageCount": 0,
+    "figureCount": 30,
+    "sha256": "11bc831b8b7a473a146388c82a842ef14c2fdac2b3bc874d510d99f24dc5eb94"
+  },
+  "articles/Cricket/index.html": {
+    "imageCount": 1,
+    "figureCount": 27,
+    "sha256": "024e88b8e2e8e9714de7d68de89582e8fcc1f36a5541b59224a20af2cc0ea6cc"
+  },
+  "articles/DNA/index.html": {
+    "imageCount": 1,
+    "figureCount": 19,
+    "sha256": "0ebe67501c8811ceed93f968da4901edf6d4399e5e45107844e9d0f2de2edb63"
+  },
+  "articles/Himalayas/index.html": {
+    "imageCount": 1,
+    "figureCount": 11,
+    "sha256": "8b6d57cc1d355ff1e9f2ae61bafcd3aebfc32c6b1b0d6ceac50e45e1ad6b7df1"
+  },
+  "articles/Indian_independence_movement/index.html": {
+    "imageCount": 62,
+    "figureCount": 30,
+    "sha256": "b677fe7f47720e7ac7d1900b45aff5120f7f99a9ff8700871ec707554c2537dc"
+  },
+  "articles/ISRO/index.html": {
+    "imageCount": 29,
+    "figureCount": 20,
+    "sha256": "9a158ae0c0c9f278ffdcfef08c4b854f40eb7f6c62fbfc504663458e7e893731"
+  },
+  "articles/Mahatma_Gandhi/index.html": {
+    "imageCount": 2,
+    "figureCount": 36,
+    "sha256": "6fc2a5a3882566da804445c9a7fbeada5a42f69b392272a969abee6804a7c3e2"
+  },
+  "articles/Periodic_table/index.html": {
+    "imageCount": 2,
+    "figureCount": 19,
+    "sha256": "9017a10a7902d49fc0c2e39fa356051d09cd31491f8de7a0dccca1ddc240728b"
+  },
+  "articles/Photosynthesis/index.html": {
+    "imageCount": 16,
+    "figureCount": 12,
+    "sha256": "0ba88a58c771b190efa4fdf784e09d25198dd1670a1da8e6de5a2591fd4575fa"
+  },
+  "articles/Solar_System/index.html": {
+    "imageCount": 0,
+    "figureCount": 27,
+    "sha256": "fe98b9e6fca1e7d83a782941b3ffe3fba42bc8dd081cec2cb18ecd39e601c217"
+  },
+  "articles/Taj_Mahal/index.html": {
+    "imageCount": 1,
+    "figureCount": 16,
+    "sha256": "bfb555c05575c790ea1027d7fbec312cdce3b360e5135f4a972e485fe28be7fc"
+  },
+  "articles/Unified_Payments_Interface/index.html": {
+    "imageCount": 6,
+    "figureCount": 3,
+    "sha256": "72fd2cc4bb5b4db9709c004d994de3930c09090a6a0929c162063f90f51fb521"
+  },
+  "articles/Vedas/index.html": {
+    "imageCount": 9,
+    "figureCount": 4,
+    "sha256": "4187e11b288051af6d879394f85d7d11f919fbd4ac54cbb79672861740e64f32"
+  },
+  "articles/World_Wide_Web/index.html": {
+    "imageCount": 14,
+    "figureCount": 11,
+    "sha256": "94a423febabb38c2bdaf3a3efbca88b6da1402c3235920574ff91b56d885f774"
+  },
+  "articles/Yoga/index.html": {
+    "imageCount": 3,
+    "figureCount": 15,
+    "sha256": "1fa14fa00062b3b2080859ea3e5200d06e79134de3502d7935ad2b1fa439b58f"
+  }
+}

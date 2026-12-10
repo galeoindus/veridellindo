@@ -1,18 +1,17 @@
 /* Veridellindo — the home dashboard.
  *
- * The page the snapshot showed: a hero with the composer, the six quick
- * actions, article of the day, popular questions, categories, how it works and
- * the most-read band. Everything below the fold loads after first paint so the
- * hero is interactive immediately.
+ * The home page is the product's front door: one clear question composer, one
+ * featured article, a small set of example questions and topic entry points.
+ * Secondary destinations stay in navigation instead of being repeated as
+ * oversized cards on the landing screen.
  */
 
-import { el, clamp, cleanUrl, clockParts } from '../ui.js';
+import { el, clamp, cleanUrl } from '../ui.js';
 import { icon } from '../icons.js';
 import { t } from '../i18n.js';
-import { CATEGORIES, QUICK_CHIPS, EXAMPLE_PROMPTS, ASK_CHIPS } from '../config.js';
-import { sectionHead, bandHead, card, qCard, catCard, skeletonGrid, rowCta } from '../components.js';
-import { composerForm, depthControl, chipRow, attachSuggest } from '../composer.js';
-import { potdSection } from '../potd.js';
+import { CATEGORIES, EXAMPLE_PROMPTS } from '../config.js';
+import { bandHead, qCard, catCard, skeletonGrid, rowCta } from '../components.js';
+import { composerForm, depthControl, attachSuggest } from '../composer.js';
 
 const POPULAR = [
   { question: 'Who was Ashoka?', title: 'Ashoka', tag: 'History' },
@@ -24,30 +23,22 @@ const POPULAR = [
 export async function renderHome(ctx) {
   const dash = el('div', { class: 'dash' });
   dash.append(hero(ctx));
-  dash.append(actions());
-  dash.append(nudge(ctx));
   dash.append(aotdMount(ctx));
-  // The day's picture sits under the article of the day: both are "today",
-  // and the photograph is the one place on the page that is not text. Nothing
-  // is laid over it: the picture is the picture.
-  dash.append(potdSection(ctx));
   dash.append(questionsMount(ctx));
   dash.append(categories());
-  dash.append(howItWorks());
-  dash.append(trendingMount(ctx));
-  dash.append(askBand(ctx));
   return dash;
 }
 
 /* -------------------------------------------------------------------- hero */
 
 function hero(ctx) {
-  const section = el('section', { class: 'dash-hero', id: 'dashHero' });
+  const section = el('section', { class: 'dash-hero', id: 'dashHero', 'aria-labelledby': 'homeHeading' });
   section.append(el('span', {
     class: 'dash-hero-badge',
     html: `${icon('check')}${esc(t('heroBadge'))}`,
   }));
   section.append(el('h1', {
+    id: 'homeHeading',
     html: `<span>${esc(t('heroFrom'))}</span> <span class="dash-grad">${esc(t('heroTo'))}</span>`,
   }));
   section.append(el('p', { text: t('heroLead') }));
@@ -57,20 +48,14 @@ function hero(ctx) {
   const form = composerForm(ctx, { autofocus: false, labelled: true });
   composer.append(form);
   composer.append(el('p', { class: 'voice-status', role: 'status', 'aria-live': 'polite' }));
-  // The same suggest-as-you-type the other composers have, so the front door
-  // behaves like the rest of the site.
+  // Keep the same evidence-aware suggestions used by the other composers.
   attachSuggest(form.querySelector('textarea'), ctx);
   ask.append(composer);
 
-  /* Each button closes over its own prompt. The prompt used to be written into
-   * a `data-example` attribute through `esc()` and read back out again, which
-   * puts the *escaped* text in the field: a prompt containing `&` arrived as
-   * `&amp;`. Escaping is for markup, not for storage. */
-  const examples = el('ul', { class: 'example-prompts' });
+  // Examples populate the field; the reader chooses when to submit.
+  const examples = el('ul', { class: 'example-prompts', 'aria-label': 'Example questions' });
   for (const prompt of EXAMPLE_PROMPTS) {
     const btn = el('button', { type: 'button', text: prompt });
-    // An example fills the field rather than firing a navigation the reader
-    // did not ask for; pressing Ask or Enter is the reader's decision.
     btn.addEventListener('click', () => {
       const field = document.getElementById('searchInput');
       if (!field) return;
@@ -81,80 +66,13 @@ function hero(ctx) {
     examples.append(el('li', {}, [btn]));
   }
   ask.append(examples);
-
-  // The clock is rendered client-side now, in the reader's own timezone,
-  // instead of being frozen at whatever the page was captured.
-  const clock = clockLine();
-  ask.append(clock);
-  // Stop the timer as soon as the reader leaves home (F-17) — and start it
-  // again if the reader comes back, because Back is served from the view cache
-  // and a cleared interval is never restarted on its own.
-  ctx.onCleanup(() => clearInterval(clockLine._timer));
-  ctx.viewRestore = () => clock.restartClock();
   ask.append(depthControl(ctx));
-  ask.append(chipRow(QUICK_CHIPS, { onPick: (value) => ctx.onSubmit(value) }));
   ask.append(el('ul', {
     class: 'trust-strip',
     html: `<li>${esc(t('trust1'))}</li><li>${esc(t('trust2'))}</li><li>${esc(t('trust3'))}</li>`,
   }));
   section.append(ask);
   return section;
-}
-
-function clockLine() {
-  const wrap = el('div', { class: 'dash-clock-line', id: 'dashClock' });
-  const paint = () => {
-    const { time, day, zone } = clockParts(new Date());
-    wrap.innerHTML = `<span class="hero-clock">${icon('clock')}<strong>${esc(time)}</strong><span>${esc(day)}${zone ? ` · ${esc(zone)}` : ''}</span></span>`;
-  };
-  const restartClock = () => {
-    clearInterval(clockLine._timer);
-    clockLine._timer = setInterval(paint, 30000);
-  };
-  paint();
-  restartClock();
-  // The router re-arms a cached page through this, the same way the article
-  // view re-arms its own hooks.
-  wrap.restartClock = () => { paint(); restartClock(); };
-  return wrap;
-}
-
-/* ----------------------------------------------------------------- actions */
-
-function actions() {
-  const items = [
-    { href: '#/explore', iconName: 'explore', title: t('explore'), body: t('exploreBlurb') },
-    { href: '#/today', iconName: 'today', title: t('today'), body: t('todayBlurb') },
-    { href: '#/bookmarks', iconName: 'saved', title: t('saved'), body: t('savedBlurb') },
-    { href: 'topics/', iconName: 'topics', title: t('topics'), body: t('topicsBlurb') },
-    { href: '#/sources', iconName: 'sources', title: t('sources'), body: t('sourcesBlurb') },
-  ];
-  const section = el('section', { class: 'dash-actions' });
-  /* The cards below are h3. With no h2 between them and the page h1 the
-     outline jumps a level (axe: heading-order); this label is for screen
-     readers only, so nothing changes on screen. */
-  section.append(el('h2', { class: 'sr-only', text: t('quickLinks') }));
-  for (const item of items) {
-    section.append(el('a', {
-      class: 'dash-action',
-      href: item.href,
-      html: `<span class="ic">${icon(item.iconName)}</span><h3>${esc(item.title)}</h3><p>${esc(item.body)}</p>`,
-    }));
-  }
-  return section;
-}
-
-function nudge(ctx) {
-  if (ctx.state.contentLang !== 'en') return el('div');
-  const wrap = el('div', { class: 'nudge' });
-  wrap.append(el('span', { text: t('readsBetter') }));
-  const btn = el('button', { type: 'button', class: 'btn btn-primary', text: t('readInHindi') });
-  btn.addEventListener('click', () => {
-    ctx.setContentLang('hi');
-    wrap.remove();
-  });
-  wrap.append(btn);
-  return wrap;
 }
 
 /* --------------------------------------------------------- article of day */
@@ -332,76 +250,6 @@ function categories() {
   const grid = el('div', { class: 'cat-grid' });
   for (const cat of CATEGORIES) grid.append(catCard(cat));
   section.append(grid);
-  return section;
-}
-
-/* ----------------------------------------------------------- how it works */
-
-function howItWorks() {
-  const section = el('section');
-  const head = bandHead({ title: t('howItWorks'), iconName: 'plus', more: 'how-it-works/', moreLabel: t('inDetail') });
-  section.append(head);
-  const steps = [
-    { title: t('howAsk'), body: t('howAskBody') },
-    { title: t('howResearch'), body: t('howResearchBody') },
-    { title: t('howFilter'), body: t('howFilterBody') },
-    { title: t('howUnderstand'), body: t('howUnderstandBody') },
-  ];
-  const grid = el('div', { class: 'howsteps' });
-  for (const step of steps) {
-    grid.append(el('article', {
-      class: 'howstep',
-      html: `<h3>${esc(step.title)}</h3><p>${esc(step.body)}</p>`,
-    }));
-  }
-  section.append(grid);
-  return section;
-}
-
-/* --------------------------------------------------------------- trending */
-
-function trendingMount(ctx) {
-  const mount = el('div', { id: 'trendingMount' });
-  mount.append(skeletonGrid(6, 'card'));
-  loadTrending(ctx, mount);
-  return mount;
-}
-
-async function loadTrending(ctx, mount) {
-  try {
-    const lang = ctx.state.contentLang;
-    const rows = await ctx.api.mostRead(lang);
-    if (!rows.length) {
-      mount.innerHTML = '';
-      return;
-    }
-    const section = el('section', { class: 'sec' });
-    const head = el('div', { class: 'sec-head' });
-    head.append(el('h2', { text: t('mostRead') }));
-    head.append(el('span', { class: 'more', text: t('mostViewedToday') }));
-    section.append(head);
-
-    const found = await ctx.api.summaries(lang, rows.slice(0, 8).map((r) => r.title));
-    const grid = el('div', { class: 'grid' });
-    for (const row of rows.slice(0, 8)) {
-      const page = found.get(row.title) || { title: row.title, extract: '' };
-      grid.append(card({ ...page, title: row.title }, { lang }));
-    }
-    section.append(grid);
-    mount.innerHTML = '';
-    mount.append(section);
-  } catch {
-    mount.innerHTML = '';
-  }
-}
-
-/* --------------------------------------------------------------- ask band */
-
-function askBand(ctx) {
-  const section = el('section', { class: 'sec' });
-  section.append(sectionHead({ title: t('askQuestion') }));
-  section.append(el('p', { style: 'color:var(--muted);margin:-8px 0 16px', text: t('askQuestionBlurb') }));
-  section.append(chipRow(ASK_CHIPS, { justify: true, onPick: (value) => ctx.onSubmit(value, 'ask') }));
   return section;
 }
 

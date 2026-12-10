@@ -380,3 +380,8 @@ body.amigo-chat .brand .star img {
   body.amigo-chat .brand .star { width: 30px; height: 30px; }
   body.amigo-chat .brand .star img { width: 24px; height: 24px; }
 }
+
+/* A non-interactive menu disclosure must not look or behave like a setting. */
+.mitem-note { cursor: default; opacity: .9; }
+.mitem-note:hover { background: transparent; }
+.mitem-note .note-state { margin-left: auto; color: var(--im-accent, #7ea6ff); font-size: 10px; font-weight: 700; letter-spacing: .06em; }

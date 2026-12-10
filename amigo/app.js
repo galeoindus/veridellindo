@@ -1191,9 +1191,9 @@ function showHero(){
     '</section>' +
     '<div class="gcards">' +
       '<button class="gcard"><span class="gi">' + iconFor('\u{1F4AC}') + '</span><span class="gt">Ask me anything — writing, research or a quick decision</span></button>' +
-      '<button class="gcard"><span class="gi">' + iconFor('\u{1F4CA}') + '</span><span class="gt">Analyze my data — funnel, trend or segments</span></button>' +
-      '<button class="gcard"><span class="gi">' + iconFor('\u{1F4FD}\uFE0F') + '</span><span class="gt">Help me build a presentation or pitch deck</span></button>' +
-      '<button class="gcard"><span class="gi">' + iconFor('\u{1F9EA}') + '</span><span class="gt">Check an A/B test result</span></button>' +
+      '<button class="gcard"><span class="gi">' + iconFor('\u{1F4D6}') + '</span><span class="gt">Explain a topic clearly, step by step</span></button>' +
+      '<button class="gcard"><span class="gi">' + iconFor('\u{2696}\uFE0F') + '</span><span class="gt">Compare two concepts or approaches</span></button>' +
+      '<button class="gcard"><span class="gi">' + iconFor('\u{270D}\uFE0F') + '</span><span class="gt">Write or improve a piece of text</span></button>' +
     "</div>" +
     '';
   chatEl.append(d);
@@ -1808,9 +1808,10 @@ async function send(){
     return;
   }
 
-  /* Every ordinary chat turn is researched before answer generation. The
-   * endpoint has a server-enforced Wikimedia host allowlist; no connector,
-   * search-engine fallback or arbitrary URL reader is used here. */
+  /* Every ordinary chat turn is researched before answer generation.
+   * Wikimedia-only research is always enabled; the menu presents this as an
+   * informational note rather than a fake setting. The endpoint has a
+   * server-enforced Wikimedia host allowlist and no connector/search fallback. */
   let sources = null;
   let research = null;
   bub.innerHTML = '<span class="searching">' + dharmaHTML() + ' Searching Wikipedia, Wikidata and Wikimedia…</span>';
@@ -2701,16 +2702,6 @@ $("#stop")?.addEventListener("click", () => stopActiveRequest());
 inputEl.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); send(); } });
 inputEl.addEventListener("input", () => { inputEl.style.height = "auto"; inputEl.style.height = Math.min(inputEl.scrollHeight, 130) + "px"; });
 $("#attach").addEventListener("click", () => $("#fileInput").click());
-function syncDeepBtn(){
-  const b = $("#btnDeep");
-  if (!b) return;
-  b.classList.add("on");
-  b.setAttribute("aria-pressed", "true");
-  b.setAttribute("aria-disabled", "true");
-  b.title = "Wikimedia-only research is always enabled before ordinary answers";
-}
-/* Answer without a model. The switch is a setting, not a per-turn toggle:
- * a reader who wants quoted sources only should not have to re-pick it. */
 function syncNoAiBtn(){
   const b = $("#btnNoAi"); if (!b) return;
   b.classList.toggle("on", !!settings.noAi);
@@ -2864,11 +2855,6 @@ document.addEventListener("keydown", (event) => {
   closeDrawer();
 });
 $("#sideNew").addEventListener("click", () => { closeDrawer(); $("#btnNew").click(); });
-$("#btnDeep").addEventListener("click", () => {
-  syncDeepBtn();
-  const b = $("#btnDeep");
-  if (b) b.title = "Always on: Emiko searches Wikipedia, Wikidata and Wikimedia before answering";
-});
 function syncLiveBtn(){
   const b = $("#btnLive"); if (!b) return;
   b.classList.toggle("on", !!settings.liveMode);
@@ -3200,7 +3186,6 @@ $("#btnTest").addEventListener("click", async () => {
     storageProblem("Existing chats could not be loaded from IndexedDB. Do not start a new chat until you have exported any important local data.");
   });
   updateHeader();
-  syncDeepBtn();
   syncNoAiBtn();
   syncImgBtn();
   syncLiveBtn();

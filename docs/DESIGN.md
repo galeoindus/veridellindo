@@ -52,109 +52,43 @@ Latin face.
 
 ## Experience principles
 
-1. **Evidence before decoration.** The interface should make it easy to ask, compare, read and verify. Reading surfaces remain opaque, quiet and high-contrast.
-2. **One product, one theme.** `veridell:theme` is the single persistent preference for the home SPA, chat, Research Desk, static article pages and utility pages. Values are `auto`, `light`, or `dark`; the global controller resolves `auto` from `prefers-color-scheme`.
-3. **One visual vocabulary.** Use semantic tokens rather than page-specific hard-coded colours. New components must consume `--im-*` variables or mapped legacy aliases.
-4. **Responsive by default.** Start with a single-column mobile reading flow; progressively add navigation rails, grids and secondary panels at wider breakpoints. Preserve document order and keyboard order.
-5. **Accessible depth.** Shadow, blur, gradients and colour are never the only indicators of hierarchy, state or action. Focus rings, labels and text contrast remain explicit.
+1. **Evidence before decoration.** The interface makes it easy to ask, compare, read and verify. Reading surfaces remain opaque, quiet and high-contrast.
+2. **One product, one theme.** `veridell:theme` is the persistent appearance preference shared by the home SPA, Amigo, Research Desk, static article pages and utility pages.
+3. **One visual vocabulary.** Components consume semantic tokens; page-specific colour values are exceptions, not a second palette.
+4. **Responsive by default.** Start with a single-column reading flow; add navigation rails, grids and secondary panels only when there is room. Preserve document and keyboard order.
+5. **Accessible depth.** Colour is never the only indicator of state. Controls keep visible focus, text contrast and touch targets.
+6. **One primary action per region.** A landing screen has one obvious next step. Navigation destinations belong in navigation, not repeated as competing cards.
 
 ## Design tokens
 
-`assets/css/design-system.css` is the source of truth; this table mirrors it.
-If the two ever disagree, the stylesheet wins and this table is wrong.
+`assets/css/design/tokens.css` is the source of truth for the shared palette, typography, spacing and geometry. `assets/css/design/base.css` owns global type and reset rules; `assets/css/design/components.css` owns shared components. Legacy aliases are mapped in `tokens.css` so existing pages inherit the same palette without each page inventing its own colours.
 
 | Purpose | Token | Light | Dark |
 |---|---|---|---|
-| Page | `--im-bg` | `#f5f8fd` | `#070d1a` |
-| Main surface | `--im-surface` | `#ffffff` | `#111a2e` |
-| Raised surface | `--im-surface-2` | `#e9effb` | `#1a2440` |
-| Primary text | `--im-text` | `#101a33` | `#eef2fb` |
-| Muted text | `--im-muted` | `#556080` | `#a7b3cd` |
-| Faint text | `--im-faint` | `#5d6884` | `#94a1bc` |
-| Border | `--im-border` | `#dde4f3` | `#243052` |
-| Strong border | `--im-border-strong` | `#c5cfe6` | `#36456b` |
-| Action | `--im-accent` | `#2f4bd8` | `#7ea6ff` |
-| Action tint | `--im-accent-soft` | `#e6ecfd` | `#16264a` |
-| Warm highlight | `--im-warm` | `#0e93ad` | `#4fd6e6` |
+| Page | `--vd-bg` | `#f5f8fd` | `#070d1a` |
+| Main surface | `--vd-surface` | `#ffffff` | `#111a2e` |
+| Raised surface | `--vd-surface-2` | `#e9effb` | `#1a2440` |
+| Primary text | `--vd-ink` | `#101a33` | `#eef2fb` |
+| Muted text | `--vd-muted` | `#556080` | `#a7b3cd` |
+| Border | `--vd-line` | `#dde4f3` | `#243052` |
+| Primary action | `--vd-accent` | `#2f4bd8` | `#7ea6ff` |
+| Action tint | `--vd-accent-soft` | `#e6ecfd` | `#16264a` |
+| Secondary cyan | `--vd-warm` | `#0e93ad` | `#4fd6e6` |
 
-Legacy aliases (`--bg`, `--surface`, `--panel`, `--text`, `--ink`, `--muted`, `--border`, `--accent`) are mapped by `design-system.css` so existing components migrate without a wholesale rewrite.
+## The direction: an evidence-first research desk
 
-## The direction: a reading room
+The interface follows the supplied hexagonal mark: cool white and deep navy surfaces, an indigo-blue action colour, and restrained cyan as a secondary accent. The logo remains the only multicolour focal mark. Cards and reading surfaces use solid fills, quiet borders and restrained shadows; gradients, glow and blur are not used behind long-form text.
 
-The identity above still holds — the mark, the promise, the accent family a
-reader can pick. What changed is the world the interface is built from, and it
-comes from the product's own name: *veri-* (true) and *-dell* (a small valley, a
-sheltered place). The product is a quiet place where things are checked, so the
-interface is a reading room: warm paper under a lamp in the light theme, ink in
-the dark one, and one blue-indigo thread for the action that matters.
+The home page is deliberately a front door rather than a second site map: a clear question composer, a featured article, a few example questions and topic entry points. Secondary destinations remain available in the navigation. Amigo's starter prompts are general-purpose, and always-on Wikimedia research is disclosed as information instead of being drawn as a fake toggle.
 
-`assets/css/unslop.css` is that direction. It is the last stylesheet on every
-page, unlayered and outside the bundle for the same reason `brand-refresh.css`
-is: it is the override layer, and a page that lost its link would lose the
-direction.
+### Layout and typography
 
-### Where the numbers come from
-
-Nothing in that sheet was chosen by eye. Three studies came first:
-
-1. **Colour.** Six published systems were read at the source — IBM Carbon,
-   Atlassian, GOV.UK, Material 3, Radix Colors, Open Props. All six keep the
-   ground neutral and spend hue on one action colour; two ship a warm-tinted
-   neutral for exactly this job (Carbon's warm gray, Radix's `sand`). Every
-   value below was measured with the WCAG 2.1 relative-luminance formula.
-2. **Layout.** Wikipedia's Vector 2022, Stripe Docs and MDN's shell were
-   measured live at 1440 / 1024 / 768 / 390px. They run 102–110 characters of
-   prose and buy the eye back with a rail; this site takes the rail and spends
-   it on 66ch, because the product is an answer with its source, not an
-   encyclopedia page.
-3. **Craft.** The rules vendored under `.agents/skills/` (unslop, unaverage,
-   ux-ui-review, oil-ui) agree on four: outer spacing exceeds inner spacing, one
-   accent per screen, radius follows element size, and nothing decorative may
-   imitate data.
-
-### The ramp
-
-| Role | Light | Dark | Measured against the page |
-|---|---|---|---|
-| page | `#FAF6EC` | `#14120D` | — |
-| card | `#FFFDF7` | `#1C1913` | 1.06 / 1.07 |
-| raised | `#FFFFFF` | `#2C261C` | 1.08 / 1.14 |
-| hairline | `#DCD2BE` | `#443D2F` | 1.39 / 1.74 (decorative only) |
-| text | `#1C1915` | `#F4EFE3` | 16.23 / 16.31 |
-| secondary | `#4B4437` | `#C6BEA9` | 8.92 / 10.11 |
-| muted | `#6B6252` | `#9C9280` | 5.57 / 6.09 |
-| accent | `#1E4FA3` | `#9BB8F0` | 7.20 / 9.36 |
-| accent-soft | `#E6EAF6` | `#26324C` | accent text on it: 6.46 / 6.40 |
-| positive | `#0C6B3D` | `#6FD79B` | 6.11 / 10.58 |
-| negative | `#A6201A` | `#F08A80` | 6.84 / 7.71 |
-
-Every text role clears 4.5:1 on the page *and* on the card, not only on white.
-The hairline is decorative and is never the only thing separating two controls.
-
-### The rules the direction sets
-
-- **One accent.** Teal is retired (`--accent-2`, `--copper`, `--warm` resolve to
-  ink or to the accent). A screen may use the accent for its primary action, its
-  selection and one figure.
-- **Radius follows size.** 6–8px for tags and keys, 8–10 for controls, 12 for
-  cards, 16 for panels. A nested radius is the outer radius minus the padding.
-  Never a pill on a text field.
-- **Spacing steps.** 8 / 16 / 24 / 32 / 48 / 64 / 96, and nothing between them.
-  Sections are 64px apart on desktop, 48 on a phone; inside a group, 16.
-- **Type.** Prose 17/27 in the serif at a 66-character measure; interface 15/22
-  in the system sans; captions 13/18. Nine steps, nothing between them.
-- **Labels are sentence case, at a size.** Uppercase with 0.1em tracking is a
-  costume for a label that has no size to argue with.
-- **Meta is mono.** Source credits, counts and the clock are evidence, so they
-  are set in `--mono` with tabular figures.
-- **No gradient text, no coloured glow, no glass on a reading surface.** Paper
-  gets a hairline and, at most, one soft shadow.
-- **A card is a sheet on a sheet.** It reacts by darkening its hairline, never
-  by moving.
-
-If a change to this design is proposed, run unslop's audit first: the signs list
-in `.agents/skills/unslop/references/signs.md` is the checklist this direction
-was built against.
+- Main prose measure: approximately 66–68 characters; interface text: 15px; long-form body text: 17px with generous line-height.
+- Display headings use the serif stack; UI labels and controls use the system sans stack with Devanagari fallbacks.
+- Spacing follows a 4px base ladder. Section spacing is larger than component spacing, and cards do not repeat navigation items.
+- Radius follows component size: 8–10px for controls, 12–14px for cards and 16–18px for larger panels.
+- Cards do not move on hover. Interaction is communicated through border, background or text state.
+- The primary button uses the brand indigo. Cyan and teal stay secondary and are not used for small white-on-colour text.
 
 ## Multimorphism usage rules
 
@@ -186,7 +120,9 @@ Article text, source citations, tables, infoboxes and answer bodies should use s
 
 ## Architecture map
 
-- `assets/css/design-system.css`: final shared visual token and multimorphism layer.
+- `assets/css/design/tokens.css`: shared palette, type, spacing and geometry tokens.
+- `assets/css/design/base.css`: global reset and type system.
+- `assets/css/design/components.css`: shared controls, cards, home and Amigo refinements.
 - `assets/css/experience.css`: shared chat-surface styles, the reduced-motion fallback and the controlled article-width enhancement.
 - `assets/js/global-theme.js`: single theme controller, localStorage persistence, system preference handling and cross-tab synchronization.
 - `assets/js/theme.js`: home-only reading comfort and reading-progress behaviours; it delegates theme state globally.

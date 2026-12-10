@@ -167,3 +167,139 @@ img.brand-mark {
   .result-card,
   .content-option { transition: none; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   STRUCTURE — one page frame, one card grid
+   ══════════════════════════════════════════════════════════════════════════
+   Everything below was measured in a real browser at 360, 390, 768, 1024 and
+   1440 CSS pixels, light and dark, on every route. It changes no content, no
+   id and no behaviour: it removes the drift that made the same card sit at a
+   different size, a different edge or a different distance from the rule on
+   every surface. */
+
+/* The research workspace was the one page whose reset never reached <body>.
+   The browser's own 8px margin stayed, so the whole app sat inset from every
+   other page, and the main column — which carries a -20px right margin to meet
+   the rails — was pushed 12px past the viewport on a phone. */
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+/* The research column carried a width of 100% with content-box sizing and 10px
+   of side padding, so its border box was 20px wider than the page it sat in and
+   the heading, the scroll area and the composer were cut off at the right edge
+   of a phone. Border-box keeps the padding inside the column. */
+.main-column,
+.main-scroll,
+.rc-composer-dock,
+.mobile-heading {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+@media (max-width: 980px) {
+  .main-column { margin-right: 0; }
+}
+
+/* A card's contents never touch its edge, and a long title or licence string
+   breaks instead of widening the box past its column. */
+.card,
+.q-card,
+.cat-card,
+.topic-card,
+.dash-action,
+.howstep,
+.suggestion-card,
+.source-card,
+.result-card,
+.answer-card,
+.content-option,
+.query-summary,
+.credit-stack-card,
+.credit-person-card,
+.credit-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Cards in one grid are one height, so their internal rules line up across the
+   row. A grid row already stretches its items; what has to travel to the
+   bottom is the card's own footer. */
+.credit-stack-card {
+  display: flex;
+  flex-direction: column;
+}
+.credit-stack-description { flex: 1 1 auto; }
+.credit-stack-licence { margin-top: auto; }
+
+/* A role chip is one line. "Hosting and delivery" used to wrap inside a
+   65%-wide pill, which made that one card's top row taller than its
+   neighbours. The row wraps now, and the label does not. */
+.credit-stack-card-top { flex-wrap: wrap; }
+.credit-role-chip {
+  max-width: 100%;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  text-align: left;
+}
+
+/* The group heading and its description were one flex row with space-between,
+   so the description floated into the middle of the page with an empty column
+   beside it. It is a caption under its heading now, flush with the cards. */
+.credit-stack-group-heading { display: block; }
+.credit-stack-group-heading p {
+  margin: 4px 0 0;
+  max-width: 72ch;
+}
+
+/* Cards keep their edge and their shadow on hover; they do not move. */
+@media (hover: hover) and (pointer: fine) {
+  .credit-stack-card:hover,
+  .credit-person-card:hover,
+  .credit-card:hover {
+    transform: none;
+  }
+}
+
+/* Five quick links in a two-column phone grid left the fifth card alone in a
+   row of its own, half the page wide. The last card takes the row instead. */
+@media (max-width: 640px) {
+  .dash-actions > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+/* A placeholder that does not fit is cut with an ellipsis instead of stopping
+   mid-word, which is what "Ask a question to explore t" was. */
+input,
+textarea {
+  text-overflow: ellipsis;
+}
+input::placeholder,
+textarea::placeholder {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Three of the four people cards carry a picture or a mark and one carried
+   nothing but two letters, so the avatar column read as a gap. Every avatar
+   gets the same tile, whether it holds a photo, a mark or initials. */
+.credit-person-avatar,
+.credit-person-avatar-v2 {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--im-accent) 18%, var(--im-border));
+  border-radius: var(--vl-mark-radius);
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--im-accent) 15%, var(--im-surface)),
+    color-mix(in srgb, var(--im-warm) 13%, var(--im-surface)));
+}
+.credit-person-avatar img,
+.credit-person-avatar-v2 img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}

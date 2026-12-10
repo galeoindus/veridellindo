@@ -1,0 +1,169 @@
+/* Veridellindo — final visual consistency layer.
+ *
+ * The source sheets remain page-specific, but shared components have one
+ * final set of geometry and interaction rules. Keep this file outside the
+ * generated bundles and load it after the legacy, brand and experience
+ * sheets. It changes presentation only: no layout, content, IDs or behaviour.
+ */
+
+:root {
+  --vl-card-radius: 16px;
+  --vl-control-radius: 11px;
+  --vl-mark-radius: 13px;
+  --vl-icon-size: 18px;
+}
+
+/* The supplied hexagonal mark stays untouched. A consistent, softly tinted
+   tile gives its white facets contrast on both light and dark surfaces. */
+.brand-mark {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--im-accent) 18%, var(--im-border));
+  border-radius: var(--vl-mark-radius);
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--im-accent) 15%, var(--im-surface)),
+    color-mix(in srgb, var(--im-warm) 13%, var(--im-surface)));
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--im-text) 8%, transparent);
+}
+.brand-mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 3px;
+  border-radius: calc(var(--vl-mark-radius) - 3px);
+  object-fit: contain;
+  background: transparent;
+}
+img.brand-mark {
+  display: block;
+  width: 26px;
+  height: 26px;
+  padding: 3px;
+  border-radius: 8px;
+  object-fit: contain;
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--im-accent) 15%, var(--im-surface)),
+    color-mix(in srgb, var(--im-warm) 13%, var(--im-surface)));
+}
+.brand > img:not(.brand-mark) {
+  display: block;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  padding: 2px;
+  border: 1px solid color-mix(in srgb, var(--im-accent) 18%, var(--im-border));
+  border-radius: 8px;
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--im-accent) 15%, var(--im-surface)),
+    color-mix(in srgb, var(--im-warm) 13%, var(--im-surface)));
+  object-fit: contain;
+}
+.launcher-mark {
+  display: block;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  padding: 2px;
+  border: 1px solid color-mix(in srgb, white 26%, transparent);
+  border-radius: 7px;
+  background: linear-gradient(145deg, #302b9e, #087f9e);
+  object-fit: contain;
+}
+.sBrand img {
+  display: block;
+  flex: 0 0 auto;
+  padding: 3px;
+  border: 1px solid color-mix(in srgb, var(--im-accent) 20%, var(--im-border));
+  border-radius: 9px;
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--im-accent) 16%, var(--im-surface)),
+    color-mix(in srgb, var(--im-warm) 14%, var(--im-surface)));
+  object-fit: contain;
+}
+
+/* Shared cards use the same edge, corner and quiet elevation. The hover state
+   never translates the card, so pointer targets do not jump between sheets. */
+.card,
+.q-card,
+.cat-card,
+.topic-card,
+.dash-action,
+.howstep,
+.suggestion-card,
+.source-card,
+.result-card,
+.answer-card,
+.content-option,
+.query-summary {
+  border: 1px solid var(--im-border);
+  border-radius: var(--vl-card-radius);
+  background-color: var(--im-surface);
+  box-shadow: var(--im-shadow-sm);
+  transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .card:hover,
+  .q-card:hover,
+  .cat-card:hover,
+  .topic-card:hover,
+  .dash-action:hover,
+  .howstep:hover,
+  .suggestion-card:hover,
+  .source-card:hover,
+  .result-card:hover,
+  .content-option:hover {
+    border-color: color-mix(in srgb, var(--im-accent) 38%, var(--im-border));
+    box-shadow: var(--im-shadow);
+    transform: none;
+  }
+}
+
+/* Icon-only actions share a predictable optical size and alignment. Their
+   hit-area remains controlled by the page-specific button dimensions. */
+.icon-button svg,
+.btn-icon svg,
+.rail-icon svg,
+.text-icon-button svg,
+.tiny-action svg {
+  display: block;
+  flex: 0 0 auto;
+  width: var(--vl-icon-size);
+  height: var(--vl-icon-size);
+}
+
+/* Keep brand lockups intact when headers narrow; let navigation yield first. */
+.brand-lockup,
+.brand,
+.sBrand,
+.topbar-inner > .brand-mark {
+  min-width: 0;
+  flex-shrink: 0;
+}
+.brand-lockup,
+.sBrand {
+  align-items: center;
+}
+
+@media (max-width: 640px) {
+  :root { --vl-card-radius: 14px; }
+  .brand-mark { border-radius: 11px; }
+  .brand-mark img { border-radius: 8px; }
+  img.brand-mark { border-radius: 7px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .q-card,
+  .cat-card,
+  .topic-card,
+  .dash-action,
+  .howstep,
+  .suggestion-card,
+  .source-card,
+  .result-card,
+  .content-option { transition: none; }
+}

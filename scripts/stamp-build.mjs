@@ -154,6 +154,12 @@ for (const file of await walk(ROOT)) {
   if (!/assets\/css\/unslop\.css/.test(html) && /<\/head>/i.test(html)) {
     html = html.replace(/<\/head>/i, `  <link rel="stylesheet" href="/assets/css/unslop.css?v=${build}">\n</head>`);
   }
+  // The last shared visual layer owns cross-page card geometry, brand-mark
+  // framing and icon alignment. It deliberately remains outside bundles so
+  // the final cascade is identical on bundled and standalone pages.
+  if (!/assets\/css\/visual-consistency\.css/.test(html) && /<\/head>/i.test(html)) {
+    html = html.replace(/<\/head>/i, `  <link rel="stylesheet" href="/assets/css/visual-consistency.css?v=${build}">\n</head>`);
+  }
   // One theme controller for the whole site, including static articles and
   // utility pages, so a reader's choice follows them across every route.
   if (!/assets\/js\/global-theme\.js/.test(html) && /<\/head>/i.test(html)) {

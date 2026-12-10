@@ -12,6 +12,16 @@ The build id on every page is `<version>-<commit>`, written by
 ## [Unreleased]
 
 ### Fixed
+- **The card rhythm was uneven and the label sat at the wrong edge.** Measured
+  on a 390px screen: the role chip was pushed to the card's right edge above the
+  name, so it read as a stray badge; the gap under the name was 27px while the
+  gap above the licence was 12px; and the text column began a few pixels below
+  the tile's top edge. The chip hugs the same left edge as the name, the column
+  has one 6px rhythm (4px on a phone), the licence and the link have their own
+  measured margins, and the text starts level with the tile.
+
+
+### Fixed
 - **The marks on Credits & sources sat at a different height on every card.**
   The mark shared one flex row with the role chip, so a chip that wrapped on a
   long label pushed that card's mark down while its neighbours stayed up; the

@@ -793,3 +793,66 @@ textarea::placeholder {
     min-width: 40px !important;
   }
 }
+
+/* ── The card's own rhythm ────────────────────────────────────────────────
+   Measured on a 390px screen: the role chip sat at the far right, above the
+   name, so it read as a stray label; the gap under the name was 27px while the
+   gap above the licence was 12px; and the text column started a few pixels
+   below the tile's top edge. One rhythm, left-aligned, measured. */
+
+.credit-stack-body,
+.credit-person-body,
+.credit-text {
+  gap: 6px !important;
+  align-items: flex-start !important;
+  padding-top: 2px;
+}
+
+/* The chip is a label on the name, not a badge floating at the card's right
+   edge: it hugs the same left edge as the name and the description. */
+.credit-stack-body .credit-role-chip,
+.credit-person-body .credit-person-kind {
+  margin: 0 !important;
+  align-self: flex-start !important;
+  justify-self: start !important;
+  float: none !important;
+}
+
+/* Name, then description, then a quiet gap, then the licence and the link on
+   one baseline. */
+.credit-stack-body .credit-stack-name,
+.credit-person-body .credit-person-name {
+  margin: 2px 0 0 !important;
+}
+.credit-stack-body .credit-stack-description,
+.credit-person-body .credit-person-role {
+  margin: 0 !important;
+}
+.credit-stack-body .credit-stack-licence {
+  margin: 8px 0 0 !important;
+}
+.credit-stack-body .credit-stack-open,
+.credit-person-body .credit-person-open {
+  margin: 4px 0 0 !important;
+}
+
+/* On a phone the tile is 40px and the text column is one line wide: the card
+   keeps its padding but loses the extra air that made two cards look unlike
+   each other. */
+@media (max-width: 640px) {
+  .credit-stack-card,
+  .credit-person-card,
+  .credit-card {
+    row-gap: 0 !important;
+    align-items: start !important;
+  }
+  .credit-stack-body,
+  .credit-person-body,
+  .credit-text {
+    gap: 4px !important;
+    padding-top: 0;
+  }
+  .credit-stack-body .credit-stack-licence {
+    margin-top: 6px !important;
+  }
+}

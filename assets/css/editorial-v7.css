@@ -1123,7 +1123,10 @@ body.amigo-chat .mitem-note { cursor: default !important; background: transparen
 }
 .sources-page .src-group h3 { margin: 0 0 10px !important; }
 .sources-page .src-group .line-list { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
-.sources-page .src-group .line-list li { margin: 0; padding: 0; line-height: 1.55; }
+/* styles.css:705 reserves a 24px gutter for the 7px dot it draws at left:3px.
+   This rule zeroed that padding, so the dot landed on the first letter of every
+   row ("a dot above the W"). The gutter is kept; the dot keeps its place. */
+.sources-page .src-group .line-list li { margin: 0; padding: 0 0 0 24px; line-height: 1.55; }
 .sources-page .credits-note { margin: -4px 0 18px !important; color: var(--vd-muted); line-height: 1.6; }
 .sources-page .credit-owner {
   display: flex; align-items: center; gap: 16px; margin: 0 0 16px !important;

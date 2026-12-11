@@ -604,8 +604,16 @@ a.card { text-decoration: none; }
    which is why a box styled for the right-hand column sat full width
    instead. Only the pieces that must never float are listed here. */
 .prose .gallerybox, .prose .sidebar, .prose .side-box { float: none !important; clear: both !important; width: auto !important; max-width: 100% !important; margin-left: 0px !important; margin-right: 0px !important; }
+/* Below 999 px the infobox used to be turned into a full-width block. That is
+   what put a picture and a facts table between the title and the first
+   sentence of every article on a phone: the reader scrolled a screen and a
+   half before the article began. Wikipedia keeps the box in the right-hand
+   column at every width and lets the lead wrap round it, and so does this
+   site now — the float and its width live in one place, at the end of
+   editorial-v7.css. A real <table class="infobox"> still must not float: it
+   is a data table, not a lead summary. */
 @media (max-width: 999px) {
-  .prose .infobox, .prose table.infobox { float: none !important; width: auto !important; max-width: 100% !important; margin: 0 0 18px !important; }
+  .prose table.infobox { float: none !important; width: auto !important; max-width: 100% !important; margin: 0 0 18px !important; }
 }
 
 /* A picture sits in a right-hand column and the text wraps around it, the way

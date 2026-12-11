@@ -1034,12 +1034,10 @@ body.amigo-chat .mitem-note { cursor: default !important; background: transparen
   .page-article .article-sub { font-size: 16px !important; }
   .page-article .prose { font-size: 16px !important; line-height: 1.72 !important; }
   .page-article .prose h2 { font-size: 24px !important; }
-  .page-article .prose > .infobox, .page-article .prose aside.infobox {
-    float: none !important;
-    clear: both;
-    width: min(100%, 420px);
-    margin: 0 0 18px !important;
-  }
+  /* the facts box keeps its float on a phone, the way it does on Wikipedia:
+     stacking it above the lead pushed the first sentence of the article a
+     screen and a half down the page. Its width is set once, in the block at
+     the end of this sheet. */
   .page-article .prose figure.mw-halign-right,
   .page-article .prose figure.mw-default-size:not(.mw-halign-left):not(.mw-halign-center):not(.mw-halign-right),
   .page-article .prose .thumb.tright,
@@ -1846,4 +1844,130 @@ main.wrap > .q-grid > .q-card .srcs {
 [data-view="article"] .article-head {
   max-width: 100% !important;
   margin-inline: 0 !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   THE WIKIPEDIA SHAPE
+   ══════════════════════════════════════════════════════════════════════════
+   The owner's instruction: an article has to sit the way it sits on Wikipedia
+   — the facts box beside the opening prose with the text wrapping round it,
+   section headings without a number in front of them, and the page as wide as
+   the window instead of a fixed column in the middle of it.
+
+   1 · The facts box floats at every width. It was floated above 900 px and
+       turned into a full-width block below it, which is what pushed the whole
+       lead down the page on a phone: the box took a screen and a half before
+       the first sentence of the article appeared. */
+.page-article .prose > .infobox,
+.page-article .prose aside.infobox,
+.page-article .article-grid > .panel > .factbox,
+.page-article .panel.panel-wide > .factbox {
+  float: right !important;
+  clear: right;
+  width: clamp(150px, 48%, 330px) !important;
+  max-width: 100%;
+  margin: 0 0 14px 14px !important;
+}
+
+/* a facts box in a 180 px column keeps its label/value pairs side by side, the
+   way the infobox on Wikipedia does, instead of stacking every label above its
+   value and doubling the height of the box */
+.page-article .prose > .infobox .factbox dl,
+.page-article .prose aside.infobox .factbox dl {
+  grid-template-columns: minmax(56px, 42%) minmax(0, 1fr) !important;
+  column-gap: 6px;
+}
+.page-article .prose > .infobox .factbox dt,
+.page-article .prose > .infobox .factbox dd {
+  padding: 5px 0 !important;
+  font-size: 11.5px !important;
+  line-height: 1.4 !important;
+}
+/* A label in a 150 px column breaks inside the word ("PREDECES / SOR"). It is
+   a label, so it is set smaller and tighter, and a long word may hyphenate
+   rather than split at an arbitrary letter. */
+.page-article .prose > .infobox .factbox dt {
+  font-size: 9.5px !important;
+  letter-spacing: 0 !important;
+  text-transform: uppercase;
+  hyphens: auto;
+  overflow-wrap: normal;
+  word-break: normal;
+  color: var(--vd-muted) !important;
+}
+.page-article .prose > .infobox .factbox { padding: 10px 10px !important; }
+.page-article .prose > .infobox .factbox h2 { font-size: 13px !important; margin-bottom: 5px !important; }
+.page-article .infobox-image { padding: 5px !important; }
+.page-article .infobox-image img { max-height: 240px !important; }
+
+/* 2 · The site is as wide as the window, on every page, the way Wikipedia is.
+      The page measure was 1174 px, the app shell 1660 px and the article 1840
+      px — three different answers to "how wide is this site" — and all three
+      were centred columns on a wide screen. One frame now, and it grows. */
+:root {
+  --vd-page-max: min(100%, 1840px);
+  --site-frame: min(100%, 1840px);
+  --article-shell: min(100%, 1840px);
+  --v7-reading-max: 1840px;
+}
+.app-shell { width: min(100%, 1840px) !important; }
+.dash-v7,
+.wrap,
+.wrap-narrow,
+.sources-page,
+.credits-page,
+.support-page,
+.sresults,
+.ask-page {
+  max-width: var(--vd-page-max) !important;
+}
+
+/* 3 · No text is boxed into a character cap inside that frame. The 86ch cap
+      was the last fixed measure: on a 1920 px window it drew a 730 px strip of
+      text inside an 1840 px page, which is the "it does not spread" the owner
+      kept reporting. */
+.dash-v7 .aotd-body p,
+.dash-v7 .hero-sub,
+.prose,
+.article-body,
+.qa-answer {
+  max-width: 100% !important;
+}
+
+/* ── The home hero uses the width it now has ───────────────────────────────
+   With the page free, the hero's heading and its search box were a 560 px
+   column on the left of a 1600 px page: half the first screen was empty. At
+   laptop width and up the heading takes the left and the composer sits beside
+   it, so the first thing a reader sees fills the screen instead of hugging
+   one edge. */
+@media (min-width: 1100px) {
+  .dash-v7 .dash-hero {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(360px, 620px);
+    column-gap: clamp(32px, 4vw, 72px);
+    align-items: start;
+    align-content: start;
+    row-gap: 14px;
+    padding: clamp(28px, 3vw, 44px) !important;
+  }
+  .dash-v7 .dash-hero > .dash-hero-badge,
+  .dash-v7 .dash-hero > h1,
+  .dash-v7 .dash-hero > p { grid-column: 1; }
+  .dash-v7 .dash-hero > .dash-hero-ask {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: start;
+    width: 100% !important;
+    max-width: none !important;
+  }
+  .dash-v7 .dash-hero > h1 { font-size: clamp(38px, 3.1vw, 58px) !important; }
+}
+
+/* A page title starts where its content starts. Every directory page inherited
+   unslop's centred 800 px head, so "Topics" sat in the middle of the window
+   while the cards under it began at the left edge. */
+.article-head {
+  max-width: 100% !important;
+  margin-inline: 0 !important;
+  text-align: left;
 }

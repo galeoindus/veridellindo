@@ -841,8 +841,10 @@ def page_html(art, related, article_map=None):
     out.append(f'        {art["leadHtml"]}\n')
 
     for sec in art["sections"]:
-        num = f'{sec["number"]} ' if sec["number"] else ""
-        out.append(f'<h2 id="{html.escape(sec["id"])}">{html.escape(num + sec["heading"])}</h2>\n')
+        # The number belongs in the contents list, not in the heading: a
+        # Wikipedia article's h2 reads "Historical background", and the "1" a
+        # reader sees is the one beside it in the contents.
+        out.append(f'<h2 id="{html.escape(sec["id"])}">{html.escape(sec["heading"])}</h2>\n')
         out.append(sec["html"] + "\n")
 
     out.append('        </div>\n')

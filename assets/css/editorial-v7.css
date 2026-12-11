@@ -1479,3 +1479,136 @@ main {
     max-width: var(--v7-reading-max) !important;
   }
 }
+/* Veridellindo — neumorphic surface layer.
+ *
+ * The video names ten visual languages; this applies one of them, neumorphism,
+ * the way it actually works: a surface is the same colour as the page it sits
+ * on, and its edge is made by two shadows — light from the top-left, shade to
+ * the bottom-right. Nothing floats, nothing is drawn with a hard border, and a
+ * control looks pressed when it is engaged.
+ *
+ * Rules that keep it readable rather than gimmicky:
+ *   - one light source (top-left) for every element, always;
+ *   - the shadow is a border replacement, never an addition to one;
+ *   - text keeps its contrast: the surface never darkens under the words;
+ *   - pressed states invert the two shadows instead of moving the element.
+ */
+
+:root,
+html[data-theme='light'] {
+  --nm-surface: #efeee9;
+  --nm-light: rgba(255, 255, 255, 0.95);
+  --nm-shade: rgba(23, 26, 30, 0.16);
+  --nm-raised: -6px -6px 14px var(--nm-light), 6px 6px 16px var(--nm-shade);
+  --nm-raised-sm: -3px -3px 8px var(--nm-light), 3px 3px 9px var(--nm-shade);
+  --nm-inset: inset -3px -3px 8px var(--nm-light), inset 3px 3px 8px var(--nm-shade);
+}
+
+html[data-theme='dark'] {
+  --nm-surface: #14171a;
+  --nm-light: rgba(255, 255, 255, 0.05);
+  --nm-shade: rgba(0, 0, 0, 0.55);
+  --nm-raised: -6px -6px 14px var(--nm-light), 6px 6px 16px var(--nm-shade);
+  --nm-raised-sm: -3px -3px 8px var(--nm-light), 3px 3px 9px var(--nm-shade);
+  --nm-inset: inset -3px -3px 8px var(--nm-light), inset 3px 3px 8px var(--nm-shade);
+}
+
+/* The page itself is the surface the cards are cut out of. */
+body,
+.page,
+.app-shell { background: var(--nm-surface) !important; }
+
+/* Cards: same colour as the page, edge made by light and shade. */
+.dash-v7 .aotd,
+.dash-v7 .q-card,
+.dash-v7 .cat-card,
+.dash-v7 .howstep,
+.dash-v7 .dash-hero,
+.dash-v7 .rail-card,
+.dash-v7 .saved-item,
+.card,
+.panel,
+.source-card,
+.topic-card,
+.howstep,
+.suggestion-card,
+.credit-card,
+.credit-stack-card,
+.credit-person-card,
+.src-group,
+.article-head,
+.aotd {
+  background: var(--nm-surface) !important;
+  border: 0 !important;
+  box-shadow: var(--nm-raised) !important;
+}
+
+/* Controls: raised at rest, pressed when engaged or focused. */
+.btn,
+.icon-button,
+.btn-icon,
+.tiny-action,
+.chip,
+.tab,
+.mode-btn,
+.depth-btn,
+input,
+select,
+textarea,
+.search-submit {
+  background: var(--nm-surface) !important;
+  border: 0 !important;
+  box-shadow: var(--nm-raised-sm) !important;
+}
+.btn:active,
+.icon-button:active,
+.btn-icon:active,
+.chip[aria-pressed='true'],
+.chip.is-active,
+.tab.is-active,
+.mode-btn.is-active,
+.depth-btn.is-active,
+input:focus,
+textarea:focus {
+  box-shadow: var(--nm-inset) !important;
+}
+.btn-primary,
+.search-submit {
+  background: var(--vd-accent) !important;
+  box-shadow: -4px -4px 10px rgba(255, 255, 255, 0.35), 5px 5px 14px rgba(20, 80, 63, 0.35) !important;
+  color: #fff !important;
+}
+
+/* Images sit in a pressed well so a photo never floats on the surface. */
+.dash-v7 .aotd-media,
+.thumb,
+.q-thumb,
+.art-body img,
+.prose img,
+figure img {
+  border: 0 !important;
+  border-radius: 12px !important;
+  box-shadow: var(--nm-inset) !important;
+}
+
+/* The header and the footer are part of the same surface, separated by shade
+   rather than by a drawn line. */
+.topbar,
+header.topbar,
+.site-header,
+.site-foot,
+.main-footer {
+  background: var(--nm-surface) !important;
+  border: 0 !important;
+  box-shadow: 0 6px 14px -8px var(--nm-shade) !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn,
+  .icon-button,
+  .chip,
+  .tab,
+  .card,
+  .q-card,
+  .cat-card { transition: box-shadow 0.16s ease, background-color 0.16s ease; }
+}

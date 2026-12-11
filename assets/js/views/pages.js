@@ -395,7 +395,7 @@ function creditsSection() {
 }
 
 export function renderSources() {
-  const wrap = el('div', { class: 'wrap' });
+  const wrap = el('div', { class: 'wrap sources-page' });
   const head = el('div', { class: 'article-head' });
   head.append(el('span', { class: 'kicker', text: `${SOURCE_LIST.length} open sources · no API keys` }));
   head.append(el('h1', { class: 'article-title', text: t('sources') }));

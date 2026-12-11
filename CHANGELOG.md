@@ -2023,3 +2023,12 @@ carried it. Those releases added the AI Mode chat surface, question-aware model
 routing, the site guide that answers questions about the product itself from the
 product's own facts, and free-only OpenRouter routing. Their detail lives in
 `docs/AUDIT.md`, which is append-only.
+
+
+## 7.0.1 — Home cards and contribution layout
+
+- Rebuilt the homepage surface hierarchy around white editorial cards with consistent spacing. Question, category, trending and how-it-works items now have individual card boundaries.
+- Gave Sources & attribution its own page layout and centered provider marks in fixed, contained logo wells.
+- Reworked Credits & contributors cards into a consistent vertical layout: centered marks/avatars, aligned type, matching card heights and predictable spacing.
+- Added explicit separation between the final contributor card (Dependabot) and the attribution note below it; removed the cramped divider relationship.
+- Preserved Google Search Console and Bing Webmaster Tools verification metadata.

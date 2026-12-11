@@ -30,11 +30,11 @@ async function articleFiles() {
   return files.sort();
 }
 
-test('release is version 7.0.0 and the final editorial sheet is registered by the build', async () => {
+test('release is version 7.0.1 and the final editorial sheet is registered by the build', async () => {
   const pkg = JSON.parse(await read('package.json'));
   const stamp = await read('scripts/stamp-build.mjs');
   const css = await read('assets/css/editorial-v7.css');
-  assert.equal(pkg.version, '7.0.0');
+  assert.equal(pkg.version, '7.0.1');
   assert.match(stamp, /editorial-v7\.css/);
   assert.match(stamp, /KEEP_SEPARATE[^;]*editorial-v7\.css/);
   assert.match(css, /Veridellindo 7\.0/);
@@ -43,7 +43,7 @@ test('release is version 7.0.0 and the final editorial sheet is registered by th
   for (const page of pages) {
     const html = await read(page);
     const styles = [...html.matchAll(/<link\b[^>]*href="([^"]+\.css(?:\?[^"]*)?)"[^>]*>/gi)].map((m) => m[1]);
-    assert.match(html, /editorial-v7\.css\?v=7\.0\.0-[a-f0-9]{7}/, `${page}: missing v7 editorial stylesheet`);
+    assert.match(html, /editorial-v7\.css\?v=7\.0\.1-[a-f0-9]{7}/, `${page}: missing v7 editorial stylesheet`);
     assert.match(styles.at(-1) || '', /editorial-v7\.css/, `${page}: v7 editorial sheet must be the final stylesheet`);
   }
 });

@@ -1689,3 +1689,161 @@ main.wrap > .q-grid > .q-card .srcs {
   background: var(--vd-surface-2);
 }
 .q-card .q-thumb > .ic svg { width: 26px; height: 26px; }
+
+/* ── The article's spread: the column is the screen, not a fixed box ───────
+   The owner asked for the spread a Wikipedia article has, and kept not
+   getting it. The cause was three caps stacked on top of each other, all of
+   which the reader could feel but none of which was visible on the page:
+
+     1. `experience.css` capped the reading panel at 960 px from 1200 px up;
+     2. `--v7-reading-max` capped the prose at 1000 px;
+     3. from 1680 px up, a third grid column (176 px of page tools) was added,
+        which did not widen the page — it took its space out of the text and
+        left a 1920 px window showing a 671 px column.
+
+   So the article was widest at exactly one window size and narrower on either
+   side of it. Now: the shell is 1800 px, the grid is always two columns
+   (contents, then text), the tools sit under the contents, and the text takes
+   every pixel the column has, up to a 1400 px guard so a 2560 px monitor does
+   not set a 200-character line. */
+:root { --article-shell: min(100%, 1840px); --v7-reading-max: 1500px; }
+
+@media (min-width: 1200px) {
+  /* The published pages only: the in-app reader builds its own grid and puts
+     its head inside it, so re-templating that grid here would move the head
+     into the contents column. Its width comes from the shell and the prose
+     rule below instead. */
+  .page-article .article-grid,
+  .page-article #main .article-grid,
+  #main .page-article .article-grid {
+    grid-template-columns: var(--article-rail) minmax(0, 1fr) !important;
+    gap: var(--article-gap);
+  }
+  .page-article .article-grid > .panel,
+  .page-article .article-grid > .panel.panel-wide,
+  #main .article-grid > .panel {
+    grid-column: 2;
+    max-width: 100% !important;
+  }
+  /* the tools are a list under the contents, not a column taken from the text */
+  .page-article .page-tools {
+    display: block !important;
+    grid-column: 1;
+    grid-row: 2;
+    position: static;
+    align-self: start;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--vd-line);
+  }
+  .page-article .page-tools h2 { font: 600 10px var(--vd-font-mono) !important; letter-spacing: .1em; text-transform: uppercase; color: var(--vd-faint) !important; margin: 0 0 6px !important; }
+  .page-article .page-tools ul { display: grid; gap: 1px; margin: 0 0 8px; padding: 0; list-style: none; }
+  .page-article .page-tools li { margin: 0; }
+  .page-article .page-tools a,
+  .page-article .page-tools button {
+    display: block; width: 100%; padding: 5px 6px; border: 0; border-left: 2px solid transparent; border-radius: 0;
+    background: none; color: var(--vd-muted); font-size: 12px; text-align: left; text-decoration: none; cursor: pointer;
+  }
+  .page-article .page-tools a:hover,
+  .page-article .page-tools button:hover { border-left-color: var(--vd-line-strong); color: var(--vd-ink); background: var(--vd-surface-2); }
+  .page-article .page-tools .tools-note { margin: 0; color: var(--vd-faint); font-size: 10.5px; line-height: 1.5; }
+}
+
+/* the text uses the whole column, and the facts box floats inside it */
+.page-article .prose,
+.page-article .art-body,
+.page-article .article-body,
+:is([data-view="article"], .page-article) .prose,
+:is([data-view="article"], .page-article) .art-body {
+  max-width: min(100%, var(--v7-reading-max)) !important;
+  width: 100%;
+}
+.page-article .prose > p,
+.page-article .prose > ul,
+.page-article .prose > ol,
+.page-article .prose > blockquote,
+.page-article .prose > dl {
+  max-width: 100% !important;
+}
+
+/* The article's shell is the article's, not the site's 1600 px frame — and it
+   is set as a width as well as a max-width, because the rule that was holding
+   the page at 1680 px declared `width`, and a larger max-width cannot beat a
+   width. That single line is why the column never grew on a big screen. */
+.page-article main#main,
+.page-article #main.wrap,
+:is([data-view="article"], .page-article) main#main {
+  width: min(100%, var(--article-shell)) !important;
+  max-width: var(--article-shell) !important;
+  margin-inline: auto !important;
+}
+
+/* The head is as wide as the column it introduces. It was capped at 1180 px
+   while the body grew to the shell, so on a wide screen the title, the tabs
+   and the lead stopped two hundred pixels short of the article they head. */
+.page-article .article-head,
+.page-article .crumbs,
+.page-article .article-actions {
+  max-width: 100% !important;
+  margin-inline: 0 !important;
+}
+
+/* ── The in-app reader's frame ──────────────────────────────────────────────
+   The article view hides the left index (the article brings its own contents
+   rail), but the shell kept its two-column template. A hidden grid item is not
+   placed, so `.app-main` — the second child — slid into the first column and
+   the whole reader rendered inside a 218 px strip on the left with two thirds
+   of the window empty. That is the "it is stuck in one place" the owner kept
+   seeing: the published pages were fine, the reader was not.
+   With the index gone the shell is one column, and the main column is told to
+   take it. */
+[data-view="article"] .app-shell {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+[data-view="article"] .app-main,
+[data-view="article"] .app-shell > .app-main {
+  grid-column: 1 / -1 !important;
+  width: 100%;
+  min-width: 0;
+}
+
+/* The reader's own wrap was capped at the site's 1174 px page measure, so even
+   with the shell fixed the article sat in a 1126 px block inside an 1840 px
+   window. In the article view the wrap is the article's width. */
+[data-view="article"] .wrap,
+[data-view="article"] main#main > .wrap {
+  max-width: 100% !important;
+  width: 100% !important;
+}
+
+/* Two columns, text and contents; the page tools go under the contents, the
+   same rule the published pages follow, so the reader's text column is not
+   asked to give 232 px to a list of four links. */
+@media (min-width: 1200px) {
+  [data-view="article"] .article-grid {
+    grid-template-columns: var(--article-rail) minmax(0, 1fr) !important;
+    gap: var(--article-gap);
+  }
+  [data-view="article"] .article-grid > .panel,
+  [data-view="article"] .article-grid > .panel.panel-wide {
+    grid-column: 2;
+    max-width: 100% !important;
+  }
+  [data-view="article"] .page-tools {
+    display: block !important;
+    grid-column: 1;
+    grid-row: 2;
+    position: static;
+    align-self: start;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--vd-line);
+  }
+}
+
+/* The reader's head is as wide as the reader. It was pinned to unslop's 800 px
+   and centred, so the title sat in a narrow column above a full-width article. */
+[data-view="article"] .article-head {
+  max-width: 100% !important;
+  margin-inline: 0 !important;
+}

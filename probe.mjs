@@ -50,15 +50,7 @@ await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFac
 const logs = [];
 ws.on('message', (raw) => { const m = JSON.parse(raw.toString()); if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') logs.push(m.params.args.map((a) => a.value || a.description).join(' ')); if (m.method === 'Runtime.exceptionThrown') logs.push('EXC ' + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text)); });
 await send('Page.navigate', { url: `http://127.0.0.1:${PORT_SITE}${url}` });
-await sleep(2500);
-const scrollTo = process.env.SCROLL_TO;
-if (scrollTo) { await send('Runtime.evaluate', { expression: `document.querySelector(${JSON.stringify(scrollTo)})?.scrollIntoView({block:'start'})`, awaitPromise: true, returnByValue: true }); await sleep(900); }
-const shotPath = process.env.SHOT;
-if (shotPath) {
-  const { writeFile } = await import('node:fs/promises');
-  const shot = await send('Page.captureScreenshot', { format: 'png' });
-  await writeFile(shotPath, Buffer.from(shot.data, 'base64'));
-}
+await sleep(Number(process.env.WAIT || 2500));
 const out = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true, userGesture: true });
 console.log(typeof out.result.value === 'string' ? out.result.value : JSON.stringify(out.result.value, null, 2));
 if (logs.length) console.log('\n--- console errors ---\n' + logs.slice(0, 12).join('\n'));

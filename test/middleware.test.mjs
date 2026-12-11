@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { onRequest } from '../functions/_middleware.js';
 
 const contextFor = (url, response) => ({
@@ -13,6 +14,18 @@ test('API responses receive explicit security and no-store headers', async () =>
   });
   const response = await onRequest(contextFor('https://example.com/api/chat', original));
   assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+  assert.match(response.headers.get('content-security-policy'), /default-src 'self'/);
+  assert.match(response.headers.get('content-security-policy'), /frame-ancestors 'none'/);
+  assert.equal(response.headers.get('x-permitted-cross-domain-policies'), 'none');
+  assert.match(response.headers.get('permissions-policy'), /camera=\(\)/);
+  assert.equal(response.headers.get('cross-origin-opener-policy'), 'same-origin');
+  assert.equal(response.headers.get('cross-origin-resource-policy'), 'same-origin');
+
+  const headersFile = readFileSync(new URL('../_headers', import.meta.url), 'utf8');
+  const declaredCsp = headersFile.match(/^  Content-Security-Policy: (.+)$/m)?.[1];
+  assert.ok(declaredCsp, '_headers must retain the declared document CSP');
+  assert.equal(response.headers.get('content-security-policy'), declaredCsp,
+    'the Pages Function response must use the same CSP as the static asset policy');
   assert.equal(response.headers.get('x-frame-options'), 'DENY');
   assert.equal(response.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
   assert.equal(response.headers.get('cache-control'), 'no-store');

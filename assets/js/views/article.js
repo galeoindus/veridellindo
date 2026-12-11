@@ -32,7 +32,7 @@ const PROJECT_NAMES = {
 
 export async function renderArticle(ctx, route) {
   const title = (route.params.title || '').replace(/_/g, ' ').trim();
-  const wrap = el('div', { class: 'wrap' });
+  const wrap = el('div', { class: 'wrap article-view' });
 
   if (!title) {
     wrap.append(emptyState({
@@ -577,7 +577,7 @@ function articleToc(topics, { lead = false, references = false, notes = false, m
    * phone, where 47 section links sat between the title and the first sentence
    * and the reader had to scroll a contents page to reach the article. */
   const rail = el('details', { class: 'toc-rail', 'data-article-toc': '' });
-  if (!window.matchMedia('(max-width: 760px)').matches) rail.setAttribute('open', '');
+  if (!window.matchMedia('(max-width: 1100px)').matches) rail.setAttribute('open', '');
   const summary = el('summary', { class: 'toc-summary' });
   summary.append(el('span', { text: 'Contents' }));
   summary.append(el('small', { text: `${topics.length} sections` }));

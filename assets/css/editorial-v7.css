@@ -1971,3 +1971,237 @@ main.wrap > .q-grid > .q-card .srcs {
   margin-inline: 0 !important;
   text-align: left;
 }
+
+
+/* ── Reference-reader correction pass ────────────────────────────────────
+   Keep the wide site frame and its separate navigation rails, but give the
+   actual article a readable measure. Earlier global overrides accidentally
+   raised the reading token to the full 1840 px site width. That made the body
+   look like a dashboard instead of an encyclopedia entry. */
+:root { --v7-reading-max: 960px; }
+
+.page-article .article-head,
+.page-article .wiki-tabs,
+.page-article .article-actions {
+  max-width: var(--v7-reading-max) !important;
+}
+.page-article .article-head {
+  margin-inline: 0 !important;
+}
+.page-article .prose {
+  width: 100%;
+  max-width: var(--v7-reading-max) !important;
+}
+.page-article .prose > p,
+.page-article .prose > ul,
+.page-article .prose > ol,
+.page-article .prose > blockquote,
+.page-article .prose > dl,
+.page-article .prose > .sec {
+  max-width: var(--v7-reading-max) !important;
+}
+.page-article .article-grid > .panel {
+  max-width: var(--v7-reading-max) !important;
+  justify-self: start;
+}
+.page-article .prose [id] { scroll-margin-top: calc(var(--vd-header-h) + 18px); }
+.page-article .toc a {
+  border-left: 2px solid transparent !important;
+  padding-inline: 8px 5px !important;
+  transition: color .16s ease, background-color .16s ease, border-color .16s ease;
+}
+.page-article .toc a.is-active,
+.page-article .toc a[aria-current="location"] {
+  border-left-color: var(--vd-accent) !important;
+  background: var(--vd-accent-soft) !important;
+  color: var(--vd-accent) !important;
+  font-weight: 650;
+}
+.page-article .toc a.lvl3 { padding-inline-start: 19px !important; }
+.page-article .page-tools { align-self: start; }
+
+/* The title, article tabs and actions align with the prose rail, not with the
+   contents list. The whole composition stays left anchored inside the frame. */
+@media (min-width: 1101px) {
+  .page-article .article-head,
+  .page-article .article-actions {
+    margin-left: calc(var(--article-rail) + var(--article-gap)) !important;
+    width: min(calc(100% - (var(--article-rail) + var(--article-gap))), var(--v7-reading-max));
+  }
+}
+@media (min-width: 1280px) {
+  .page-article .article-head,
+  .page-article .article-actions {
+    margin-left: calc(var(--article-rail) + 20px) !important;
+    width: min(calc(100% - (var(--article-rail) + 20px)), var(--v7-reading-max));
+  }
+  .page-article .article-grid {
+    grid-template-columns: var(--article-rail) minmax(0, var(--v7-reading-max)) !important;
+    justify-content: start;
+  }
+}
+@media (min-width: 1440px) {
+  .page-article .article-grid {
+    grid-template-columns: var(--article-rail) minmax(0, var(--v7-reading-max)) var(--wiki-tools) !important;
+  }
+}
+@media (min-width: 1200px) {
+  .article-view .wiki-reader-grid {
+    grid-template-columns: var(--article-rail) minmax(0, var(--v7-reading-max)) 232px;
+    justify-content: start;
+  }
+}
+
+/* The live reader has its own three-rail proportions. Keep the title and
+   action row on the same starting line as the 280px contents rail + gutter. */
+.article-view {
+  --article-rail: 280px;
+  --article-gap: 32px;
+}
+@media (min-width: 1200px) {
+  .article-view .article-head,
+  .article-view .article-tools,
+  .article-view .lang-fold {
+    width: min(calc(100% - 576px), var(--v7-reading-max));
+    max-width: var(--v7-reading-max);
+    margin-left: calc(var(--article-rail) + var(--article-gap));
+  }
+  .article-view .wiki-reader-grid > .wiki-reading-column {
+    width: 100%;
+    max-width: var(--v7-reading-max);
+    min-width: 0;
+  }
+  .article-view .wiki-reading-column .art-body,
+  .article-view .wiki-reading-column .prose {
+    width: 100%;
+    max-width: var(--v7-reading-max);
+  }
+}
+
+/* An infobox remains beside the lead on roomy screens. On a phone it becomes
+   a compact two-column facts panel instead of squeezing prose into a handful
+   of words or pushing the introduction below a very tall image. */
+@media (max-width: 560px) {
+  .page-article .prose > .infobox,
+  .page-article .prose aside.infobox {
+    float: none !important;
+    clear: both;
+    display: grid;
+    grid-template-columns: minmax(108px, 40%) minmax(0, 1fr);
+    align-items: start;
+    width: 100% !important;
+    max-width: 100%;
+    margin: 0 0 17px !important;
+    border: 1px solid var(--vd-line) !important;
+    background: var(--vd-surface) !important;
+  }
+  .page-article .infobox-image {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+    padding: 6px !important;
+  }
+  .page-article .infobox-image img {
+    max-height: 180px !important;
+    width: 100%;
+    object-fit: contain !important;
+  }
+  .page-article .infobox:not(:has(> .infobox-image)) .factbox {
+    grid-column: 1 / -1;
+    border-left: 0 !important;
+  }
+  .page-article .infobox .factbox {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    padding: 8px 9px !important;
+    border-top: 0 !important;
+    border-left: 1px solid var(--vd-line) !important;
+  }
+  .page-article .infobox .factbox dl {
+    grid-template-columns: minmax(0, 1fr) !important;
+    column-gap: 0;
+  }
+  .page-article .infobox .factbox dt,
+  .page-article .infobox .factbox dd {
+    padding: 4px 0 !important;
+    overflow-wrap: anywhere;
+  }
+  .page-article .infobox .factbox dt {
+    border-bottom: 0;
+    font-size: 9px !important;
+  }
+  .page-article .infobox .factbox dd { font-size: 11px !important; }
+}
+
+@media (max-width: 1100px) {
+  .article-view .article-head,
+  .article-view .article-tools,
+  .article-view .lang-fold {
+    width: 100%;
+    max-width: var(--v7-reading-max);
+    margin-left: 0;
+  }
+  .article-view .wiki-reader-grid > .wiki-reading-column {
+    width: 100%;
+    max-width: 100%;
+  }
+  .page-article .article-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 16px !important;
+  }
+  .page-article .article-grid > .toc-rail {
+    display: block; /* unslop hides the old rail below 1100px; the disclosure replaces it */
+    grid-column: 1;
+    grid-row: 1;
+    position: static;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    border: 0;
+  }
+  .page-article .toc-summary {
+    min-height: 42px;
+    padding: 10px 12px !important;
+    border: 1px solid var(--vd-line) !important;
+    background: var(--vd-surface) !important;
+    cursor: pointer;
+  }
+  .page-article .toc-rail:not([open]) > .toc { display: none; }
+  .page-article .toc-rail[open] > .toc {
+    max-height: min(44vh, 360px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 8px 10px;
+    border: 1px solid var(--vd-line);
+    border-top: 0;
+    background: var(--vd-surface);
+  }
+  .page-article .article-grid > .panel {
+    grid-column: 1;
+    grid-row: 2;
+    max-width: 100% !important;
+  }
+  .page-article .article-head,
+  .page-article .wiki-tabs,
+  .page-article .article-actions {
+    width: 100%;
+    max-width: var(--v7-reading-max) !important;
+    margin-left: 0 !important;
+  }
+  .page-article .page-tools { display: none !important; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-article .article-head h1 { animation: v7-title-arrive .34s ease-out both; }
+  @keyframes v7-title-arrive {
+    from { opacity: .45; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-article .toc a { transition: none; }
+  .page-article .article-head h1 { animation: none; }
+  .page-article { scroll-behavior: auto; }
+}

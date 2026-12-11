@@ -61,9 +61,11 @@ test('the live reader keeps Wikipedia\'s paragraph flow and the three-rail layou
   assert.match(source, /class: 'facts-fold'/, 'the fact box folds on a phone');
   assert.match(source, /article-grid rail-open wiki-reader-grid/);
   assert.match(source, /articleToc\(/);
+  assert.match(source, /matchMedia\('\(max-width: 1100px\)'\)/, 'the live TOC folds at the same tablet breakpoint');
   assert.match(source, /articlePageTools\(/);
   assert.match(source, /firstProse\.prepend\(infobox\)/, 'the infobox lives in the lead prose flow');
   assert.match(source, /class: 'article-reader'/, 'the article is no longer a fake tab panel');
+  assert.match(source, /class: 'wrap article-view'/, 'the live reader can align its title and tools to the reading rail');
   assert.match(source, /href: '#references'/, 'References navigation is an actual anchor');
   assert.match(source, /notesBlock\(state\.root\.notes \|\| \[\]\)/, 'pronunciation notes are separated from references');
   const parser = await readFile(join(ROOT, 'assets/js/parse.js'), 'utf8');

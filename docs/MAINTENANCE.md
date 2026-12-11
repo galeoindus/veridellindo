@@ -29,13 +29,12 @@ that do not fail the build are printed separately and do not change the code.
 
 ## The Node floor
 
-The test DOM (`jsdom`) requires Node 20.19 or newer, so `package.json` now says
-so. The old `>=18` was a promise the dependency tree could not keep: a clean
-`npm ci` on Node 18 warned about an engine mismatch and four DOM tests failed to
-load. CI runs Node 20.
+The test DOM (`jsdom`) and current tooling require a maintained Node.js release.
+The project accepts Node 22.12 or newer, and GitHub Actions uses the current
+Node 26 Active LTS line. Do not move CI back to an end-of-life runtime.
 
 ```bash
-node -v      # expect v20.19.0 or newer
+node -v      # expect v22.12.0 or newer
 npm ci       # must complete without an engine warning
 ```
 

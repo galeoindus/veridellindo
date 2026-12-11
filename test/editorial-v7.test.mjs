@@ -84,6 +84,27 @@ test('article figures retain Wikimedia alignment semantics and are not globally 
   assert.match(css, /object-fit:\s*contain\s*!important/);
 });
 
+test('the final article reader keeps an encyclopaedia measure and folds the contents rail on small screens', async () => {
+  const css = await read('assets/css/editorial-v7.css');
+  const tools = await read('assets/js/wiki-tools.js');
+  assert.match(css, /:root \{ --v7-reading-max: 960px; \}/);
+  assert.match(css, /\.page-article \.prose \{[\s\S]*?max-width: var\(--v7-reading-max\) !important/);
+  assert.match(css, /@media \(min-width: 1101px\)[\s\S]*?margin-left: calc\(var\(--article-rail\) \+ var\(--article-gap\)\) !important/);
+  assert.match(css, /@media \(min-width: 1280px\)[\s\S]*?grid-template-columns: var\(--article-rail\) minmax\(0, var\(--v7-reading-max\)\) !important/);
+  assert.match(css, /\.article-view \{[\s\S]*?--article-rail: 280px;[\s\S]*?--article-gap: 32px/);
+  assert.doesNotMatch(css, /\.page-article \.wiki-tabs \{[^}]*margin-left: 217px/);
+  assert.match(css, /\.article-view \.wiki-reader-grid > \.wiki-reading-column/);
+  assert.match(css, /@media \(max-width: 1100px\)[\s\S]*?grid-template-columns: minmax\(0, 1fr\) !important/);
+  assert.match(css, /\.page-article \.article-grid > \.toc-rail \{[\s\S]*?display: block/);
+  assert.match(css, /@media \(max-width: 560px\)[\s\S]*?grid-template-columns: minmax\(108px, 40%\) minmax\(0, 1fr\)/);
+  assert.match(css, /:not\(:has\(> \.infobox-image\)\) \.factbox/);
+  assert.match(css, /\.toc a\.is-active/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+  assert.match(tools, /rail\.open = !compactLayout\.matches/);
+  assert.match(tools, /new IntersectionObserver/);
+  assert.match(tools, /setAttribute\('aria-current', 'location'\)/);
+});
+
 test('article media URLs and figure class order match the source release', async () => {
   const baseline = JSON.parse(await read('test/fixtures/article-media-baseline.json'));
   const files = await articleFiles();

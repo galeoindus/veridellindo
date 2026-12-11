@@ -53,10 +53,79 @@
     const href = link.getAttribute('href');
     if (!href || href.startsWith('#') || href.startsWith('http')) continue;
     const path = new URL(href, window.location.origin).pathname.replace(/\/index\.html$/, '/');
-    if (path === '/' ) continue;
+    if (path === '/') continue;
     if (here === path || here.startsWith(path)) {
       link.setAttribute('aria-current', 'page');
       break;
     }
   }
+
+  /* ── 4. article contents: compact on touch-sized layouts, live on scroll ──
+   * The static article pages are rendered with the contents open so that the
+   * no-JavaScript version remains navigable. Once this enhancement runs, a
+   * tablet or phone starts with the disclosure closed; the reader can open it
+   * when needed. A reader's manual choice survives an orientation change. */
+  const rail = document.querySelector('.page-article .toc-rail');
+  if (rail) {
+    const summary = rail.querySelector('.toc-summary');
+    const compactLayout = window.matchMedia?.('(max-width: 1100px)');
+    let disclosureTouched = false;
+    summary?.addEventListener('click', () => { disclosureTouched = true; });
+
+    const syncDisclosure = () => {
+      if (disclosureTouched || !compactLayout) return;
+      rail.open = !compactLayout.matches;
+    };
+    syncDisclosure();
+    if (compactLayout?.addEventListener) compactLayout.addEventListener('change', syncDisclosure);
+    else compactLayout?.addListener?.(syncDisclosure);
+
+    const nav = rail.querySelector('.toc');
+    const links = [...(nav?.querySelectorAll('a[href^="#"]') || [])];
+    const linkById = new Map();
+    for (const link of links) {
+      const href = link.getAttribute('href') || '';
+      const id = href.slice(1);
+      if (id && !linkById.has(id)) linkById.set(id, link);
+    }
+
+    const setActive = (id) => {
+      const active = linkById.get(id);
+      if (!active) return;
+      for (const link of linkById.values()) {
+        link.classList.remove('is-active');
+        link.removeAttribute('aria-current');
+      }
+      active.classList.add('is-active');
+      active.setAttribute('aria-current', 'location');
+    };
+
+    const fragmentId = () => {
+      const raw = window.location.hash.slice(1);
+      if (!raw) return 'article-content';
+      try { return decodeURIComponent(raw); } catch { return raw; }
+    };
+    setActive(fragmentId());
+
+    if (typeof IntersectionObserver === 'function') {
+      const observer = new IntersectionObserver((entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length) setActive(visible[0].target.id);
+      }, { rootMargin: '-16% 0px -70% 0px', threshold: 0 });
+
+      for (const id of linkById.keys()) {
+        const target = document.getElementById(id);
+        if (target) observer.observe(target);
+      }
+      rail._tocObserver = observer;
+    }
+
+    window.addEventListener('hashchange', () => {
+      const id = fragmentId();
+      if (id) setActive(id);
+    });
+  }
+
 })();

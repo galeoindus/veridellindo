@@ -1476,28 +1476,3 @@ main {
     max-width: var(--v7-reading-max) !important;
   }
 }
-
-/* ── Article list markers ─────────────────────────────────────────────────
-   The bullet lists in an article rendered a stray "m" where the marker should
-   be: the marker was taken from an icon font the reader never loads. A plain
-   disc from the text font replaces it, at the same indent, in both the static
-   articles and anything fetched live. */
-.page-article .prose ul,
-.page-article .art-body ul,
-.prose ul,
-.art-body ul {
-  list-style: disc outside !important;
-  padding-left: 1.4em !important;
-  margin: 0 0 1em !important;
-}
-.page-article .prose li::marker,
-.page-article .art-body li::marker,
-.prose li::marker,
-.art-body li::marker {
-  content: "\2022  " !important;
-  color: var(--vd-muted) !important;
-  font-family: var(--vd-font-body) !important;
-  font-size: 1em !important;
-}
-.page-article .prose ol,
-.prose ol { list-style: decimal outside !important; padding-left: 1.6em !important; }

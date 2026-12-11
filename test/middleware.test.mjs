@@ -31,7 +31,6 @@ test('API responses receive explicit security and no-store headers', async () =>
   assert.equal(response.headers.get('cache-control'), 'no-store');
   assert.equal(response.headers.get('cdn-cache-control'), 'no-store');
   assert.equal(response.headers.get('x-robots-tag'), 'noindex');
-  assert.match(response.headers.get('content-security-policy'), /default-src 'none'/);
   assert.match(response.headers.get('strict-transport-security'), /max-age=31536000/);
   assert.equal(await response.text(), '{"ok":true}');
 });

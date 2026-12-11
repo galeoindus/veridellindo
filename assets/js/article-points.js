@@ -1,21 +1,23 @@
-/* Reuse the app's article paragraph splitter for the static HTML article pages.
- * Loading this as an ES module keeps it under the site's same-origin CSP and
- * keeps sentence/citation handling consistent with the in-app article view.
+/* The published article pages: keep the encyclopaedia reading model and add
+ * the Translate control.
  *
- * It also brings in the Translate control. That used to be a second <script>
- * tag of its own, which turned out not to be reliable on these pages: the file
- * was fetched and then never evaluated, so the button simply did not appear.
- * Importing it from the one module these pages already run — and catching a
- * failure so a translate problem can never stop the paragraph splitting —
- * removes that whole class of problem and one request with it.
+ * These pages used to re-cut every paragraph into one line per sentence. That
+ * is the shape of an *answer* on this site, not the shape of an article: an
+ * encyclopaedia reads in paragraphs that wrap, with its pictures and its facts
+ * box where Wikipedia put them. The owner's instruction was that the article
+ * must spread the way Wikipedia's does and that the article's own material
+ * stays where it is, so the text is left exactly as the generator wrote it.
  *
- * The import is started before the splitting, not after: re-reading a long
- * article into points takes a moment, and waiting behind it left the Translate
- * button missing for seconds on exactly the pages that need it most.
+ * Two jobs remain here, and both are enhancements:
+ *   1. a picture whose alt text repeats its caption is marked decorative, so a
+ *      screen reader does not read the caption twice;
+ *   2. the Translate control is loaded. That used to be a second <script> tag
+ *      of its own, which turned out not to be reliable on these pages: the file
+ *      was fetched and then never evaluated, so the button did not appear.
  */
-import { paragraphsToPoints } from './parse.js';
+import { dedupeFigureAlt } from './parse.js';
 
 // Progressive enhancement: the page is complete and readable without it.
 import('./article-translate-page.js').catch(() => {});
 
-document.querySelectorAll('.prose').forEach((root) => paragraphsToPoints(root));
+document.querySelectorAll('.prose').forEach((root) => dedupeFigureAlt(root));

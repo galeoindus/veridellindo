@@ -624,7 +624,7 @@ NAV = """      <nav class="topnav" aria-label="Primary">
       </nav>"""
 
 HEAD = """<!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" data-surface-style="balanced">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -728,6 +728,36 @@ FOOT = """  </main>
 {points}</body>
 </html>
 """
+
+
+def related_card(title, article_map=None):
+    """One related-topic card, with the article's own summary and its counts.
+
+    The card used to carry the line "Read the full breakdown of X." on every
+    card — the same sentence twenty-two times, saying nothing about the article
+    behind the link. A card is only worth its space if it tells the reader what
+    is inside: the lead summary the article already has, and how much is behind
+    it (sections, references, reading time).
+    """
+    meta = (article_map or {}).get(title) or {}
+    thumb = meta.get("thumb")
+    image = (f'<div class="card-thumb"><img src="{html.escape(thumb, quote=True)}"'
+             f' alt="{html.escape(title, quote=True)}" width="640" height="360" loading="lazy" decoding="async"></div>'
+             if thumb else '<div class="card-thumb placeholder" aria-hidden="true"></div>')
+    summary = (meta.get("description") or meta.get("leadText") or "").strip()
+    body = f'<h3>{html.escape(title)}</h3>'
+    if summary:
+        body += f'<p>{html.escape(summary[:150])}</p>'
+    counts = []
+    if meta.get("sections"):
+        counts.append(f'{len(meta["sections"])} sections')
+    if meta.get("refs"):
+        counts.append(f'{len(meta["refs"])} references')
+    if counts:
+        body += ('<div class="card-meta"><span class="card-meta-extra">'
+                 + html.escape(" \u00b7 ".join(counts)) + '</span></div>')
+    return (f'        <a class="card" href="/articles/{urllib.parse.quote(slug(title))}/">'
+            + image + f'<div class="card-body">{body}</div></a>\n')
 
 
 def page_html(art, related, article_map=None):
@@ -881,15 +911,7 @@ def page_html(art, related, article_map=None):
     out.append('    </div>\n')
 
     if related:
-        cards = "".join(
-            f'        <a class="card" href="/articles/{urllib.parse.quote(slug(r))}/">'
-            + (f'<div class="card-thumb"><img src="{html.escape(article_map[r]["thumb"], quote=True)}"'
-               f' alt="{html.escape(r, quote=True)}" width="640" height="360" loading="lazy" decoding="async"></div>'
-               if article_map and article_map.get(r, {}).get("thumb")
-               else '<div class="card-thumb placeholder" aria-hidden="true"></div>')
-            + f'<div class="card-body"><h3>{html.escape(r)}</h3>'
-            f'<p>Read the full breakdown of {html.escape(r)}.</p></div></a>\n'
-            for r in related)
+        cards = "".join(related_card(r, article_map) for r in related)
         out.append(f'    <section class="sec">\n'
                    f'      <div class="sec-head"><h2>Related topics</h2></div>\n'
                    f'      <div class="grid">\n{cards}      </div>\n    </section>\n')
@@ -1172,7 +1194,7 @@ def main():
         f'<p>{html.escape((built[t]["description"] or built[t]["leadText"])[:150])}</p></div></a>\n'
         for t in titles)
     index = f"""<!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" data-surface-style="balanced">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">

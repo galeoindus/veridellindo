@@ -13,31 +13,23 @@ test('SPA article puts Translate beside Markdown before the article body', async
   assert.doesNotMatch(source, /mount\.append\(panelFull, translateRow/);
 });
 
-test('the published pages, the translated reader and the live reader share one point renderer', async () => {
-  /* One architecture, three callers. The published static pages split their
-   * prose into lines, the translated reader splits what it re-renders, and the
-   * in-app article reader splits a fetched article the same way — so a reader
-   * meets one shape and one citation handling everywhere on the site. The owner
-   * asked for exactly this after the reader had been prose-only for a release. */
+test('the published pages, the translated reader and the live reader all keep paragraph flow', async () => {
+  /* An article is an article: paragraphs that wrap, in the order the source
+   * wrote them, with pictures and the facts box where Wikipedia put them. The
+   * sentence-per-line shape belongs to an answer, not to an encyclopaedia, so
+   * none of the three article surfaces may re-cut the prose. */
   const [staticPipeline, article, translated, parser] = await Promise.all([
     read('../assets/js/article-points.js'),
     read('../assets/js/views/article.js'),
     read('../assets/js/article-translate.js'),
     read('../assets/js/parse.js'),
   ]);
-  assert.match(staticPipeline, /querySelectorAll\('\.prose'\).*paragraphsToPoints/s);
-  assert.match(translated, /paragraphsToPoints\(body\)/);
-  assert.match(article, /paragraphsToPoints/,
-    'the article reader must render a fetched article in the same lines as everywhere else');
-  assert.match(article, /import \{[^}]*paragraphsToPoints[^}]*\} from '\.\.\/parse\.js'/,
-    'the reader uses the shared splitter, not a second implementation');
-  assert.match(parser, /className = 'line-list qa-lines'/);
-  assert.match(parser, /className = 'qa-line'/);
-  assert.match(parser, /SENTENCE_END = \//);
-  assert.match(parser, /SENTENCE_DONE = \//);
-  assert.match(parser, /POINT_END = \//);
-  assert.doesNotMatch(parser, /MAX_LINE|lastIndexOf\('; '\)|lastIndexOf\(', '\)/,
-    'a long sentence must not be split into comma/semicolon fragments');
+  assert.doesNotMatch(staticPipeline, /paragraphsToPoints\(/, 'the published pages leave their prose as paragraphs');
+  assert.match(staticPipeline, /dedupeFigureAlt\(root\)/, 'the published pages still de-duplicate a caption used as alt text');
+  assert.doesNotMatch(translated, /paragraphsToPoints\(body\)/, 'a translated article is not re-cut either');
+  assert.match(translated, /dedupeFigureAlt\(body\)/);
+  assert.doesNotMatch(article, /paragraphsToPoints/, 'the live reader leaves the prose as paragraphs');
+  assert.match(parser, /export function dedupeFigureAlt/, 'the shared figure helper still lives in the parser');
 });
 
 test('search focus keeps the card geometry stable and draws no ring', async () => {

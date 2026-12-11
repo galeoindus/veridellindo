@@ -9,7 +9,7 @@
 import { el, clamp, esc, cleanUrl, prefersReducedMotion } from '../ui.js';
 import { icon } from '../icons.js';
 import { t } from '../i18n.js';
-import { clean, wordCount, proseText, splitArticle, fileKeyOf, paragraphsToPoints } from '../parse.js';
+import { clean, wordCount, proseText, splitArticle, fileKeyOf } from '../parse.js';
 import { composeAnswer, factsFromInfobox } from '../answer.js';
 import { articleToMarkdown } from '../markdown.js';
 import {
@@ -536,21 +536,15 @@ async function repaintFull(ctx, state) {
     if (anchor) anchor.after(infobox);
   }
 
-  /* The article is read the way the rest of the site is read: one sentence to
-   * a line, under the section it belongs to, with the sentence's own links and
-   * citation markers carried across. This is the same splitter the static
-   * article pages have always run (`assets/js/article-points.js`), so a fetched
-   * article and a published one now have the same architecture instead of two.
-   * Figures, tables, the fact box and the references are left alone: a picture
-   * is not a sentence.
-   *
-   * It runs here, after the sections are in the document, because the splitter
-   * skips a paragraph that is not connected — called on a detached section it
-   * did nothing at all and the page stayed prose. */
-  articleSections.forEach((section) => paragraphsToPoints(section));
+  /* The article keeps Wikipedia's paragraph flow. It used to be re-cut into one
+   * sentence per line — the shape of an answer, not of an encyclopaedia — and
+   * that is what made the page read as a list of fragments instead of an
+   * article. The owner's instruction is that the text spreads the way it does
+   * on Wikipedia and that the article's own material stays where it is, so the
+   * sections are appended exactly as `splitArticle` returned them: paragraphs
+   * in order, pictures and the facts box where the source put them. */
 
-  // A picture must never appear twice on one page. The splitter no longer
-  // repeats a section's children, but this is the guarantee.
+  // A picture must never appear twice on one page.
   dedupeImages(content);
 
   const references = (state.root.references || []).length

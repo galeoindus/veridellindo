@@ -6227,7 +6227,6 @@ body:not(.amigo-chat) .composer,
 }
 :root[data-surface-style="glass"] .prose,
 :root[data-surface-style="glass"] .art-body,
-:root[data-surface-style="soft"] .prose,
 :root[data-surface-style="clay"] .prose {
   background: transparent;
 }
@@ -8372,22 +8371,18 @@ button:active:not(:disabled), .btn:active:not(:disabled) { transform: translateY
    back to no shadow at all — which is why a card could look flat on one page and
    raised on another. Literals cannot go invalid.
 
-   Four presets, one default (soft), each with its own face, shadow, border,
+   Three presets, one default (balanced), each with its own face, shadow, border,
    blur and corner. Applied to containers only, never to a reading surface. */
 
+/* The default surface is "balanced": a hairline border and one soft drop
+   shadow. It used to be "soft" (neumorphism), which drew every card as a
+   pillow — an inset highlight plus an inset shade plus a drop shadow — and the
+   site read as moulded plastic rather than paper. Neumorphism is gone from the
+   site: the preset is not offered, not stored and not styled. `balanced` is
+   the same rule for the default and for the named choice, so a stored
+   `soft` value from an older release falls back here instead of unstyling
+   every card. */
 :root,
-:root[data-surface-style="soft"] {
-  --surface-face: #ffffff;
-  --surface-shadow:
-    inset 1px 1.5px 0 rgba(255, 255, 255, .30),
-    inset -1.5px -1.5px 3px rgba(16, 24, 20, .09),
-    0 3px 6px -2px rgba(16, 24, 20, .14),
-    0 18px 34px -22px rgba(16, 24, 20, .42);
-  --surface-border: 1px solid rgba(16, 24, 20, .10);
-  --surface-blur: none;
-  --surface-radius: 20px;
-  --surface-hover-lift: -2px;
-}
 :root[data-surface-style="balanced"] {
   --surface-face: #ffffff;
   --surface-shadow: 0 1px 2px rgba(16, 24, 20, .05), 0 12px 28px -20px rgba(16, 24, 20, .30);
@@ -8422,19 +8417,7 @@ button:active:not(:disabled), .btn:active:not(:disabled) { transform: translateY
 
 /* the dark theme needs its own light source: a white inset at the light value
    reads as a glowing line along the top edge of every card */
-:root[data-theme="dark"][data-surface-style="soft"],
 :root[data-theme="dark"] {
-  /* the face follows the theme surface: a hard-coded #191422 made every
-     card purple-black on a navy page */
-  --surface-face: var(--surface);
-  --surface-shadow:
-    inset 1px 1.5px 0 rgba(255, 255, 255, .10),
-    inset -1.5px -1.5px 3px rgba(0, 0, 0, .55),
-    0 3px 8px -2px rgba(0, 0, 0, .55),
-    0 20px 36px -22px rgba(0, 0, 0, .85);
-  --surface-border: 1px solid rgba(255, 255, 255, .10);
-}
-:root[data-theme="dark"][data-surface-style="balanced"] {
   /* the face follows the theme surface: a hard-coded #191422 made every
      card purple-black on a navy page */
   --surface-face: var(--surface);

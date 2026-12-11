@@ -48,15 +48,16 @@ test('all published articles use semantic article navigation and a single infobo
   }
 });
 
-/* The owner asked for the opposite of what this test used to hold: a fetched
- * article is read in the site's own architecture — one sentence to a line,
- * under its numbered section — not as a block of prose. The article's pictures,
- * tables, fact box and references are still left alone, and the three-rail
- * layout is still asserted below. */
-test('the live reader renders a fetched article in lines and keeps the Wikipedia-style three-rail layout', async () => {
+/* The owner's instruction: an article spreads the way a Wikipedia article
+ * spreads — paragraphs that wrap, pictures and the facts box where the source
+ * put them — and nothing is torn out of its place to be re-cut into lines. A
+ * fetched article is therefore appended as the sections came back, and the
+ * sentence-per-line splitter is not run over it. The three-rail layout is still
+ * asserted below. */
+test('the live reader keeps Wikipedia\'s paragraph flow and the three-rail layout', async () => {
   const source = await readFile(join(ROOT, 'assets/js/views/article.js'), 'utf8');
-  assert.match(source, /paragraphsToPoints/, 'the reader splits paragraphs into sentence lines');
-  assert.match(source, /articleSections\.forEach\(\(section\) => paragraphsToPoints\(section\)\)/, 'every section is split, not only the lead');
+  assert.doesNotMatch(source, /paragraphsToPoints/, 'the article is not re-cut into sentence lines');
+  assert.match(source, /articleSections\.forEach\(\(section\) => content\.append\(section\)\)/, 'every section is appended as prose, in order');
   assert.match(source, /class: 'facts-fold'/, 'the fact box folds on a phone');
   assert.match(source, /article-grid rail-open wiki-reader-grid/);
   assert.match(source, /articleToc\(/);

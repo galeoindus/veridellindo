@@ -13,7 +13,7 @@
   };
   const LABELS = { auto: 'System appearance', light: 'Light appearance', dark: 'Dark appearance' };
   const PREFS = {
-    surface: { key: 'veridell:surface-style', values: ['soft', 'clay', 'glass', 'balanced'], fallback: 'soft' },
+    surface: { key: 'veridell:surface-style', values: ['balanced', 'clay', 'glass'], fallback: 'balanced' },
     accent: { key: 'veridell:accent-palette', values: ['forest', 'ocean', 'violet', 'amber'], fallback: 'forest' },
     width: { key: 'veridell:reading-width', values: ['comfortable', 'compact', 'wide'], fallback: 'comfortable' },
     scale: { key: 'veridell:reading-scale', values: ['standard', 'large', 'larger'], fallback: 'standard' },
@@ -22,7 +22,7 @@
     title: 'Display and reading preferences',
     appearance: 'Appearance', surface: 'Surface style', accent: 'Accent palette', width: 'Reading width', scale: 'Text size',
     options: {
-      balanced: 'Balanced', glass: 'Liquid glass', soft: 'Soft / neumorphic', clay: 'Claymorphic',
+      balanced: 'Balanced', glass: 'Liquid glass', clay: 'Claymorphic',
       // The default family is the brand's indigo. The stored value stays
       // 'forest' so a reader's saved choice is not reset by the rename.
       forest: 'Indigo', ocean: 'Ocean', violet: 'Violet', amber: 'Amber',

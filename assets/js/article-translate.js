@@ -30,7 +30,7 @@ import { el, esc } from './ui.js';
 import { t } from './i18n.js';
 import { WORLD_LANGS, langRecord, isRtlLang } from './world-langs.js';
 import { translateTexts } from './translate-provider.js';
-import { clean, splitArticle, paragraphsToPoints } from './parse.js';
+import { clean, splitArticle, dedupeFigureAlt } from './parse.js';
 import { factsFromInfobox } from './answer.js';
 import { factsBox, referencesBlock, notesBlock, sourcesGroup } from './answerui.js';
 
@@ -309,7 +309,7 @@ export function translatePanel(state, ctx) {
       // this single DOM reconstruction point.
       body.innerHTML = html;
       body.querySelectorAll('table.infobox, .infobox').forEach((node) => node.remove());
-      paragraphsToPoints(body);
+      dedupeFigureAlt(body);
       body.querySelectorAll('table').forEach((table) => {
         const scroll = el('div', { class: 'table-scroll', tabindex: '0' });
         table.replaceWith(scroll);

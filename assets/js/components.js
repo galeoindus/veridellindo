@@ -80,17 +80,40 @@ export function card(item, { tag = '', lang = '' } = {}) {
   return node;
 }
 
-/** Question card with a picture, a tag and a source chip. */
+/* The icon a card falls back to when the source has no picture, by topic.
+ * A card whose picture never arrives used to show an empty well with the tag
+ * label wrapped one letter to a line inside it, which read as a broken card
+ * rather than a card without a photograph. */
+const TOPIC_ICON = {
+  'Science & Technology': 'flask',
+  History: 'history',
+  Geography: 'globe',
+  'Nature & Environment': 'leaf',
+  'Space & Astronomy': 'planet',
+  'Culture & Society': 'culture',
+  Mathematics: 'math',
+  'Computer Science': 'chip',
+};
+
+/** Question card: a picture (or the topic's icon), the question, the extract,
+ * a tag chip and a source chip. */
 export function qCard({ question, extract, thumb, tag, sourceTitle }) {
   const node = el('a', { class: 'q-card', href: searchHref(question) });
   const thumbWrap = el('span', { class: 'q-thumb' });
-  if (thumb) thumbWrap.append(el('img', { src: cleanUrl(thumb), alt: question || '', loading: 'lazy', decoding: 'async' }));
-  if (tag) thumbWrap.append(el('span', { class: 'q-tag', text: tag }));
+  if (thumb) {
+    thumbWrap.append(el('img', { src: cleanUrl(thumb), alt: question || '', loading: 'lazy', decoding: 'async' }));
+  } else {
+    thumbWrap.append(el('span', { class: 'ic', html: icon(TOPIC_ICON[tag] || 'search') }));
+  }
   node.append(thumbWrap);
   const body = el('span', { class: 'q-body' });
   body.append(el('h3', { text: question }));
   if (extract) body.append(el('p', { text: clamp(extract, 120) }));
   const foot = el('span', { class: 'q-foot' });
+  /* The tag is a chip in the footer, not a label pinned over the picture: a
+   * tag inside the picture well is unreadable the moment the picture is
+   * missing, slow or smaller than the label. */
+  if (tag) foot.append(el('span', { class: 'q-tag', text: tag }));
   if (sourceTitle) {
     foot.append(el('span', { class: 'srcs', html: `${icon('sources')}${esc(sourceTitle)}` }));
   }

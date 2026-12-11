@@ -724,15 +724,20 @@ export function renderCredits() {
   ai.append(sectionHead({ title: 'AI-assisted development' }));
   ai.append(el('p', { class: 'credit-section-intro', text: 'AI tools assisted parts of the project’s development. The maintainer reviewed, tested and accepted the changes and remains responsible for the final product.' }));
   const sarvam = el('article', { class: 'credit-sarvam-card' });
-  // Their brand guidelines allow the marks only for Sarvam products and
-  // services, and only with permission. This is a credit for development
-  // assistance, so the name is written as type and no mark is requested at all.
+  /* The official wordmark, taken from Sarvam's own brand assets rather than
+   * redrawn here — a credit is worth showing a mark only if the mark is the
+   * owner's. Both files are the ones published for use on light and dark
+   * backgrounds; the frame keeps a white plate under the black one so the
+   * logo never sits on a dark card and disappear. */
   const sarvamLogo = el('a', {
-    class: 'credit-sarvam-logo is-wordmark-text',
+    class: 'credit-sarvam-logo has-image',
     href: 'https://www.sarvam.ai/', target: '_blank', rel: 'noopener noreferrer',
-    'aria-label': 'Sarvam AI official website',
+    'aria-label': 'Sarvam AI — official website',
   });
-  sarvamLogo.append(el('span', { class: 'credit-sarvam-fallback', text: 'Sarvam AI' }));
+  sarvamLogo.append(el('img', {
+    src: '/assets/img/partners/sarvam-wordmark-black.svg',
+    alt: 'Sarvam AI', width: '202', height: '32', loading: 'lazy', decoding: 'async',
+  }));
   sarvam.append(sarvamLogo);
   const sarvamCopy = el('div', { class: 'credit-sarvam-copy' });
   sarvamCopy.append(el('span', { class: 'credit-role-chip credit-role-chip-featured', text: 'AI development contributor' }));
@@ -741,7 +746,7 @@ export function renderCredits() {
   sarvamCopy.append(el('a', { class: 'credit-official-link', href: 'https://www.sarvam.ai/brand-guidelines', target: '_blank', rel: 'noopener noreferrer', text: 'Official brand and logo guidelines ↗' }));
   sarvam.append(sarvamCopy);
   ai.append(sarvam);
-  ai.append(el('p', { class: 'credit-disclosure-note', text: 'Attribution note: this acknowledgement does not mean the website is “powered by Sarvam AI”, sponsored by Sarvam, or endorsed by the company. The current chat runtime runs on this site’s own Cloudflare Workers AI binding. Sarvam AI’s brand guidelines limit use of their marks to Sarvam products and services and to use with permission, so their logo is not used anywhere on this site; the name appears as text.' }));
+  ai.append(el('p', { class: 'credit-disclosure-note', text: 'Attribution note: this acknowledgement does not mean the website is “powered by Sarvam AI”, sponsored by Sarvam, or endorsed by the company. The current chat runtime runs on this site’s own Cloudflare Workers AI binding. The wordmark shown here is Sarvam AI’s own published brand asset, used unaltered to identify the contributor and for no other purpose; it appears on this credits page only.' }));
   wrap.append(ai);
 
   /* --- contributors ---------------------------------------------------- */

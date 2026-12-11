@@ -117,10 +117,12 @@ const ABBREV = /\b(?:Mr|Mrs|Ms|Dr|Prof|St|vs|etc|e\.g|i\.e|No|Fig|approx|ca|cf|S
 /**
  * Re-present a paragraph as one point per sentence.
  *
- * The reader asked for the article to read the way the breakdown reads: a line
- * starts, a full stop ends it, that is one point, then the next one below. The
- * inline links and citation markers are carried across, so nothing is lost by
- * the change — only the presentation.
+ * This is the shape of an *answer*, and it is no longer used by the article
+ * reader: an article reads in paragraphs that wrap, the way Wikipedia's does,
+ * and cutting every sentence onto its own line is what made the article pages
+ * read as a list of fragments. Kept as a tested utility because the answer
+ * surfaces and any future summary view need the same sentence boundaries with
+ * their links and citation markers intact.
  */
 export function paragraphsToPoints(root) {
   const skip = 'figure, figcaption, table, .infobox, .thumb, .gallery, .gallerybox, .article-gallery-grid, .reflist, .references, .navbox, blockquote, .qa-lines';

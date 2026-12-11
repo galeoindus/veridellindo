@@ -922,7 +922,6 @@ body:not(.amigo-chat) .composer,
 }
 :root[data-surface-style="glass"] .prose,
 :root[data-surface-style="glass"] .art-body,
-:root[data-surface-style="soft"] .prose,
 :root[data-surface-style="clay"] .prose {
   background: transparent;
 }

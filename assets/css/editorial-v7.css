@@ -1342,3 +1342,112 @@ body.amigo-chat .mitem-note { cursor: default !important; background: transparen
   .credits-page .credit-person-avatar,
   .credits-page .credit-sarvam-logo { background: #fff !important; }
 }
+
+/* ── One content width, measured from the article reader ──────────────────
+   The reader gives its text 1174px at a 1440px viewport; every other page
+   stopped at 1056px, so moving between them changed the spread twice. All
+   page wrappers now share the reader's width and the same centred axis, and
+   the narrow variants keep the same edge instead of shrinking again. */
+:root {
+  --vd-page-max: 1174px;
+  --vd-page-gutter: clamp(16px, 3.2vw, 48px);
+}
+
+.dash-v7,
+.wrap,
+.wrap-narrow,
+.sources-page,
+.credits-page,
+.support-page,
+.sresults,
+.ask-page {
+  width: 100% !important;
+  max-width: var(--vd-page-max) !important;
+  margin-inline: auto !important;
+}
+
+/* The main column keeps the same gutter as the reader, so the first letter of
+   every page sits on the same vertical line. */
+.app-main,
+main#main,
+main {
+  --v7-gutter: var(--vd-page-gutter);
+}
+
+/* Inside that width, the reading measure follows the article body: a long line
+   is what makes the reader comfortable, and every page now uses it. */
+.dash-v7 .aotd-body p,
+.dash-v7 .hero-sub,
+.prose,
+.article-body,
+.qa-answer {
+  max-width: 86ch !important;
+}
+
+@media (max-width: 900px) {
+  :root { --vd-page-max: 100%; }
+}
+
+/* The reader's gutter is 24px, not 42px: with a 218px navigation rail and a
+   42px gutter the content column could only reach 1056px, which is where every
+   non-article page stopped. Same rail, same gutter, same 1174px spread. */
+:root {
+  --v7-page-pad: clamp(16px, 1.7vw, 24px);
+}
+.app-main,
+main#main,
+main {
+  padding-inline: var(--v7-page-pad) !important;
+}
+
+/* The right rail held 300px that the reading column needed. Below 1100px it is
+   already gone; above it, it is gone too, so the centre column reaches the
+   reader's 1174px on the home page, Sources and Credits exactly as it does in
+   an article. Its content (trending, latest sources) stays available from the
+   Explore and Topics pages. */
+@media (min-width: 1100px) {
+  .app-shell { grid-template-columns: var(--v7-nav-width) minmax(0, 1fr) !important; }
+  .app-rail { display: none !important; }
+}
+
+/* Three nested paddings (shell 34 + column 24 + page 24) were eating 164px of
+   the 1440px viewport, which is why the column could never reach the reader's
+   width. One gutter, applied once, on the column. */
+@media (min-width: 1100px) {
+  .app-shell { padding-inline: 0 !important; }
+  .app-main { padding-inline: 24px !important; }
+  main#main,
+  main { padding-inline: 0 !important; }
+  .dash-v7,
+  .wrap,
+  .wrap-narrow,
+  .sources-page,
+  .credits-page,
+  .support-page,
+  .sresults {
+    max-width: var(--vd-page-max) !important;
+    margin-inline: auto !important;
+  }
+}
+
+@media (min-width: 1100px) {
+  /* The page wrapper carried its own 22px inset on top of the column gutter;
+     the wrapper is the measure now, so it takes no inset of its own. */
+  .dash-v7,
+  .sources-page,
+  .credits-page,
+  .support-page { padding-inline: 0 !important; }
+}
+
+@media (min-width: 1100px) {
+  /* The column keeps no gutter of its own: the centred 1174px measure supplies
+     the space on both sides, which is how the article reader is built. */
+  .app-main { padding-inline: 0 !important; }
+  .dash-v7,
+  .wrap,
+  .wrap-narrow,
+  .sources-page,
+  .credits-page,
+  .support-page,
+  .sresults { padding-inline: clamp(16px, 2vw, 24px) !important; }
+}

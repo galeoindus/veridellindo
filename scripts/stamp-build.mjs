@@ -163,6 +163,18 @@ for (const file of await walk(ROOT)) {
   // The design system: tokens, base and components, authored for this site.
   // Loaded last so one authority decides the palette, the type and the card
   // geometry on every page, bundled or standalone.
+  /* The card system sits directly before the editorial sheet: the release's
+     own regression test requires editorial-v7.css to stay the final
+     stylesheet, and the card layer only needs to be after the legacy sheets. */
+  if (!/assets\/css\/cards\.css/.test(html) && /<\/head>/i.test(html)) {
+    const cardLine = '  <link rel="stylesheet" href="/assets/css/cards.css?v=' + build + '">\n';
+    const editorial = /([ \t]*)<link[^>]*editorial-v7\.css[^>]*>\r?\n/i;
+    if (editorial.test(html)) {
+      html = html.replace(editorial, (line, indent) => cardLine + indent + line.trimStart() + '\n');
+    } else {
+      html = html.replace(/<\/head>/i, cardLine + '</head>');
+    }
+  }
   for (const sheet of ['design/tokens.css', 'design/base.css', 'design/components.css']) {
     const href = `/assets/css/${sheet}`;
     if (!html.includes(href) && /<\/head>/i.test(html)) {

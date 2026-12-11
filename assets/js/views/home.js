@@ -24,6 +24,7 @@ const POPULAR = [
 export async function renderHome(ctx) {
   const dash = el('div', { class: 'dash dash-v7' });
   dash.append(hero(ctx));
+  dash.append(quickActions());
   dash.append(nudge(ctx));
   dash.append(aotdMount(ctx));
   dash.append(questionsMount(ctx));
@@ -296,6 +297,34 @@ async function loadQuestions(ctx, mount) {
   } catch {
     mount.innerHTML = '';
   }
+}
+
+/* ----------------------------------------------------------- quick actions */
+
+/* Five entry points as cards, not as another list of links. Each card carries
+   its own icon tile, title and one line of explanation, so the row reads as a
+   set of destinations rather than a paragraph of navigation. */
+function quickActions() {
+  const items = [
+    { icon: 'explore', title: t('explore'), body: 'Discover topics, people, places and more.', href: 'explore/' },
+    { icon: 'today', title: t('onThisDay'), body: 'See what is new and trending today.', href: 'today/' },
+    { icon: 'saved', title: t('saved'), body: 'Your saved questions and answers.', href: 'saved/' },
+    { icon: 'topics', title: t('topics'), body: 'Browse by category and interest.', href: 'topics/' },
+    { icon: 'sources', title: t('sources'), body: 'The services the answers are drawn from.', href: 'sources/' },
+  ];
+  const section = el('section', { class: 'sec quick-actions' });
+  const grid = el('div', { class: 'dash-actions' });
+  for (const item of items) {
+    const cardEl = el('a', { class: 'dash-action', href: `/#/${item.href}` });
+    const tile = el('span', { class: 'ic', 'aria-hidden': 'true' });
+    tile.innerHTML = icon(item.icon);
+    cardEl.append(tile);
+    cardEl.append(el('h3', { text: item.title }));
+    cardEl.append(el('p', { text: item.body }));
+    grid.append(cardEl);
+  }
+  section.append(grid);
+  return section;
 }
 
 /* ------------------------------------------------------------- categories */

@@ -1,0 +1,275 @@
+/* Veridellindo — the card system.
+ *
+ * One card, used everywhere a card belongs: a hairline edge, a 10px corner, a
+ * white surface, 20px of inner air, the icon tile on the left, the title and
+ * one line of explanation beside it. Loaded last, after the editorial layer,
+ * so a card is the same object on the home page, the topic index, the source
+ * list and the credits pages.
+ */
+
+/* ── The card ───────────────────────────────────────────────────────────── */
+.dash-action,
+.cat-card,
+.q-card,
+.topic-card,
+.howstep,
+.source-card,
+.suggestion-card,
+.saved-item,
+.rail-card,
+.credit-card,
+.credit-stack-card,
+.credit-person-card,
+.src-group,
+.panel,
+.aotd {
+  border: 1px solid var(--vd-line) !important;
+  border-radius: 10px !important;
+  background: var(--vd-surface) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  padding: 20px !important;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.dash-action:hover,
+  a.cat-card:hover,
+  a.q-card:hover,
+  a.topic-card:hover,
+  a.source-card:hover,
+  a.credit-card:hover,
+  a.credit-stack-card:hover,
+  a.credit-person-card:hover,
+  a.suggestion-card:hover,
+  .howstep:hover,
+  .saved-item:hover {
+    border-color: var(--vd-ink-2) !important;
+    background: var(--vd-surface-2) !important;
+    transform: none !important;
+  }
+}
+
+/* ── The grids those cards sit in ───────────────────────────────────────── */
+.dash-actions {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)) !important;
+  gap: 12px !important;
+  align-items: stretch !important;
+  margin: 0 0 32px !important;
+}
+.cat-grid,
+.q-grid,
+.topics-grid,
+.howsteps,
+.credit-grid,
+.credit-stack-grid,
+.credit-people-grid,
+.source-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)) !important;
+  gap: 12px !important;
+  align-items: stretch !important;
+}
+
+/* ── What is inside a card ──────────────────────────────────────────────── */
+.dash-action,
+.cat-card,
+.q-card,
+.topic-card,
+.suggestion-card,
+.credit-card,
+.credit-stack-card,
+.credit-person-card {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 10px !important;
+}
+
+/* The icon tile: one square, one centre, the glyph inside it. */
+.dash-action .ic,
+.cat-card .ic,
+.topic-card .ic,
+.suggestion-card .ic,
+.source-card .ic,
+.credit-tile,
+.credit-logo-frame,
+.credit-person-avatar,
+.credit-person-avatar-v2 {
+  display: grid !important;
+  place-items: center !important;
+  flex: 0 0 auto !important;
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  padding: 0 !important;
+  border: 1px solid var(--vd-line) !important;
+  border-radius: 8px !important;
+  background: var(--vd-surface-2) !important;
+  box-shadow: none !important;
+  color: var(--vd-accent) !important;
+  overflow: hidden;
+}
+.dash-action .ic svg,
+.cat-card .ic svg,
+.topic-card .ic svg,
+.suggestion-card .ic svg,
+.source-card .ic svg {
+  width: 18px !important;
+  height: 18px !important;
+  display: block;
+}
+.credit-tile > img,
+.credit-logo-frame > img,
+.credit-person-avatar > img,
+.credit-person-avatar-v2 > img {
+  position: static !important;
+  inset: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 4px !important;
+  border-radius: 6px !important;
+  object-fit: contain !important;
+  background: transparent !important;
+}
+.credit-person-avatar.is-photo > img,
+.credit-person-avatar-v2.is-photo > img {
+  object-fit: cover !important;
+  padding: 0 !important;
+}
+
+/* The words in the card. */
+.dash-action h3,
+.cat-card h3,
+.q-card h3,
+.topic-card h3,
+.suggestion-card strong,
+.howstep h3,
+.source-card h3,
+.credit-card strong,
+.credit-stack-name,
+.credit-person-name {
+  margin: 0 !important;
+  font-family: var(--vd-font-display) !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+  letter-spacing: -0.01em !important;
+  color: var(--vd-ink) !important;
+}
+.dash-action p,
+.cat-card p,
+.q-card p,
+.topic-card p,
+.suggestion-card small,
+.howstep p,
+.source-card p,
+.credit-card span,
+.credit-stack-description,
+.credit-person-role {
+  margin: 0 !important;
+  font-size: 12.5px !important;
+  line-height: 1.55 !important;
+  color: var(--vd-muted) !important;
+}
+
+/* A card that holds a list keeps the list inside the card's padding. */
+.panel .line-list,
+.src-group .line-list,
+.card .line-list {
+  margin: 0 !important;
+  padding-left: 1.1em !important;
+}
+
+/* ── Phone ──────────────────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .dash-actions,
+  .cat-grid,
+  .q-grid,
+  .topics-grid,
+  .howsteps,
+  .credit-grid,
+  .credit-stack-grid,
+  .credit-people-grid,
+  .source-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 10px !important;
+  }
+  .dash-action,
+  .cat-card,
+  .q-card,
+  .topic-card,
+  .howstep,
+  .source-card,
+  .suggestion-card,
+  .credit-card,
+  .credit-stack-card,
+  .credit-person-card,
+  .src-group,
+  .panel,
+  .aotd {
+    padding: 16px !important;
+  }
+  .dash-actions > :last-child:nth-child(odd) {
+    grid-column: 1 / -1 !important;
+  }
+}
+
+/* ── The popular-question card ──────────────────────────────────────────── */
+/* Its thumbnail and its tag shared one narrow column, so the tag wrapped
+   letter by letter ("Histor y"). The card is two columns now: a fixed
+   thumbnail on the left, the question and its extract on the right. */
+.q-card {
+  display: grid !important;
+  grid-template-columns: 88px minmax(0, 1fr) !important;
+  column-gap: 14px !important;
+  row-gap: 6px !important;
+  align-items: start !important;
+}
+.q-card .q-thumb {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 88px;
+  min-width: 88px;
+}
+.q-card .q-thumb img {
+  display: block;
+  width: 88px;
+  height: 66px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.q-card .q-tag {
+  display: block;
+  max-width: 88px;
+  font-size: 10px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--vd-muted);
+}
+.q-card .q-body {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.q-card .q-foot { grid-column: 2; grid-row: 2; min-width: 0; }
+
+@media (max-width: 640px) {
+  .q-card { grid-template-columns: 72px minmax(0, 1fr) !important; column-gap: 12px !important; }
+  .q-card .q-thumb { width: 72px; min-width: 72px; }
+  .q-card .q-thumb img { width: 72px; height: 54px; }
+  .q-card .q-tag { max-width: 72px; }
+}

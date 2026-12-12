@@ -493,16 +493,17 @@ body.page-article .foot-legal p { margin:5px 0; }
 .reference-list {
   padding-left: 0 !important;
   list-style: none !important;
-  counter-reset: none;
+  counter-reset: ref !important;
 }
 .reference-list > li {
   display: grid !important;
   grid-template-columns: 2.9em minmax(0, 1fr);
   column-gap: .55em;
   padding-left: 0 !important;
+  counter-increment: ref;
 }
 .reference-list > li::before {
-  content: "[" counter(list-item) "]";
+  content: "[" counter(ref) "]";
   color: var(--accent-2);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -817,3 +818,15 @@ body.amigo-chat .composer .menu,
   background: var(--surface) !important;
   box-shadow: var(--shadow-md) !important;
 }
+
+/* Closing the contents card gives the article the whole width.
+   The reader is a two-column grid — contents, then text — and closing the
+   card only hid its list, so the text stayed in the second column with an
+   empty gutter beside it. With the card closed the grid is one column. */
+.reader-layout:has(> .toc-panel:not([open])) { grid-template-columns: minmax(0, 1fr) !important; }
+.reader-layout:has(> .toc-panel:not([open])) > .toc-panel { position: static; max-height: none; margin-bottom: 18px; }
+.reader-layout:has(> .toc-panel:not([open])) > .article-page { max-width: none; }
+
+body.page-article .article-grid:has(> .toc-rail:not([open])),
+body.page-article .article-grid:has(.toc-rail:not([open])) { grid-template-columns: minmax(0, 1fr) !important; }
+body.page-article .article-grid:has(> .toc-rail:not([open])) > .panel { grid-column: 1 !important; max-width: none !important; }

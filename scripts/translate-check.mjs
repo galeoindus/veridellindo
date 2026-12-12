@@ -85,6 +85,7 @@ await new Promise((res, rej) => { ws.once('open', res); ws.once('error', rej); }
 
 let id = 0;
 const waiting = new Map();
+const detached = new Map();
 const send = (method, params = {}) => new Promise((res, rej) => {
   const i = ++id;
   waiting.set(i, { res, rej });
@@ -97,6 +98,13 @@ ws.on('message', async (raw) => {
     const { res, rej } = waiting.get(m.id);
     waiting.delete(m.id);
     m.error ? rej(new Error(m.error.message)) : res(m.result);
+    return;
+  }
+  if (m.id && detached.has(m.id)) {
+    const method = detached.get(m.id);
+    detached.delete(m.id);
+    if (m.error) console.log('CDP fixture command rejected:', method, m.error.message);
+    else console.log('CDP fixture command acknowledged:', method);
     return;
   }
   if (m.method !== 'Fetch.requestPaused') return;
@@ -148,6 +156,7 @@ ws.on('message', async (raw) => {
     // command response here can hold the websocket event loop while the
     // corresponding fetch promises are waiting for these requests to resume.
     const commandId = ++id;
+    detached.set(commandId, 'Fetch.fulfillRequest');
     ws.send(JSON.stringify({
       id: commandId,
       method: 'Fetch.fulfillRequest',

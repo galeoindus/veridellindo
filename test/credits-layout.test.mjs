@@ -12,6 +12,7 @@ const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf
 const pages = read('assets/js/views/pages.js');
 const appCss = read('assets/css/app.css');
 const polishCss = read('assets/css/polish.css');
+const experienceCss = read('assets/css/experience.css');
 
 function between(source, start, end) {
   const from = source.indexOf(start);
@@ -49,4 +50,11 @@ test('credit cards keep logos and text aligned on narrow phones', () => {
   assert.match(mobile, /\.credit-stack-grid, \.credit-people-grid\s*\{\s*grid-template-columns:\s*minmax\(0, 1fr\)/);
   assert.match(mobile, /grid-template-columns:\s*54px minmax\(0, 1fr\)/);
   assert.match(mobile, /overflow-wrap:\s*anywhere/);
+});
+
+
+test('Credits & contributors restores card and text-column layout after the global row reset', () => {
+  assert.match(experienceCss, /\.credits-page \.credit-person-card\s*\{[\s\S]*?grid-template-columns:\s*54px minmax\(0, 1fr\)/);
+  assert.match(experienceCss, /\.credits-page \.credit-person-body\s*\{[\s\S]*?grid-column:\s*2;[\s\S]*?min-width:\s*0/);
+  assert.match(experienceCss, /\.credits-page \.credit-stack-card\s*\{[\s\S]*?display:\s*flex/);
 });

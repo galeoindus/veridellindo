@@ -1971,3 +1971,96 @@ main.wrap > .q-grid > .q-card .srcs {
   margin-inline: 0 !important;
   text-align: left;
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   THE CONTENT IS ON THE PAGE, NOT IN A BOX
+   ══════════════════════════════════════════════════════════════════════════
+   Wikipedia does not put a page inside cards. A section is a heading, a rule
+   and the text under it; the page is the container. This site had boxed every
+   band on the home page — border, radius, background and a drop shadow each —
+   so the reading column was a stack of panels and the text inside each one
+   stopped where the panel stopped. The boxes go; the rules and the spacing
+   stay, which is what makes a long page feel organised without boxing it in. */
+.dash-v7 > section:not(.dash-hero) {
+  padding: 0 !important;
+  border: 0 !important;
+  border-top: 1px solid var(--vd-line) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding-top: clamp(20px, 2.4vw, 30px) !important;
+}
+
+/* The featured article is a lead paragraph with its picture beside it, the way
+   an article opens — not a framed tile with a caption under it. */
+.dash-v7 .aotd {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 34%);
+  gap: clamp(18px, 2.4vw, 34px) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+.dash-v7 .aotd-media { order: 2; min-height: 0 !important; background: transparent !important; }
+.dash-v7 .aotd-media img { max-height: 340px; object-fit: contain !important; border-radius: 2px !important; }
+.dash-v7 .aotd-body { order: 1; padding: 0 !important; }
+.dash-v7 .aotd-body p { max-width: 100% !important; font-size: 15.5px !important; line-height: 1.75 !important; }
+
+/* Text in a card is reading text, not a caption: the size it was set at (12 px
+   in a 280 px column) is what made every card read as a label rather than a
+   summary. */
+.dash-v7 .q-body p, .dash-v7 .q-card p,
+.dash-v7 .grid > .card p,
+.page-article .sec .grid > .card p {
+  font-size: 13.5px !important;
+  line-height: 1.6 !important;
+  color: var(--vd-ink-2) !important;
+}
+.dash-v7 .q-body h3, .dash-v7 .q-card h3 { font-size: 17.5px !important; line-height: 1.3 !important; }
+
+/* Two columns of questions, not four: a 280 px column cannot hold a sentence,
+   so every card was a two-line stub. */
+@media (min-width: 900px) {
+  .dash-v7 .q-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .dash-v7 .cat-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)) !important; }
+  .dash-v7 .grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)) !important; }
+}
+
+/* The bands on the home page are wrappers (a mount div per section), so the
+   box has to come off the wrapper as well as the section inside it. */
+.dash-v7 > div:not(.dash-hero):not(.nudge),
+.dash-v7 .sec,
+.dash-v7 .potd,
+.dash-v7 figure.potd-card {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+.dash-v7 > div:not(.dash-hero):not(.nudge) > .sec,
+.dash-v7 > div:not(.dash-hero):not(.nudge) > section {
+  border-top: 1px solid var(--vd-line) !important;
+  padding-top: clamp(20px, 2.4vw, 30px) !important;
+}
+
+/* The home bands, by the element they actually are. */
+.dash-v7 #aotdMount,
+.dash-v7 #dashQuestions,
+.dash-v7 #trendingMount,
+.dash-v7 #potd,
+.dash-v7 .sec.sec,
+.dash-v7 figure.potd-card,
+body .dash-v7 #aotdMount,
+body .dash-v7 #dashQuestions,
+body .dash-v7 #trendingMount,
+body .dash-v7 #potd {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}

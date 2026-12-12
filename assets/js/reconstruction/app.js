@@ -621,7 +621,8 @@ document.addEventListener('click', (event) => {
     const route = routeNow();
     go(`/article/${encodeURIComponent(route.title)}?lang=${encodeURIComponent(route.lang || language)}`);
   }
-});
+    renderCurrent();
+  });
 document.getElementById('themeToggle')?.addEventListener('click', () => setTheme(currentTheme() === 'dark' ? 'light' : 'dark'));
 window.addEventListener('storage', (event) => { if (event.key === THEME_KEY) setTheme(savedThemeMode(), false); });
 window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (savedThemeMode() === 'auto') setTheme('auto', false); });

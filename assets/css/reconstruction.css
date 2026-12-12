@@ -646,3 +646,99 @@ body:not(.page-article) .btn,
 body:not(.page-article) .pill,
 body:not(.page-article) .chip { border-radius: 999px !important; }
 body:not(.page-article) main#main { padding-top: 22px; }
+
+/* ── Credits & Support: the layout rules the renderer actually needs ───────
+   renderCredits() builds a structure whose layout lived in app.css, and
+   app.css is not loaded on that route — so the grouping elements fell back to
+   display:block and the page read as an unstyled wall: the mark was an inline
+   54 px image 6.6 px above the wordmark, the facts block was a bare <dl>, and
+   the logo wells and the Sarvam card collapsed to inline images with no
+   padding. These are the rules for the classes the renderer emits. */
+.wrap-narrow { width: min(100% - 52px, 1180px); margin: 0 auto; }
+
+/* project card: mark, wordmark and description on one row, chips on the right */
+.credits-page .credit-identity { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+.credits-page .credit-identity-brand { display: flex; align-items: center; gap: 18px; min-width: 0; flex: 1 1 440px; }
+.credits-page .credit-identity-mark { display: block; flex: 0 0 auto; width: 54px; height: 54px; object-fit: contain; border-radius: 14px; }
+.credits-page .credit-identity-copy { min-width: 0; }
+.credits-page .credit-identity-copy h2 { margin: 2px 0 4px; font-size: 19px; letter-spacing: -.02em; }
+.credits-page .credit-identity-copy p { margin: 0; max-width: 62ch; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.credits-page .credit-origin-chip,
+.credits-page .credit-identity-chip {
+  display: inline-flex; align-items: center; padding: 5px 11px; border: 1px solid var(--line);
+  border-radius: 999px; background: rgba(255,255,255,.55); color: var(--muted); font-size: 11.5px; white-space: nowrap;
+}
+
+/* the five project facts, as one card of five cells */
+.credits-page .credit-facts {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0;
+  margin: 0 0 18px; border: 1px solid var(--line); border-radius: 22px;
+  background: var(--surface-glass); box-shadow: var(--shadow-sm); overflow: hidden;
+}
+.credits-page .credit-facts > div { padding: 16px 18px; border-right: 1px solid var(--line); }
+.credits-page .credit-facts > div:last-child { border-right: 0; }
+.credits-page .credit-facts dt { color: var(--muted); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; }
+.credits-page .credit-facts dd { margin: 6px 0 0; color: var(--text); font-size: 13.5px; font-weight: 700; }
+
+/* the history list */
+.credits-page .credit-timeline { display: grid; gap: 16px; margin: 0; padding-left: 20px; }
+.credits-page .credit-timeline > li { padding-left: 6px; }
+.credits-page .credit-when { display: block; color: var(--muted); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+.credits-page .credit-timeline strong { display: block; margin: 3px 0 4px; font-size: 14.5px; }
+.credits-page .credit-timeline p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+
+/* third-party cards: a logo plate, then the copy */
+.credits-page .credit-stack-group { margin: 0 0 18px; }
+.credits-page .credit-stack-group-heading h3 { margin: 0 0 4px; font-size: 16px; }
+.credits-page .credit-stack-group-heading p { margin: 0 0 12px; max-width: 72ch; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.credits-page .credit-stack-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.credits-page .credit-stack-card { display: flex; flex-direction: column; gap: 10px; }
+.credits-page .credit-logo-frame {
+  position: relative; display: grid; place-items: center; width: 54px; height: 54px;
+  overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: #fff;
+}
+.credits-page .credit-logo-frame img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 8px; object-fit: contain; }
+.credits-page .credit-logo-fallback { display: grid; place-items: center; color: #26342c; font-size: 12px; font-weight: 800; }
+.credits-page .credit-stack-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.credits-page .credit-role-chip {
+  align-self: flex-start; padding: 3px 9px; border-radius: 999px; background: var(--accent-soft);
+  color: var(--accent); font-size: 10.5px; font-weight: 700;
+}
+.credits-page .credit-stack-name { margin: 2px 0 0; font-size: 15px; }
+.credits-page .credit-stack-description { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+.credits-page .credit-stack-licence { color: var(--faint); font-size: 11px; }
+.credits-page .credit-stack-open { color: var(--accent); font-size: 11.5px; font-weight: 700; }
+
+/* the Sarvam credit: mark on the left, copy on the right */
+.credits-page .credit-sarvam-card { display: grid; grid-template-columns: minmax(150px, 200px) minmax(0, 1fr); gap: 22px; align-items: center; padding: 20px; }
+.credits-page .credit-sarvam-logo {
+  display: grid; place-items: center; width: 100%; min-height: 92px; padding: 14px 18px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fff;
+}
+.credits-page .credit-sarvam-logo img { display: block; width: 100%; height: auto; max-height: 42px; object-fit: contain; }
+.credits-page .credit-sarvam-copy { min-width: 0; }
+.credits-page .credit-sarvam-copy h3 { margin: 4px 0 6px; font-size: 18px; }
+.credits-page .credit-sarvam-copy p { margin: 0 0 8px; max-width: 62ch; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.credits-page .credit-official-link { color: var(--accent); font-size: 12.5px; font-weight: 700; }
+
+/* people */
+.credits-page .credit-people-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.credits-page .credit-person-card { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 4px 12px; align-items: start; }
+.credits-page .credit-person-avatar {
+  position: relative; display: grid; place-items: center; width: 54px; height: 54px;
+  overflow: hidden; border-radius: 14px; background: linear-gradient(135deg, #315ed8, #139d9d); color: #fff;
+  font-size: 15px; font-weight: 800;
+}
+.credits-page .credit-person-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.credits-page .credit-person-kind { grid-column: 2; color: var(--muted); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; }
+.credits-page .credit-person-name { grid-column: 2; margin: 0; font-size: 15px; }
+.credits-page .credit-person-role { grid-column: 2; margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.credits-page .credit-person-open { grid-column: 2; color: var(--accent); font-size: 11.5px; font-weight: 700; }
+.credits-page .ask-note { max-width: 72ch; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+.credits-page .line-list { display: grid; gap: 8px; margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
+@media (max-width: 640px) {
+  .wrap-narrow { width: calc(100% - 28px); }
+  .credits-page .credit-sarvam-card { grid-template-columns: 1fr; }
+  .credits-page .credit-facts { grid-template-columns: 1fr; }
+  .credits-page .credit-facts > div { border-right: 0; border-bottom: 1px solid var(--line); }
+}

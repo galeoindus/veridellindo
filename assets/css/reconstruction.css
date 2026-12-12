@@ -594,3 +594,55 @@ body.page-article .foot-legal p { margin:5px 0; }
   .credits-page .credit-identity { flex-wrap: wrap; }
   .credits-page .credit-identity-tags { margin-left: 0; }
 }
+
+/* ── The rest of the site, on the home page's system ───────────────────────
+   The pages that predate this frontend (Topics, Questions, Help, How it
+   works, 404) still load the old cascade for their structure. This layer puts
+   their chrome on the same tokens as the home page — the same header, the
+   same footer, the same section heading, the same card — so moving from the
+   home page to any of them is not a change of website. */
+body:not(.page-article) .topbar,
+body:not(.page-article) header.topbar {
+  background: rgba(255,255,255,.86) !important;
+  border-bottom: 1px solid var(--line) !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(18px) saturate(1.4) !important;
+}
+body:not(.page-article) .site-foot,
+body:not(.page-article) footer.site-foot {
+  margin-top: 56px;
+  border-top: 1px solid var(--line) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+body:not(.page-article) .sec-head h2,
+body:not(.page-article) .article-title {
+  letter-spacing: -.03em;
+  font-weight: 780;
+}
+body:not(.page-article) .article-head { padding-bottom: 6px; }
+body:not(.page-article) .card,
+body:not(.page-article) .q-card,
+body:not(.page-article) .topic-card,
+body:not(.page-article) .panel {
+  border: 1px solid var(--line) !important;
+  border-radius: 22px !important;
+  background: var(--surface-glass) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+body:not(.page-article) .card:hover,
+body:not(.page-article) .q-card:hover,
+body:not(.page-article) .topic-card:hover {
+  transform: translateY(-4px) !important;
+  border-color: rgba(85,109,220,.38) !important;
+  box-shadow: var(--shadow-md) !important;
+}
+body:not(.page-article) .btn-primary {
+  border-radius: 999px !important;
+  background: linear-gradient(118deg,#315ed8,#6950d7 60%,#139d9d) !important;
+  box-shadow: 0 12px 26px rgba(62,80,171,.22) !important;
+}
+body:not(.page-article) .btn,
+body:not(.page-article) .pill,
+body:not(.page-article) .chip { border-radius: 999px !important; }
+body:not(.page-article) main#main { padding-top: 22px; }

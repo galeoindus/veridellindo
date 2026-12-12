@@ -1051,11 +1051,21 @@ async function renderLegacyPage(name, token) {
      editorial sheet here was what made them look like a different website. */
   if (token !== renderToken) return;
   const mod = await import('../views/pages.js');
-  const node = name === 'credits' ? mod.renderCredits() : mod.renderSupport();
+  const node = name === 'credits' ? mod.renderCredits()
+    : name === 'feedback' ? mod.renderFeedback()
+      : mod.renderSupport();
   if (token !== renderToken) return;
-  document.body.classList.add(name === 'credits' ? 'credits-page' : 'support-page');
-  if (name === 'credits') updateMetadata('Credits & contributors', 'Who made Veridellindo, the knowledge and infrastructure it runs on, and every licence it depends on.');
-  else updateMetadata('Support', 'Where to get help, and what to do if something on the site is wrong.');
+  document.body.classList.remove('credits-page', 'support-page', 'feedback-page');
+  if (name === 'credits') {
+    document.body.classList.add('credits-page');
+    updateMetadata('Credits & contributors', 'Who made Veridellindo, the knowledge and infrastructure it runs on, and every licence it depends on.');
+  } else if (name === 'feedback') {
+    document.body.classList.add('feedback-page');
+    updateMetadata('Feedback', 'Report a problem, suggest an improvement or prepare a feedback email on your device.');
+  } else {
+    document.body.classList.add('support-page');
+    updateMetadata('Support', 'Where to get help, and what to do if something on the site is wrong.');
+  }
   main.innerHTML = '';
   main.append(node);
   window.scrollTo({ top: 0, behavior: 'instant' in document.documentElement.style ? 'instant' : 'auto' });
@@ -1077,6 +1087,7 @@ async function renderCurrent() {
     return;
   }
   teardown();
+  document.body.classList.remove('credits-page', 'support-page', 'feedback-page');
   const token = ++renderToken;
   setNavCurrent(route.name);
   if (langSelect && langSelect.value !== route.lang && route.name === 'article') langSelect.value = route.lang;
@@ -1093,10 +1104,13 @@ async function renderCurrent() {
   if (route.name === 'bookmarks' || route.name === 'saved') return renderBookmarks();
   if (route.name === 'history') return renderHistory();
   if (route.name === 'sources') return renderSources();
-  if (route.name === 'credits' || route.name === 'support') return renderLegacyPage(route.name, token);
+  if (route.name === 'credits' || route.name === 'support' || route.name === 'feedback') return renderLegacyPage(route.name, token);
   if (['about', 'privacy', 'terms', 'accessibility'].includes(route.name)) return renderLegal(route.name);
   updateMetadata('Page not found', 'This page could not be found.');
-  main.innerHTML = '<div class="empty-message"><h1>Page not found</h1><a href="/#/">Return to Veridellindo</a></div>';
+  const pages = await import('../views/pages.js');
+  if (token !== renderToken) return;
+  main.innerHTML = '';
+  main.append(pages.renderNotFound());
 }
 
 // Global, delegated interactions keep dynamically rendered pages functional.

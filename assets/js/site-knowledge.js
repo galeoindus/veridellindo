@@ -61,6 +61,8 @@
     { path: '#/bookmarks', what: 'Saved articles, kept on this device.' },
     { path: '#/history', what: 'Reading history, kept on this device.' },
     { path: '#/credits', what: 'Who made the site, what it runs on, and the licences.' },
+    { path: '#/support', what: 'Support information and India helplines for urgent situations.' },
+    { path: '#/feedback', what: 'A local feedback form that prepares an email draft or copies a report; it does not submit automatically.' },
     { path: '/articles/<slug>/', what: 'The 14 published topic articles, as complete, indexable pages.' },
     { path: '/topics/', what: 'Every topic the site publishes.' },
     { path: '/questions/', what: 'Common questions, each answered from a published article.' },
@@ -76,6 +78,7 @@
     'Translation of an article into 117 languages, with the source text kept beside it.',
     'Bookmarks and reading history that never leave the device.',
     'Light, dark and system themes, a reading-comfort mode, and a reading-progress bar.',
+    'A Feedback form that prepares an email draft or copies a report on the reader’s device; nothing is sent automatically.',
     'Installable from the browser menu as a shortcut (manifest and icons); there is no service worker, so every page needs a connection to load.',
     'Amigo: a chat interface with saved local history, live-source research, file and photo reading, voice input, read-aloud and image generation.',
   ];
@@ -197,7 +200,7 @@
   ];
 
   var SITE_REFERENCE = /(?:\bveridellindo\b|\bthis (?:site|website|web ?app|app|project)\b|\bthe (?:site|website|app)\b|\bsite['’]s\b|\bwebsite['’]s\b|इस साइट|इस वेबसाइट|यह साइट|यह वेबसाइट|यह ऐप|वेबसाइट पर|साइट पर|साइट का|वेबसाइट का)/i;
-  var SITE_FEATURE = /(?:\bcredits?\b|\bcontributors?\b|\bsources?\s*(?:&|and)\s*attribution\b|\battribution page\b|\barticle library\b|\breading history\b|\bbookmarks?\b|\bcontent language\b|\btranslate panel\b|\barticle of the day\b|\baotd\b|\bvoice input\b|\bread aloud\b|\bimage generation\b|\bfile upload\b|\bchat history\b|\breferences button\b|\breading comfort\b|\btheme toggle\b|\bdark mode\b|\bopen source software\b|\bopenrouter\b|\bworkers ai\b|\bcloudflare pages secret\b|\bsite guide\b|\bhow it works page\b|\bhelp page\b)/i;
+  var SITE_FEATURE = /(?:\bcredits?\b|\bcontributors?\b|\bsources?\s*(?:&|and)\s*attribution\b|\battribution page\b|\barticle library\b|\breading history\b|\bbookmarks?\b|\bcontent language\b|\btranslate panel\b|\barticle of the day\b|\baotd\b|\bvoice input\b|\bread aloud\b|\bimage generation\b|\bfile upload\b|\bchat history\b|\breferences button\b|\breading comfort\b|\btheme toggle\b|\bdark mode\b|\bopen source software\b|\bopenrouter\b|\bworkers ai\b|\bcloudflare pages secret\b|\bsite guide\b|\bfeedback\b|\bfeedback page\b|\bfeedback form\b|\breport a problem\b|\breport an issue\b|\bsupport page\b|\bhow it works page\b|\bhelp page\b)/i;
   var SITE_CONTEXT = /(?:\bwhat can i do here\b|\bwhat features do you have\b|\bwhat features are available\b|\bwhat can i do on (?:this|the) (?:site|website|app)\b|\bhow do i use (?:amigo|this site|this website|this app)\b|\bhow does (?:this|the) (?:site|website|chat|reader|app) work\b|\bwhat pages (?:are available|can i open)\b|\bwhat is available here\b|यहाँ क्या कर सकते हैं|इस साइट का उपयोग कैसे|इस वेबसाइट का उपयोग कैसे|अमिगो का उपयोग कैसे)/i;
   var AMIGO_FEATURE = /(?:\bamigo\b[\s\S]{0,70}\b(?:settings?|engine|model|history|voice|files?|photos?|images?|research|provider|openrouter|workers ai|site|features?|chat interface|capabilities|tools|citations|sources)\b)|(?:\b(?:settings?|engine|model|history|voice|files?|photos?|images?|research|provider|capabilities|tools|citations|sources)\b[\s\S]{0,70}\bamigo\b)/i;
 

@@ -24,3 +24,10 @@ test('unknown routes render the designed Not Found view instead of a short blank
 test('route-scoped body classes are cleared when leaving Credits, Support or Feedback', () => {
   assert.match(app, /document\.body\.classList\.remove\('credits-page', 'support-page', 'feedback-page'\)/);
 });
+
+
+test('the standalone Help page does not render the obsolete oversized legacy bottom navigation', () => {
+  const help = readFileSync(new URL('../help/index.html', import.meta.url), 'utf8');
+  assert.doesNotMatch(help, /<nav\\b[^>]*class=["'][^"']*\\bbottom-nav\\b/);
+  assert.match(help, /<nav class=["']mobile-nav["']/);
+});

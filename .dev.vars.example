@@ -1,7 +1,12 @@
 # Veridellindo Pages Function local secrets.
-# Copy to .dev.vars for `wrangler pages dev`.
+# Copy this file to .dev.vars for `wrangler pages dev`.
 #
-# There is nothing to put here. Amigo answers on the Cloudflare Workers AI `AI`
-# binding, which is configured on the Pages project (the [ai] block in
-# wrangler.toml, or Pages → Settings → Functions → Bindings, variable name AI),
-# not in this file. No Function in this repository reads a provider key.
+# Cloudflare Workers AI's `AI` binding is the default provider and is
+# configured on the Pages project (or in wrangler.toml). That path needs no key.
+#
+# Optional OpenRouter text provider (server-side only):
+# OPENROUTER_API_KEY=your-secret-value
+# OPENROUTER_MODEL=openai/gpt-4o-mini
+# OPENROUTER_ALLOWED_MODELS=openai/gpt-4o-mini
+#
+# Never commit a real secret. .dev.vars is excluded by .gitignore.

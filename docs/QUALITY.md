@@ -1,6 +1,27 @@
 # Quality report — release verification history
 
-## Current verification — 2 December 2026 — Veridellindo 6.12.0
+## Current verification — 12 December 2026 — Veridellindo 7.1.1
+
+| Check | Command / evidence | Status |
+|---|---|---|
+| Project health | `npm run doctor` | **pass** — all 6 checks passed |
+| Module/import/site check | `npm run check` | **pass** — 53 modules parsed; every import resolves; 65 JavaScript files and 31 HTML pages checked; local asset paths/build IDs consistent |
+| Full test suite | `npm test` | **pass** — 510 passed, 0 failed |
+| Dependency installation | `npm ci` | **pass** — 0 npm audit vulnerabilities |
+| Browser layout | `npm run check:layout` | **pass** — Amigo layout at six viewport sizes |
+| Site-wide browser sweep | `npm run check:site` | **pass** — 30 routes clean |
+| Browser regression | `npm run check:browser` | **pass** — 28 views, 0 problems; Back navigation, translation and interaction checks passed |
+| CodeQL | JavaScript/TypeScript and Python | **pass** — both analyses completed successfully |
+| Lighthouse / Core Web Vitals | — | **not run** |
+| Real-device Android / iOS | — | **not run** |
+
+The source verification ran on commit `f769859e`; the automatic release workflow then incremented the patch version to `7.1.1` in commit `a1687a15` and reran `npm run verify` and `npm run doctor` successfully against the versioned files. The browser suite passed on the source commit; the release commit changes version/build stamps only.
+
+The browser run also verified the restored Feedback and Not Found routes: the Feedback page renders its local report form, and an unknown route renders the designed Not Found state. The Pages production deployment is connected to GitHub's `main` branch and uses the Cloudflare Workers AI `AI` binding.
+
+---
+
+## Previous verification — 2 December 2026 — Veridellindo 6.12.0
 
 | Check | Command / evidence | Status |
 |---|---|---|

@@ -8,7 +8,7 @@
  * replaces the whole set and every size comes from the same pixels.
  *
  *   node scripts/brand-assets.mjs            # rebuild from assets/img/brand/logo-master.svg
- *   node scripts/brand-assets.mjs path.png   # rebuild from another master
+ *   node scripts/brand-assets.mjs path.svg   # rebuild from another vector master
  *
  * The SVG master must be square and have a transparent background (the mark sits on a
  * transparent field). Everything else — the maskable icon's safe zone, the

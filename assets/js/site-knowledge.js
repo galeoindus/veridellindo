@@ -164,7 +164,7 @@
     },
   ];
 
-  var SITE_REFERENCE = /(?:\bveridellindo\b|\bthis (?:site|website|web ?app|project)\b|\bthe (?:site|website|app)\b|\bsite['’]s\b|\bwebsite['’]s\b|इस साइट|इस वेबसाइट|वेबसाइट पर|साइट पर|साइट का|वेबसाइट का)/i;
+  var SITE_REFERENCE = /(?:\bveridellindo\b|\bthis (?:site|website|web ?app|project)\b|\bthe (?:site|website|app)\b|\bsite['’]s\b|\bwebsite['’]s\b|इस साइट|इस वेबसाइट|यह साइट|यह वेबसाइट|यह ऐप|वेबसाइट पर|साइट पर|साइट का|वेबसाइट का)/i;
   var SITE_FEATURE = /(?:\bcredits?\b|\bcontributors?\b|\bsources?\s*(?:&|and)\s*attribution\b|\battribution page\b|\barticle library\b|\breading history\b|\bbookmarks?\b|\bcontent language\b|\btranslate panel\b|\bopenrouter\b|\bworkers ai\b|\bcloudflare pages secret\b|\bsite guide\b|\bhow it works page\b|\bhelp page\b)/i;
   var AMIGO_FEATURE = /(?:\bamigo\b[\s\S]{0,70}\b(?:settings?|engine|model|history|voice|files?|photos?|images?|research|provider|openrouter|workers ai|site|features?|chat interface)\b)|(?:\b(?:settings?|engine|model|history|voice|files?|photos?|images?|research|provider)\b[\s\S]{0,70}\bamigo\b)/i;
 

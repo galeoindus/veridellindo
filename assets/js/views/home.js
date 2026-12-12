@@ -264,7 +264,7 @@ async function loadAotd(ctx, mount, skipTitles = []) {
     section.append(head);
     const wrap = el('div', { class: 'aotd' });
     wrap.append(el('figure', { class: 'aotd-media' }, [el('img', {
-      src: '/assets/img/brand/logo-192.png', alt: 'Placeholder for the article image that could not be loaded', width: 1200, height: 750, decoding: 'async',
+      src: '/assets/img/brand/logo-192.png', alt: 'Placeholder for the article image that could not be loaded', width: 192, height: 192, decoding: 'async',
     })]));
     const body = el('div', { class: 'aotd-body' });
     body.append(el('h2', { text: 'Today’s featured article is temporarily unavailable' }));

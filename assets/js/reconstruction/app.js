@@ -882,8 +882,7 @@ function renderSources() {
     wikimedia
   );
 
-  const booksAndArchives = SOURCE_LIST
-    .filter((source) => source.family === 'books' || source.family === 'archive')
+  const booksAndArchives = SOURCE_LIST.filter((source) => source.family === 'books' || source.family === 'archive')
     .map((source) => ({
       name: source.name,
       href: source.home,

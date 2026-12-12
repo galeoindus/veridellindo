@@ -560,7 +560,7 @@ const CREDIT_GROUPS = [
     items: [
       { name: 'Cloudflare Pages', what: 'Hosts the static site and serves the same-origin Pages Functions for chat, research, answers and Wikimedia reads.', detail: 'Hosting and API runtime', licence: 'Hosted platform service', href: 'https://pages.cloudflare.com/', logo: `${PROVIDERS}/cloudflare.png`, initials: 'CF' },
       { name: 'OpenRouter', what: 'Preferred server-side text-model gateway when OPENROUTER_API_KEY is configured as a Cloudflare Pages Secret. The browser never receives the key.', detail: 'Preferred text AI gateway', licence: 'Hosted API · model pricing and provider terms vary', href: 'https://openrouter.ai/', initials: 'OR' },
-      { name: 'Cloudflare Workers AI', what: 'Provides text when OpenRouter is not configured or Workers AI is selected; image generation remains on this service.', detail: 'Text fallback / image generation', licence: 'Hosted inference service', href: 'https://developers.cloudflare.com/workers-ai/', logo: `${PROVIDERS}/cloudflare.png`, initials: 'AI' },
+      { name: 'Cloudflare Workers AI', what: 'Provides text when OpenRouter is not configured or Workers AI is selected; Image generation remains on Workers AI.', detail: 'Text fallback / image generation', licence: 'Hosted inference service', href: 'https://developers.cloudflare.com/workers-ai/', logo: `${PROVIDERS}/cloudflare.png`, initials: 'AI' },
       { name: 'GitHub', what: 'Public source repository, issue history, review trail and automation workflows used to maintain the project.', detail: 'Source collaboration', licence: 'Veridellindo code: MIT', href: SITE.repo, logo: 'https://github.com/favicon.ico', initials: 'GH' },
     ],
   },

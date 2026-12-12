@@ -20,8 +20,9 @@ test('legacy third-party search credentials are discarded during settings migrat
 
 test('chat settings no longer accept third-party search provider keys', () => {
   assert.doesNotMatch(app, /SERPAPI_KEY|googleSearch|serpSearch|ghSearch|gdeltSearch/);
-  assert.match(app, /Mandatory research and source discipline/);
-  assert.match(app, /Wikimedia-only research is always enabled/);
+  assert.match(app, /For general factual questions, the application performs Wikimedia-only research/);
+  assert.match(app, /SITE GUIDE MODE/);
+  assert.match(app, /siteQuestion/);
 });
 
 test('every active request carries an id', () => {

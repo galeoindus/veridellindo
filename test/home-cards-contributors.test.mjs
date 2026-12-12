@@ -10,7 +10,7 @@ const pages = read('assets/js/views/pages.js');
 test('the live Sources page is built from the actual source registry', () => {
   assert.match(app, /import \{ SOURCE_LIST \} from '\.\.\/sources\.js';/);
   assert.match(app, /SOURCE_LIST\.filter\(\(source\) => source\.family === 'wikimedia'\)/);
-  assert.match(app, /SOURCE_LIST\.filter\(\(source\) => source\.family === 'books' \|\| source\.family === 'archive'\)/);
+  assert.match(app, /SOURCE_LIST[\s\S]*?\.filter\(\(source\) => source\.family === 'books' \|\| source\.family === 'archive'\)/);
   assert.match(app, /SOURCE_LIST\.filter\(\(source\) => source\.family === 'research'\)/);
   assert.match(app, /Wikidata/);
   assert.match(app, /Wikimedia Commons/);

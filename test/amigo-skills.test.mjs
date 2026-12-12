@@ -46,7 +46,8 @@ test('the loader fetches on demand and caches', () => {
   assert.match(app, /async function loadSkillPrompt\(/);
   assert.match(app, /SKILL_PROMPT_CACHE/);
   assert.match(app, /fetch\("\/assets\/amigo\/skills\//);
-  assert.match(app, /await buildSystemPrompt\(\)/);
+  assert.match(app, /await buildSystemPrompt\(\{ siteQuestion \}\)/);
+  assert.match(app, /loadSiteGuideContext/);
 });
 
 test('the prompt assets are cacheable', () => {

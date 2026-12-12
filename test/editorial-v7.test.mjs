@@ -15,13 +15,15 @@ async function articleFiles() {
   return files.sort();
 }
 
-test('release 7.1.0 registers the Aurora Editorial reconstruction layer', async () => {
+test('the current release registers the Aurora Editorial reconstruction layer', async () => {
   const pkg = JSON.parse(await read('package.json'));
   const home = await read('index.html');
   const css = await read('assets/css/reconstruction.css');
-  assert.equal(pkg.version, '7.1.0');
+  const build = home.match(/<meta name="veridell-build" content="([^"]+)"/)?.[1];
+  assert.ok(build, 'the home page carries a build marker');
+  assert.ok(build.startsWith(pkg.version + '-'), 'the build marker matches package.json');
+  assert.ok(home.includes('reconstruction.css?v=' + build), 'the reconstruction stylesheet uses the current build marker');
   assert.match(home, /brand-refresh\.css/);
-  assert.match(home, /reconstruction\.css\?v=7\.1\.0-[a-f0-9]{7}/);
   assert.match(css, /Aurora Editorial design system/);
   assert.match(css, /backdrop-filter:\s*blur/);
   assert.match(css, /linear-gradient/);

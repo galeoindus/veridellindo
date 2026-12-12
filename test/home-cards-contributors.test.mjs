@@ -57,4 +57,16 @@ test('every open-source attribution card displays its upstream logo or project a
   assert.match(app, /image\.addEventListener\('error', \(\) => image\.remove\(\)/);
   assert.match(css, /\.source-attribution-brand/);
   assert.match(css, /\.source-attribution-logo/);
+  assert.match(app, /const SOURCE_ATTRIBUTION_LOGOS =/);
+  for (const id of ['wikipedia', 'wikiquote', 'wikisource', 'wikinews', 'wikibooks', 'wikiversity', 'wikivoyage', 'wiktionary', 'gutenberg', 'openlibrary', 'archive', 'crossref', 'openalex', 'europepmc', 'pubmed', 'doaj']) {
+    assert.match(app, new RegExp(id + ":"));
+  }
+  for (const name of ['Cloudflare Pages and Pages Functions', 'OpenRouter', 'Cloudflare Workers AI', 'Google Translate', 'MyMemory', 'GitHub Actions']) {
+    const i = app.indexOf("name: '" + name + "'");
+    const end = app.indexOf('detail:', i);
+    assert.ok(i >= 0 && app.slice(i, end).includes('logo:'), name + ' must display a logo');
+  }
+  const sarvam = app.slice(app.indexOf("name: 'Sarvam AI'"), app.indexOf("name: 'Sarvam AI'") + 450);
+  assert.ok(!sarvam.includes('logo:'), 'Sarvam AI must remain excluded as requested');
+
 });

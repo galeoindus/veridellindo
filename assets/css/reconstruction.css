@@ -1647,3 +1647,45 @@ body.amigo-chat .site-version { color: var(--faint) !important; }
   .library-grid .article-card-media img,
   .library-filter { transition: none; }
 }
+
+
+/* The homepage's daily featured image keeps its own aspect ratio. */
+.home-featured-article {
+  align-items: start;
+}
+.home-featured-media {
+  height: auto;
+  min-height: 0;
+  align-self: start;
+}
+.home-featured-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+@media (max-width: 620px) {
+  .home-featured-media,
+  .home-featured-media img {
+    min-height: 0;
+  }
+}
+
+/* A failed source image resolves to the Veridellindo logo. Keep the mark
+   contained rather than cropping it like editorial photography. */
+img.image-fallback {
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  object-fit: contain !important;
+  background: var(--surface-2, rgba(120, 130, 160, .10));
+}
+.home-feature-empty .home-feature-fallback {
+  display: block;
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 8px;
+  object-fit: contain;
+}

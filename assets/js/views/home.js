@@ -205,8 +205,8 @@ async function loadAotd(ctx, mount, skipTitles = []) {
 
     if (!article) {
       figure.append(el('img', {
-        src: '/assets/img/brand/logo-192.png', alt: 'Placeholder for the article image that could not be loaded', loading: 'eager',
-        decoding: 'async', width: 1200, height: 750,
+        src: '/assets/img/brand/logo-192.png', alt: 'Veridellindo logo', loading: 'eager',
+        decoding: 'async', width: 192, height: 192,
       }));
       body.append(el('h2', { text: 'A picture-backed article could not be loaded today' }));
       body.append(el('p', { text: 'Wikipedia did not return an article with a usable image. Please try again; the section stays visible instead of disappearing.' }));

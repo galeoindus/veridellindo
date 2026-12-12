@@ -95,8 +95,8 @@ export async function translateFragment(root, target, { source = 'auto', signal,
   // Preserve the whitespace either side of each string, so inline text does
   // not run together after translation.
   const payload = nodes.map((node) => node.nodeValue.trim());
-  const leads = nodes.map((node) => (/^\\s/.test(node.nodeValue) ? ' ' : ''));
-  const trails = nodes.map((node) => (/\\s$/.test(node.nodeValue) ? ' ' : ''));
+  const leads = nodes.map((node) => (/^\s/.test(node.nodeValue) ? ' ' : ''));
+  const trails = nodes.map((node) => (/\s$/.test(node.nodeValue) ? ' ' : ''));
   const combined = [...payload, ...attrs.map((attr) => attr.text)];
   const results = await translateTexts(combined, target, { source, signal, onProgress });
 

@@ -708,7 +708,7 @@ No logo, favicon, mascot or other brand artwork was edited. No route file, Pages
 | Live UI browser reproduction | Not completed. The live page's route shell was inspected, but the dynamic `/#/search` click sequence and the reported surprise box opening were not reproduced in a real browser session. |
 | Cloudflare production deployment | Not performed. No Cloudflare account or deployment credentials were supplied. |
 
-The static checks are strong repository-consistency evidence, not a production sign-off. Before deployment, install dependencies from the lockfile in a clean Node 20.19+ environment, run the full suite, perform browser/device checks, and verify the actual Cloudflare preview bindings and secrets.
+The static checks are strong repository-consistency evidence, not a production sign-off. Before deployment, install dependencies from the lockfile in a clean Node 22.12+ environment, run the full suite, perform browser/device checks, and verify the actual Cloudflare preview bindings and secrets.
 
 ### 15.3 Explicitly not completed
 

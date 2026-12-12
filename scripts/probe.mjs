@@ -7,7 +7,7 @@ import { extname, join, normalize, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import WebSocket from 'ws';
 
-const ROOT = '/scratch/work/veridellindo';
+const ROOT = resolve(process.env.PROBE_ROOT || join(dirname(fileURLToPath(import.meta.url)), '..'));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8' };
 const PORT_SITE = 4199, PORT_CDP = 9355;
 const server = createServer(async (req, res) => {
@@ -35,7 +35,9 @@ const chrome = spawn(BROWSER, ['--headless=new', '--no-proxy-server', '--no-sand
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let target;
 for (let i = 0; i < 80; i += 1) {
-  try { const list = await (await fetch(`http://127.0.0.1:${PORT_CDP}/json/list`)).json(); target = list.find((t) => t.type === 'page' && t.webSocketDebuggerUrl); if (target) break; } catch {}
+  try { const list = await (await fetch(`http://127.0.0.1:${PORT_CDP}/json/list`)).json(); target = list.find((t) => t.type === 'page' && t.webSocketDebuggerUrl); if (target) break; } catch (error) {
+    if (i === 79) console.error('Could not connect to Chromium DevTools:', error.message);
+  }
   await sleep(250);
 }
 if (!target) { console.error('no browser'); chrome.kill(); server.close(); process.exit(1); }
@@ -52,7 +54,7 @@ ws.on('message', (raw) => { const m = JSON.parse(raw.toString()); if (m.method =
 await send('Page.navigate', { url: `http://127.0.0.1:${PORT_SITE}${url}` });
 await sleep(Number(process.env.WAIT || 2500));
 const out = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true, userGesture: true });
-console.log(typeof out.result.value === 'string' ? out.result.value : JSON.stringify(out.result.value, null, 2));
-if (logs.length) console.log('\n--- console errors ---\n' + logs.slice(0, 12).join('\n'));
+process.stdout.write(`${typeof out.result.value === 'string' ? out.result.value : JSON.stringify(out.result.value, null, 2)}\n`);
+if (logs.length) process.stdout.write(`\n--- console errors ---\n${logs.slice(0, 12).join('\n')}\n`);
 ws.close(); chrome.kill(); server.close();
 process.exit(0);

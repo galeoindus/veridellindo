@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { onRequest } from '../functions/_middleware.js';
 
 const contextFor = (url, response) => ({
@@ -13,12 +14,26 @@ test('API responses receive explicit security and no-store headers', async () =>
   });
   const response = await onRequest(contextFor('https://example.com/api/chat', original));
   assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+  const apiCsp = response.headers.get('content-security-policy');
+  assert.match(apiCsp, /default-src 'none'/);
+  assert.match(apiCsp, /base-uri 'none'/);
+  assert.match(apiCsp, /frame-ancestors 'none'/);
+  assert.doesNotMatch(apiCsp, /(?:script|style|img|connect)-src/);
+  assert.equal(response.headers.get('x-permitted-cross-domain-policies'), 'none');
+  assert.match(response.headers.get('permissions-policy'), /camera=\(\)/);
+  assert.equal(response.headers.get('cross-origin-opener-policy'), 'same-origin');
+  assert.equal(response.headers.get('cross-origin-resource-policy'), 'same-origin');
+
+  const headersFile = readFileSync(new URL('../_headers', import.meta.url), 'utf8');
+  const declaredCsp = headersFile.match(/^  Content-Security-Policy: (.+)$/m)?.[1];
+  assert.ok(declaredCsp, '_headers must retain the declared document CSP');
+  assert.notEqual(apiCsp, declaredCsp,
+    'API responses must keep a closed policy, not inherit the document policy');
   assert.equal(response.headers.get('x-frame-options'), 'DENY');
   assert.equal(response.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
   assert.equal(response.headers.get('cache-control'), 'no-store');
   assert.equal(response.headers.get('cdn-cache-control'), 'no-store');
   assert.equal(response.headers.get('x-robots-tag'), 'noindex');
-  assert.match(response.headers.get('content-security-policy'), /default-src 'none'/);
   assert.match(response.headers.get('strict-transport-security'), /max-age=31536000/);
   assert.equal(await response.text(), '{"ok":true}');
 });
@@ -36,6 +51,16 @@ test('HTML Function responses revalidate and keep the back/forward cache', async
   assert.doesNotMatch(response.headers.get('cache-control'), /no-store/);
   assert.equal(response.headers.get('x-veridellindo-page'), 'function');
   assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+
+  const htmlCsp = response.headers.get('content-security-policy');
+  assert.match(htmlCsp, /default-src 'self'/);
+  assert.match(htmlCsp, /object-src 'none'/);
+  assert.match(htmlCsp, /frame-ancestors 'none'/);
+  const headersFile = readFileSync(new URL('../_headers', import.meta.url), 'utf8');
+  const declaredCsp = headersFile.match(/^  Content-Security-Policy: (.+)$/m)?.[1];
+  assert.ok(declaredCsp, '_headers must retain the declared document CSP');
+  assert.equal(htmlCsp, declaredCsp,
+    'the Pages Function HTML response must use the static document CSP');
 });
 
 test('static assets are left untouched by the Function middleware', async () => {

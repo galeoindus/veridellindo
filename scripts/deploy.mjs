@@ -68,7 +68,8 @@ else if (/error/i.test(created) && !/created successfully|Successfully created/i
   console.log(created.trim().split('\n').slice(-3).join('\n'));
 }
 
-// 2 · the build stamp, so the deployed HTML and the assets agree.
+// 2 · regenerate the brand derivatives, then stamp every page and asset URL.
+execFileSync('node', [join(ROOT, 'scripts', 'brand-assets.mjs')], { cwd: ROOT, stdio: 'inherit' });
 execFileSync('node', [join(ROOT, 'scripts', 'stamp-build.mjs')], { cwd: ROOT, stdio: 'inherit' });
 
 // 3 · the upload.

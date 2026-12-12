@@ -42,7 +42,7 @@ function esc(value = '') {
 }
 function brandImageFallback() {
   const build = document.querySelector('meta[name="veridell-build"]')?.content || '';
-  return '/assets/img/brand/logo-192.png' + (build ? '?v=' + encodeURIComponent(build) : '');
+  return '/assets/img/brand/veridellindo-round.svg' + (build ? '?v=' + encodeURIComponent(build) : '');
 }
 function decode(value = '') {
   try { return decodeURIComponent(value); } catch { return value; }

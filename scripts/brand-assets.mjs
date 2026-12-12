@@ -7,10 +7,10 @@
  * palette. This script is now the only producer of those files, so one master
  * replaces the whole set and every size comes from the same pixels.
  *
- *   node scripts/brand-assets.mjs            # rebuild from assets/img/brand/logo-master.png
- *   node scripts/brand-assets.mjs path.png   # rebuild from another master
+ *   node scripts/brand-assets.mjs            # rebuild from assets/img/brand/logo-master.svg
+ *   node scripts/brand-assets.mjs path.svg   # rebuild from another vector master
  *
- * The master must be square and have an alpha channel (the mark sits on a
+ * The SVG master must be square and have a transparent background (the mark sits on a
  * transparent field). Everything else — the maskable icon's safe zone, the
  * social card's layout, the multi-size favicon.ico — is derived here.
  */
@@ -21,12 +21,13 @@ import sharp from 'sharp';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const BRAND = join(ROOT, 'assets/img/brand');
-const masterPath = process.argv[2] ? resolve(process.argv[2]) : join(BRAND, 'logo-master.png');
+const masterPath = process.argv[2] ? resolve(process.argv[2]) : join(BRAND, 'logo-master.svg');
 
-const master = await readFile(masterPath);
+const masterSvg = await readFile(masterPath, 'utf8');
+const master = Buffer.from(masterSvg);
 const meta = await sharp(master).metadata();
 if (meta.width !== meta.height) throw new Error(`master must be square, got ${meta.width}x${meta.height}`);
-if (!meta.hasAlpha) throw new Error('master must have an alpha channel');
+if (!meta.hasAlpha) throw new Error('master must preserve transparency');
 
 /** The mark at one size, trimmed to its own ink so no export keeps stray margin. */
 async function mark(size) {
@@ -35,6 +36,8 @@ async function mark(size) {
     .png({ compressionLevel: 9 })
     .toBuffer();
 }
+
+await writeFile(join(BRAND, 'logo-master.png'), await mark(512));
 
 /* The average colour of the mark's own opaque pixels. The maskable icon needs a
    filled field behind the mark (Android crops it to a shape and shows nothing
@@ -99,32 +102,11 @@ await writeFile(join(ROOT, 'favicon.ico'), ico);
 // serving the current mark so no bookmarked tab icon shows the retired logo.
 await writeFile(join(ROOT, 'assets', 'favicon.ico'), ico);
 
-/* --- the two SVG wrappers ------------------------------------------------
-   Both are used where an SVG is the whole document: the tab icon
-   (`<link rel="icon" type="image/svg+xml">`) and the 1x entry of a brand-mark
-   srcset. An SVG that is loaded through <img> or as a favicon runs in secure
-   static mode, and in that mode the browser refuses to fetch anything external
-   — so `<image href="logo-512.png">` renders as an empty box. The artwork is
-   therefore embedded, and these two files are the only place a copy of the
-   pixels lives. Keep them small: a 256px payload is sharp past 5x on a 48px
-   mark and keeps the file under 80 KB. */
-const embed = async (size) => (await mark(size)).toString('base64');
-
-await writeFile(join(BRAND, 'veridellindo-round.svg'), [
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">',
-  '<title id="title">Veridellindo</title>',
-  '<desc id="desc">A hexagonal emblem built from interlocking cubes in indigo, royal blue, cyan and teal.</desc>',
-  `<image href="data:image/png;base64,${await embed(256)}" width="256" height="256" preserveAspectRatio="xMidYMid meet"/>`,
-  '</svg>',
-  '',
-].join('\n'));
-
-await writeFile(join(BRAND, 'favicon-mark.svg'), [
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Veridellindo">',
-  `<image href="data:image/png;base64,${await embed(192)}" width="64" height="64" preserveAspectRatio="xMidYMid meet"/>`,
-  '</svg>',
-  '',
-].join('\n'));
+/* --- the two vector SVG wrappers ----------------------------------------- */
+const roundSvg = masterSvg.replace('width="512" height="512"', 'width="256" height="256"');
+const faviconSvg = masterSvg.replace('width="512" height="512"', 'width="64" height="64"');
+await writeFile(join(BRAND, 'veridellindo-round.svg'), roundSvg);
+await writeFile(join(BRAND, 'favicon-mark.svg'), faviconSvg);
 
 /* --- the social card: the mark and the product line on the brand field ---- */
 const W = 1200, H = 630;

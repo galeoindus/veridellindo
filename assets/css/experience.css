@@ -879,6 +879,59 @@ html[data-theme="dark"] .composer .suggest {
 .credit-person-card:last-child,
 .credit-owner:last-child { border-bottom: 0 !important; }
 
+/* Credits & contributors is intentionally a card layout. The broad row reset
+   above belongs to citation lists; it must not flatten the people/project
+   cards or let their text collapse against the avatar. */
+.credits-page .credit-stack-card,
+.credits-page .credit-person-card {
+  min-width: 0;
+  border: 1px solid var(--border) !important;
+  border-radius: 16px !important;
+  background: var(--surface-glass) !important;
+  box-shadow: var(--shadow-sm) !important;
+  padding: 16px !important;
+}
+.credits-page .credit-stack-card {
+  display: flex;
+  flex-direction: column;
+}
+.credits-page .credit-person-card {
+  display: grid !important;
+  grid-template-columns: 54px minmax(0, 1fr) !important;
+  grid-template-rows: auto !important;
+  align-items: start;
+  column-gap: 12px;
+  row-gap: 0;
+  overflow: visible;
+}
+.credits-page .credit-person-avatar-v2 {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+  min-width: 0;
+}
+.credits-page .credit-person-body {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.credits-page .credit-person-body > * {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.credits-page .credit-person-body .credit-person-name,
+.credits-page .credit-person-body .credit-person-role {
+  margin: 0;
+}
+@media (max-width: 480px) {
+  .credits-page .credit-person-card { grid-template-columns: 54px minmax(0, 1fr) !important; }
+}
+
 .factbox,
 .infobox,
 .toc,

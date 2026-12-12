@@ -17,7 +17,7 @@ test('static and live reference lists use circular numbered badges', () => {
 });
 
 test('live article reader keeps citation markers linked to reference anchors', () => {
-  assert.match(parser, /a\.setAttribute\('href', `#\$\{mapped\.kind === 'note' \? 'note' : 'ref'\}-\$\{mapped\.value\}`)/);
+  assert.ok(parser.includes("a.setAttribute('href', `#${mapped.kind === 'note' ? 'note' : 'ref'}-${mapped.value}`);"));
   assert.match(answerUi, /el\('ol', \{ class: 'reference-list' \}\)/);
   assert.match(answerUi, /id: `ref-\$\{i \+ 1\}`/);
 });

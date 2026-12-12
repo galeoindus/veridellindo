@@ -898,7 +898,7 @@ function renderSources() {
       name: source.name,
       href: source.home,
       logo: SOURCE_ATTRIBUTION_LOGOS[source.id],
-      detail: source.kind + '. Used for source-linked knowledge discovery and reading.'
+      detail: source.kind + '. Used for source-linked knowledge discovery and reading.',
       licence: source.licence || 'See the project terms',
     })),
     {
@@ -934,7 +934,7 @@ function renderSources() {
       name: source.name,
       href: source.home,
       logo: SOURCE_ATTRIBUTION_LOGOS[source.id],
-      detail: source.kind + '. Used for public-domain books, catalogue records and archive discovery.'
+      detail: source.kind + '. Used for public-domain books, catalogue records and archive discovery.',
       licence: source.licence || 'Check the individual record',
     }));
   makeSection(
@@ -949,7 +949,7 @@ function renderSources() {
       name: source.name,
       href: source.home,
       logo: SOURCE_ATTRIBUTION_LOGOS[source.id],
-      detail: source.kind + '. Used for scholarly discovery, identifiers, abstracts and open-access metadata.'
+      detail: source.kind + '. Used for scholarly discovery, identifiers, abstracts and open-access metadata.',
       licence: source.licence || 'Metadata / access terms vary by record',
     }));
   makeSection(

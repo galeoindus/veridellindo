@@ -135,6 +135,9 @@ ws.on('message', async (raw) => {
     const q = new URL(url).searchParams.get('q') || '';
     body = JSON.stringify({ responseData: { translatedText: `HI:${q}` }, responseStatus: 200 });
   }
+  if (/translate\.googleapis\.com|api\.mymemory\.translated\.net/.test(url)) {
+    console.log('translation request paused:', new URL(url).hostname, new URL(url).pathname);
+  }
   if (body != null) {
     if (/translate\.googleapis\.com|api\.mymemory\.translated\.net/.test(url)) {
       console.log('translation fixture:', new URL(url).hostname, new URL(url).pathname);
@@ -167,6 +170,8 @@ await send('Page.enable');
 await send('Runtime.enable');
 await send('Fetch.enable', { patterns: [
   { urlPattern: 'https://*', requestStage: 'Request' },
+  { urlPattern: '*translate.googleapis.com/translate_a/*', requestStage: 'Request' },
+  { urlPattern: '*api.mymemory.translated.net/get*', requestStage: 'Request' },
   { urlPattern: `${BASE}/api/wiki*`, requestStage: 'Request' },
 ] });
 

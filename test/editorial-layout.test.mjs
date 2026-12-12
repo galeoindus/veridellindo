@@ -69,9 +69,9 @@ test('research desk keeps its dedicated app styles inside the shared site shell'
   // stamp-build intentionally bundles the research app sheets to reduce
   // render-blocking requests. Verify the generated bundle's source manifest,
   // rather than expecting source-sheet links to remain in the HTML.
-  const bundleTag = stylesheetTags.find((tag) => /href=["'][^"']*bundle-[a-f0-9]+\\.css/i.test(tag));
+  const bundleTag = stylesheetTags.find((tag) => /href=["'][^"']*bundle-[a-f0-9]+\.css/i.test(tag));
   assert.ok(bundleTag, 'research desk must load its generated stylesheet bundle');
-  const bundleName = bundleTag.match(/bundle-[a-f0-9]+\\.css/i)?.[0];
+  const bundleName = bundleTag.match(/bundle-[a-f0-9]+\.css/i)?.[0];
   assert.ok(bundleName, 'research desk bundle link must name a generated CSS file');
   const bundle = await read('assets', 'css', bundleName);
   for (const expected of ['research-desk.css', 'research-chat.css']) {
@@ -79,7 +79,7 @@ test('research desk keeps its dedicated app styles inside the shared site shell'
   }
   assert.ok(html.includes('/assets/css/brand-refresh.css'));
   assert.ok(html.includes('/assets/css/reconstruction.css'));
-  assert.ok(!stylesheetTags.some((tag) => /experience\\.css|unslop\\.css|visual-consistency\\.css/.test(tag)),
+  assert.ok(!stylesheetTags.some((tag) => /experience\.css|unslop\.css|visual-consistency\.css/.test(tag)),
     'research desk links a retired stylesheet');
 });
 

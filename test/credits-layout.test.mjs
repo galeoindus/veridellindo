@@ -45,4 +45,7 @@ test('site credits identify OpenRouter separately from Workers AI', () => {
   assert.match(pages, /Preferred server-side text-model gateway/);
   assert.match(pages, /Image generation remains on Workers AI/);
   assert.match(pages, /title: 'Open-source build and test tools'/);
+  assert.match(pages, /name: 'Python 3'/);
+  assert.match(pages, /name: 'Beautiful Soup 4'/);
+  assert.match(pages, /name: 'lxml'/);
 });

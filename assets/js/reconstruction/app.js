@@ -103,7 +103,10 @@ function updateMetadata(title, description) {
   if (canonical) canonical.href = `${ORIGIN}/`;
 }
 function teardown() {
-  if (activeTranslationAbort) activeTranslationAbort.abort();
+  if (activeTranslationAbort) {
+    traceArticleTranslation('route-teardown-abort', { hash: location.hash, articleKey: activeArticleViewKey });
+    activeTranslationAbort.abort();
+  }
   activeTranslationAbort = null;
   if (activeAbort) activeAbort.abort();
   activeAbort = null;
@@ -910,6 +913,11 @@ function renderSources() {
   );
 
   const openSoftware = [
+    { name: 'Python 3', href: 'https://www.python.org/', detail: 'Build-time runtime for generating static article pages and repository content.', licence: 'PSF-2.0' },
+    { name: 'Beautiful Soup 4', href: 'https://www.crummy.com/software/BeautifulSoup/', detail: 'HTML parser used by the Python article generator.', licence: 'MIT' },
+    { name: 'lxml', href: 'https://lxml.de/', detail: 'HTML/XML parser used by the Python article generator.', licence: 'BSD-3-Clause' },
+    { name: 'Git', href: 'https://git-scm.com/', detail: 'Open-source version-control tool used to maintain and release the repository.', licence: 'GPL-2.0-only' },
+    { name: 'Chromium', href: 'https://www.chromium.org/', detail: 'Open-source browser used for automated responsive and interaction checks; not required at runtime.', licence: 'BSD-3-Clause' },
     { name: 'Transformers.js', href: 'https://github.com/huggingface/transformers.js', detail: 'Optional in-browser semantic sentence ranking; downloaded only when the reader enables “Understand meaning”.', licence: 'Apache-2.0' },
     { name: 'Xenova / all-MiniLM-L6-v2', href: 'https://huggingface.co/Xenova/all-MiniLM-L6-v2', detail: 'Compact sentence-embedding model used by the optional on-device meaning ranker.', licence: 'Apache-2.0' },
     { name: 'Node.js', href: 'https://nodejs.org/', detail: 'JavaScript runtime used for the repository build, checks and test tooling; not a front-end framework.', licence: 'MIT' },
@@ -959,17 +967,17 @@ const LEGAL_PAGES = {
   about: {
     title: 'About Veridellindo',
     body: [
-      'Veridellindo is an independent reader for the free knowledge published by the Wikimedia projects. Its reader views find relevant material, organise it into a shorter reading experience, and link back to the published source. Amigo at /amigo/ is a separate conversational assistant.',
-      'The article-reader views present material from published sources and should be distinguished from Amigo responses, which may be AI-generated. A model-generated explanation is not itself a primary source: readers should open the linked evidence and check important claims against it.',
-      'Search and article reading happen in your browser: requests go directly to the public Wikimedia APIs. Veridellindo also provides Amigo at /amigo/. When you send a message there, the conversation context is sent to this site’s same-origin /api/chat endpoint and forwarded to the AI provider selected or configured for the deployment. Cloudflare Workers AI is the only provider: it searches the web for sources and answers from them. Amigo conversation history is stored in your browser. Translate is a separate, user-initiated feature that sends the selected article text to its translation service. Do not send passwords, payment details, or other sensitive information to Amigo.',
+      'Veridellindo is an independent, source-led knowledge reader. It brings together Wikimedia projects, public book and archive catalogues, and scholarly metadata, then links readers back to the original records. Its own source code is published under the MIT licence. The project is not endorsed by the Wikimedia Foundation or the other services it links to.',
+      'The article reader presents source material and should be distinguished from Amigo responses, which may be AI-generated. A model-generated explanation is not itself a primary source: open the linked evidence and check important claims against it.',
+      'Amigo at /amigo/ is the site’s conversational assistant. General factual questions are researched through Wikimedia before answer generation; questions about Veridellindo itself use the built-in site guide and published article catalogue. Text requests go to this site’s same-origin /api/chat endpoint and then to the configured provider: OpenRouter when OPENROUTER_API_KEY is set as a Cloudflare Pages Secret, otherwise Workers AI. Image generation remains on Workers AI. Chat history is stored locally in your browser. Translation is separate and user-initiated. Do not send passwords, payment details or other sensitive information to Amigo.',
     ],
   },
   privacy: {
     title: 'Privacy',
     body: [
-      'No account is required for reading or for using Amigo. Search and article requests are sent directly from your browser to the public Wikimedia APIs, which may process request data under Wikimedia’s own privacy policy.',
+      'No account is required for reading or for using Amigo. Search and article requests use this site’s same-origin /api/wiki endpoint to access public Wikimedia APIs. Wikimedia may process requests under its own privacy policy.',
       'Bookmarks, reading history and preferences are stored in your browser. Amigo conversation history is stored locally in IndexedDB on your device. Clearing this site’s browser data removes those local records.',
-      'When you send a message to Amigo, the message and the conversation context needed to answer it are sent to this site’s /api/chat endpoint. The endpoint uses Cloudflare Workers AI, and searches the web for numbered sources before it answers. The configured AI provider receives the text needed to generate the response and handles it under its own terms and privacy policy. The site does not expose provider credentials to the browser. Do not submit passwords, payment details, or other sensitive information.',
+      'When you send a message to Amigo, the message, relevant conversation context and any attachment needed for the answer are sent to this site’s same-origin /api/chat endpoint. General factual questions are researched through Wikimedia; site-specific questions use the built-in site guide and do not trigger external research. The endpoint sends the required content to OpenRouter when OPENROUTER_API_KEY is configured as a Cloudflare Pages Secret, otherwise to Workers AI. Image generation remains on Workers AI. The selected provider processes submitted content under its own terms and privacy policy. Provider credentials are never exposed to the browser. Do not submit passwords, payment details or other sensitive information.',
       'Translation is a separate, user-initiated feature. When you press Translate, the selected article text is sent to the configured machine-translation service, which processes it under its own terms. The original article is not modified.',
       'The optional “Understand meaning” feature downloads a small model from a public CDN the first time you switch it on. It runs entirely on your device; your questions are not sent anywhere for it.',
       'No analytics and no session replay runs on this site. Nothing records which pages you open or what you click, and no page-view data is sent to a third party.',
@@ -979,7 +987,7 @@ const LEGAL_PAGES = {
     title: 'Terms of use',
     body: [
       'Veridellindo is provided as-is, for reading and research. It comes with no warranty of accuracy or availability.',
-      'The content it shows belongs to the Wikimedia community and is reused under the licences described on the Sources & attribution page. You are responsible for respecting those licences when you reuse it.',
+      'The site links to Wikimedia projects, public book and archive catalogues, and scholarly metadata providers. Text, images, metadata and model files can have different licences; the Sources & attribution page links to the relevant project and explains where per-record or per-file terms apply. You are responsible for respecting those licences when reusing material.',
       'Do not use Veridellindo to misrepresent quoted material as original writing, or in any way that breaks the Wikimedia Foundation’s terms of use.',
     ],
   },
@@ -1054,10 +1062,22 @@ async function renderLegacyPage(name, token) {
 }
 
 async function renderCurrent() {
+  const route = routeNow();
+  const previousArticleKey = activeArticleViewKey;
+  const sameArticle = route.name === 'article'
+    && Boolean(previousArticleKey)
+    && previousArticleKey === articleViewKey(route);
   rememberArticleView();
+  /* A same-article hash refresh can occur while the reader is translating.
+   * Reattach the cached article before tearing down its controller; only a
+   * real route change should cancel an in-flight translation. */
+  if (sameArticle && restoreArticleView(route)) {
+    traceArticleTranslation('same-article-restore', { title: route.title });
+    setNavCurrent(route.name);
+    return;
+  }
   teardown();
   const token = ++renderToken;
-  const route = routeNow();
   setNavCurrent(route.name);
   if (langSelect && langSelect.value !== route.lang && route.name === 'article') langSelect.value = route.lang;
   if (route.name === 'article') {

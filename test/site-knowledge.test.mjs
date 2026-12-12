@@ -66,6 +66,9 @@ test('site question classifier routes site features without hijacking ordinary q
     'What is Amigo?',
     'What does Amigo do?',
     'How do I configure OpenRouter for this site?',
+    'What can I do here?',
+    'How do I use Amigo?',
+    'How does this chat work?',
     'यह साइट कैसे काम करती है?',
   ]) assert.equal(site.isSiteQuestion(question), true, question);
 
@@ -94,7 +97,7 @@ test('site prompt carries the live provider, sources, pages and licence facts', 
   for (const needle of [
     'Veridellindo', 'Bhola Kumar', 'MIT', 'github.com/galeoindus/veridellindo',
     '9.9.9', '/help', '#/credits', '#/sources', 'OpenRouter', 'Workers AI',
-    'Wikidata', 'Internet Archive', 'Transformers.js', 'Dependabot', 'Sarvam AI', 'axe-core', 'MPL-2.0', 'GitHub Actions',
+    'Wikidata', 'Internet Archive', 'Transformers.js', 'Dependabot', 'Sarvam AI', 'axe-core', 'MPL-2.0', 'GitHub Actions', 'Python 3', 'Beautiful Soup 4', 'lxml', 'Chromium',
   ]) assert.ok(prompt.includes(needle), 'site prompt missing ' + needle);
   assert.ok(prompt.length > 1400);
   assert.doesNotMatch(prompt, /DuckDuckGo|GDELT|Open-Meteo/);

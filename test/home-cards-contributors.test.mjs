@@ -18,7 +18,7 @@ test('the live Sources page is built from the actual source registry', () => {
 });
 
 test('open-source dependencies and hosted providers are clearly separated', () => {
-  for (const name of ['Transformers.js', 'all-MiniLM-L6-v2', 'Node.js', 'jsdom', 'axe-core', 'sharp', 'ws']) {
+  for (const name of ['Transformers.js', 'all-MiniLM-L6-v2', 'Python 3', 'Beautiful Soup 4', 'lxml', 'Git', 'Chromium', 'Node.js', 'jsdom', 'axe-core', 'sharp', 'ws']) {
     assert.ok(app.includes(name), 'source catalogue missing ' + name);
   }
   for (const name of ['OpenRouter', 'Cloudflare Workers AI', 'Google Translate', 'MyMemory', 'GitHub Actions']) {

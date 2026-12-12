@@ -578,6 +578,11 @@ const CREDIT_GROUPS = [
     title: 'Open-source build and test tools',
     intro: 'These dependencies support repository checks, accessibility audits, image processing and test automation; they are not all downloaded by a normal site visitor.',
     items: [
+      { name: 'Python 3', what: 'Build-time runtime for generating static article pages and repository content.', detail: 'Article generator runtime', licence: 'PSF-2.0', href: 'https://www.python.org/', initials: 'PY' },
+      { name: 'Beautiful Soup 4', what: 'HTML parsing library used by the Python article generator.', detail: 'Build dependency', licence: 'MIT', href: 'https://www.crummy.com/software/BeautifulSoup/', initials: 'BS' },
+      { name: 'lxml', what: 'HTML/XML parser used by the Python article generator.', detail: 'Build dependency', licence: 'BSD-3-Clause', href: 'https://lxml.de/', initials: 'LX' },
+      { name: 'Git', what: 'Open-source version-control tool used to maintain and release the repository.', detail: 'Development tool', licence: 'GPL-2.0-only', href: 'https://git-scm.com/', initials: 'GT' },
+      { name: 'Chromium', what: 'Open-source browser used for automated responsive and interaction checks.', detail: 'Browser test target', licence: 'BSD-3-Clause', href: 'https://www.chromium.org/', initials: 'CH' },
       { name: 'Node.js', what: 'JavaScript runtime used by the repository build, checks and test tooling.', detail: 'Build and test runtime', licence: 'MIT', href: 'https://nodejs.org/', initials: 'JS' },
       { name: 'jsdom', what: 'DOM implementation used in automated tests and development checks.', detail: 'Test dependency', licence: 'MIT', href: 'https://github.com/jsdom/jsdom', initials: 'JD' },
       { name: 'axe-core', what: 'Accessibility rule engine used by the site’s automated accessibility audit.', detail: 'Accessibility testing', licence: 'MPL-2.0', href: 'https://github.com/dequelabs/axe-core', initials: 'AX' },

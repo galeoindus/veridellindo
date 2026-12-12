@@ -101,6 +101,11 @@
     'Veridellindo source code — MIT',
     'Transformers.js — Apache-2.0; optional in-browser semantic ranking',
     'Xenova/all-MiniLM-L6-v2 — Apache-2.0; optional sentence-embedding model',
+    'Python 3 — PSF-2.0; static article generation runtime',
+    'Beautiful Soup 4 — MIT; HTML parsing for article generation',
+    'lxml — BSD-3-Clause; HTML/XML parsing for article generation',
+    'Git — GPL-2.0-only; repository version control',
+    'Chromium — BSD-3-Clause; automated browser testing',
     'Node.js — MIT; repository build and test runtime',
     'jsdom — MIT; development and DOM tests',
     'axe-core — MPL-2.0; accessibility audits',
@@ -191,15 +196,16 @@
     },
   ];
 
-  var SITE_REFERENCE = /(?:\bveridellindo\b|\bthis (?:site|website|web ?app|project)\b|\bthe (?:site|website|app)\b|\bsite['’]s\b|\bwebsite['’]s\b|इस साइट|इस वेबसाइट|यह साइट|यह वेबसाइट|यह ऐप|वेबसाइट पर|साइट पर|साइट का|वेबसाइट का)/i;
-  var SITE_FEATURE = /(?:\bcredits?\b|\bcontributors?\b|\bsources?\s*(?:&|and)\s*attribution\b|\battribution page\b|\barticle library\b|\breading history\b|\bbookmarks?\b|\bcontent language\b|\btranslate panel\b|\bopenrouter\b|\bworkers ai\b|\bcloudflare pages secret\b|\bsite guide\b|\bhow it works page\b|\bhelp page\b)/i;
-  var AMIGO_FEATURE = /(?:\bamigo\b[\s\S]{0,70}\b(?:settings?|engine|model|history|voice|files?|photos?|images?|research|provider|openrouter|workers ai|site|features?|chat interface)\b)|(?:\b(?:settings?|engine|model|history|voice|files?|photos?|images?|research|provider)\b[\s\S]{0,70}\bamigo\b)/i;
+  var SITE_REFERENCE = /(?:\bveridellindo\b|\bthis (?:site|website|web ?app|app|project)\b|\bthe (?:site|website|app)\b|\bsite['’]s\b|\bwebsite['’]s\b|इस साइट|इस वेबसाइट|यह साइट|यह वेबसाइट|यह ऐप|वेबसाइट पर|साइट पर|साइट का|वेबसाइट का)/i;
+  var SITE_FEATURE = /(?:\bcredits?\b|\bcontributors?\b|\bsources?\s*(?:&|and)\s*attribution\b|\battribution page\b|\barticle library\b|\breading history\b|\bbookmarks?\b|\bcontent language\b|\btranslate panel\b|\barticle of the day\b|\baotd\b|\bvoice input\b|\bread aloud\b|\bimage generation\b|\bfile upload\b|\bchat history\b|\breferences button\b|\breading comfort\b|\btheme toggle\b|\bdark mode\b|\bopen source software\b|\bopenrouter\b|\bworkers ai\b|\bcloudflare pages secret\b|\bsite guide\b|\bhow it works page\b|\bhelp page\b)/i;
+  var SITE_CONTEXT = /(?:\bwhat can i do here\b|\bwhat features do you have\b|\bwhat features are available\b|\bwhat can i do on (?:this|the) (?:site|website|app)\b|\bhow do i use (?:amigo|this site|this website|this app)\b|\bhow does (?:this|the) (?:site|website|chat|reader|app) work\b|\bwhat pages (?:are available|can i open)\b|\bwhat is available here\b|यहाँ क्या कर सकते हैं|इस साइट का उपयोग कैसे|इस वेबसाइट का उपयोग कैसे|अमिगो का उपयोग कैसे)/i;
+  var AMIGO_FEATURE = /(?:\bamigo\b[\s\S]{0,70}\b(?:settings?|engine|model|history|voice|files?|photos?|images?|research|provider|openrouter|workers ai|site|features?|chat interface|capabilities|tools|citations|sources)\b)|(?:\b(?:settings?|engine|model|history|voice|files?|photos?|images?|research|provider|capabilities|tools|citations|sources)\b[\s\S]{0,70}\bamigo\b)/i;
 
   function isSiteQuestion(question) {
     var q = String(question || '').trim();
     if (!q || q.length > 800) return false;
-    if (SITE_REFERENCE.test(q) || SITE_FEATURE.test(q)) return true;
-    if (/\bwhat is amigo\b|\bwho is amigo\b|\bwhat does amigo\b|\bwhat can amigo\b|amigo kya hai|amigo kaun hai|अमिगो क्या है|अमिगो कौन है/i.test(q)) return true;
+    if (SITE_REFERENCE.test(q) || SITE_FEATURE.test(q) || SITE_CONTEXT.test(q)) return true;
+    if (/\bwhat is amigo\b|\bwho is amigo\b|\bwhat does amigo\b|\bwhat can amigo\b|\bhow does amigo work\b|\bhow do i use amigo\b|\bhow can i chat with amigo\b|amigo kya hai|amigo kaun hai|amigo kaise use kare|अमिगो क्या है|अमिगो कौन है|अमिगो का उपयोग कैसे/i.test(q)) return true;
     return AMIGO_FEATURE.test(q);
   }
 

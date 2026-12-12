@@ -7,9 +7,10 @@
 > Keep this Worker only if you want the assistant reachable from a *different*
 > origin, or if you would rather keep the AI calls on a Worker you control.
 
-The backend for the Amigo interface at `/amigo/`. It is a separate Cloudflare
-Worker because the site itself is static: the `AI` binding lives here, and the
-browser never sees a credential because there is none to see.
+An optional, separately deployed backend for the Amigo interface at
+`/amigo/`. The primary production path is the same-origin Pages Functions
+described in `docs/AMIGO.md`; this Worker is only needed when the owner wants
+a separately addressable Workers endpoint. Its `AI` binding stays server-side.
 
 ```
 worker.js          the whole backend — chat, vision and images
@@ -21,13 +22,18 @@ package.json       wrangler, nothing else
 
 The maintained path is `functions/api/chat.js` (answers) and
 `functions/api/research.js` (the numbered sources the answer is written from).
-This Worker is a **reduced** implementation of the chat contract only: it
-answers chat, vision and image requests on Workers AI with the same model ids
-(Gemma 4, Llama 3.3 70B, Llama 4 Scout, FLUX.1 schnell), but it does not carry
-the Function's request-size guards, its model allowlist validation or its
-structured error codes, and it has no research route. If you deploy this
-Worker, expect those differences — or point the page at `/api/chat` instead,
-which needs no deployment at all.
+This Worker is a **reduced, separate implementation**: it supports chat,
+vision and image generation on Workers AI only, and it has no research route
+or OpenRouter gateway. It does have its own request guard (16 MiB body ceiling,
+up to 40 messages, 60,000 characters per text part and 10 MiB per embedded
+image), message validation, a model allowlist and an isolate-local rate limit.
+Its chat model choices are narrower than Pages: Gemma 4 is the default and
+Llama 4 Scout is forced for vision; Llama 3.3 70B is not in this Worker's
+allowlist. Unsupported model IDs fall back to the default rather than
+returning the Pages Function's model-selection error. Its JSON errors are
+simple `{ error: string }` responses, not the Pages Function's structured
+error identifiers or streaming contract. The Pages Function remains the
+recommended path and needs no separate deployment.
 
 ## What it serves
 

@@ -430,7 +430,7 @@ function makeTranslatedArticleCopy(page, articleContent) {
   // The translated copy has its own fragment targets, separate from the
   // original reader below it.
   const ids = new Map([['article-top', 'translated-article-top']]);
-  if (heading) heading.id = 'article-top';
+  if (heading) heading.id = 'article-top'; // Seed the ID map so local section links are rewritten exactly once.
   translated.querySelectorAll('[id]').forEach((element) => {
     const previous = element.id;
     if (!ids.has(previous)) ids.set(previous, 'translated-' + previous);

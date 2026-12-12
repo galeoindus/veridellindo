@@ -129,8 +129,16 @@ ws.on('message', async (raw) => {
   else if (/translate\.googleapis\.com\/translate_a\/single/.test(url)) {
     const q = new URL(url).searchParams.get('q') || '';
     body = JSON.stringify([[[`HI:${q}`, q, null, null]]]);
+  } else if (/api\.mymemory\.translated\.net\/get/.test(url)) {
+    // The production provider uses MyMemory when Google cannot translate a
+    // passage. Keep that fallback deterministic in the browser fixture too.
+    const q = new URL(url).searchParams.get('q') || '';
+    body = JSON.stringify({ responseData: { translatedText: `HI:${q}` }, responseStatus: 200 });
   }
   if (body != null) {
+    if (/translate\.googleapis\.com|api\.mymemory\.translated\.net/.test(url)) {
+      console.log('translation fixture:', new URL(url).hostname, new URL(url).pathname);
+    }
     await send('Fetch.fulfillRequest', {
       requestId,
       responseCode: 200,

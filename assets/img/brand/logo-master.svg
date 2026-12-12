@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">Veridellindo</title>
+<desc id="desc">A clean, interlocking isometric cube inside an open hexagonal frame, in indigo, blue and teal.</desc>
+<defs>
+  <linearGradient id="frame" x1="60" y1="70" x2="440" y2="430" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#7653E8"/><stop offset=".48" stop-color="#315ED8"/><stop offset="1" stop-color="#16B7B2"/>
+  </linearGradient>
+  <linearGradient id="top" x1="150" y1="110" x2="360" y2="250" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#8B72F2"/><stop offset="1" stop-color="#315ED8"/>
+  </linearGradient>
+  <linearGradient id="left" x1="110" y1="220" x2="255" y2="400" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#315ED8"/><stop offset="1" stop-color="#2447B8"/>
+  </linearGradient>
+  <linearGradient id="right" x1="255" y1="210" x2="410" y2="390" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#149ED0"/><stop offset="1" stop-color="#16B7B2"/>
+  </linearGradient>
+</defs>
+<path d="M256 34 438 139 438 349 256 454 74 349 74 139Z" fill="none" stroke="url(#frame)" stroke-width="20" stroke-linejoin="round"/>
+<path d="M256 105 354 162 256 219 158 162Z" fill="url(#top)"/>
+<path d="M158 162 256 219 256 337 158 280Z" fill="url(#left)"/>
+<path d="M354 162 256 219 256 337 354 280Z" fill="url(#right)"/>
+<path d="M158 280 256 337 256 414 91 319Z" fill="#315ED8"/>
+<path d="M354 280 256 337 256 414 421 319Z" fill="#16B7B2"/>
+<path d="M256 105 256 219 158 162M256 219 354 162M256 219V337M158 280 256 337 354 280" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

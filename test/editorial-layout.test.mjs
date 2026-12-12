@@ -22,7 +22,7 @@ test('homepage has both daily editorial features and real article imagery', asyn
 
 test('article library uses the homepage card system and every card has an image', async () => {
   const html = await read('articles', 'index.html');
-  const cards = [...html.matchAll(/<a class="article-card" href="[^"]+">([\s\S]*?)<\/a>/g)];
+  const cards = [...html.matchAll(/<a class="article-card"[^>]*>([\s\S]*?)<\/a>/g)];
   assert.equal(cards.length, 22);
   assert.ok(cards.every(([, card]) => /<img\b[^>]+src="(?!")[^"]+"/.test(card)));
   assert.match(html, /class="site-header"/);

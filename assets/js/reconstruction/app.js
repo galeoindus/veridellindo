@@ -231,7 +231,7 @@ async function renderHomeArticleOfDay(mount, token) {
     const article = await resolveAotdArticle({ api: wiki }, language);
     if (token !== renderToken || !mount.isConnected) return;
     if (!article?.title || !article.thumb?.src) {
-      mount.innerHTML = '<div class="home-feature-empty"><strong>Today’s featured article is temporarily unavailable.</strong><p>Explore the complete curated collection in the article library.</p><a href="/articles/">Browse all articles ↗</a></div>';
+      mount.innerHTML = '<div class="home-feature-empty"><img class="home-feature-fallback" src="' + brandImageFallback() + '" alt="Veridellindo logo" width="76" height="76"><strong>Today’s featured article is temporarily unavailable.</strong><p>Explore the complete curated collection in the article library.</p><a href="/articles/">Browse all articles ↗</a></div>';
       return;
     }
     const href = articleHref(article.title);
@@ -270,7 +270,7 @@ async function renderHomeArticleOfDay(mount, token) {
     });
   } catch {
     if (token === renderToken && mount.isConnected) {
-      mount.innerHTML = '<div class="home-feature-empty"><strong>Today’s article could not be loaded.</strong><p>Please visit the article library while the featured feed is unavailable.</p><a href="/articles/">Browse all articles ↗</a></div>';
+      mount.innerHTML = '<div class="home-feature-empty"><img class="home-feature-fallback" src="' + brandImageFallback() + '" alt="Veridellindo logo" width="76" height="76"><strong>Today’s article could not be loaded.</strong><p>Please visit the article library while the featured feed is unavailable.</p><a href="/articles/">Browse all articles ↗</a></div>';
     }
   }
 }
@@ -281,7 +281,7 @@ async function renderHomePictureOfDay(mount, token) {
     const picture = await wiki.pictureOfDay(language, new Date());
     if (token !== renderToken || !mount.isConnected) return;
     if (!picture?.src) {
-      mount.innerHTML = '<div class="home-feature-empty"><strong>Today’s picture is temporarily unavailable.</strong><p>The Commons picture feed can be checked again later.</p><a href="https://commons.wikimedia.org/wiki/Main_Page" target="_blank" rel="noopener noreferrer">Explore Wikimedia Commons ↗</a></div>';
+      mount.innerHTML = '<div class="home-feature-empty"><img class="home-feature-fallback" src="' + brandImageFallback() + '" alt="Veridellindo logo" width="76" height="76"><strong>Today’s picture is temporarily unavailable.</strong><p>The Commons picture feed can be checked again later.</p><a href="https://commons.wikimedia.org/wiki/Main_Page" target="_blank" rel="noopener noreferrer">Explore Wikimedia Commons ↗</a></div>';
       return;
     }
     const page = picture.page || 'https://commons.wikimedia.org/wiki/Main_Page';
@@ -308,7 +308,7 @@ async function renderHomePictureOfDay(mount, token) {
     });
   } catch {
     if (token === renderToken && mount.isConnected) {
-      mount.innerHTML = '<div class="home-feature-empty"><strong>Picture of the day could not be loaded.</strong><p>Wikimedia Commons remains available to browse.</p><a href="https://commons.wikimedia.org/wiki/Main_Page" target="_blank" rel="noopener noreferrer">Browse Commons ↗</a></div>';
+      mount.innerHTML = '<div class="home-feature-empty"><img class="home-feature-fallback" src="' + brandImageFallback() + '" alt="Veridellindo logo" width="76" height="76"><strong>Picture of the day could not be loaded.</strong><p>Wikimedia Commons remains available to browse.</p><a href="https://commons.wikimedia.org/wiki/Main_Page" target="_blank" rel="noopener noreferrer">Browse Commons ↗</a></div>';
     }
   }
 }

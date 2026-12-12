@@ -1257,7 +1257,7 @@ def main():
             f'<strong>{html.escape(title)}</strong>'
             f'<span class="article-card-extract">{html.escape(summary[:170])}</span>'
             f'<span class="article-card-meta">{len(article["sections"])} sections · {len(article["refs"])} references ↗</span>'
-            f'</span></a>\\n'
+            f'</span></a>' + chr(10)
         )
 
     cards = "".join(library_card(index, title) for index, title in enumerate(titles))

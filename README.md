@@ -85,7 +85,9 @@ disagree about who this site is.
 
 Amigo, the Ask answer organiser and the Wikimedia query planner can use
 OpenRouter through the same-origin Pages Functions gateway. The browser never
-receives the provider key. In Cloudflare Pages → your Pages project → Settings → Variables and Secrets,
+receives the provider key. When enabled, chat messages, prompts and attached
+content are sent to OpenRouter for processing; review its privacy terms before
+turning it on. In Cloudflare Pages → your Pages project → Settings → Variables and Secrets,
 add **`OPENROUTER_API_KEY`** under the production environment's Secrets. Optionally set **`OPENROUTER_MODEL`** as a
 server-side environment variable (default: `openai/gpt-4o-mini`) and
 **`OPENROUTER_ALLOWED_MODELS`** as a comma-separated model allowlist. Leave

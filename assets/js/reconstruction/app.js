@@ -47,8 +47,8 @@ function decode(value = '') {
   try { return decodeURIComponent(value); } catch { return value; }
 }
 function routeNow() {
-  // Route hashes use '#/…'. Plain '#section' fragments belong to the article
-  // document and must not be interpreted as application routes.
+  // Route hashes use '#/…'. Plain '#section' fragments belong to the article document
+  // and must not be interpreted as application routes.
   const hash = location.hash || '#/';
   const raw = hash.startsWith('#/') ? hash.slice(1) : '/';
   const qAt = raw.indexOf('?');

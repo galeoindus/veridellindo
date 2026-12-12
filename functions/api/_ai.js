@@ -20,7 +20,7 @@ export function resolveTextProvider(env = {}, requested = 'auto') {
   if (requested !== 'auto') throw new Error('Unsupported AI provider');
   if (hasOpenRouter(env)) return 'openrouter';
   if (hasWorkersAI(env)) return 'workers-ai';
-  throw new Error('No text AI provider is configured');
+  throw new Error('No text AI provider is configured (Workers AI or OpenRouter)');
 }
 export function configuredOpenRouterModel(env = {}) {
   const configured = String(env.OPENROUTER_MODEL || DEFAULT_OPENROUTER_MODEL).trim();

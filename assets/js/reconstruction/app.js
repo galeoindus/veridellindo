@@ -303,7 +303,7 @@ async function renderHomePictureOfDay(mount, token) {
       const image = event.currentTarget;
       if (image.dataset.fallbackUsed) return;
       image.dataset.fallbackUsed = 'true';
-      image.src = picture.fallback || brandImageFallback();
+      image.src = brandImageFallback();
       image.addEventListener('error', () => { image.onerror = null; image.src = brandImageFallback(); }, { once: true });
     });
   } catch {

@@ -16,7 +16,7 @@ function collectIds(html) {
 test('all published articles use semantic article navigation and a single infobox', async () => {
   assert.equal(htmlFiles.length, 22, 'the curated static article set should contain 22 pages');
   const index = await readFile(join(articleDir, 'index.html'), 'utf8');
-  assert.equal([...index.matchAll(/class=\"card\"/g)].length, 22, 'the article index links to every curated article');
+  assert.equal([...index.matchAll(/class=\"article-card\"/g)].length, 22, 'the article index links to every curated article');
   assert.match(index, /22 articles/);
 
   for (const file of htmlFiles) {

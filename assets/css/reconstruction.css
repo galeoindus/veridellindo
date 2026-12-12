@@ -1329,3 +1329,49 @@ body.amigo-chat .site-version { color: var(--faint) !important; }
   .static-info-layout .howsteps { grid-template-columns:minmax(0,1fr); }
   .static-info-layout .q-card { padding:14px; }
 }
+
+
+/* Static article header tools: a compact, discoverable search sits beside Amigo. */
+.site-header .header-search {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  min-width:0;
+}
+.site-header .header-search input {
+  width:clamp(112px,13vw,174px);
+  min-width:0;
+  height:35px;
+  padding:0 11px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  outline:none;
+  color:var(--text);
+  background:var(--surface);
+  font:500 12px/1 var(--reader-font);
+}
+.site-header .header-search input:focus {
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px var(--accent-soft);
+}
+.site-header .header-search button {
+  height:35px;
+  padding:0 11px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  color:var(--accent);
+  background:var(--surface);
+  font:700 11px/1 var(--reader-font);
+}
+.site-header .header-search button:hover {
+  border-color:var(--accent);
+  background:var(--accent-soft);
+}
+@media (max-width:820px) {
+  .site-header .header-search input { width:clamp(104px,17vw,142px); }
+  .site-header .header-search button { display:none; }
+}
+@media (max-width:560px) {
+  .site-header .header-search input { width:clamp(116px,39vw,148px); }
+  .site-header .header-tool-link { display:none; }
+}

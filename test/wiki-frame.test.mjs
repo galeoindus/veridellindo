@@ -39,15 +39,15 @@ test('every article page carries the navigation column, search and page tools', 
   }
 });
 
-test('the whole article library loads one stylesheet bundle', () => {
-  const bundles = new Set();
+test('all static readers use the same two homepage design stylesheets', () => {
+  const expected = ['/assets/css/brand-refresh.css', '/assets/css/reconstruction.css'];
   for (const name of articles) {
     const html = readFileSync(join(articleRoot, name, 'index.html'), 'utf8');
-    for (const m of html.matchAll(/\/assets\/css\/(bundle-[0-9a-f]+\.css)/g)) bundles.add(m[1]);
+    const tags = [...html.matchAll(/<link\b(?=[^>]*\brel=["']stylesheet["'])[^>]*>/gi)].map(([tag]) => tag);
+    const hrefs = tags.map((tag) => tag.match(/\bhref=["']([^"']+)["']/i)?.[1]?.split('?')[0]).filter(Boolean).sort();
+    assert.deepEqual(hrefs, expected, name + ': all static readers must share the homepage design stylesheets');
   }
-  assert.equal(bundles.size, 1, `the article library splits across: ${[...bundles].join(', ')}`);
 });
-
 test('the frame declares the three regions and the breakpoints that fold them', () => {
   assert.match(experience, /--wiki-nav:\s*\d+px/);
   assert.match(experience, /--wiki-tools:\s*\d+px/);

@@ -661,7 +661,14 @@ HEAD = """<!doctype html>
         <span><strong>Veridellindo</strong><small>Every answer, with its source.</small></span>
       </a>
 {nav}
-      <div class="header-tools"><a class="header-tool-link" href="/amigo/">Ask Amigo ↗</a></div>
+      <div class="header-tools">
+        <form class="header-search" data-wiki-search role="search" aria-label="Search the article library">
+          <label class="sr-only" for="wiki-search">Search articles</label>
+          <input id="wiki-search" name="q" type="search" placeholder="Search articles" autocomplete="off">
+          <button type="submit">Search</button>
+        </form>
+        <a class="header-tool-link" href="/amigo/">Ask Amigo ↗</a>
+      </div>
     </div>
   </header>
   <main id="main" class="page-frame static-article-layout" tabindex="-1">

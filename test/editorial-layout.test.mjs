@@ -51,7 +51,7 @@ test('public information pages share the same header, footer and two-sheet desig
     const html = await read(route, 'index.html');
     assert.match(html, /class="site-header"/, route);
     assert.match(html, /class="site-footer"/, route);
-    assert.match(html, /class="static-info-layout"/, route);
+    assert.match(html, /class="[^"]*\bstatic-info-layout\b[^"]*"/, route);
     assert.match(html, /class="mobile-nav"/, route);
     assert.doesNotMatch(html, /bundle-[a-f0-9]+\.css/, route);
     assert.equal((html.match(/rel="stylesheet"/g) || []).length, 2, route);
@@ -64,10 +64,14 @@ test('research desk keeps its dedicated app styles inside the shared site shell'
   assert.match(html, /class="main-column"/);
   assert.match(html, /id="research-app"/);
   assert.match(html, /class="mobile-nav"/);
-  assert.doesNotMatch(html, /bundle-[a-f0-9]+\.css|experience\.css|unslop\.css|visual-consistency\.css/);
-  assert.equal((html.match(/rel="stylesheet"/g) || []).length, 4);
-  assert.match(html, /research-desk\.css/);
-  assert.match(html, /research-chat\.css/);
+  const stylesheetTags = [...html.matchAll(/<link\b(?=[^>]*\brel=["']stylesheet["'])[^>]*>/gi)].map(([tag]) => tag);
+  const stylesheetHrefs = stylesheetTags.map((tag) => tag.match(/\bhref=["']([^"']+)["']/i)?.[1]).filter(Boolean);
+  assert.equal(stylesheetHrefs.length, 4);
+  for (const expected of ['research-desk.css', 'research-chat.css', 'brand-refresh.css', 'reconstruction.css']) {
+    assert.ok(stylesheetHrefs.some((href) => href.includes('/assets/css/' + expected)), 'missing active stylesheet ' + expected);
+  }
+  assert.ok(!stylesheetHrefs.some((href) => /bundle-[a-f0-9]+\.css|experience\.css|unslop\.css|visual-consistency\.css/.test(href)),
+    'research desk links a retired stylesheet');
 });
 
 test('Article Library generator will preserve image cards and the new design', async () => {
@@ -95,6 +99,8 @@ test('Amigo loads one deliberate stylesheet stack and shows its welcome', async 
   assert.equal((html.match(/rel="stylesheet"/g) || []).length, 5);
   assert.match(html, /Hi, I’m Amigo\./);
   assert.match(html, /id="chatMessages"/);
+  assert.match(html, /assets\/js\/global-theme\.js/);
+  assert.match(html, /data-theme-toggle/);
   assert.doesNotMatch(html, /bundle-[a-f0-9]+\.css/);
   assert.match(css, /body\.amigo-chat #chatMessages/);
   assert.match(css, /body\.amigo-chat \.gcards/);

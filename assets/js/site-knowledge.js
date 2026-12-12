@@ -89,6 +89,33 @@
     'AI providers: OpenRouter (preferred text provider when configured) and Cloudflare Workers AI (text fallback/selection and image generation)',
   ];
 
+  var contributors = [
+    'Bhola Kumar — human creator and maintainer; product direction, design, code, writing, review and releases',
+    'Veridellindo project mark — the project identity, not a separate human contributor',
+    'GitHub Actions — repository automation for build stamping and release workflows, not a person',
+    'Dependabot — dependency-update automation, not a person',
+    'Sarvam AI — acknowledged for AI-assisted development on parts of the code, writing and audits; not the live chat backend and not an endorser',
+  ];
+
+  var openSoftware = [
+    'Veridellindo source code — MIT',
+    'Transformers.js — Apache-2.0; optional in-browser semantic ranking',
+    'Xenova/all-MiniLM-L6-v2 — Apache-2.0; optional sentence-embedding model',
+    'Node.js — MIT; repository build and test runtime',
+    'jsdom — MIT; development and DOM tests',
+    'axe-core — MPL-2.0; accessibility audits',
+    'sharp — Apache-2.0; build-time image processing',
+    'ws — MIT; browser and integration test tooling',
+  ];
+
+  var hostedServices = [
+    'Cloudflare Pages and Pages Functions — static hosting and same-origin server endpoints',
+    'OpenRouter — preferred server-side text-model gateway when OPENROUTER_API_KEY is set as a Cloudflare Pages Secret; model pricing varies',
+    'Cloudflare Workers AI — text provider when OpenRouter is not configured or is explicitly selected; image generation remains on Workers AI',
+    'Google Translate and MyMemory — external translation services, invoked only when a reader starts translation',
+    'GitHub Actions — hosted repository automation; public-repository quotas and terms apply',
+  ];
+
   /* The exact-fact questions. Each pattern is deliberately narrow: a question
      that merely contains the word "site" is not a question about this site, and
      a chat that hijacks ordinary conversation to recite its own version number
@@ -199,7 +226,7 @@
   function prompt() {
     var lines = [];
     lines.push('# This site — facts you can rely on');
-    lines.push('You are running inside ' + facts.name + ' (' + facts.site + '). These are the site\'s own records. Use them whenever the reader asks about the site itself — who made it, when it started, which version they are on, what it does, what it stores, what it costs, where the code is, whether it is Wikipedia. Do not invent site facts; if something is not listed here, say you do not have it and point to /help, /how-it-works or #/credits.');
+    lines.push('You are running inside ' + facts.name + ' (' + facts.site + '). These are the site\'s own records. Use them whenever the reader asks about the site itself — who made it, when it started, which version they are on, what it does, what it stores, what it costs, where the code is, whether it is Wikipedia. Do not invent site facts; if something is not listed here, say you do not have it and point to /help, /how-it-works, #/credits or #/sources.');
     lines.push('- Name: ' + facts.name + ' — ' + facts.tagline);
     lines.push('- What it is: ' + facts.what);
     lines.push('- Made by: ' + facts.maker + ' (@' + facts.makerHandle + ' on GitHub), as an independent project.');
@@ -212,6 +239,9 @@
     lines.push('- Cost: ' + facts.free);
     lines.push('- Independence: ' + facts.independence);
     lines.push('- Sources it reads: ' + sources.join('; ') + '.');
+    lines.push('- People, project and automation contributors: ' + contributors.join('; ') + '.');
+    lines.push('- Open-source software and model licences: ' + openSoftware.join('; ') + '.');
+    lines.push('- Hosted platforms and services (not open-source dependencies): ' + hostedServices.join('; ') + '.');
     lines.push('- Pages: ' + pages.map(function (p) { return p.path + ' (' + p.what + ')'; }).join(' '));
     lines.push('- What it can do: ' + features.join(' '));
     return lines.join('\n');
@@ -298,6 +328,9 @@
     pages: pages,
     features: features,
     sources: sources,
+    contributors: contributors,
+    openSoftware: openSoftware,
+    hostedServices: hostedServices,
     answer: answer,
     isSiteQuestion: isSiteQuestion,
     prompt: prompt,

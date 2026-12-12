@@ -94,10 +94,13 @@ test('site prompt carries the live provider, sources, pages and licence facts', 
   for (const needle of [
     'Veridellindo', 'Bhola Kumar', 'MIT', 'github.com/galeoindus/veridellindo',
     '9.9.9', '/help', '#/credits', '#/sources', 'OpenRouter', 'Workers AI',
-    'Wikidata', 'Internet Archive', 'Transformers.js',
+    'Wikidata', 'Internet Archive', 'Transformers.js', 'Dependabot', 'Sarvam AI', 'axe-core', 'MPL-2.0', 'GitHub Actions',
   ]) assert.ok(prompt.includes(needle), 'site prompt missing ' + needle);
-  assert.ok(prompt.length > 1000);
+  assert.ok(prompt.length > 1400);
   assert.doesNotMatch(prompt, /DuckDuckGo|GDELT|Open-Meteo/);
+  assert.ok(Array.isArray(site.contributors) && site.contributors.length >= 4);
+  assert.ok(Array.isArray(site.openSoftware) && site.openSoftware.some((item) => /axe-core/.test(item)));
+  assert.ok(Array.isArray(site.hostedServices) && site.hostedServices.some((item) => /OpenRouter/.test(item)));
 });
 
 test('the article matcher requires a meaningful hit rather than one shared word', () => {

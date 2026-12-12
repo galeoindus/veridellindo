@@ -75,6 +75,42 @@ GROUPS = {
               "Mahatma Gandhi", "Taj Mahal", "Yoga", "Cricket", "Himalayas"],
 }
 
+# Stable editorial labels for search and subject filters on /articles/.
+LIBRARY_CATEGORIES = {
+    "Chandrayaan-3": ("science", "india", "space"),
+    "Unified Payments Interface": ("technology", "india"),
+    "Indian independence movement": ("history", "india"),
+    "Artificial intelligence": ("science", "technology"),
+    "Vedas": ("history", "culture"),
+    "Black hole": ("science", "space"),
+    "Ayurveda": ("history", "culture"),
+    "Chess": ("culture",),
+    "Ashoka": ("history", "india"),
+    "Chandrayaan-2": ("science", "india", "space"),
+    "ISRO": ("science", "technology", "india", "space"),
+    "Photosynthesis": ("science", "nature"),
+    "World Wide Web": ("technology",),
+    "Mahatma Gandhi": ("history", "india"),
+    "Taj Mahal": ("history", "culture", "india"),
+    "Yoga": ("culture",),
+    "Cricket": ("culture", "india"),
+    "Himalayas": ("nature",),
+    "Solar System": ("science", "space"),
+    "DNA": ("science",),
+    "Periodic table": ("science",),
+    "Climate change": ("science", "nature"),
+}
+LIBRARY_CATEGORY_LABELS = {
+    "science": "Science", "history": "History", "technology": "Technology",
+    "culture": "Culture", "india": "India", "nature": "Nature", "space": "Space",
+}
+
+
+def library_categories(title):
+    """Return stable filter keys and readable labels for a curated article."""
+    keys = LIBRARY_CATEGORIES.get(title, ("culture",))
+    return keys, " · ".join(LIBRARY_CATEGORY_LABELS[key] for key in keys)
+
 
 def related_titles(title, titles):
     """Three siblings from the same subject group, else the old fallback."""
@@ -753,7 +789,7 @@ def article_card_image(meta):
             source = "https://upload.wikimedia.org" + source
         if source.startswith("https://upload.wikimedia.org/"):
             return source
-    return f"{ORIGIN}/assets/img/image-fallback.svg?v={BUILD}"
+    return f"{ORIGIN}/assets/img/brand/logo-192.png?v={BUILD}"
 
 
 def related_card(title, article_map=None):
@@ -1207,14 +1243,18 @@ def main():
 
     # A crawlable, image-led library using the same visual system as the home page.
     cards = "".join(
-        f'      <a class="article-card" href="/articles/{urllib.parse.quote(slug(t))}/">'
+        f'      <a class="article-card" href="/articles/{urllib.parse.quote(slug(t))}/" '
+        f'data-category="{html.escape(" ".join(library_categories(t)[0]), quote=True)}" '
+        f'data-search="{html.escape((t + " " + (built[t]["description"] or built[t]["leadText"])).lower(), quote=True)}"'
+        f'{(" data-featured=\"true\"" if index == 0 else "")}>'
         f'<span class="article-card-media"><img src="{html.escape(article_card_image(built[t]), quote=True)}" '
         f'alt="{html.escape(t, quote=True)}" width="640" height="360" loading="lazy" decoding="async"></span>'
-        f'<span class="article-card-body"><strong>{html.escape(t)}</strong>'
+        f'<span class="article-card-body"><span class="article-card-category">{html.escape(library_categories(t)[1])}</span>'
+        f'<strong>{html.escape(t)}</strong>'
         f'<span class="article-card-extract">{html.escape((built[t]["description"] or built[t]["leadText"])[:170])}</span>'
         f'<span class="article-card-meta">{len(built[t]["sections"])} sections · {len(built[t]["refs"])} references ↗</span>'
-        f'</span></a>\n'
-        for t in titles)
+        f'</span></a>\\n'
+        for index, t in enumerate(titles))
 
     index = f"""<!doctype html>
 <html lang="en" data-theme="light">
@@ -1241,6 +1281,7 @@ def main():
   <link rel="stylesheet" href="/assets/css/brand-refresh.css?v={BUILD}">
   <link rel="stylesheet" href="/assets/css/reconstruction.css?v={BUILD}">
   <script src="/assets/js/global-theme.js?v={BUILD}" defer></script>
+  <script src="/assets/js/article-library.js?v={VERSION}" defer></script>
   <script type="application/ld+json">{{"@context":"https://schema.org","@type":"CollectionPage","name":"Articles — Veridellindo","url":"{ORIGIN}/articles/"}}</script>
 </head>
 <body class="article-library-page">
@@ -1268,7 +1309,28 @@ def main():
         <a class="secondary-button" href="/#/explore">Back to explore</a>
       </div>
     </section>
-    <div class="section-heading"><h2>Explore all articles</h2><small>{len(titles)} illustrated guides</small></div>
+    <div class="section-heading library-section-heading"><h2>Explore all articles</h2><small>{len(titles)} illustrated guides</small></div>
+    <section class="library-controls" aria-label="Find an article">
+      <label class="library-search" for="librarySearch">
+        <span>Search this collection</span>
+        <input id="librarySearch" type="search" placeholder="Try “space”, “India” or “DNA”" autocomplete="off">
+      </label>
+      <div class="library-filter-wrap">
+        <span class="library-filter-label">Browse by subject</span>
+        <div class="library-filters" role="group" aria-label="Filter articles by subject">
+          <button type="button" class="library-filter is-active" data-library-filter="all" aria-pressed="true">All topics</button>
+          <button type="button" class="library-filter" data-library-filter="science" aria-pressed="false">Science</button>
+          <button type="button" class="library-filter" data-library-filter="history" aria-pressed="false">History</button>
+          <button type="button" class="library-filter" data-library-filter="technology" aria-pressed="false">Technology</button>
+          <button type="button" class="library-filter" data-library-filter="culture" aria-pressed="false">Culture</button>
+          <button type="button" class="library-filter" data-library-filter="india" aria-pressed="false">India</button>
+          <button type="button" class="library-filter" data-library-filter="nature" aria-pressed="false">Nature</button>
+          <button type="button" class="library-filter" data-library-filter="space" aria-pressed="false">Space</button>
+        </div>
+      </div>
+      <p class="library-count" id="libraryCount" role="status" aria-live="polite">Showing {len(titles)} of {len(titles)} articles</p>
+    </section>
+    <p class="library-empty" id="libraryEmpty" hidden>No articles match that search. Try another word or choose “All topics”.</p>
     <div class="article-grid-cards library-grid">
 {cards}    </div>
   </main>

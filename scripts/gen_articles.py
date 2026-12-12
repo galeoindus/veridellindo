@@ -624,7 +624,7 @@ NAV = """      <nav class="topnav" aria-label="Primary">
       </nav>"""
 
 HEAD = """<!DOCTYPE html>
-<html lang="en" data-theme="dark" data-surface-style="balanced">
+<html lang="en" data-theme="light" data-surface-style="balanced">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -652,6 +652,7 @@ HEAD = """<!DOCTYPE html>
   <link rel="stylesheet" href="/assets/css/app.css?v={version}">
   <link rel="stylesheet" href="/assets/css/responsive.css?v={version}">
   <link rel="stylesheet" href="/assets/css/brand-refresh.css?v={version}">
+  <link rel="stylesheet" href="/assets/css/reconstruction.css?v=7.0.1">
   <script type="application/ld+json">{jsonld}</script>
 </head>
 <body class="page-article">
@@ -1196,7 +1197,7 @@ def main():
         f'<p>{html.escape((built[t]["description"] or built[t]["leadText"])[:150])}</p></div></a>\n'
         for t in titles)
     index = f"""<!DOCTYPE html>
-<html lang="en" data-theme="dark" data-surface-style="balanced">
+<html lang="en" data-theme="light" data-surface-style="balanced">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1229,6 +1230,7 @@ def main():
   <link rel="stylesheet" href="/assets/css/responsive.css?v={VERSION}">
   <link rel="stylesheet" href="/assets/css/refine.css?v={VERSION}">
   <link rel="stylesheet" href="/assets/css/brand-refresh.css?v={VERSION}">
+  <link rel="stylesheet" href="/assets/css/reconstruction.css?v=7.0.1">
   <script type="application/ld+json">
   {{"@context":"https://schema.org","@type":"CollectionPage","name":"Articles — Veridellindo","url":"{ORIGIN}/articles/"}}
   </script>

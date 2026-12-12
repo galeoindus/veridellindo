@@ -101,6 +101,7 @@ for (const file of await walk(ROOT)) {
   // Once a page loads one bundled stylesheet, the individual sheets must not be
   // re-injected below, or a second build would undo the bundling.
   const hasBundle = /assets\/css\/bundle-/.test(html);
+  const isReconstructed = /assets\/css\/reconstruction\.css/.test(html);
   html = html.replace(/([?&]v=)[^&"'\s<>]+/g, `$1${build}`);
   // Move legacy article inline scripts into an external file permitted by script-src 'self'.
   html = html.replace(/<script>\s*\/\* Read the article the way the breakdown reads:[\s\S]*?<\/script>/gi, `<script type="module" src="/assets/js/article-points.js?v=${build}" defer></script>`);
@@ -114,7 +115,7 @@ for (const file of await walk(ROOT)) {
   html = upsertMeta(html, 'veridell-build', build);
   // The shared design layer: type, spacing, controls, focus, print. Loaded
   // last so it settles every page onto the same system.
-  if (!hasBundle && !/assets\/css\/system\.css/.test(html) && /<\/head>/i.test(html)) {
+  if (!isReconstructed && !hasBundle && !/assets\/css\/system\.css/.test(html) && /<\/head>/i.test(html)) {
     html = html.replace(/<\/head>/i, `  <link rel="stylesheet" href="/assets/css/system.css?v=${build}">\n</head>`);
   }
   // The reading column and the phone sheet. Both load after everything else
@@ -122,28 +123,28 @@ for (const file of await walk(ROOT)) {
   // and both are added here so a page created later gets them without anyone
   // having to remember.
   for (const sheet of ['article-layout.css', 'mobile.css', 'polish.css']) {
-    if (hasBundle) break;
+    if (isReconstructed || hasBundle) break;
     if (new RegExp(`assets/css/${sheet.replace('.', '\\.')}`).test(html)) continue;
     if (!/<\/head>/i.test(html)) continue;
     html = html.replace(/<\/head>/i, `  <link rel="stylesheet" href="/assets/css/${sheet}?v=${build}">\n</head>`);
   }
   // The global design system is the final visual authority on every page: it
   // owns the semantic tokens the older sheets read from.
-  if (!hasBundle && !/assets\/css\/design-system\.css/.test(html) && /<\/head>/i.test(html)) {
+  if (!isReconstructed && !hasBundle && !/assets\/css\/design-system\.css/.test(html) && /<\/head>/i.test(html)) {
     html = html.replace(/<\/head>/i, `  <link rel="stylesheet" href="/assets/css/design-system.css?v=${build}">\n</head>`);
   }
   // Amigo's shared refinement layer follows the design tokens on every route.
-  if (!hasBundle && !/assets\/css\/amigo-ui\.css/.test(html) && /<\/head>/i.test(html)) {
+  if (!isReconstructed && !hasBundle && !/assets\/css\/amigo-ui\.css/.test(html) && /<\/head>/i.test(html)) {
     html = html.replace(/<\/head>/i, `  <link rel="stylesheet" href="/assets/css/amigo-ui.css?v=${build}">\n</head>`);
   }
   // Cross-route reading width, text scale and safe morphic surface presets.
-  if (!hasBundle && !/assets\/css\/preferences\.css/.test(html) && /<\/head>/i.test(html)) {
+  if (!isReconstructed && !hasBundle && !/assets\/css\/preferences\.css/.test(html) && /<\/head>/i.test(html)) {
     html = html.replace(/<\/head>/i, `  <link rel="stylesheet" href="/assets/css/preferences.css?v=${build}">\n</head>`);
   }
   // The shared experience layer stays outside existing bundles so it can be
   // updated without reordering the legacy cascade; it covers the Veri mascot
   // and responsive article reading width on every page.
-  if (!/assets\/css\/experience\.css/.test(html) && /<\/head>/i.test(html)) {
+  if (!isReconstructed && !/assets\/css\/experience\.css/.test(html) && /<\/head>/i.test(html)) {
     html = html.replace(/<\/head>/i, `  <link rel="stylesheet" href="/assets/css/experience.css?v=${build}">\n</head>`);
   }
   // The design direction: the reading-room sheet. It is the last stylesheet on
@@ -151,13 +152,13 @@ for (const file of await walk(ROOT)) {
   // over every legacy sheet without a single !important. Kept out of the
   // bundle for the same reason the brand sheet is: it is the override layer,
   // and a page that lost its link would lose the direction.
-  if (!/assets\/css\/unslop\.css/.test(html) && /<\/head>/i.test(html)) {
+  if (!isReconstructed && !/assets\/css\/unslop\.css/.test(html) && /<\/head>/i.test(html)) {
     html = html.replace(/<\/head>/i, `  <link rel="stylesheet" href="/assets/css/unslop.css?v=${build}">\n</head>`);
   }
   // The last shared visual layer owns cross-page card geometry, brand-mark
   // framing and icon alignment. It deliberately remains outside bundles so
   // the final cascade is identical on bundled and standalone pages.
-  if (!/assets\/css\/visual-consistency\.css/.test(html) && /<\/head>/i.test(html)) {
+  if (!isReconstructed && !/assets\/css\/visual-consistency\.css/.test(html) && /<\/head>/i.test(html)) {
     html = html.replace(/<\/head>/i, `  <link rel="stylesheet" href="/assets/css/visual-consistency.css?v=${build}">\n</head>`);
   }
   // The design system: tokens, base and components, authored for this site.
@@ -165,19 +166,19 @@ for (const file of await walk(ROOT)) {
   // geometry on every page, bundled or standalone.
   for (const sheet of ['design/tokens.css', 'design/base.css', 'design/components.css']) {
     const href = `/assets/css/${sheet}`;
-    if (!html.includes(href) && /<\/head>/i.test(html)) {
+    if (!isReconstructed && !html.includes(href) && /<\/head>/i.test(html)) {
       html = html.replace(/<\/head>/i, `  <link rel="stylesheet" href="${href}?v=${build}">\n</head>`);
     }
   }
   // Version 7's editorial layer is the final visual authority. It stays
   // outside bundles so each route (including Amigo and static articles) gets
   // the same final cascade after legacy CSS and the shared design tokens.
-  if (!/assets\/css\/editorial-v7\.css/.test(html) && /<\/head>/i.test(html)) {
+  if (!isReconstructed && !/assets\/css\/editorial-v7\.css/.test(html) && /<\/head>/i.test(html)) {
     html = html.replace(/<\/head>/i, `  <link rel="stylesheet" href="/assets/css/editorial-v7.css?v=${build}">\n</head>`);
   }
   // One theme controller for the whole site, including static articles and
   // utility pages, so a reader's choice follows them across every route.
-  if (!/assets\/js\/global-theme\.js/.test(html) && /<\/head>/i.test(html)) {
+  if (!isReconstructed && !/assets\/js\/global-theme\.js/.test(html) && /<\/head>/i.test(html)) {
     html = html.replace(/<\/head>/i, `  <script src="/assets/js/global-theme.js?v=${build}"></script>\n</head>`);
   }
   // No third-party analytics is injected. Microsoft Clarity was removed in
@@ -200,7 +201,7 @@ for (const file of await walk(ROOT)) {
   // A floating way into the assistant, on every page of the site but the
   // assistant's own. The chat lives at its own address, so this is a link, not
   // a panel: it opens the page rather than growing a second chat inside the site.
-  if (!standalone && !/amigo-launcher/.test(html) && /<\/body>/i.test(html)) {
+  if (!isReconstructed && !standalone && !/amigo-launcher/.test(html) && /<\/body>/i.test(html)) {
     /* Inside a <nav>: a link floating on its own is content outside every
        landmark, which axe reports as "region" on every page of the site. */
     html = html.replace(/<\/body>/i, `  <nav class="amigo-nav" aria-label="Assistant">
@@ -212,10 +213,10 @@ for (const file of await walk(ROOT)) {
   }
   // The launcher can be dragged out of the way (up or down) and remembers where
   // it was put; the script is small and only touches that one element.
-  if (!standalone && /amigo-launcher/.test(html) && !/launcher-drag\.js/.test(html) && /<\/body>/i.test(html)) {
+  if (!isReconstructed && !standalone && /amigo-launcher/.test(html) && !/launcher-drag\.js/.test(html) && /<\/body>/i.test(html)) {
     html = html.replace(/<\/body>/i, `  <script src="/assets/js/launcher-drag.js?v=${build}" defer></script>\n</body>`);
   }
-  if (!standalone && !/class="bottom-nav(\s|")/.test(html) && /<\/body>/i.test(html)) {
+  if (!isReconstructed && !standalone && !/class="bottom-nav(\s|")/.test(html) && /<\/body>/i.test(html)) {
     const nav = `  <nav class="bottom-nav" aria-label="Primary (phone)">
     <a href="/#/ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg><span>Ask</span></a>
     <a href="/#/explore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M15 9l-2 4-4 2 2-4z"/></svg><span>Explore</span></a>
@@ -403,7 +404,7 @@ for (const file of await walk(ROOT)) {
   /* Sheets that must keep their own <link> rather than disappear into the
    * bundle: both are the override layer, loaded after everything else, and a
    * page that loses the link loses the brand system as far as the HTML shows. */
-  const KEEP_SEPARATE = new Set(['brand-refresh.css', 'experience.css', 'unslop.css', 'editorial-v7.css']);
+  const KEEP_SEPARATE = new Set(['brand-refresh.css', 'experience.css', 'unslop.css', 'editorial-v7.css', 'reconstruction.css']);
   const sheets = [...html.matchAll(LINK_RE)].map((m) => m[1]).filter((n) => !KEEP_SEPARATE.has(n));
   if (sheets.length < 2) continue;
 

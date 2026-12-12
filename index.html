@@ -1,319 +1,106 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="dark" data-comfort="auto" data-surface-style="balanced">
+<!doctype html>
+<html lang="en" data-theme="light">
 <head>
-  <meta name="veridell-build" content="7.0.1-2d42391">
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Veridellindo — ask anything, get the answer with its sources</title>
-  <meta name="description" content="Veridellindo turns a question into a source-linked answer from Wikipedia and Wikidata. Ask in Hindi or English and follow every citation back to its article.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="veridell-build" content="7.0.1-433be6d">
   <meta name="veridell-version" content="7.0.1">
-  <meta name="theme-color" content="#f5f8fd" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#070d1c" media="(prefers-color-scheme: dark)">
+  <title>Veridellindo — Knowledge, clearly presented</title>
+  <meta name="description" content="Every answer, with its source. Explore and read source-linked encyclopaedia articles from Wikipedia and Wikimedia, with a responsive article reader and Amigo research assistant.">
+  <meta name="theme-color" content="#ffffff">
   <meta name="color-scheme" content="light dark">
   <meta name="application-name" content="Veridellindo">
   <meta name="author" content="Veridellindo">
-
-  <!-- Canonical: the app is one document, so every fragment and parameter
-       variant of it is the same URL. Without this they compete as duplicates. -->
   <link rel="canonical" href="https://veridellindo.pages.dev/">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1">
 
-  <!-- Search engine ownership proofs, one line per console. Google Search
-       Console uses the `google-site-verification` token; Bing Webmaster Tools
-       uses `msvalidate.01`. Both prove this host is ours to the crawler, and
-       both are safe to publish. -->
+  <!-- Ownership verification tokens retained from the previous production site. -->
   <meta name="google-site-verification" content="vx-SPrX576HQHzdPve8olT2NBU5I4eBHy7rnqO-1dfk">
   <meta name="msvalidate.01" content="4639DD412ABA73E6E1F03C91C3FED52C">
 
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Veridellindo — Source-based Wikipedia answers in Hindi &amp; English">
-  <meta property="og:description" content="Ask a question in your own words and get a source-linked answer from Wikipedia and Wikidata — a question-by-question breakdown and the citations behind them.">
+  <meta property="og:title" content="Veridellindo — Knowledge, clearly presented">
+  <meta property="og:description" content="Explore and read source-linked encyclopaedia articles from Wikipedia and Wikimedia.">
   <meta property="og:site_name" content="Veridellindo">
   <meta property="og:url" content="https://veridellindo.pages.dev/">
   <meta property="og:locale" content="en_IN">
   <meta property="og:locale:alternate" content="hi_IN">
-  <meta property="og:image" content="https://veridellindo.pages.dev/assets/img/brand/social-card.png?v=7.0.1-2d42391">
+  <meta property="og:image" content="https://veridellindo.pages.dev/assets/img/brand/social-card.png?v=7.0.1-433be6d">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Veridellindo — Source-based Wikipedia answers in Hindi &amp; English">
-  <meta name="twitter:description" content="Ask a question in Hindi or English, get a source-linked answer from Wikipedia and Wikidata, and follow every citation back.">
-  <meta name="twitter:image" content="https://veridellindo.pages.dev/assets/img/brand/social-card.png?v=7.0.1-2d42391">
+  <meta name="twitter:title" content="Veridellindo — Knowledge, clearly presented">
+  <meta name="twitter:description" content="Explore and read source-linked encyclopaedia articles from Wikipedia and Wikimedia.">
+  <meta name="twitter:image" content="https://veridellindo.pages.dev/assets/img/brand/social-card.png?v=7.0.1-433be6d">
 
-  <link rel="preconnect" href="https://en.wikipedia.org/">
-  <link rel="preconnect" href="https://upload.wikimedia.org/" crossorigin>
-
-<link rel="manifest" href="/manifest.webmanifest">
-
-  <link rel="stylesheet" href="/assets/css/bundle-b3d27ef444.css?v=7.0.1-2d42391">
-  <link rel="stylesheet" href="/assets/css/brand-refresh.css?v=7.0.1-2d42391">
-
-  <!-- The modules the first screen needs, fetched in parallel rather than
-       discovered one after another. Everything else loads on demand. -->
-  <link rel="modulepreload" href="/assets/js/app.js?v=7.0.1-2d42391">
-  <link rel="modulepreload" href="/assets/js/config.js?v=7.0.1-2d42391">
-  <link rel="modulepreload" href="/assets/js/api.js?v=7.0.1-2d42391">
-  <link rel="modulepreload" href="/assets/js/i18n.js?v=7.0.1-2d42391">
-  <link rel="modulepreload" href="/assets/js/ui.js?v=7.0.1-2d42391">
-  <link rel="modulepreload" href="/assets/js/router.js?v=7.0.1-2d42391">
-  <link rel="modulepreload" href="/assets/js/components.js?v=7.0.1-2d42391">
-  <link rel="modulepreload" href="/assets/js/composer.js?v=7.0.1-2d42391">
-  <link rel="modulepreload" href="/assets/js/answerui.js?v=7.0.1-2d42391">
-  <link rel="modulepreload" href="/assets/js/sources.js?v=7.0.1-2d42391">
-
-  <!-- What this site IS, in the form a search engine reads without running any
-       script: a WebSite, whose publisher is an organisation, with a search box
-       that can be handed a query directly. -->
+  <link rel="preconnect" href="https://upload.wikimedia.org" crossorigin>
+  <link rel="preconnect" href="https://en.wikipedia.org">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/assets/img/brand/favicon-mark-48.png?v=7.0.1-433be6d" sizes="48x48" type="image/png">
+  <link rel="icon" href="/assets/img/brand/favicon-mark-96.png?v=7.0.1-433be6d" sizes="96x96" type="image/png">
+  <link rel="icon" href="/assets/img/brand/favicon-mark-192.png?v=7.0.1-433be6d" sizes="192x192" type="image/png">
+  <link rel="icon" href="/assets/img/brand/veridellindo-round.svg?v=7.0.1-433be6d" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/img/brand/logo-180.png?v=7.0.1-433be6d">
+  <link rel="stylesheet" href="/assets/css/reconstruction.css?v=7.0.1-433be6d">
   <script type="application/ld+json">
   {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebSite",
-        "@id": "https://veridellindo.pages.dev/#website",
-        "url": "https://veridellindo.pages.dev/",
-        "name": "Veridellindo",
-        "alternateName": "Veridellindo — every answer, with its source",
-        "description": "A Wikimedia knowledge research and discovery platform: ask a question, get a source-linked answer.",
-        "inLanguage": ["en", "hi"],
-        "publisher": { "@id": "https://veridellindo.pages.dev/#org" },
-        "potentialAction": {
-          "@type": "SearchAction",
-          "target": { "@type": "EntryPoint", "urlTemplate": "https://veridellindo.pages.dev/#/search?q={search_term_string}" },
-          "query-input": "required name=search_term_string"
-        }
-      },
-      {
-        "@type": "Organization",
-        "@id": "https://veridellindo.pages.dev/#org",
-        "name": "Veridellindo",
-        "url": "https://veridellindo.pages.dev/",
-        "logo": {"@type": "ImageObject", "url": "https://veridellindo.pages.dev/assets/img/brand/logo-512.png?v=7.0.1-2d42391", "width": 512, "height": 512}
-      },
-      {
-        "@type": "WebApplication",
-        "name": "Veridellindo",
-        "applicationCategory": "ReferenceApplication",
-        "operatingSystem": "Any",
-        "url": "https://veridellindo.pages.dev/",
-        "isAccessibleForFree": true,
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
-      }
+    "@context":"https://schema.org",
+    "@graph":[
+      {"@type":"WebSite","@id":"https://veridellindo.pages.dev/#website","url":"https://veridellindo.pages.dev/","name":"Veridellindo","inLanguage":["en","hi"],"potentialAction":{"@type":"SearchAction","target":"https://veridellindo.pages.dev/#/search?q={search_term_string}","query-input":"required name=search_term_string"}},
+      {"@type":"Organization","@id":"https://veridellindo.pages.dev/#org","name":"Veridellindo","url":"https://veridellindo.pages.dev/","logo":"https://veridellindo.pages.dev/assets/img/brand/logo-512.png?v=7.0.1-433be6d"},
+      {"@type":"WebApplication","name":"Veridellindo","applicationCategory":"ReferenceApplication","operatingSystem":"Any","url":"https://veridellindo.pages.dev/","isAccessibleForFree":true}
     ]
   }
   </script>
-  <script src="/assets/js/image-fallback.js?v=7.0.1-2d42391"></script>
-  <script src="/assets/js/global-theme.js?v=7.0.1-2d42391"></script>
-    <link rel="icon" type="image/svg+xml" href="/assets/img/brand/veridellindo-round.svg?v=7.0.1-2d42391">
-  <link rel="icon" type="image/png" sizes="48x48" href="/assets/img/brand/favicon-mark-48.png?v=7.0.1-2d42391">
-  <link rel="icon" type="image/png" sizes="96x96" href="/assets/img/brand/favicon-mark-96.png?v=7.0.1-2d42391">
-  <link rel="icon" type="image/png" sizes="192x192" href="/assets/img/brand/favicon-mark-192.png?v=7.0.1-2d42391">
-  <link rel="apple-touch-icon" href="/assets/img/brand/logo-180.png?v=7.0.1-2d42391">
-  <link rel="stylesheet" href="/assets/css/experience.css?v=7.0.1-2d42391">
-  <link rel="stylesheet" href="/assets/css/unslop.css?v=7.0.1-2d42391">
-  <link rel="stylesheet" href="/assets/css/visual-consistency.css?v=7.0.1-2d42391">
-  <link rel="stylesheet" href="/assets/css/design/tokens.css?v=7.0.1-2d42391">
-  <link rel="stylesheet" href="/assets/css/design/base.css?v=7.0.1-2d42391">
-  <link rel="stylesheet" href="/assets/css/design/components.css?v=7.0.1-2d42391">
-  <link rel="stylesheet" href="/assets/css/editorial-v7.css?v=7.0.1-2d42391">
+  <script type="module" src="/assets/js/reconstruction/app.js?v=7.0.1-433be6d"></script>
+  <script src="/assets/js/image-fallback.js?v=7.0.1-433be6d"></script>
 </head>
-<body class="has-bottom-nav">
-  <div class="read-progress" aria-hidden="true"><span id="readBar"></span></div>
+<body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <p class="status-strip is-warn" id="statusStrip" hidden></p>
-  <div class="grain" aria-hidden="true"></div>
-
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="#/" aria-label="Veridellindo home">
-        <span class="brand-mark" aria-hidden="true"><img src="/assets/img/brand/logo-96.png?v=7.0.1-2d42391" alt="Veridellindo" width="48" height="48" decoding="async" fetchpriority="high" srcset="/assets/img/brand/logo-96.png?v=7.0.1-2d42391 1x, /assets/img/brand/logo-192.png?v=7.0.1-2d42391 2x, /assets/img/brand/logo-384.png?v=7.0.1-2d42391 3x">
-        </span>
-        <span class="brand-word">Veridellindo</span>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/#/" aria-label="Veridellindo home">
+        <span class="brand-mark"><img src="/assets/img/brand/logo-96.png?v=7.0.1-433be6d" srcset="/assets/img/brand/logo-96.png?v=7.0.1-433be6d 1x, /assets/img/brand/logo-192.png?v=7.0.1-433be6d 2x, /assets/img/brand/logo-384.png?v=7.0.1-433be6d 3x" alt="Veridellindo" width="38" height="38"></span>
+        <span><strong>Veridellindo</strong><small>Every answer, with its source.</small></span>
       </a>
-
-      <nav class="topnav" aria-label="Primary">
+      <nav class="primary-nav" aria-label="Main navigation">
+        <a href="/#/explore">Explore</a>
+        <a href="/articles/">Articles</a>
+        <a href="/#/topics">Topics</a>
+        <a href="/research/">Research</a>
         <a href="/amigo/">Amigo</a>
-        <a href="#/explore" data-i18n="explore">Explore</a>
-        <a href="/topics/" data-i18n="topics">Topics</a>
-        <a href="/help/" data-i18n="help">Help</a>
-        <span class="nav-sep" aria-hidden="true"></span>
-        <button type="button" class="btn btn-ghost btn-icon" id="langBtn" data-i18n-title="langTitle" title="Content language">EN</button>
-        <button type="button" class="btn btn-ghost btn-icon" id="uiLangBtn" data-i18n-title="uiLangTitle" title="Interface language">हिं</button>
-        <button type="button" class="btn btn-ghost btn-icon" id="tocBtn" aria-expanded="false" title="Jump to a section" aria-label="Jump to a section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 6.4h15.6M4.2 12h10.2M4.2 17.6h13"/></svg>
-        </button>
-        <button type="button" class="btn btn-ghost btn-icon" id="themeBtn" data-i18n-title="themeTitle" aria-label="Follow the system theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.3 14.1A8.5 8.5 0 0 1 9.9 3.7 8.5 8.5 0 1 0 20.3 14.1Z"/></svg>
-        </button>
       </nav>
+      <div class="header-tools">
+        <button class="icon-button" id="themeToggle" type="button" aria-label="Switch colour theme" title="Switch colour theme">◐</button>
+        <label class="language-control" for="contentLanguage"><span class="sr-only">Wikipedia language</span>
+          <select id="contentLanguage" aria-label="Wikipedia language">
+            <option value="en">EN</option><option value="hi">हिंदी</option><option value="bn">বাংলা</option><option value="ta">தமிழ்</option><option value="te">తెలుగు</option><option value="mr">मराठी</option><option value="gu">ગુજરાતી</option><option value="kn">ಕನ್ನಡ</option><option value="ml">മലയാളം</option><option value="pa">ਪੰਜਾਬੀ</option><option value="ur">اردو</option>
+          </select>
+        </label>
+      </div>
     </div>
   </header>
 
-  <div class="app-shell">
-    <aside class="app-side" id="appSide" aria-label="Sections">
-      <p class="side-heading" data-i18n="discoverGroup">Discover</p>
-      <a class="side-link" href="#/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.9 10.4 12 3.9l8.1 6.5"/><path d="M6 9.3v9.6a1.3 1.3 0 0 0 1.3 1.3h9.4a1.3 1.3 0 0 0 1.3-1.3V9.3"/><path d="M10.1 20.2v-4.9h3.8v4.9"/></svg>
-        <span data-i18n="home">Home</span>
-      </a>
-      <a class="side-link" href="/research/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 3.4h5.6M10.3 3.4v6.3l-4.6 8a2 2 0 0 0 1.7 3h9.2a2 2 0 0 0 1.7-3l-4.6-8V3.4"/></svg>
-        <span>Research</span>
-      </a>
-      <a class="side-link" href="#/explore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="m15.3 8.7-1.9 4.7-4.7 1.9 1.9-4.7z"/></svg>
-        <span data-i18n="explore">Explore</span>
-      </a>
-      <a class="side-link" href="#/library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 5.4a1.6 1.6 0 0 1 1.6-1.6h4.2v16.4H6.2a1.6 1.6 0 0 1-1.6-1.6z"/><path d="M10.4 3.8h3.4a1.6 1.6 0 0 1 1.6 1.6v12.8a1.6 1.6 0 0 1-1.6 1.6h-3.4"/><path d="m15.4 6.4 2.9.8a1.6 1.6 0 0 1 1.1 2l-3.1 10.8"/></svg>
-        <span data-i18n="library">Library</span>
-      </a>
-      <a class="side-link" href="/topics/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.7 8.4 4.4-8.4 4.4-8.4-4.4z"/><path d="m3.6 12.1 8.4 4.4 8.4-4.4"/><path d="m3.6 16.2 8.4 4.4 8.4-4.4"/></svg>
-        <span data-i18n="topics">Topics</span>
-      </a>
-      <a class="side-link" href="#/today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.7" y="5.3" width="16.6" height="15" rx="3.2"/><path d="M3.7 10.4h16.6M8.2 3.3v3.4M15.8 3.3v3.4"/></svg>
-        <span data-i18n="today">On this day</span>
-      </a>
+  <main id="main" tabindex="-1" class="page-frame">
+    <div class="loading-state" role="status">Loading Veridellindo…</div>
+  </main>
 
-      <p class="side-heading" data-i18n="libraryGroup">My library</p>
-      <a class="side-link" href="#/bookmarks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.7 4.3h10.6v15.4L12 15.5l-5.3 4.2z"/></svg>
-        <span data-i18n="bookmarks">Saved</span>
-      </a>
-      <a class="side-link" href="#/history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.7 12a8.3 8.3 0 1 0 2.5-5.9"/><path d="M3.3 4.4v4.3h4.3"/><path d="M12 7.9V12l3.1 1.8"/></svg>
-        <span data-i18n="history">Reading history</span>
-      </a>
-      <p class="side-note" data-i18n="localOnlyNote">Saved answers and reading history stay in this browser.</p>
-
-      <p class="side-heading" data-i18n="aboutGroup">About</p>
-      <a class="side-link" href="#/sources"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6.3" rx="7.3" ry="2.9"/><path d="M4.7 6.3v11.4c0 1.6 3.3 2.9 7.3 2.9s7.3-1.3 7.3-2.9V6.3"/><path d="M4.7 12c0 1.6 3.3 2.9 7.3 2.9s7.3-1.3 7.3-2.9"/></svg>
-        <span data-i18n="sources">Sources &amp; attribution</span>
-      </a>
-      <a class="side-link" href="/how-it-works/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 11.2v5M12 8.3h.01"/></svg>
-        <span data-i18n="howItWorks">How it works</span>
-      </a>
-      <a class="side-link" href="/help/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.9.6c0 1.6-2.4 1.9-2.4 3.4"/><path d="M12 16.6h.01"/></svg>
-        <span data-i18n="help">Help</span>
-      </a>
-    </aside>
-
-    <div class="app-main">
-      <main id="main" tabindex="-1">
-        <!-- Pre-rendered so a crawler that does not run JavaScript, or a
-             reader who has it switched off, still gets a real page: what the
-             site is, what it does, and links into the crawlable index pages.
-             The app clears this the moment it boots, so nobody sees it twice. -->
-        <section class="site-intro" aria-label="About Veridellindo">
-          <div class="wrap-narrow">
-            <p class="kicker">Every answer, with its source · Hindi &amp; English reference library</p>
-            <h1>Knowledge worth reading. Sources worth following.</h1>
-            <div class="lead">
-              <p>Veridellindo brings reference articles, topic discovery and source-led answers into one place. Read the subject in context, examine the references and continue to the original material.</p>
-              <p>Its article collection is based on free Wikimedia knowledge. The reading experience is organised by Veridellindo; the underlying article text and media remain attributed to their sources.</p>
-            </div>
-            <nav class="intro-links" aria-label="Explore Veridellindo">
-              <a href="/articles/">Browse articles</a>
-              <a href="/topics/">Explore topics</a>
-              <a href="/questions/">Popular questions</a>
-              <a href="/research/">Research desk</a>
-              <a href="/how-it-works/">How it works</a>
-            </nav>
-          </div>
-        </section>
-        <noscript>
-          <div class="wrap-narrow">
-            <div class="panel">
-              <h2 class="article-title">Veridellindo — every answer has a source</h2>
-              <p>You are reading this because JavaScript is switched off. Search and the interactive breakdown need it, but the whole library below works without it: every entry is a complete page with its text, its facts and the original source linked at the end.</p>
-              <h3>Browse the entries</h3>
-              <ul>
-                <li><a href="/articles/Unified_Payments_Interface/">Unified Payments Interface</a> — India's instant payment network</li>
-                <li><a href="/articles/Ashoka/">Ashoka</a> — the Mauryan emperor</li>
-                <li><a href="/articles/ISRO/">ISRO</a> — the Indian Space Research Organisation</li>
-                <li><a href="/articles/Chandrayaan-3/">Chandrayaan-3</a> — the lunar landing mission</li>
-                <li><a href="/articles/Photosynthesis/">Photosynthesis</a> — how plants make food</li>
-                <li><a href="/articles/Black_hole/">Black hole</a> — gravity with no escape</li>
-                <li><a href="/articles/Vedas/">Vedas</a> — the oldest Indian texts</li>
-                <li><a href="/articles/Chess/">Chess</a> — the game and its history</li>
-              </ul>
-              <h3>More</h3>
-              <ul>
-                <li><a href="/articles/">All articles</a></li>
-                <li><a href="/topics/">Topics</a></li>
-                <li><a href="/questions/">Questions this site can answer</a></li>
-                <li><a href="/research/">Research Desk</a> — search and compare sources</li>
-                <li><a href="/how-it-works/">How it works</a></li>
-                <li><a href="/help/">Help</a></li>
-              </ul>
-            </div>
-          </div>
-        </noscript>
-      </main>
+  <footer class="site-footer">
+    <div class="footer-main">
+      <div class="footer-brand"><img src="/assets/img/brand/logo-96.png?v=7.0.1-433be6d" alt="" width="34" height="34"><strong>Veridellindo</strong><p>An independent knowledge reader built around public Wikimedia sources.</p></div>
+      <div><strong>Discover</strong><a href="/#/explore">Explore</a><a href="/articles/">Article library</a><a href="/#/topics">Topics</a><a href="/questions/">Popular questions</a></div>
+      <div><strong>Tools</strong><a href="/amigo/">Amigo assistant</a><a href="/research/">Research desk</a><a href="/help/">Help</a><a href="/how-it-works/">How it works</a></div>
+      <div><strong>Project</strong><a href="/#/about">About</a><a href="/#/sources">Sources &amp; attribution</a><a href="/#/privacy">Privacy</a><a href="/#/accessibility">Accessibility</a></div>
     </div>
-
-    <aside class="app-rail" id="appRail" aria-label="Discover">
-      <div class="rail-card">
-        <span class="sk-line sk-60"></span>
-        <span class="sk-line sk-90"></span>
-        <span class="sk-line sk-80"></span>
-      </div>
-    </aside>
-  </div>
-
-  <footer class="site-foot">
-    <div class="foot-inner">
-      <div class="foot-col">
-        <div class="foot-brand">
-          <span class="brand-mark" aria-hidden="true"><img src="/assets/img/brand/logo-96.png?v=7.0.1-2d42391" alt="Veridellindo" width="48" height="48" decoding="async" fetchpriority="high" srcset="/assets/img/brand/logo-96.png?v=7.0.1-2d42391 1x, /assets/img/brand/logo-192.png?v=7.0.1-2d42391 2x, /assets/img/brand/logo-384.png?v=7.0.1-2d42391 3x">
-          </span>
-          <strong>Veridellindo</strong>
-        </div>
-        <p data-i18n="footAbout">A Wikipedia-based knowledge explorer. It turns free knowledge into a core answer, the article itself and Markdown you can keep.</p>
-      </div>
-      <div class="foot-col">
-        <strong data-i18n="footProject">Project</strong>
-        <ul>
-          <li><a href="/articles/">Articles</a></li>
-          <li><a href="/topics/">Topics</a></li>
-          <li><a href="/questions/">Questions</a></li>
-          <li><a href="#/library" data-i18n="library">Library</a></li>
-          <li><a href="/how-it-works/">How it works</a></li>
-          <li><a href="/help/">Help</a></li>
-          <li><a href="#/about" data-i18n="about">About Veridellindo</a></li>
-          <li><a href="#/support" data-i18n="supportLink">If you need help</a></li>
-          <li><a href="#/sources" data-i18n="sourcesAttribution">Sources &amp; attribution</a></li>
-          <li><a href="#/credits" data-i18n="credits">Credits &amp; contributors</a></li>
-          <li><a href="https://github.com/galeoindus/veridellindo" id="repoLink" target="_blank" rel="noopener" data-i18n="githubRepo">GitHub repository</a></li>
-          <li><a href="#/feedback" data-i18n="feedback">Feedback</a></li>
-        </ul>
-      </div>
-      <div class="foot-col">
-        <strong data-i18n="footLegal">Legal</strong>
-        <ul>
-          <li><a href="#/privacy" data-i18n="privacy">Privacy</a></li>
-          <li><a href="#/terms" data-i18n="terms">Terms</a></li>
-          <li><a href="#/accessibility" data-i18n="accessibility">Accessibility</a></li>
-          <li><a href="https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use" target="_blank" rel="noopener">Wikimedia Terms of Use</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="foot-legal">
-      <p data-i18n="attribution">Wikipedia article text is available under the Creative Commons Attribution-ShareAlike Licence (CC BY-SA 4.0). Wikidata data is released under CC0 1.0. Files on Wikimedia Commons carry their own licence, shown with each image. Veridellindo is an independent reader and is not affiliated with or endorsed by the Wikimedia Foundation.</p>
-      <p data-i18n="aiNote">Article breakdowns quote published source sentences. Nothing here is written by a model: the sentences are the article’s own, and every claim carries a numbered citation you can open.</p>
-      <p class="foot-version">Veridellindo <span id="appVersion">v7.0.1</span> <span id="appBuild" class="foot-build"></span></p>
+    <div class="footer-legal">
+      <p>Wikipedia article text is available under the Creative Commons Attribution-ShareAlike Licence (CC BY-SA 4.0). Wikidata data is released under CC0 1.0. Files on Wikimedia Commons carry their own licence. Veridellindo is independent and is not affiliated with or endorsed by the Wikimedia Foundation.</p>
+      <p>Veridellindo <span id="appVersion">v7.0.1</span> <span class="foot-build" id="appBuild"></span></p>
     </div>
   </footer>
-
-  <script type="module" src="/assets/js/app.js?v=7.0.1-2d42391"></script>
-  <script type="module" src="/assets/js/build-watch.js?v=7.0.1-2d42391"></script>
-  <nav class="bottom-nav glass" aria-label="Primary (phone)">
-    <a href="/#/ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 11.6a7.8 7.8 0 0 1 15.6 0c0 4.3-3.5 7.8-7.8 7.8-1 0-2-.2-2.9-.6l-3.9 1.5 1.2-3.4a7.8 7.8 0 0 1-2.2-5.3Z"/></svg><span>Ask</span></a>
-    <a href="/#/explore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="m15.3 8.7-1.9 4.7-4.7 1.9 1.9-4.7z"/></svg><span>Explore</span></a>
-    <a href="/topics/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.7 8.4 4.4-8.4 4.4-8.4-4.4z"/><path d="m3.6 12.1 8.4 4.4 8.4-4.4"/><path d="m3.6 16.2 8.4 4.4 8.4-4.4"/></svg><span>Topics</span></a>
-    <a href="/#/library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 5.4a1.6 1.6 0 0 1 1.6-1.6h4.2v16.4H6.2a1.6 1.6 0 0 1-1.6-1.6z"/><path d="M10.4 3.8h3.4a1.6 1.6 0 0 1 1.6 1.6v12.8a1.6 1.6 0 0 1-1.6 1.6h-3.4"/><path d="m15.4 6.4 2.9.8a1.6 1.6 0 0 1 1.1 2l-3.1 10.8"/></svg><span>Library</span></a>
-    <a href="/#/bookmarks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.7 4.3h10.6v15.4L12 15.5l-5.3 4.2z"/></svg><span>Saved</span></a>
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <a href="/#/">Home</a><a href="/#/explore">Explore</a><a href="/articles/">Articles</a><a href="/amigo/">Amigo</a>
   </nav>
-  
-  
-  <nav class="amigo-nav" aria-label="Assistant">
-    <a class="amigo-launcher" href="/amigo/" aria-label="Open Amigo, the assistant">
-    <img class="launcher-mark" src="/assets/img/brand/logo-96.png?v=7.0.1-2d42391" alt="Amigo, the assistant" width="22" height="22" loading="lazy" decoding="async">
-    <span>Amigo</span>
-  </a>
-  </nav>
-  <script src="/assets/js/error-report.js?v=7.0.1-2d42391"></script>
-  <script src="/assets/js/launcher-drag.js?v=7.0.1-2d42391" defer></script>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/assets/js/build-watch.js?v=7.0.1-433be6d"></script>
+  <script src="/assets/js/error-report.js?v=7.0.1-433be6d"></script>
 </body>
 </html>

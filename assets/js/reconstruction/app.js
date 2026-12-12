@@ -1,0 +1,526 @@
+/* Veridellindo 8 — reconstructed application entry.
+ *
+ * The previous visual layer and its many accumulated CSS systems are not used
+ * by this entry point. The existing Wikimedia client and same-origin API
+ * functions remain the data layer. Article HTML is fetched as a complete
+ * document, sanitized, and laid out as a natural-flow encyclopaedia page.
+ */
+import * as wiki from '../api.js';
+import { clean } from '../parse.js';
+import { QUICK_CHIPS, CATEGORIES } from '../config.js';
+
+const ORIGIN = 'https://veridellindo.pages.dev';
+const LANG_KEY = 'veridell:contentLang';
+const THEME_KEY = 'veridell:theme';
+const BOOKMARK_KEY = 'veridell:bookmarks';
+const HISTORY_KEY = 'veridell:history';
+const main = document.getElementById('main');
+const langSelect = document.getElementById('contentLanguage');
+const toastNode = document.getElementById('toast');
+let language = safeStorage(LANG_KEY, 'en');
+let activeAbort = null;
+let activeObserver = null;
+let progressHandler = null;
+let toastTimer = 0;
+let renderToken = 0;
+
+function safeStorage(key, fallback = '') {
+  try { return localStorage.getItem(key) || fallback; } catch { return fallback; }
+}
+function saveStorage(key, value) {
+  try { localStorage.setItem(key, value); } catch { /* storage may be disabled */ }
+}
+function esc(value = '') {
+  return String(value).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+function decode(value = '') {
+  try { return decodeURIComponent(value); } catch { return value; }
+}
+function routeNow() {
+  // Route hashes use '#/…'. Plain '#section' fragments belong to the article
+  // document and must not be interpreted as application routes.
+  const hash = location.hash || '#/';
+  const raw = hash.startsWith('#/') ? hash.slice(1) : '/';
+  const qAt = raw.indexOf('?');
+  const path = (qAt < 0 ? raw : raw.slice(0, qAt)).replace(/\/+$/, '') || '/';
+  const query = new URLSearchParams(qAt < 0 ? '' : raw.slice(qAt + 1));
+  if (path.startsWith('/article/')) return { name: 'article', title: decode(path.slice('/article/'.length)).replace(/_/g, ' '), lang: query.get('lang') || language, query };
+  if (path === '/ask') return { name: 'ask', query };
+  if (path === '/search') return { name: 'search', query };
+  return { name: path.slice(1) || 'home', query };
+}
+function go(path) {
+  if (!path.startsWith('/')) path = `/${path}`;
+  location.hash = `#${path}`;
+}
+function articleHref(title, lang = language) {
+  return `#/article/${encodeURIComponent(String(title).replace(/ /g, '_'))}?lang=${encodeURIComponent(lang)}`;
+}
+function searchHref(query) { return `#/search?q=${encodeURIComponent(query)}`; }
+function currentTheme() { return document.documentElement.dataset.theme || 'light'; }
+function savedThemeMode() {
+  const raw = safeStorage(THEME_KEY, 'auto');
+  let value = raw;
+  try { value = JSON.parse(raw); } catch { /* older builds stored plain strings */ }
+  return ['auto', 'light', 'dark'].includes(value) ? value : 'auto';
+}
+function setTheme(mode, persist = true) {
+  const theme = mode === 'auto'
+    ? (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+    : mode;
+  document.documentElement.dataset.theme = theme;
+  document.documentElement.style.colorScheme = theme;
+  if (persist) saveStorage(THEME_KEY, JSON.stringify(mode));
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#15191e' : '#ffffff');
+}
+function notify(message) {
+  if (!toastNode) return;
+  toastNode.textContent = message;
+  toastNode.classList.add('is-visible');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastNode.classList.remove('is-visible'), 2300);
+}
+function updateMetadata(title, description) {
+  document.title = title ? `${title} — Veridellindo` : 'Veridellindo — Knowledge, clearly presented';
+  const desc = description || 'Explore and read source-linked encyclopaedia articles from Wikipedia and Wikimedia.';
+  document.querySelector('meta[name="description"]')?.setAttribute('content', desc.slice(0, 300));
+  document.querySelector('meta[property="og:title"]')?.setAttribute('content', document.title);
+  document.querySelector('meta[property="og:description"]')?.setAttribute('content', desc.slice(0, 300));
+  document.querySelector('meta[name="twitter:title"]')?.setAttribute('content', document.title);
+  document.querySelector('meta[name="twitter:description"]')?.setAttribute('content', desc.slice(0, 300));
+  const canonical = document.querySelector('link[rel="canonical"]');
+  if (canonical) canonical.href = `${ORIGIN}/`;
+}
+function teardown() {
+  if (activeAbort) activeAbort.abort();
+  activeAbort = null;
+  if (activeObserver) activeObserver.disconnect();
+  activeObserver = null;
+  if (progressHandler) window.removeEventListener('scroll', progressHandler);
+  progressHandler = null;
+  document.querySelectorAll('.read-progress').forEach((node) => node.remove());
+}
+function setLoading(message = 'Loading…') {
+  main.innerHTML = `<div class="loading-state" role="status">${esc(message)}</div>`;
+}
+function shellPage(kicker, title, description = '') {
+  main.innerHTML = `<div class="page-heading"><div class="eyebrow">${esc(kicker)}</div><h1>${esc(title)}</h1>${description ? `<p>${esc(description)}</p>` : ''}</div>`;
+  return main;
+}
+function setNavCurrent(name) {
+  document.querySelectorAll('.primary-nav a, .mobile-nav a').forEach((link) => {
+    const href = link.getAttribute('href') || '';
+    const current = (name === 'home' && href === '/#/') || href.includes(`/${name}`) || (name === 'library' && href === '/articles/');
+    if (current) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
+  });
+}
+function addHistory(title, lang) {
+  try {
+    const old = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+    const next = [{ title, lang, visitedAt: new Date().toISOString() }, ...old.filter((item) => item.title !== title || item.lang !== lang)].slice(0, 80);
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
+  } catch { /* local history is optional */ }
+}
+function getBookmarks() {
+  try { return JSON.parse(localStorage.getItem(BOOKMARK_KEY) || '[]'); } catch { return []; }
+}
+function toggleBookmark(title, lang) {
+  const list = getBookmarks();
+  const index = list.findIndex((row) => row.title === title && row.lang === lang);
+  if (index >= 0) list.splice(index, 1); else list.unshift({ title, lang, savedAt: new Date().toISOString() });
+  saveStorage(BOOKMARK_KEY, JSON.stringify(list.slice(0, 200)));
+  return index < 0;
+}
+function searchForm(value = '', placeholder = 'Search Wikipedia articles') {
+  return `<form class="search-box" data-search-form><input name="q" value="${esc(value)}" type="search" autocomplete="off" aria-label="Search Wikipedia articles" placeholder="${esc(placeholder)}" required><button type="submit">Search</button></form>`;
+}
+
+async function renderHome(token) {
+  updateMetadata('', 'Explore and read source-linked encyclopaedia articles from Wikipedia and Wikimedia, with a responsive article reader and Amigo research assistant.');
+  main.innerHTML = `
+    <section class="home-layout">
+      <div class="home-kicker">A source-first reference library</div>
+      <h1 class="home-title">Knowledge, clearly presented.</h1>
+      <p class="home-intro">Search the world’s encyclopaedia, open the complete article, and follow the references behind what you read. Ask Amigo when you need a researched explanation.</p>
+      ${searchForm('', 'Search for a person, place, event, or idea')}
+      <div class="search-hints"><span>Popular searches</span>${QUICK_CHIPS.slice(0, 7).map((q) => `<a class="topic-chip" href="${articleHref(q)}">${esc(q)}</a>`).join('')}</div>
+      <div class="section-heading"><h2>Explore by subject</h2><small>Choose a field to begin</small></div>
+      <div class="topic-grid">${CATEGORIES.map((c) => `<a class="topic-card" href="#/search?q=${encodeURIComponent(c.query)}"><strong>${esc(c.label)}</strong><span>${esc(c.note)}</span></a>`).join('')}</div>
+      <div class="section-heading"><h2>Frequently read articles</h2><a href="/articles/">Browse the library</a></div>
+      <div id="homePopular" class="article-grid-cards"><div class="topic-card"><strong>Loading popular articles…</strong><span>Recent Wikimedia pageview data</span></div></div>
+      <div class="section-heading"><h2>Research with Amigo</h2></div>
+      <a class="topic-card" href="/amigo/"><strong>Ask a question and inspect the sources</strong><span>Amigo can research a topic, explain an answer and link back to supporting material.</span></a>
+    </section>`;
+  const popular = document.getElementById('homePopular');
+  try {
+    const rows = await wiki.mostRead(language, { days: 5 });
+    if (token !== renderToken || !popular?.isConnected) return;
+    popular.innerHTML = rows.slice(0, 9).map((row, i) => `<a class="topic-card" href="${articleHref(row.title)}"><strong>${esc(row.title)}</strong><span>${Number(row.views || 0).toLocaleString()} page views · Open article</span></a>`).join('') || '<p class="empty-message">Popular article data is temporarily unavailable.</p>';
+  } catch {
+    if (popular?.isConnected) popular.innerHTML = '<p class="empty-message">Popular article data is temporarily unavailable.</p>';
+  }
+}
+
+async function renderSearch(route, token) {
+  const query = (route.query.get('q') || '').trim();
+  updateMetadata(query ? `Search: ${query}` : 'Search Wikipedia', `Wikipedia search results for ${query || 'your topic'}. Open the complete source article in Veridellindo.`);
+  main.innerHTML = `<section class="search-page"><div class="page-heading"><div class="eyebrow">Wikimedia article search</div><h1>Search the encyclopaedia</h1><p>Search titles and excerpts, then open the original article in a responsive reading layout.</p></div>${searchForm(query)}<div id="searchResults" aria-live="polite"><p class="loading-state">${query ? 'Searching Wikipedia…' : 'Enter a topic to search.'}</p></div></section>`;
+  if (!query) return;
+  const resultsNode = document.getElementById('searchResults');
+  try {
+    const rows = await wiki.search(language, query, { limit: 18 });
+    if (token !== renderToken || !resultsNode?.isConnected) return;
+    if (!rows.length) {
+      resultsNode.innerHTML = '<div class="empty-message">No matching Wikipedia articles were found. Try another phrase or a shorter query.</div>';
+      return;
+    }
+    resultsNode.innerHTML = `<p class="result-heading">${rows.length} results for “${esc(query)}”</p>${rows.map((row) => `<a class="result-row" href="${articleHref(row.title)}"><span class="result-url">${esc(language)}.wikipedia.org › ${esc(row.title)}</span><h2>${esc(row.title)}</h2><p>${esc(row.snippet || 'Open the full encyclopaedia article.')}</p></a>`).join('')}`;
+  } catch (err) {
+    if (resultsNode?.isConnected) resultsNode.innerHTML = `<div class="article-error">${esc(errorMessage(err))}<p>Check your connection and try again.</p><button class="primary-button" type="button" data-retry-search>Retry search</button></div>`;
+  }
+}
+function errorMessage(err) {
+  if (err?.status === 404 || err?.message === 'not-found') return 'This Wikipedia article could not be found.';
+  if (err?.status === 429 || err?.message === 'rate-limited') return 'Wikipedia is receiving too many requests right now.';
+  return 'The Wikimedia source could not be reached.';
+}
+function ensureSectionIds(root) {
+  const headings = [...root.querySelectorAll('h2,h3,h4,h5')]
+    .filter((heading) => !heading.closest('.infobox, .sidebar, .navbox, .gallery, .gallerybox, .metadata'));
+  const used = new Set();
+  headings.forEach((heading, i) => {
+    let id = heading.id || heading.querySelector('[id]')?.id || '';
+    if (!id) id = `section-${i + 1}`;
+    id = id.replace(/[^\w:.-]+/g, '-');
+    if (used.has(id)) id = `${id}-${i + 1}`;
+    used.add(id);
+    heading.id = id;
+    heading.setAttribute('tabindex', '-1');
+  });
+  return headings;
+}
+function normaliseArticleDom(root) {
+  // MediaWiki's modern parser wraps the document in one or more output divs.
+  // Unwrap these so the original sequence of blocks remains the reading order.
+  root.querySelectorAll('.mw-parser-output').forEach((wrapper) => {
+    const parent = wrapper.parentNode;
+    if (!parent) return;
+    while (wrapper.firstChild) parent.insertBefore(wrapper.firstChild, wrapper);
+    wrapper.remove();
+  });
+  root.querySelectorAll('table:not(.infobox)').forEach((table) => {
+    if (table.closest('.table-scroll')) return;
+    const holder = document.createElement('div');
+    holder.className = 'table-scroll';
+    holder.tabIndex = 0;
+    table.parentNode.insertBefore(holder, table);
+    holder.append(table);
+  });
+  root.querySelectorAll('img').forEach((img) => {
+    if (!img.hasAttribute('alt')) img.alt = '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+  });
+  root.querySelectorAll('a[href^="http:"]').forEach((a) => {
+    a.href = a.href.replace(/^http:/, 'https:');
+  });
+  // The parser lifts the reference entries into a dedicated end-matter list.
+  // Remove the now-empty source headings to avoid duplicate References/Notes
+  // headings in the table of contents.
+  root.querySelectorAll('h2,h3,h4,h5,h6').forEach((heading) => {
+    if (/^(references|notes|footnotes|citations|sources)$/i.test(heading.textContent.trim())) heading.remove();
+  });
+}
+function headingSlug(text, index) {
+  const value = String(text || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+  return value || `heading-${index + 1}`;
+}
+function makeToc(headings) {
+  const details = document.createElement('details');
+  details.className = 'toc-panel';
+  details.open = window.matchMedia('(min-width: 761px)').matches;
+  const summary = document.createElement('summary');
+  summary.textContent = `Contents · ${headings.length} sections`;
+  details.append(summary);
+  const nav = document.createElement('nav');
+  nav.className = 'toc-list';
+  nav.setAttribute('aria-label', 'Article contents');
+  const top = document.createElement('a');
+  top.href = '#article-top';
+  top.textContent = 'Introduction';
+  top.dataset.level = '2';
+  nav.append(top);
+  headings.forEach((heading) => {
+    const a = document.createElement('a');
+    a.href = `#${encodeURIComponent(heading.id)}`;
+    a.textContent = heading.textContent.trim();
+    a.dataset.level = heading.tagName.slice(1);
+    nav.append(a);
+  });
+  const refs = document.createElement('a');
+  refs.href = '#references';
+  refs.textContent = 'References';
+  refs.dataset.level = '2';
+  nav.append(refs);
+  details.append(nav);
+  return { details, nav };
+}
+function makeEndmatter(refs, notes, wikiUrl) {
+  const end = document.createElement('div');
+  end.className = 'article-endmatter';
+  const addList = (id, title, records) => {
+    const section = document.createElement('section');
+    section.id = id;
+    const h = document.createElement('h2');
+    h.textContent = title;
+    section.append(h);
+    if (!records.length) {
+      const p = document.createElement('p');
+      p.textContent = `No structured ${title.toLowerCase()} were returned. See the original Wikipedia page for the complete source record.`;
+      section.append(p);
+    } else {
+      const list = document.createElement('ol');
+      list.className = 'reference-list';
+      records.forEach((record, index) => {
+        const li = document.createElement('li');
+        li.id = `${id === 'notes' ? 'note' : 'ref'}-${index + 1}`;
+        li.textContent = typeof record === 'string' ? record : String(record?.text || record || '');
+        list.append(li);
+      });
+      section.append(list);
+    }
+    end.append(section);
+  };
+  addList('references', 'References', refs);
+  if (notes.length) addList('notes', 'Notes', notes);
+  const attribution = document.createElement('section');
+  attribution.className = 'article-attribution';
+  attribution.id = 'article-sources';
+  attribution.innerHTML = `<p>Article text and reference markers are taken from the Wikimedia source listed below. Article text is available under the Creative Commons Attribution-ShareAlike licence (CC BY-SA 4.0).</p><p><a href="${esc(wikiUrl)}" target="_blank" rel="noopener noreferrer">Open the original Wikipedia article ↗</a></p><p>Veridellindo is an independent reader and is not affiliated with or endorsed by the Wikimedia Foundation.</p>`;
+  end.append(attribution);
+  return end;
+}
+function updateReadProgress() {
+  const bar = document.querySelector('.read-progress span');
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  const percent = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+  if (bar) bar.style.width = `${percent}%`;
+}
+
+async function renderArticle(route, token) {
+  const title = String(route.title || '').trim();
+  const lang = route.lang || language;
+  if (!title) { main.innerHTML = '<div class="empty-message">No article title was provided.</div>'; return; }
+  updateMetadata(title, `Read the complete ${title} article, its illustrations, tables, references and source links in Veridellindo.`);
+  const wikiUrl = `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}`;
+  const heading = document.createElement('header');
+  heading.className = 'article-header';
+  heading.innerHTML = `<div class="article-source">Wikipedia · ${esc(lang)}.wikipedia.org</div><h1 id="article-top">${esc(title)}</h1><p class="article-description">From Wikipedia, the free encyclopedia</p>`;
+  main.innerHTML = '';
+  const page = document.createElement('section');
+  page.className = 'article-page';
+  page.append(heading);
+  const tabs = document.createElement('nav');
+  tabs.className = 'article-tabs';
+  tabs.setAttribute('aria-label', 'Article navigation');
+  tabs.innerHTML = '<a href="#article-top" aria-current="page">Article</a><a href="#references">References</a>';
+  page.append(tabs);
+  const toolbar = document.createElement('div');
+  toolbar.className = 'article-toolbar';
+  toolbar.innerHTML = `<button type="button" data-bookmark="${esc(title)}" data-lang="${esc(lang)}">☆ Save</button><a href="${esc(wikiUrl)}" target="_blank" rel="noopener noreferrer">Read on Wikipedia ↗</a><a href="/amigo/?q=${encodeURIComponent(title)}">Ask Amigo</a><span class="article-meta-line" id="articleMeta">Loading complete article…</span>`;
+  page.append(toolbar);
+  document.querySelectorAll('.read-progress').forEach((node) => node.remove());
+  const progress = document.createElement('div');
+  progress.className = 'read-progress';
+  progress.setAttribute('aria-hidden', 'true');
+  progress.innerHTML = '<span></span>';
+  document.body.append(progress);
+  const layout = document.createElement('div');
+  layout.className = 'reader-layout';
+  const loading = document.createElement('div');
+  loading.className = 'article-loading';
+  loading.textContent = 'Fetching the complete Wikipedia article…';
+  layout.append(loading);
+  page.append(layout);
+  main.append(page);
+  activeAbort = new AbortController();
+  try {
+    const data = await wiki.article(lang, title, { signal: activeAbort.signal });
+    if (token !== renderToken || activeAbort.signal.aborted) return;
+    const root = clean(data.html);
+    const references = Array.isArray(root.references) ? root.references : [];
+    const notes = Array.isArray(root.notes) ? root.notes : [];
+    normaliseArticleDom(root);
+    const headings = ensureSectionIds(root);
+    const { details: toc, nav } = makeToc(headings);
+    const documentNode = document.createElement('article');
+    documentNode.className = 'article-document';
+    documentNode.setAttribute('aria-label', `${data.title} article`);
+    const prose = document.createElement('div');
+    prose.className = 'wiki-prose';
+    prose.id = 'article-content';
+    while (root.firstChild) prose.append(root.firstChild);
+    documentNode.append(prose);
+    documentNode.append(makeEndmatter(references, notes, wikiUrl));
+    layout.innerHTML = '';
+    layout.append(toc, documentNode);
+    const words = (prose.textContent || '').trim().split(/\s+/).filter(Boolean).length;
+    const meta = document.getElementById('articleMeta');
+    if (meta) meta.textContent = `${words.toLocaleString()} words · ${headings.length} sections · ${references.length} references${data.revid ? ` · revision ${data.revid}` : ''}`;
+    const bookmarkBtn = toolbar.querySelector('[data-bookmark]');
+    const alreadySaved = getBookmarks().some((row) => row.title === data.title && row.lang === lang);
+    if (bookmarkBtn) bookmarkBtn.textContent = alreadySaved ? '★ Saved' : '☆ Save';
+    addHistory(data.title, lang);
+    activeObserver?.disconnect();
+    if ('IntersectionObserver' in window) {
+      const links = new Map([...nav.querySelectorAll('a[href^="#"]')].map((a) => [decode(a.hash.slice(1)), a]));
+      activeObserver = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          nav.querySelectorAll('a').forEach((a) => a.classList.remove('is-current'));
+          const link = links.get(entry.target.id);
+          link?.classList.add('is-current');
+        }
+      }, { rootMargin: '-90px 0px -70% 0px', threshold: 0 });
+      headings.forEach((h) => activeObserver.observe(h));
+    }
+    updateReadProgress();
+    const section = route.query.get('s');
+    if (section) {
+      const targetId = decode(section);
+      requestAnimationFrame(() => {
+        const target = document.getElementById(targetId) || [...prose.querySelectorAll('h2,h3,h4,h5')].find((h) => h.textContent.trim().toLowerCase() === targetId.replace(/_/g, ' ').toLowerCase());
+        target?.scrollIntoView({ block: 'start' });
+      });
+    }
+    progressHandler = updateReadProgress;
+    window.addEventListener('scroll', progressHandler, { passive: true });
+    // Re-arm save action after the document exists.
+    bookmarkBtn?.addEventListener('click', () => {
+      const saved = toggleBookmark(data.title, lang);
+      bookmarkBtn.textContent = saved ? '★ Saved' : '☆ Save';
+      notify(saved ? 'Article saved in this browser.' : 'Article removed from saved items.');
+    });
+    // Keep the reader in natural document flow, regardless of article length.
+    documentNode.style.height = 'auto';
+    documentNode.style.maxHeight = 'none';
+    documentNode.style.overflow = 'visible';
+  } catch (err) {
+    if (token !== renderToken || err?.name === 'AbortError') return;
+    layout.innerHTML = `<div class="article-error"><strong>Article unavailable.</strong><p>${esc(errorMessage(err))}</p><p>Try again, or open the original source directly.</p><p><a href="${esc(wikiUrl)}" target="_blank" rel="noopener noreferrer">Open ${esc(lang)}.wikipedia.org ↗</a></p><button class="primary-button" type="button" data-retry-article>Try again</button></div>`;
+  }
+}
+
+async function renderExplore(token) {
+  updateMetadata('Explore', 'Discover widely read Wikipedia topics using recent public Wikimedia pageview data.');
+  shellPage('Discover', 'Explore knowledge', 'A changing list of widely read Wikipedia articles, drawn from Wikimedia pageview statistics.');
+  main.insertAdjacentHTML('beforeend', '<div id="exploreResults" class="article-grid-cards"><p class="loading-state">Loading recently popular topics…</p></div>');
+  try {
+    const rows = await wiki.mostRead(language, { days: 5 });
+    const node = document.getElementById('exploreResults');
+    if (token !== renderToken || !node?.isConnected) return;
+    node.innerHTML = rows.map((r) => `<a class="topic-card" href="${articleHref(r.title)}"><strong>${esc(r.title)}</strong><span>${Number(r.views || 0).toLocaleString()} page views</span></a>`).join('') || '<p class="empty-message">Popular article data is temporarily unavailable.</p>';
+  } catch { const node = document.getElementById('exploreResults'); if (node) node.textContent = 'Popular article data is temporarily unavailable.'; }
+}
+function renderTopics() {
+  updateMetadata('Topics', 'Browse encyclopaedia topics by subject and search Wikipedia.');
+  shellPage('Browse', 'Topics', 'Start with a subject, then open any matching article.');
+  main.insertAdjacentHTML('beforeend', `<div class="topic-grid">${CATEGORIES.map((c) => `<a class="topic-card" href="#/search?q=${encodeURIComponent(c.query)}"><strong>${esc(c.label)}</strong><span>${esc(c.note)}</span></a>`).join('')}</div>`);
+}
+function renderLibrary() {
+  updateMetadata('Article library', 'Browse the curated Veridellindo article collection.');
+  shellPage('Library', 'Article library', 'The curated article collection is published as complete, crawlable pages. Use search for the full live Wikipedia catalogue.');
+  main.insertAdjacentHTML('beforeend', '<a class="topic-card" href="/articles/"><strong>Open all published articles</strong><span>Browse the indexed collection with full article text, images and references.</span></a>');
+}
+function renderBookmarks() {
+  updateMetadata('Saved articles', 'Articles saved locally in this browser.');
+  shellPage('Your library', 'Saved articles', 'Saved items stay in this browser. No account is required.');
+  const rows = getBookmarks();
+  main.insertAdjacentHTML('beforeend', rows.length ? rows.map((row) => `<a class="result-row" href="${articleHref(row.title, row.lang || language)}"><h2>${esc(row.title)}</h2><p>${esc((row.lang || language).toUpperCase())} · saved on this device</p></a>`).join('') : '<div class="empty-message">You have not saved any articles yet. Open an article and choose “Save”.</div>');
+}
+function renderHistory() {
+  updateMetadata('Reading history', 'Recently opened articles stored locally in this browser.');
+  shellPage('Your library', 'Reading history', 'Recently opened articles stored on this device.');
+  let rows = [];
+  try { rows = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch { rows = []; }
+  main.insertAdjacentHTML('beforeend', rows.length ? rows.map((row) => `<a class="result-row" href="${articleHref(row.title, row.lang || language)}"><h2>${esc(row.title)}</h2><p>${esc(row.lang || language)} · ${esc(new Date(row.visitedAt).toLocaleString())}</p></a>`).join('') : '<div class="empty-message">Your reading history is empty.</div>');
+}
+function renderSources() {
+  updateMetadata('Sources & attribution', 'Information about the Wikimedia sources, content licences and attribution.');
+  shellPage('Project', 'Sources & attribution', 'Veridellindo is an independent reader of public Wikimedia material.');
+  main.insertAdjacentHTML('beforeend', '<div class="topic-card"><strong>Wikipedia article text</strong><span>Creative Commons Attribution-ShareAlike Licence 4.0 (CC BY-SA 4.0). Attribution links lead to the original page; reuse must follow the licence terms.</span></div><div class="topic-card"><strong>Wikidata</strong><span>Structured data is published under CC0 1.0.</span></div><div class="topic-card"><strong>Wikimedia Commons</strong><span>Images and media retain their individual file licences and attribution details.</span></div><p class="article-attribution">Veridellindo is not part of, and is not endorsed by, the Wikimedia Foundation.</p>');
+}
+function renderAsk(route) {
+  const q = route.query.get('q') || '';
+  updateMetadata('Ask Amigo', 'Ask Amigo to research a question and provide a source-linked explanation.');
+  shellPage('Research assistant', 'Ask Amigo', 'For an explanation or multi-step research, continue to the Amigo assistant. The article reader remains focused on the complete source document.');
+  main.insertAdjacentHTML('beforeend', `${searchForm(q, 'Write your question')}<p style="margin-top:14px"><a class="primary-button" href="/amigo/${q ? `?q=${encodeURIComponent(q)}` : ''}">Continue with Amigo ↗</a></p>`);
+}
+function renderLegal(name) {
+  const pages = {
+    about: ['About Veridellindo', 'Veridellindo is an independent knowledge reader built around public Wikimedia sources. It provides search, article reading and a separate research assistant.'],
+    privacy: ['Privacy', 'Reading history and saved articles are stored locally in your browser. Wikimedia article requests are sent to Wikimedia services through the public API or the site’s same-origin read proxy. Amigo requests are processed by the configured server-side AI service.'],
+    terms: ['Terms', 'Veridellindo is provided as an independent reading and research interface. Wikipedia and Wikimedia content remains subject to the terms and licences of the original sources.'],
+    accessibility: ['Accessibility', 'The rebuilt reader supports semantic headings, keyboard-operable contents links, visible focus, responsive layouts and reduced-motion preferences.'],
+  };
+  const [title, desc] = pages[name] || pages.about;
+  updateMetadata(title, desc);
+  shellPage('Project', title, desc);
+}
+async function renderCurrent() {
+  teardown();
+  const token = ++renderToken;
+  const route = routeNow();
+  setNavCurrent(route.name);
+  if (langSelect && langSelect.value !== route.lang && route.name === 'article') langSelect.value = route.lang;
+  if (route.name === 'article') return renderArticle(route, token);
+  if (route.name === 'search') return renderSearch(route, token);
+  if (route.name === 'ask') return renderAsk(route);
+  if (route.name === 'home') return renderHome(token);
+  if (route.name === 'explore' || route.name === 'today') return renderExplore(token);
+  if (route.name === 'topics') return renderTopics();
+  if (route.name === 'library') return renderLibrary();
+  if (route.name === 'bookmarks' || route.name === 'saved') return renderBookmarks();
+  if (route.name === 'history') return renderHistory();
+  if (route.name === 'sources') return renderSources();
+  if (['about', 'privacy', 'terms', 'accessibility'].includes(route.name)) return renderLegal(route.name);
+  updateMetadata('Page not found', 'This page could not be found.');
+  main.innerHTML = '<div class="empty-message"><h1>Page not found</h1><a href="/#/">Return to Veridellindo</a></div>';
+}
+
+// Global, delegated interactions keep dynamically rendered pages functional.
+document.addEventListener('submit', (event) => {
+  const form = event.target.closest('[data-search-form]');
+  if (!form) return;
+  event.preventDefault();
+  const query = new FormData(form).get('q')?.toString().trim();
+  if (query) go(`/search?q=${encodeURIComponent(query)}`);
+});
+document.addEventListener('click', (event) => {
+  if (event.target.closest('[data-retry-search]')) {
+    const query = routeNow().query.get('q') || '';
+    go(`/search?q=${encodeURIComponent(query)}`);
+  }
+  if (event.target.closest('[data-retry-article]')) {
+    const route = routeNow();
+    go(`/article/${encodeURIComponent(route.title)}?lang=${encodeURIComponent(route.lang || language)}`);
+  }
+});
+document.getElementById('themeToggle')?.addEventListener('click', () => setTheme(currentTheme() === 'dark' ? 'light' : 'dark'));
+window.addEventListener('storage', (event) => { if (event.key === THEME_KEY) setTheme(savedThemeMode(), false); });
+window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (savedThemeMode() === 'auto') setTheme('auto', false); });
+langSelect?.addEventListener('change', () => {
+  language = langSelect.value;
+  saveStorage(LANG_KEY, language);
+  const route = routeNow();
+  if (route.name === 'article') go(`/article/${encodeURIComponent(route.title.replace(/ /g, '_'))}?lang=${encodeURIComponent(language)}`);
+  else renderCurrent();
+});
+window.addEventListener('hashchange', () => {
+  if ((location.hash || '#/').startsWith('#/')) renderCurrent();
+});
+
+setTheme(savedThemeMode(), false);
+if (langSelect) langSelect.value = language;
+if (!location.hash) history.replaceState(null, '', `${location.pathname}${location.search}#/`);
+renderCurrent();

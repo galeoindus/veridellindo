@@ -1,14 +1,14 @@
 {
-  "name": "Veridellindo — every answer, with its source",
+  "name": "Veridellindo — Knowledge, clearly presented",
   "short_name": "Veridellindo",
-  "description": "A Wikimedia knowledge research and discovery platform. Ask a question or open a topic and get a direct answer, key points, a topic-wise breakdown, real facts and the sources behind them.",
+  "description": "Explore and read source-linked encyclopaedia articles from Wikipedia and Wikimedia, with a responsive article reader and Amigo research assistant.",
   "id": "/",
   "start_url": "/#/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#070d1a",
-  "theme_color": "#2f4bd8",
+  "background_color": "#f8f9fa",
+  "theme_color": "#ffffff",
   "lang": "en",
   "dir": "ltr",
   "categories": [
@@ -18,19 +18,19 @@
   ],
   "icons": [
     {
-      "src": "assets/img/brand/veridellindo-round.svg?v=7.0.1-2d42391",
+      "src": "assets/img/brand/veridellindo-round.svg?v=7.0.1-433be6d",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "assets/img/brand/logo-512.png?v=7.0.1-2d42391",
+      "src": "assets/img/brand/logo-512.png?v=7.0.1-433be6d",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "assets/img/brand/logo-maskable-512.png?v=7.0.1-2d42391",
+      "src": "assets/img/brand/logo-maskable-512.png?v=7.0.1-433be6d",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

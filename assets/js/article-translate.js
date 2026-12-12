@@ -101,7 +101,7 @@ export async function translateFragment(root, target, { source = 'auto', signal,
   // Alt text and titles are part of the article too — a screen-reader user
   // should hear the picture described in the language they chose.
   const attrs = [];
-  root.querySelectorAll('img[alt], [title]').forEach((node) => {
+  root.querySelectorAll('img[alt], img[title]').forEach((node) => {
     if (node.closest(SKIP)) return;
     const alt = node.getAttribute('alt');
     if (alt && worthTranslating(alt)) attrs.push({ node, name: 'alt', text: alt });

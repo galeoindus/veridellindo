@@ -170,6 +170,9 @@ ws.on('message', async (raw) => {
     if (providerRequest) {
       console.log('translation fixture:', new URL(url).hostname, new URL(url).pathname, 'status=', responseCode);
     }
+    // Give Chromium an explicit byte length. This keeps intercepted fetch
+    // response framing deterministic across headless Chromium revisions.
+    responseHeaders.push({ name: 'content-length', value: String(Buffer.byteLength(body)) });
     // Do not await a CDP command from inside the Fetch.requestPaused event
     // listener. Chromium can emit concurrent provider requests; awaiting the
     // command response here can hold the websocket event loop while the

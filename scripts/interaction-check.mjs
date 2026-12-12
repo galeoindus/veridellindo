@@ -201,7 +201,7 @@ await sleep(2000);
 await ev(`localStorage.clear()`).catch(() => {});
 await ev(`location.hash = '#/bookmarks'`);
 await sleep(1500);
-const emptyCount = await ev(`document.querySelectorAll('.saved-item').length`);
+const emptyCount = await ev(`document.querySelectorAll('.result-row').length`);
 await ev(`location.hash = '#/article/Test_page'`);
 let articleReady = false;
 for (let i = 0; i < 28; i += 1) {
@@ -221,7 +221,7 @@ if (savedCount !== 1) throw new Error('the current article save control did not 
 await ev(`history.back()`);
 let afterCount = 0;
 for (let i = 0; i < 20; i += 1) {
-  afterCount = await ev(`document.querySelectorAll('.saved-item').length`);
+  afterCount = await ev(`document.querySelectorAll('.result-row').length`);
   const currentHash = await ev('location.hash');
   if (currentHash === '#/bookmarks' && afterCount === 1) break;
   await sleep(250);

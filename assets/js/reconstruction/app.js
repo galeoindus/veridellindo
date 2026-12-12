@@ -8,6 +8,8 @@
 import * as wiki from '../api.js';
 import { clean } from '../parse.js';
 import { QUICK_CHIPS, CATEGORIES } from '../config.js';
+import { translateFragment } from '../article-translate.js';
+import { WORLD_LANGS, isRtlLang } from '../world-langs.js';
 
 const ORIGIN = 'https://veridellindo.pages.dev';
 const LANG_KEY = 'veridell:contentLang';
@@ -23,6 +25,7 @@ let activeObserver = null;
 let progressHandler = null;
 let toastTimer = 0;
 let renderToken = 0;
+let activeTranslationAbort = null;
 const articleViewCache = new Map();
 let activeArticleViewKey = '';
 
@@ -94,6 +97,8 @@ function updateMetadata(title, description) {
   if (canonical) canonical.href = `${ORIGIN}/`;
 }
 function teardown() {
+  if (activeTranslationAbort) activeTranslationAbort.abort();
+  activeTranslationAbort = null;
   if (activeAbort) activeAbort.abort();
   activeAbort = null;
   if (activeObserver) activeObserver.disconnect();
@@ -400,6 +405,106 @@ function restoreArticleView(route) {
   return true;
 }
 
+function makeTranslatedArticleCopy(page, articleContent) {
+  const translated = document.createElement('div');
+  translated.className = 'translated-article';
+  const heading = page.querySelector('.article-header')?.cloneNode(true);
+  const tabs = page.querySelector('.article-tabs')?.cloneNode(true);
+  const layout = articleContent.querySelector('.reader-layout')?.cloneNode(true);
+  if (heading) translated.append(heading);
+  if (tabs) translated.append(tabs);
+  if (layout) translated.append(layout);
+
+  // The infobox is a facts panel in the translated reading view. Keep its
+  // original rows and media, but give it the semantic panel hook used by the
+  // rest of the product.
+  const infobox = translated.querySelector('table.infobox, .infobox');
+  if (infobox && !infobox.closest('.factbox')) {
+    const facts = document.createElement('aside');
+    facts.className = 'factbox translated-factbox';
+    facts.setAttribute('aria-label', 'Article facts');
+    infobox.parentNode.insertBefore(facts, infobox);
+    facts.append(infobox);
+  }
+
+  // The translated copy has its own fragment targets, separate from the
+  // original reader below it.
+  const ids = new Map([['article-top', 'translated-article-top']]);
+  if (heading) heading.id = 'article-top';
+  translated.querySelectorAll('[id]').forEach((element) => {
+    const previous = element.id;
+    if (!ids.has(previous)) ids.set(previous, 'translated-' + previous);
+    element.id = ids.get(previous);
+  });
+  translated.querySelectorAll('[href^="#"]').forEach((link) => {
+    const target = decode(link.getAttribute('href').slice(1));
+    if (ids.has(target)) link.setAttribute('href', '#' + ids.get(target));
+  });
+  return translated;
+}
+function attachArticleTranslation({ page, articleContent, panel, toolbar, title, lang }) {
+  const trigger = toolbar.querySelector('[data-translate-toggle]');
+  const close = panel.querySelector('.tr-close');
+  const status = panel.querySelector('.tr-status');
+  const result = panel.querySelector('.tr-result');
+  const filter = panel.querySelector('.tr-filter');
+  const setOpen = (open) => {
+    panel.hidden = !open;
+    trigger?.setAttribute('aria-expanded', String(open));
+  };
+  trigger?.addEventListener('click', () => setOpen(panel.hidden));
+  close?.addEventListener('click', () => setOpen(false));
+  filter?.addEventListener('input', () => {
+    const query = filter.value.trim().toLowerCase();
+    panel.querySelectorAll('.tr-language-group').forEach((group) => {
+      let shown = 0;
+      group.querySelectorAll('.tr-lang').forEach((button) => {
+        const match = !query || button.dataset.search.includes(query);
+        button.hidden = !match;
+        if (match) shown += 1;
+      });
+      group.hidden = shown === 0;
+    });
+  });
+  panel.querySelectorAll('.tr-lang').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const target = button.dataset.code || 'hi';
+      const language = WORLD_LANGS.find((item) => item.code === target);
+      if (!language) return;
+      if (activeTranslationAbort) activeTranslationAbort.abort();
+      const controller = new AbortController();
+      activeTranslationAbort = controller;
+      panel.querySelectorAll('.tr-lang').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+      result.replaceChildren();
+      status.textContent = 'Preparing the complete ' + language.name + ' translation…';
+      const translated = makeTranslatedArticleCopy(page, articleContent);
+      translated.lang = target;
+      translated.dir = isRtlLang(target) ? 'rtl' : 'ltr';
+      try {
+        const outcome = await translateFragment(translated, target, {
+          source: lang || 'auto',
+          signal: controller.signal,
+          onProgress(done, total) {
+            status.textContent = 'Translating ' + done + ' of ' + total + ' passages…';
+          },
+        });
+        if (controller.signal.aborted || activeTranslationAbort !== controller) return;
+        result.append(translated);
+        status.textContent = outcome.failed
+          ? 'Translated to ' + language.name + ' with ' + outcome.failed + ' passage(s) left in the original language. The original article remains unchanged.'
+          : 'Translated to ' + language.name + '. The original article remains unchanged.';
+      } catch (error) {
+        if (error?.name === 'AbortError') return;
+        status.textContent = 'Translation is temporarily unavailable. The original article has not been changed.';
+      } finally {
+        if (activeTranslationAbort === controller) activeTranslationAbort = null;
+      }
+    });
+  });
+  panel.dataset.article = title;
+  panel.dataset.sourceLanguage = lang;
+}
+
 async function renderArticle(route, token) {
   const title = String(route.title || '').trim();
   const lang = route.lang || language;
@@ -409,7 +514,7 @@ async function renderArticle(route, token) {
   const wikiUrl = `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}`;
   const heading = document.createElement('header');
   heading.className = 'article-header';
-  heading.innerHTML = `<div class="article-source">Wikipedia · ${esc(lang)}.wikipedia.org</div><h1 id="article-top">${esc(title)}</h1><p class="article-description">From Wikipedia, the free encyclopedia</p>`;
+  heading.innerHTML = `<div class="article-source">Wikipedia · ${esc(lang)}.wikipedia.org</div><h1>${esc(title)}</h1><p class="article-description">From Wikipedia, the free encyclopedia</p>`;
   main.innerHTML = '';
   const page = document.createElement('section');
   page.className = 'article-page';
@@ -420,9 +525,20 @@ async function renderArticle(route, token) {
   tabs.innerHTML = '<a href="#article-top" aria-current="page">Article</a><a href="#references">References</a>';
   page.append(tabs);
   const toolbar = document.createElement('div');
-  toolbar.className = 'article-toolbar';
-  toolbar.innerHTML = `<button type="button" data-bookmark="${esc(title)}" data-lang="${esc(lang)}">☆ Save</button><a href="${esc(wikiUrl)}" target="_blank" rel="noopener noreferrer">Read on Wikipedia ↗</a><a href="/amigo/?q=${encodeURIComponent(title)}">Ask Amigo</a><span class="article-meta-line" id="articleMeta">Loading complete article…</span>`;
+  toolbar.className = 'article-toolbar article-actions';
+  toolbar.innerHTML = `<button type="button" data-bookmark="${esc(title)}" data-lang="${esc(lang)}">☆ Save</button><a href="${esc(wikiUrl)}" target="_blank" rel="noopener noreferrer">Read on Wikipedia ↗</a><a href="/amigo/?q=${encodeURIComponent(title)}">Ask Amigo</a><button type="button" data-translate-toggle aria-expanded="false" aria-controls="article-translate">Translate</button><span class="article-meta-line" id="articleMeta">Loading complete article…</span>`;
   page.append(toolbar);
+  const translatePanel = document.createElement('section');
+  translatePanel.id = 'article-translate';
+  translatePanel.className = 'article-translate-panel';
+  translatePanel.hidden = true;
+  translatePanel.setAttribute('aria-label', 'Translate this article');
+  const languageGroups = [
+    { label: 'Indian and neighbouring languages', items: WORLD_LANGS.slice(0, 31) },
+    { label: 'Other languages', items: WORLD_LANGS.slice(31) },
+  ];
+  translatePanel.innerHTML = `<div class="tr-heading"><div><strong>Read in your language</strong><p>Choose a language to translate the complete article. The source article stays unchanged.</p></div><button type="button" class="tr-close" aria-label="Close translation options">×</button></div><label class="tr-filter-wrap"><span class="sr-only">Find a language</span><input class="tr-filter" type="search" placeholder="Search languages" autocomplete="off"></label><div class="tr-language-groups">${languageGroups.map((group) => `<section class="tr-language-group"><h3>${esc(group.label)}</h3><div class="tr-language-grid">${group.items.map((item) => `<button type="button" class="tr-lang" data-code="${esc(item.code)}" data-search="${esc((item.code+' '+item.name+' '+item.native).toLowerCase())}" aria-pressed="false" title="${esc(item.name)}"><b>${esc(item.native)}</b><span>${esc(item.name)}</span></button>`).join('')}</div></section>`).join('')}</div><p class="tr-disclosure">Translation is machine-generated by external services. Selected article text and image descriptions are sent to translation providers; the original remains available below.</p><p class="tr-status" role="status" aria-live="polite">Choose a language to begin.</p><div class="tr-result"></div>`;
+  page.append(translatePanel);
   document.querySelectorAll('.read-progress').forEach((node) => node.remove());
   const progress = document.createElement('div');
   progress.className = 'read-progress';
@@ -435,7 +551,11 @@ async function renderArticle(route, token) {
   loading.className = 'article-loading';
   loading.textContent = 'Fetching the complete Wikipedia article…';
   layout.append(loading);
-  page.append(layout);
+  const articleContent = document.createElement('div');
+  articleContent.id = 'article-top';
+  articleContent.className = 'article-content';
+  articleContent.append(layout);
+  page.append(articleContent);
   main.append(page);
   activeAbort = new AbortController();
   try {
@@ -468,6 +588,7 @@ async function renderArticle(route, token) {
     if (bookmarkBtn) bookmarkBtn.textContent = alreadySaved ? '★ Saved' : '☆ Save';
     addHistory(data.title, lang);
     mountArticleReadingChrome(page);
+    attachArticleTranslation({ page, articleContent, panel: translatePanel, toolbar, title, lang });
     const section = route.query.get('s');
     if (section) {
       const targetId = decode(section);

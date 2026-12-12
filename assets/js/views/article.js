@@ -71,6 +71,22 @@ export async function renderArticle(ctx, route) {
   });
 
   build(ctx, mount, state, title);
+  // All three References links (the title tabs, Contents rail and tools rail)
+  // resolve to the same live section, including after the article is repainted.
+  // Delegate on the persistent wrapper so links added asynchronously work too.
+  wrap.addEventListener('click', (event) => {
+    const link = event.target?.closest?.('a[href="#references"]');
+    if (!link) return;
+    const target = wrap.querySelector('#references');
+    if (!target) return; // retain the browser's native fragment behaviour
+    event.preventDefault();
+    target.setAttribute('tabindex', '-1');
+    target.scrollIntoView({
+      block: 'start',
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
+    target.focus({ preventScroll: true });
+  });
   return wrap;
 }
 

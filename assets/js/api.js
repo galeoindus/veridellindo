@@ -306,7 +306,11 @@ export async function summaries(lang, titles, { signal } = {}) {
         title: p.title,
         description: p.description || '',
         extract: p.extract || '',
-        thumb: p.thumbnail ? { src: cleanUrl(p.thumbnail.source) } : null,
+        thumb: p.thumbnail ? {
+          src: cleanUrl(p.thumbnail.source),
+          width: Number(p.thumbnail.width) || 0,
+          height: Number(p.thumbnail.height) || 0,
+        } : null,
         url: p.fullurl || '',
       });
     }

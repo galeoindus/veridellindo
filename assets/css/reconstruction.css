@@ -1375,3 +1375,68 @@ body.amigo-chat .site-version { color: var(--faint) !important; }
   .site-header .header-search input { width:clamp(116px,39vw,148px); }
   .site-header .header-tool-link { display:none; }
 }
+
+
+/* ── Editorial media and attribution spacing ──────────────────────────────
+   Featured media is editorial content, not a thumbnail crop. Let its natural
+   dimensions set the card height so portrait, square and landscape images all
+   retain their proportions when the daily article changes. */
+.aotd-media {
+  min-width: 0;
+  align-self: start;
+}
+.aotd-media img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+
+/* Give source records and attribution cards room to breathe at every width. */
+.sources-page .sec + .sec {
+  margin-block-start: clamp(24px, 3.5vw, 40px);
+}
+.sources-page .src-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: clamp(16px, 2.2vw, 24px);
+  align-items: stretch;
+}
+.sources-page .src-group,
+.src-group {
+  min-width: 0;
+  padding: clamp(16px, 2vw, 24px);
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+.src-group > * {
+  min-width: 0;
+}
+.src-group .source-answer {
+  margin-block: 4px 10px;
+}
+.src-group .source-card {
+  min-width: 0;
+  padding: clamp(14px, 1.8vw, 20px);
+}
+.src-group .src-records,
+.src-group .line-list {
+  margin-block: 8px 12px;
+}
+.sources-page .credit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: clamp(14px, 2vw, 22px);
+  align-items: stretch;
+}
+.sources-page .credit-card {
+  min-width: 0;
+  gap: 14px;
+  padding: clamp(14px, 1.8vw, 20px);
+}
+.article-view #references {
+  scroll-margin-top: 24px;
+}

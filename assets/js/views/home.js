@@ -220,8 +220,22 @@ async function loadAotd(ctx, mount, skipTitles = []) {
     } else {
       const photo = el('img', {
         src: cleanUrl(article.thumb.src), alt: article.title, loading: 'eager',
-        fetchpriority: 'high', decoding: 'async', width: 1200, height: 750,
+        fetchpriority: 'high', decoding: 'async',
+        ...(article.thumb.width > 0 && article.thumb.height > 0
+          ? { width: article.thumb.width, height: article.thumb.height }
+          : {}),
       });
+      // Keep the image's real proportions. Featured images change every day;
+      // a fixed 16:9 crop made a portrait image look like a different picture.
+      photo.addEventListener('load', () => {
+        const width = photo.naturalWidth || article.thumb.width;
+        const height = photo.naturalHeight || article.thumb.height;
+        if (width > 0 && height > 0) {
+          photo.width = width;
+          photo.height = height;
+          photo.style.aspectRatio = `${width} / ${height}`;
+        }
+      }, { once: true });
       photo.addEventListener('error', () => {
         if (photo.dataset.retryStarted === 'true') return;
         photo.dataset.retryStarted = 'true';

@@ -154,9 +154,31 @@ async function renderHome(token) {
     </section>`;
   const popular = document.getElementById('homePopular');
   try {
-    const rows = await wiki.mostRead(language, { days: 5 });
+    const rows = (await wiki.mostRead(language, { days: 5 })).slice(0, 9);
     if (token !== renderToken || !popular?.isConnected) return;
-    popular.innerHTML = rows.slice(0, 9).map((row, i) => `<a class="topic-card" href="${articleHref(row.title)}"><strong>${esc(row.title)}</strong><span>${Number(row.views || 0).toLocaleString()} page views · Open article</span></a>`).join('') || '<p class="empty-message">Popular article data is temporarily unavailable.</p>';
+    /* The cards carried a title and a page-view count and nothing else — the
+       home page had no pictures at all. Each card now takes the article's own
+       lead image and first sentence from the same Wikimedia summary endpoint
+       the rest of the site uses. A card whose article has no picture keeps the
+       plain face rather than showing an empty frame. */
+    let found = new Map();
+    try {
+      const got = await wiki.summaries(language, rows.map((r) => r.title));
+      if (got instanceof Map) found = got;
+      else if (Array.isArray(got)) found = new Map(got.map((g) => [g.title, g]));
+      else if (got && typeof got === 'object') found = new Map(Object.entries(got));
+    } catch { /* a summary miss must never empty the band */ }
+    if (token !== renderToken || !popular?.isConnected) return;
+    popular.innerHTML = rows.map((row) => {
+      const page = found.get(row.title) || {};
+      const thumb = page.thumb?.src || '';
+      const extract = (page.extract || '').replace(/\s+/g, ' ').trim();
+      return `<a class="article-card" href="${articleHref(row.title)}">`
+        + (thumb ? `<span class="article-card-media"><img src="${esc(thumb)}" alt="" loading="lazy" decoding="async"></span>` : '')
+        + `<span class="article-card-body"><strong>${esc(row.title)}</strong>`
+        + (extract ? `<span class="article-card-extract">${esc(extract.slice(0, 150))}${extract.length > 150 ? '…' : ''}</span>` : '')
+        + `<span class="article-card-meta">${Number(row.views || 0).toLocaleString()} page views</span></span></a>`;
+    }).join('') || '<p class="empty-message">Popular article data is temporarily unavailable.</p>';
   } catch {
     if (popular?.isConnected) popular.innerHTML = '<p class="empty-message">Popular article data is temporarily unavailable.</p>';
   }

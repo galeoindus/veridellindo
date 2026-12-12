@@ -420,3 +420,67 @@ body.page-article .foot-legal p { margin:5px 0; }
   html { scroll-behavior:auto; }
   *,*::before,*::after { transition-duration:.01ms!important; animation-duration:.01ms!important; }
 }
+
+/* ── One card, one rule, every page ────────────────────────────────────────
+   The home page's cards were the only ones that looked finished: a hairline
+   border, a soft face, a 22 px corner, a lift on hover. Every other page had
+   its own idea of a card, so Credits looked like a different website. These
+   rules take the home card and apply it to the pages that were left behind. */
+
+/* Article cards on the home page: a picture, the title, the first sentence and
+   the count. The band had no pictures at all before this. */
+.article-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface-glass);
+  box-shadow: var(--shadow-sm);
+  color: var(--text);
+  text-decoration: none;
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+.article-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(85, 109, 220, .38);
+  box-shadow: var(--shadow-md);
+  color: var(--text);
+  text-decoration: none;
+}
+.article-card-media { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--surface-2, rgba(120, 130, 160, .12)); }
+.article-card-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.article-card-body { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px 18px; }
+.article-card-body strong { font-size: 16px; font-weight: 760; letter-spacing: -.02em; line-height: 1.3; }
+.article-card-extract { color: var(--muted); font-size: 13px; line-height: 1.55; }
+.article-card-meta { margin-top: 2px; color: var(--muted); font-size: 11.5px; letter-spacing: .01em; }
+
+/* Credits & contributors, Support: the same card, not a different website. */
+.credits-page .credit-section,
+.credits-page .credit-stack-group,
+.support-page .support-section { margin: 0 0 28px; }
+.credits-page .credit-card,
+.credits-page .credit-stack-card,
+.credits-page .credit-person-card,
+.credits-page .credit-identity,
+.credits-page .credit-maker,
+.credits-page .credit-sarvam-card,
+.credits-page .credit-stat,
+.support-page .support-card,
+.support-page .panel {
+  border: 1px solid var(--line) !important;
+  border-radius: 22px !important;
+  background: var(--surface-glass) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+.credits-page .credit-stack-grid,
+.credits-page .credit-people-grid,
+.credits-page .credit-stat-row {
+  display: grid !important;
+  gap: 16px !important;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)) !important;
+}
+.credits-page h2, .credits-page h3, .support-page h2, .support-page h3 { letter-spacing: -.02em; }
+.credits-page .credit-section-intro,
+.credits-page .credit-disclosure-note,
+.support-page p { max-width: 72ch; color: var(--muted); }

@@ -98,6 +98,13 @@
       }
       active.classList.add('is-active');
       active.setAttribute('aria-current', 'location');
+
+      const navRect = nav?.getBoundingClientRect?.();
+      const linkRect = active.getBoundingClientRect?.();
+      if (navRect && linkRect
+        && (linkRect.top < navRect.top || linkRect.bottom > navRect.bottom)) {
+        active.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+      }
     };
 
     const fragmentId = () => {

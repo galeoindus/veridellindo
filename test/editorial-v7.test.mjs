@@ -99,6 +99,9 @@ test('the final article reader keeps an encyclopaedia measure and folds the cont
   assert.match(css, /@media \(max-width: 560px\)[\s\S]*?grid-template-columns: minmax\(108px, 40%\) minmax\(0, 1fr\)/);
   assert.match(css, /:not\(:has\(> \.infobox-image\)\) \.factbox/);
   assert.match(css, /\.toc a\.is-active/);
+  assert.ok(css.includes('Keep the compact contents control available while reading on touch-sized'), 'the mobile Contents rail remains available during reading');
+  assert.ok(css.includes('    top: calc(var(--vd-header-h, 64px) + env(safe-area-inset-top, 0px) + 8px);'), 'the compact rail clears the header and safe area');
+  assert.ok(css.includes('scroll-margin-top: calc(var(--vd-header-h, 64px) + env(safe-area-inset-top, 0px) + 14px);'), 'article anchors clear the sticky header');
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(tools, /rail\.open = !compactLayout\.matches/);
   assert.match(tools, /new IntersectionObserver/);

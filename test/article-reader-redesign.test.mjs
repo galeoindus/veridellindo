@@ -73,6 +73,12 @@ test('the live reader keeps Wikipedia\'s paragraph flow and the three-rail layou
   assert.match(parser, /#\$\{mapped\.kind === 'note' \? 'note' : 'ref'\}/, 'inline note citations point at their own note anchors');
 });
 
+test('the live Contents rail activates the earliest visible section and keeps its link in view', async () => {
+  const source = await readFile(join(ROOT, 'assets/js/views/article.js'), 'utf8');
+  assert.ok(source.includes('.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)'), 'the first visible section wins if observers report several at once');
+  assert.ok(source.includes("active.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });"), 'the active entry remains visible inside the Contents list');
+});
+
 test('article regeneration keeps the new reader structure and rebuilds its frame', async () => {
   const generator = await readFile(join(ROOT, 'scripts/gen_articles.py'), 'utf8');
   const packageJson = JSON.parse(await readFile(join(ROOT, 'package.json'), 'utf8'));

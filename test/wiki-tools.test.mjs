@@ -8,6 +8,7 @@ const source = await readFile(new URL('../assets/js/wiki-tools.js', import.meta.
 function makeLink(id) {
   const attributes = new Map([['href', '#' + id]]);
   const classes = new Set();
+  let scrollCount = 0;
   return {
     attributes,
     classes,
@@ -18,6 +19,10 @@ function makeLink(id) {
     getAttribute: (name) => attributes.get(name) ?? null,
     setAttribute: (name, value) => attributes.set(name, value),
     removeAttribute: (name) => attributes.delete(name),
+    getBoundingClientRect: () => id === 'section-one'
+      ? { top: 180, bottom: 210 } : { top: 20, bottom: 40 },
+    scrollIntoView: () => { scrollCount += 1; },
+    get scrollCount() { return scrollCount; },
   };
 }
 
@@ -31,7 +36,7 @@ function runAtWidth(isCompact) {
   const mediaListeners = [];
   let observed = [];
 
-  const nav = { querySelectorAll: () => links };
+  const nav = { querySelectorAll: () => links, getBoundingClientRect: () => ({ top: 0, bottom: 100 }) };
   const summary = { addEventListener: (name, callback) => callbacks.set('summary:' + name, callback) };
   const rail = {
     open: true,
@@ -66,10 +71,14 @@ test('the static article contents rail starts collapsed on a tablet and activate
   assert.deepEqual(state.observed.map((target) => target.id), ['article-content', 'section-one', 'references']);
 
   const observer = state.rail._tocObserver;
-  observer.callback([{ isIntersecting: true, target: { id: 'section-one' }, boundingClientRect: { top: 120 } }]);
+  observer.callback([
+    { isIntersecting: true, target: { id: 'article-content' }, boundingClientRect: { top: 88 } },
+    { isIntersecting: true, target: { id: 'section-one' }, boundingClientRect: { top: 24 } },
+  ]);
   assert.equal(state.links[1].classes.has('is-active'), true);
   assert.equal(state.links[1].getAttribute('aria-current'), 'location');
   assert.equal(state.links[0].getAttribute('aria-current'), null);
+  assert.equal(state.links[1].scrollCount, 1, 'the active TOC link is scrolled into the visible part of its own list');
 });
 
 test('the static article contents rail remains open on a desktop layout', () => {

@@ -598,21 +598,33 @@ function articleToc(topics, { lead = false, references = false, notes = false, m
   if (method) nav.append(el('a', { href: '#article-method', text: 'How this page is made' }));
   rail.append(nav);
 
-  // Keep the active entry in view as the reader moves through the article.
+  // Keep the current section marked, and keep its link visible inside a
+  // long, independently scrollable contents list.
   if (typeof IntersectionObserver === 'function') {
     const links = new Map([...nav.querySelectorAll('a[href^="#full-topic-"]')]
       .map((link) => [link.getAttribute('href').slice(1), link]));
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        for (const link of links.values()) {
-          link.classList.remove('is-active');
-          link.removeAttribute('aria-current');
-        }
-        const active = links.get(entry.target.id);
-        active?.classList.add('is-active');
-        active?.setAttribute('aria-current', 'location');
+    const setActive = (id) => {
+      for (const link of links.values()) {
+        link.classList.remove('is-active');
+        link.removeAttribute('aria-current');
       }
+      const active = links.get(id);
+      if (!active) return;
+      active.classList.add('is-active');
+      active.setAttribute('aria-current', 'location');
+
+      const navRect = nav.getBoundingClientRect?.();
+      const linkRect = active.getBoundingClientRect?.();
+      if (navRect && linkRect
+        && (linkRect.top < navRect.top || linkRect.bottom > navRect.bottom)) {
+        active.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+      }
+    };
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+      if (visible.length) setActive(visible[0].target.id);
     }, { rootMargin: '-100px 0px -65% 0px', threshold: 0 });
     requestAnimationFrame(() => {
       for (const id of links.keys()) {

@@ -143,13 +143,32 @@ ws.on('message', async (raw) => {
     const q = new URL(url).searchParams.get('q') || '';
     body = JSON.stringify({ responseData: { translatedText: `HI:${q}` }, responseStatus: 200 });
   }
-  if (/translate\.googleapis\.com|api\.mymemory\.translated\.net/.test(url)) {
-    console.log('translation request paused:', new URL(url).hostname, new URL(url).pathname);
+  const providerRequest = /translate\.googleapis\.com|api\.mymemory\.translated\.net/.test(url);
+  let responseCode = 200;
+  let responseHeaders = [
+    { name: 'content-type', value: 'application/json; charset=utf-8' },
+    { name: 'access-control-allow-origin', value: '*' },
+    { name: 'access-control-allow-methods', value: 'GET, OPTIONS' },
+    { name: 'access-control-allow-headers', value: '*' },
+  ];
+  if (providerRequest) {
+    const parsed = new URL(url);
+    console.log('translation request paused:', request.method, parsed.hostname, parsed.pathname, 'q=', parsed.searchParams.getAll('q').length);
+    if (request.method === 'OPTIONS') {
+      // Explicitly satisfy any browser preflight before the mocked GET.
+      body = '';
+      responseCode = 204;
+      responseHeaders = [
+        { name: 'access-control-allow-origin', value: '*' },
+        { name: 'access-control-allow-methods', value: 'GET, OPTIONS' },
+        { name: 'access-control-allow-headers', value: '*' },
+        { name: 'access-control-max-age', value: '600' },
+      ];
+    }
   }
   if (body != null) {
-    const providerRequest = /translate\.googleapis\.com|api\.mymemory\.translated\.net/.test(url);
     if (providerRequest) {
-      console.log('translation fixture:', new URL(url).hostname, new URL(url).pathname);
+      console.log('translation fixture:', new URL(url).hostname, new URL(url).pathname, 'status=', responseCode);
     }
     // Do not await a CDP command from inside the Fetch.requestPaused event
     // listener. Chromium can emit concurrent provider requests; awaiting the
@@ -162,11 +181,8 @@ ws.on('message', async (raw) => {
       method: 'Fetch.fulfillRequest',
       params: {
         requestId,
-        responseCode: 200,
-        responseHeaders: [
-          { name: 'content-type', value: 'application/json; charset=utf-8' },
-          { name: 'access-control-allow-origin', value: '*' },
-        ],
+        responseCode,
+        responseHeaders,
         body: Buffer.from(body).toString('base64'),
       },
     }), (error) => {

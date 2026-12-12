@@ -19,11 +19,12 @@
       event.preventDefault();
       const input = form.querySelector('input[name="q"]');
       const value = (input?.value || '').trim();
-      if (!value) {
-        window.location.hash = '#/search';
-        return;
-      }
-      window.location.hash = `#/search?q=${encodeURIComponent(value)}`;
+      /* These published pages load no router, so setting the hash alone only
+         changed the address — the query was never read by anything. Navigating
+         to the application root with the hash in place hands the search to the
+         frontend that can actually run it. */
+      const target = value ? `/#/search?q=${encodeURIComponent(value)}` : '/#/search';
+      window.location.href = target;
     });
   }
 

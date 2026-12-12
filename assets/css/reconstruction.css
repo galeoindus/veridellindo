@@ -742,3 +742,78 @@ body:not(.page-article) main#main { padding-top: 22px; }
   .credits-page .credit-facts { grid-template-columns: 1fr; }
   .credits-page .credit-facts > div { border-right: 0; border-bottom: 1px solid var(--line); }
 }
+
+/* ── Amigo: the composer is the same object as the home search box ─────────
+   The chat page carried four different designs for its composer and a layered
+   `!important` rule flattened it to a 12 px rectangle; on focus the textarea's
+   own ring drew a second rounded box inside it. One composer now, built from
+   the home page's search box: 22 px glass pill, one hairline, the brand
+   gradient send button, and no second ring on focus. */
+body.amigo-chat .composer,
+.composer {
+  position: relative !important;
+  display: flex !important;
+  align-items: flex-end;
+  gap: 6px;
+  min-height: 62px;
+  padding: 8px !important;
+  border: 1px solid rgba(110, 129, 194, .24) !important;
+  border-radius: 22px !important;
+  background: var(--surface-glass) !important;
+  box-shadow: 10px 14px 34px rgba(54, 72, 140, .1), inset 2px 2px 5px rgba(255, 255, 255, .8) !important;
+  backdrop-filter: blur(18px) !important;
+}
+body.amigo-chat .composer:focus-within,
+.composer:focus-within {
+  border-color: rgba(79, 107, 219, .58) !important;
+  box-shadow: 0 0 0 4px rgba(83, 111, 225, .11), 10px 14px 34px rgba(54, 72, 140, .1) !important;
+}
+/* the double ring: the field itself must not draw an outline inside the pill */
+body.amigo-chat .composer textarea,
+body.amigo-chat .composer textarea:focus,
+body.amigo-chat .composer textarea:focus-visible,
+.composer textarea,
+.composer textarea:focus,
+.composer textarea:focus-visible {
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+body.amigo-chat .composer #send,
+.composer #send {
+  min-height: 46px;
+  padding: 0 20px;
+  border: 0 !important;
+  border-radius: 15px !important;
+  color: #fff !important;
+  background: linear-gradient(125deg, #365fd9 0%, #6953df 54%, #3a9fce 100%) !important;
+  box-shadow: 0 8px 18px rgba(66, 83, 199, .24), inset 0 1px 0 rgba(255, 255, 255, .26) !important;
+  font-weight: 750;
+}
+body.amigo-chat .composer .toolbtn,
+.composer .toolbtn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line) !important;
+  border-radius: 13px !important;
+  background: linear-gradient(145deg, var(--surface), var(--surface-soft)) !important;
+  color: var(--muted);
+}
+/* the "+" panel: a floating card above the bar, not a box inside it */
+body.amigo-chat .composer .menu,
+.composer .menu {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 10px);
+  min-width: 268px;
+  padding: 8px;
+  border: 1px solid var(--line) !important;
+  border-radius: 18px !important;
+  background: var(--surface) !important;
+  box-shadow: var(--shadow-md) !important;
+}

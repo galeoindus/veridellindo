@@ -47,6 +47,7 @@ const rel = (f) => relative(ROOT, f).split(sep).join('/');
 const htmlFiles = files.filter((f) => f.endsWith('.html'));
 const jsFiles = files.filter((f) => f.endsWith('.js') && !f.endsWith('.min.js'));
 const cssFiles = files.filter((f) => f.endsWith('.css'));
+const pythonFiles = files.filter((f) => f.endsWith('.py'));
 
 const pkg = JSON.parse(await readFile(join(ROOT, 'package.json'), 'utf8'));
 const VERSION = String(pkg.version || '');
@@ -123,6 +124,16 @@ for (const file of htmlFiles) {
     if (!ok && !covered(clean)) add('html', `${label}: dead reference ${value}`);
     const v = (value.match(/[?&]v=([^&"']+)/) || [])[1];
     if (v && !BUILD_RE.test(decodeURIComponent(v))) warn('html', `${label}: stale ?v=${v} on ${clean}`);
+  }
+}
+
+/* ── Python ─────────────────────────────────────────────────────────────── */
+for (const file of pythonFiles) {
+  const label = rel(file);
+  try {
+    execFileSync('python3', ['-c', 'import ast, pathlib, sys; ast.parse(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"), filename=sys.argv[1])', file], { stdio: 'pipe' });
+  } catch (error) {
+    add('python', `${label}: syntax — ${String(error.stderr || error.message).split('\\n').slice(0, 2).join(' ')}`);
   }
 }
 
@@ -266,7 +277,7 @@ if (versionJson.version && versionJson.version !== VERSION) add('version', `vers
 
 /* ── report ─────────────────────────────────────────────────────────────── */
 const line = (s) => process.stdout.write(`${s}\n`);
-line(`deep audit — ${htmlFiles.length} HTML, ${jsFiles.length} JS, ${cssFiles.length} CSS, ${files.length} files`);
+line(`deep audit — ${htmlFiles.length} HTML, ${jsFiles.length} JS, ${cssFiles.length} CSS, ${pythonFiles.length} Python, ${files.length} files`);
 if (warnings.length) {
   line('');
   for (const w of warnings) line(`  warning · ${w}`);

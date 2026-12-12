@@ -1800,11 +1800,54 @@ img.image-fallback {
   background: var(--surface);
   box-shadow: var(--shadow-sm);
 }
-.source-attribution-card h3 {
+.source-attribution-head {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-width: 0;
+}
+.source-attribution-head h3 {
+  min-width: 0;
   margin: 0;
   font-size: 15px;
   line-height: 1.35;
   overflow-wrap: anywhere;
+}
+.source-attribution-brand {
+  position: relative;
+  display: grid;
+  flex: 0 0 46px;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface-2);
+}
+.source-attribution-fallback {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -.03em;
+}
+.source-attribution-brand.has-logo .source-attribution-fallback {
+  display: none;
+}
+.source-attribution-logo {
+  position: absolute;
+  inset: 7px;
+  width: calc(100% - 14px);
+  height: calc(100% - 14px);
+  object-fit: contain;
+}
+.source-attribution-brand:has(img[src$=".svg"]) .source-attribution-logo {
+  inset: 8px;
+  width: calc(100% - 16px);
+  height: calc(100% - 16px);
 }
 .source-attribution-card h3 a {
   color: var(--text);

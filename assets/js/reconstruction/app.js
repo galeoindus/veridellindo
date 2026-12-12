@@ -835,6 +835,26 @@ function renderSources() {
     for (const item of entries) {
       const card = document.createElement('article');
       card.className = 'source-attribution-card';
+      const cardHead = document.createElement('div');
+      cardHead.className = 'source-attribution-head';
+      if (item.logo) {
+        const brand = document.createElement('span');
+        brand.className = 'source-attribution-brand';
+        brand.setAttribute('aria-hidden', 'true');
+        const fallback = document.createElement('span');
+        fallback.className = 'source-attribution-fallback';
+        fallback.textContent = item.mark || item.name.split(/\\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase();
+        const image = document.createElement('img');
+        image.className = 'source-attribution-logo';
+        image.alt = '';
+        image.loading = 'lazy';
+        image.decoding = 'async';
+        image.addEventListener('load', () => brand.classList.add('has-logo'));
+        image.addEventListener('error', () => image.remove(), { once: true });
+        image.src = item.logo;
+        brand.append(fallback, image);
+        cardHead.append(brand);
+      }
       const h3 = document.createElement('h3');
       const link = document.createElement('a');
       link.href = item.href;
@@ -842,11 +862,12 @@ function renderSources() {
       link.rel = 'noopener noreferrer';
       link.textContent = item.name;
       h3.append(link);
+      cardHead.append(h3);
       const detail = document.createElement('p');
       detail.textContent = item.detail;
       const licence = document.createElement('small');
       licence.textContent = 'Licence / access: ' + item.licence;
-      card.append(h3, detail, licence);
+      card.append(cardHead, detail, licence);
       grid.append(card);
     }
     section.append(grid);
@@ -913,18 +934,18 @@ function renderSources() {
   );
 
   const openSoftware = [
-    { name: 'Python 3', href: 'https://www.python.org/', detail: 'Build-time runtime for generating static article pages and repository content.', licence: 'PSF-2.0' },
-    { name: 'Beautiful Soup 4', href: 'https://www.crummy.com/software/BeautifulSoup/', detail: 'HTML parser used by the Python article generator.', licence: 'MIT' },
-    { name: 'lxml', href: 'https://lxml.de/', detail: 'HTML/XML parser used by the Python article generator.', licence: 'BSD-3-Clause' },
-    { name: 'Git', href: 'https://git-scm.com/', detail: 'Open-source version-control tool used to maintain and release the repository.', licence: 'GPL-2.0-only' },
-    { name: 'Chromium', href: 'https://www.chromium.org/', detail: 'Open-source browser used for automated responsive and interaction checks; not required at runtime.', licence: 'BSD-3-Clause' },
-    { name: 'Transformers.js', href: 'https://github.com/huggingface/transformers.js', detail: 'Optional in-browser semantic sentence ranking; downloaded only when the reader enables “Understand meaning”.', licence: 'Apache-2.0' },
-    { name: 'Xenova / all-MiniLM-L6-v2', href: 'https://huggingface.co/Xenova/all-MiniLM-L6-v2', detail: 'Compact sentence-embedding model used by the optional on-device meaning ranker.', licence: 'Apache-2.0' },
-    { name: 'Node.js', href: 'https://nodejs.org/', detail: 'JavaScript runtime used for the repository build, checks and test tooling; not a front-end framework.', licence: 'MIT' },
-    { name: 'jsdom', href: 'https://github.com/jsdom/jsdom', detail: 'Development and automated DOM-test dependency; not shipped as a browser runtime dependency.', licence: 'MIT' },
-    { name: 'axe-core', href: 'https://github.com/dequelabs/axe-core', detail: 'Accessibility audit dependency used by the project checks.', licence: 'MPL-2.0' },
-    { name: 'sharp', href: 'https://github.com/lovell/sharp', detail: 'Development/build dependency for image and brand-asset processing.', licence: 'Apache-2.0' },
-    { name: 'ws', href: 'https://github.com/websockets/ws', detail: 'Development/test dependency for WebSocket-based browser checks.', licence: 'MIT' },
+    { name: 'Python 3', href: 'https://www.python.org/', detail: 'Build-time runtime for generating static article pages and repository content.', licence: 'PSF-2.0', logo: '/assets/img/credits/python.svg' },
+    { name: 'Beautiful Soup 4', href: 'https://www.crummy.com/software/BeautifulSoup/', detail: 'HTML parser used by the Python article generator. The upstream project has no separately published brand mark; its maintainer avatar is used as an identifier.', licence: 'MIT', logo: 'https://github.com/wention.png?size=96', mark: 'BS' },
+    { name: 'lxml', href: 'https://lxml.de/', detail: 'HTML/XML parser used by the Python article generator. The upstream project has no separately published current brand mark; its project avatar is used as an identifier.', licence: 'BSD-3-Clause', logo: 'https://github.com/lxml.png?size=96', mark: 'LX' },
+    { name: 'Git', href: 'https://git-scm.com/', detail: 'Open-source version-control tool used to maintain and release the repository.', licence: 'GPL-2.0-only', logo: '/assets/img/credits/git.svg' },
+    { name: 'Chromium', href: 'https://www.chromium.org/', detail: 'Open-source browser used for automated responsive and interaction checks; not required at runtime. The project avatar is used as its identifier.', licence: 'BSD-3-Clause', logo: 'https://github.com/chromium.png?size=96', mark: 'CH' },
+    { name: 'Transformers.js', href: 'https://github.com/huggingface/transformers.js', detail: 'Optional in-browser semantic sentence ranking; downloaded only when the reader enables “Understand meaning”.', licence: 'Apache-2.0', logo: '/assets/img/credits/huggingface.svg' },
+    { name: 'Xenova / all-MiniLM-L6-v2', href: 'https://huggingface.co/Xenova/all-MiniLM-L6-v2', detail: 'Compact sentence-embedding model used by the optional on-device meaning ranker. The Hugging Face mark identifies its model hub; the model has no separate logo.', licence: 'Apache-2.0', logo: '/assets/img/credits/huggingface.svg' },
+    { name: 'Node.js', href: 'https://nodejs.org/', detail: 'JavaScript runtime used for the repository build, checks and test tooling; not a front-end framework.', licence: 'MIT', logo: '/assets/img/credits/nodedotjs.svg' },
+    { name: 'jsdom', href: 'https://github.com/jsdom/jsdom', detail: 'Development and automated DOM-test dependency; not shipped as a browser runtime dependency. The upstream project avatar is used as its identifier.', licence: 'MIT', logo: 'https://github.com/jsdom.png?size=96', mark: 'JD' },
+    { name: 'axe-core', href: 'https://github.com/dequelabs/axe-core', detail: 'Accessibility rule engine used by the project checks. The upstream maintainer avatar is used as its identifier.', licence: 'MPL-2.0', logo: 'https://github.com/dequelabs.png?size=96', mark: 'AX' },
+    { name: 'sharp', href: 'https://github.com/lovell/sharp', detail: 'Development/build dependency for image and brand-asset processing.', licence: 'Apache-2.0', logo: '/assets/img/credits/sharp.svg' },
+    { name: 'ws', href: 'https://github.com/websockets/ws', detail: 'Development/test dependency for WebSocket-based browser checks. The upstream project avatar is used as its identifier.', licence: 'MIT', logo: 'https://github.com/websockets.png?size=96', mark: 'WS' },
   ];
   makeSection(
     'Open-source software and models',

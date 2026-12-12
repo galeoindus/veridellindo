@@ -46,3 +46,15 @@ test('source cards have a measurable gap and collapse safely on phones', () => {
   assert.match(css, /\.source-catalog-grid\s*\{[\s\S]*?gap:\s*clamp\(16px, 2\.2vw, 24px\)/);
   assert.match(css, /@media \(max-width: 600px\)[\s\S]*?\.source-catalog-grid \{ grid-template-columns: minmax\(0, 1fr\); gap: 14px; \}/);
 });
+
+test('every open-source attribution card displays its upstream logo or project avatar', () => {
+  const start = app.indexOf('const openSoftware = [');
+  const end = app.indexOf('];', start);
+  const catalogue = app.slice(start, end);
+  const entries = [...catalogue.matchAll(/\{ name: '([^']+)'[\s\S]*?logo: '([^']+)'/g)];
+  assert.equal(entries.length, 12, 'all twelve open-source entries must have a logo source');
+  assert.match(app, /source-attribution-brand/);
+  assert.match(app, /image\.addEventListener\('error', \(\) => image\.remove\(\)/);
+  assert.match(css, /\.source-attribution-brand/);
+  assert.match(css, /\.source-attribution-logo/);
+});

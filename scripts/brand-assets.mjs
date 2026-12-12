@@ -37,6 +37,8 @@ async function mark(size) {
     .toBuffer();
 }
 
+await writeFile(join(BRAND, 'logo-master.png'), await mark(512));
+
 /* The average colour of the mark's own opaque pixels. The maskable icon needs a
    filled field behind the mark (Android crops it to a shape and shows nothing
    outside the safe zone), and this makes that field part of the identity rather

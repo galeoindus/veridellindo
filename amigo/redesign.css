@@ -380,3 +380,116 @@ body.amigo-chat .brand .star img {
   body.amigo-chat .brand .star { width: 30px; height: 30px; }
   body.amigo-chat .brand .star img { width: 24px; height: 24px; }
 }
+
+
+/* ── Amigo welcome canvas ───────────────────────────────────────────────── */
+body.amigo-chat .app { min-width:0; }
+body.amigo-chat #chat {
+  display:flex;
+  min-height:0;
+  flex:1 1 auto;
+  flex-direction:column;
+  width:100%;
+  padding:10px clamp(14px,3vw,32px) 18px;
+}
+body.amigo-chat #chatMessages {
+  display:flex;
+  width:100%;
+  min-height:0;
+  flex:1 1 auto;
+  flex-direction:column;
+  align-items:stretch;
+  max-width:900px;
+  margin:0 auto;
+}
+body.amigo-chat .hero {
+  width:100%;
+  max-width:850px;
+  margin:auto;
+  padding:clamp(24px,6vh,64px) 0 28px;
+  text-align:center;
+}
+body.amigo-chat .amigo-static-welcome { animation:amigoRise .32s ease both; }
+body.amigo-chat .amigo-chat-welcome {
+  display:flex;
+  justify-content:center;
+  width:100%;
+  padding:clamp(20px,4vw,36px);
+  border:1px solid var(--amigo-line);
+  border-radius:26px;
+  background:linear-gradient(135deg,rgba(255,255,255,.84),rgba(239,244,255,.7));
+  box-shadow:var(--amigo-shadow);
+}
+body.dark.amigo-chat .amigo-chat-welcome {
+  background:linear-gradient(135deg,rgba(20,31,55,.9),rgba(12,23,42,.82));
+}
+body.amigo-chat .amigo-chat-copy { width:100%; max-width:650px; margin:0 auto; }
+body.amigo-chat .amigo-chat-label {
+  display:inline-flex;
+  padding:7px 11px;
+  border:1px solid var(--amigo-line);
+  border-radius:99px;
+  color:var(--amigo-warm);
+  background:var(--amigo-card);
+  font-size:.7rem;
+  font-weight:800;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+}
+body.amigo-chat .amigo-chat-copy h2 {
+  margin:14px 0 10px;
+  color:var(--amigo-ink);
+  font-size:clamp(1.8rem,4vw,2.6rem);
+  line-height:1.1;
+  letter-spacing:-.045em;
+}
+body.amigo-chat .amigo-chat-copy p { max-width:56ch; margin:0 auto 12px; color:var(--amigo-muted); line-height:1.7; }
+body.amigo-chat .amigo-chat-copy .amigo-chat-note { display:block; color:var(--amigo-muted); font-size:.77rem; line-height:1.55; }
+body.amigo-chat .gcards {
+  display:grid;
+  width:100%;
+  max-width:780px;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin:18px auto 0;
+}
+body.amigo-chat .gcard {
+  display:flex;
+  width:100%;
+  min-width:0;
+  min-height:88px;
+  flex-direction:row;
+  align-items:center;
+  gap:13px;
+  padding:17px 18px;
+  border:1px solid var(--amigo-line);
+  border-radius:18px;
+  background:var(--amigo-panel);
+  color:var(--amigo-ink);
+  box-shadow:0 5px 18px rgba(24,42,88,.045);
+  text-align:left;
+  overflow-wrap:anywhere;
+}
+body.amigo-chat .gcard .gi {
+  display:grid;
+  width:38px;
+  height:38px;
+  min-width:38px;
+  place-items:center;
+  border-radius:12px;
+  background:linear-gradient(135deg,rgba(47,75,216,.12),rgba(18,174,200,.12));
+  font-size:18px;
+}
+body.amigo-chat .gcard .gt { color:var(--amigo-muted); font-size:.82rem; line-height:1.45; }
+body.amigo-chat .gcard:hover { transform:translateY(-2px); border-color:rgba(80,105,220,.4); box-shadow:var(--amigo-shadow); }
+@media (max-width:760px) {
+  body.amigo-chat #side { width:min(84vw,320px); }
+  body.amigo-chat .shell { height:100dvh; min-height:0; }
+}
+@media (max-width:560px) {
+  body.amigo-chat #chat { padding:8px 10px 14px; }
+  body.amigo-chat .hero { padding:4vh 0 18px; }
+  body.amigo-chat .amigo-chat-welcome { padding:22px 16px; border-radius:20px; }
+  body.amigo-chat .gcards { grid-template-columns:minmax(0,1fr); gap:9px; margin-top:12px; }
+  body.amigo-chat .gcard { min-height:70px; padding:13px 14px; }
+}

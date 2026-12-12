@@ -8,6 +8,7 @@
 import * as wiki from '../api.js';
 import { clean } from '../parse.js';
 import { QUICK_CHIPS, CATEGORIES } from '../config.js';
+import { resolveAotdArticle } from '../views/home.js';
 import { translateFragment } from '../article-translate.js';
 import { WORLD_LANGS, isRtlLang } from '../world-langs.js';
 
@@ -144,50 +145,154 @@ function searchForm(value = '', placeholder = 'Search Wikipedia articles') {
 }
 
 async function renderHome(token) {
-  updateMetadata('', 'Explore and read source-linked encyclopaedia articles from Wikipedia and Wikimedia, with a responsive article reader and Amigo research assistant.');
-  main.innerHTML = `
-    <section class="home-layout">
-      <div class="home-kicker">A brighter way to explore knowledge</div>
-      <h1 class="home-title">Ideas, stories and facts.<br><span>All in one place.</span></h1>
-      <p class="home-intro">Explore the world’s knowledge through complete, source-linked articles. Follow the references, discover connected topics, and use Amigo when you want a deeper explanation.</p>
-      ${searchForm('', 'Search a person, place, event, science or idea')}
-      <div class="search-hints"><span>Try exploring</span>${QUICK_CHIPS.slice(0, 7).map((q) => `<a class="topic-chip" href="${articleHref(q)}">${esc(q)}</a>`).join('')}</div>
-      <div class="section-heading"><h2>Explore by subject</h2><small>Choose a world to explore</small></div>
-      <div class="topic-grid">${CATEGORIES.map((c) => `<a class="topic-card" href="#/search?q=${encodeURIComponent(c.query)}"><strong>${esc(c.label)}</strong><span>${esc(c.note)}</span></a>`).join('')}</div>
-      <div class="section-heading"><h2>Popular right now</h2><a href="/articles/">Explore the article library ↗</a></div>
-      <div id="homePopular" class="article-grid-cards"><div class="topic-card"><strong>Finding popular articles…</strong><span>Recent Wikimedia reading trends</span></div></div>
-      <div class="section-heading"><h2>Go beyond the article</h2><small>Explore ideas with Amigo</small></div>
-      <a class="topic-card amigo-feature" href="/amigo/"><strong>Ask a question. Follow the evidence.</strong><span>Use Amigo to explore a topic, understand an answer and open the sources behind it.</span></a>
-    </section>`;
+  updateMetadata('', 'Explore and read source-linked articles, discover today’s featured knowledge and use Amigo for deeper research.');
+  main.innerHTML =
+    '<section class="home-layout">' +
+      '<div class="home-kicker">A brighter way to explore knowledge</div>' +
+      '<h1 class="home-title">Ideas, stories and facts.<br><span>All in one place.</span></h1>' +
+      '<p class="home-intro">Explore complete, source-linked articles. Follow the references, discover connected topics and use Amigo when you want a deeper explanation.</p>' +
+      searchForm('', 'Search a person, place, event, science or idea') +
+      '<div class="search-hints"><span>Try exploring</span>' + QUICK_CHIPS.slice(0, 7).map((q) => '<a class="topic-chip" href="' + articleHref(q) + '">' + esc(q) + '</a>').join('') + '</div>' +
+      '<div class="home-editorial-grid" aria-label="Today’s editorial features">' +
+        '<section class="home-editorial-panel" aria-labelledby="homeAotdTitle">' +
+          '<div class="section-heading"><h2 id="homeAotdTitle">Article of the day</h2><small>Selected from Wikipedia</small></div>' +
+          '<div id="homeArticleOfDay" class="home-feature-mount" aria-live="polite"><div class="home-feature-skeleton" role="status">Finding today’s featured article…</div></div>' +
+        '</section>' +
+        '<section class="home-editorial-panel" aria-labelledby="homePotdTitle">' +
+          '<div class="section-heading"><h2 id="homePotdTitle">Picture of the day</h2><small>Wikimedia Commons</small></div>' +
+          '<div id="homePictureOfDay" class="home-feature-mount" aria-live="polite"><div class="home-feature-skeleton" role="status">Loading today’s picture…</div></div>' +
+        '</section>' +
+      '</div>' +
+      '<div class="section-heading"><h2>Explore by subject</h2><small>Choose a world to explore</small></div>' +
+      '<div class="topic-grid">' + CATEGORIES.map((c) => '<a class="topic-card" href="#/search?q=' + encodeURIComponent(c.query) + '"><strong>' + esc(c.label) + '</strong><span>' + esc(c.note) + '</span></a>').join('') + '</div>' +
+      '<div class="section-heading"><h2>Popular right now</h2><a href="/articles/">Explore the article library ↗</a></div>' +
+      '<div id="homePopular" class="article-grid-cards"><div class="topic-card"><strong>Finding popular articles…</strong><span>Recent Wikimedia reading trends</span></div></div>' +
+      '<div class="section-heading"><h2>Go beyond the article</h2><small>Research, writing and ideas</small></div>' +
+      '<a class="amigo-promo-card" href="/amigo/" aria-label="Open Amigo research assistant">' +
+        '<span class="amigo-promo-mark" aria-hidden="true">✦</span>' +
+        '<span class="amigo-promo-copy"><strong>Ask a question. Follow the evidence.</strong><span>Research a topic, shape an idea or get a clear explanation with sources you can open.</span></span>' +
+        '<span class="amigo-promo-action">Start a chat ↗</span>' +
+      '</a>' +
+    '</section>';
   const popular = document.getElementById('homePopular');
+  renderHomeArticleOfDay(document.getElementById('homeArticleOfDay'), token);
+  renderHomePictureOfDay(document.getElementById('homePictureOfDay'), token);
+
   try {
     const rows = (await wiki.mostRead(language, { days: 5 })).slice(0, 9);
     if (token !== renderToken || !popular?.isConnected) return;
-    /* The cards carried a title and a page-view count and nothing else — the
-       home page had no pictures at all. Each card now takes the article's own
-       lead image and first sentence from the same Wikimedia summary endpoint
-       the rest of the site uses. A card whose article has no picture keeps the
-       plain face rather than showing an empty frame. */
     let found = new Map();
     try {
       const got = await wiki.summaries(language, rows.map((r) => r.title));
       if (got instanceof Map) found = got;
       else if (Array.isArray(got)) found = new Map(got.map((g) => [g.title, g]));
       else if (got && typeof got === 'object') found = new Map(Object.entries(got));
-    } catch { /* a summary miss must never empty the band */ }
+    } catch { /* summaries enhance the card, but do not gate the image */ }
+
+    const imageRows = await Promise.all(rows.map(async (row) => {
+      const summaryImage = found.get(row.title)?.thumb?.src || '';
+      if (summaryImage) return [row.title, summaryImage];
+      try {
+        const image = await wiki.pageImage(language, row.title);
+        return [row.title, image?.src || '/assets/img/image-fallback.svg'];
+      } catch {
+        return [row.title, '/assets/img/image-fallback.svg'];
+      }
+    }));
     if (token !== renderToken || !popular?.isConnected) return;
+    const imageMap = new Map(imageRows);
     popular.innerHTML = rows.map((row) => {
       const page = found.get(row.title) || {};
-      const thumb = page.thumb?.src || '';
+      const thumb = imageMap.get(row.title) || '/assets/img/image-fallback.svg';
       const extract = (page.extract || '').replace(/\s+/g, ' ').trim();
-      return `<a class="article-card" href="${articleHref(row.title)}">`
-        + (thumb ? `<span class="article-card-media"><img src="${esc(thumb)}" alt="" loading="lazy" decoding="async"></span>` : '')
-        + `<span class="article-card-body"><strong>${esc(row.title)}</strong>`
-        + (extract ? `<span class="article-card-extract">${esc(extract.slice(0, 150))}${extract.length > 150 ? '…' : ''}</span>` : '')
-        + `<span class="article-card-meta">${Number(row.views || 0).toLocaleString()} page views</span></span></a>`;
+      return '<a class="article-card" href="' + articleHref(row.title) + '">' +
+        '<span class="article-card-media"><img src="' + esc(thumb) + '" alt="' + esc(row.title) + '" loading="lazy" decoding="async"></span>' +
+        '<span class="article-card-body"><strong>' + esc(row.title) + '</strong>' +
+        (extract ? '<span class="article-card-extract">' + esc(extract.slice(0, 150)) + (extract.length > 150 ? '…' : '') + '</span>' : '') +
+        '<span class="article-card-meta">' + Number(row.views || 0).toLocaleString() + ' page views</span></span></a>';
     }).join('') || '<p class="empty-message">Popular article data is temporarily unavailable.</p>';
+    popular.querySelectorAll('img').forEach((image) => image.addEventListener('error', () => {
+      if (image.dataset.fallbackUsed) return;
+      image.dataset.fallbackUsed = 'true';
+      image.src = '/assets/img/image-fallback.svg';
+    }));
   } catch {
     if (popular?.isConnected) popular.innerHTML = '<p class="empty-message">Popular article data is temporarily unavailable.</p>';
+  }
+}
+
+async function renderHomeArticleOfDay(mount, token) {
+  if (!mount) return;
+  try {
+    const article = await resolveAotdArticle({ api: wiki }, language);
+    if (token !== renderToken || !mount.isConnected) return;
+    if (!article?.title || !article.thumb?.src) {
+      mount.innerHTML = '<div class="home-feature-empty"><strong>Today’s featured article is temporarily unavailable.</strong><p>Explore the complete curated collection in the article library.</p><a href="/articles/">Browse all articles ↗</a></div>';
+      return;
+    }
+    const href = articleHref(article.title);
+    mount.innerHTML =
+      '<article class="home-featured-article">' +
+        '<a class="home-featured-media" href="' + href + '" aria-label="Read ' + esc(article.title) + '">' +
+          '<img src="' + esc(article.thumb.src) + '" alt="' + esc(article.title) + '" width="1200" height="750" loading="eager" decoding="async">' +
+        '</a>' +
+        '<div class="home-featured-copy">' +
+          '<p class="home-featured-kicker">Today’s featured read</p>' +
+          '<h3><a href="' + href + '">' + esc(article.title) + '</a></h3>' +
+          (article.description ? '<p class="home-featured-description">' + esc(article.description) + '</p>' : '') +
+          '<p class="home-featured-extract">' + esc((article.extract || '').replace(/\s+/g, ' ').trim().slice(0, 230)) + '</p>' +
+          '<a class="home-featured-link" href="' + href + '">Read the article <span aria-hidden="true">↗</span></a>' +
+          '<p class="home-featured-credit">Source: Wikipedia · ' + esc(language) + ' edition</p>' +
+        '</div>' +
+      '</article>';
+    mount.querySelector('img')?.addEventListener('error', (event) => {
+      const image = event.currentTarget;
+      if (image.dataset.fallbackUsed) return;
+      image.dataset.fallbackUsed = 'true';
+      image.src = '/assets/img/image-fallback.svg';
+    });
+  } catch {
+    if (token === renderToken && mount.isConnected) {
+      mount.innerHTML = '<div class="home-feature-empty"><strong>Today’s article could not be loaded.</strong><p>Please visit the article library while the featured feed is unavailable.</p><a href="/articles/">Browse all articles ↗</a></div>';
+    }
+  }
+}
+
+async function renderHomePictureOfDay(mount, token) {
+  if (!mount) return;
+  try {
+    const picture = await wiki.pictureOfDay(language, new Date());
+    if (token !== renderToken || !mount.isConnected) return;
+    if (!picture?.src) {
+      mount.innerHTML = '<div class="home-feature-empty"><strong>Today’s picture is temporarily unavailable.</strong><p>The Commons picture feed can be checked again later.</p><a href="https://commons.wikimedia.org/wiki/Main_Page" target="_blank" rel="noopener noreferrer">Explore Wikimedia Commons ↗</a></div>';
+      return;
+    }
+    const page = picture.page || 'https://commons.wikimedia.org/wiki/Main_Page';
+    const credit = (picture.artist || picture.credit || '').replace(/\s+/g, ' ').trim();
+    const licence = picture.license || null;
+    mount.innerHTML =
+      '<figure class="home-picture-card">' +
+        '<a class="home-picture-media" href="' + esc(page) + '" target="_blank" rel="noopener noreferrer">' +
+          '<img src="' + esc(picture.src) + '" alt="' + esc(picture.description || picture.title || 'Wikimedia picture of the day') + '" width="' + (Number(picture.width) || 1200) + '" height="' + (Number(picture.height) || 800) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer">' +
+        '</a>' +
+        '<figcaption class="home-picture-caption">' +
+          '<strong>' + esc(picture.title || 'Picture of the day') + '</strong>' +
+          (picture.description ? '<span>' + esc(picture.description.slice(0, 180)) + '</span>' : '') +
+          (credit || licence?.type ? '<small>' + (credit ? 'Photo: ' + esc(credit) : '') + (credit && licence?.type ? ' · ' : '') + (licence?.type ? '<a href="' + esc(licence.url || page) + '" target="_blank" rel="license noopener noreferrer">' + esc(licence.type) + '</a>' : '') + '</small>' : '') +
+          '<a class="home-picture-source" href="' + esc(page) + '" target="_blank" rel="noopener noreferrer">View image &amp; attribution ↗</a>' +
+        '</figcaption>' +
+      '</figure>';
+    mount.querySelector('img')?.addEventListener('error', (event) => {
+      const image = event.currentTarget;
+      if (image.dataset.fallbackUsed) return;
+      image.dataset.fallbackUsed = 'true';
+      image.src = picture.fallback || '/assets/img/image-fallback.svg';
+      image.addEventListener('error', () => { image.onerror = null; image.src = '/assets/img/image-fallback.svg'; }, { once: true });
+    });
+  } catch {
+    if (token === renderToken && mount.isConnected) {
+      mount.innerHTML = '<div class="home-feature-empty"><strong>Picture of the day could not be loaded.</strong><p>Wikimedia Commons remains available to browse.</p><a href="https://commons.wikimedia.org/wiki/Main_Page" target="_blank" rel="noopener noreferrer">Browse Commons ↗</a></div>';
+    }
   }
 }
 
@@ -430,7 +535,7 @@ function makeTranslatedArticleCopy(page, articleContent) {
   // The translated copy has its own fragment targets, separate from the
   // original reader below it.
   const ids = new Map([['article-top', 'translated-article-top']]);
-  if (heading) heading.id = 'article-top'; // Seed the ID map so local section links are rewritten exactly once.
+  if (heading) heading.id = 'article-top';
   translated.querySelectorAll('[id]').forEach((element) => {
     const previous = element.id;
     if (!ids.has(previous)) ids.set(previous, 'translated-' + previous);
@@ -477,11 +582,10 @@ function attachArticleTranslation({ page, articleContent, panel, toolbar, title,
       panel.querySelectorAll('.tr-lang').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
       result.replaceChildren();
       status.textContent = 'Preparing the complete ' + language.name + ' translation…';
+      const translated = makeTranslatedArticleCopy(page, articleContent);
+      translated.lang = target;
+      translated.dir = isRtlLang(target) ? 'rtl' : 'ltr';
       try {
-        const translated = makeTranslatedArticleCopy(page, articleContent);
-        translated.lang = target;
-        translated.dir = isRtlLang(target) ? 'rtl' : 'ltr';
-        status.textContent = 'Sending article passages to the translation provider…';
         const outcome = await translateFragment(translated, target, {
           source: lang || 'auto',
           signal: controller.signal,
@@ -496,7 +600,7 @@ function attachArticleTranslation({ page, articleContent, panel, toolbar, title,
           : 'Translated to ' + language.name + '. The original article remains unchanged.';
       } catch (error) {
         if (error?.name === 'AbortError') return;
-        status.textContent = 'Translation is temporarily unavailable: ' + (error?.message || 'Please try again.') + ' The original article has not been changed.';
+        status.textContent = 'Translation is temporarily unavailable. The original article has not been changed.';
       } finally {
         if (activeTranslationAbort === controller) activeTranslationAbort = null;
       }

@@ -615,26 +615,26 @@ def build(title):
     }
 
 
-NAV = """      <nav class="topnav" aria-label="Primary">
-        <a href="/#/">Ask</a>
-        <a href="/#/library">Library</a>
-        <a href="/topics/">Topics</a>
-        <a href="/questions/">Questions</a>
-        <a href="/how-it-works/">How it works</a>
+NAV = """      <nav class="primary-nav" aria-label="Main navigation">
+        <a href="/#/explore">Explore</a>
+        <a href="/articles/" aria-current="page">Articles</a>
+        <a href="/#/topics">Topics</a>
+        <a href="/research/">Research</a>
+        <a href="/amigo/">Amigo</a>
       </nav>"""
 
-HEAD = """<!DOCTYPE html>
-<html lang="en" data-theme="light" data-surface-style="balanced">
+HEAD = """<!doctype html>
+<html lang="en" data-theme="light">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>{title} — Veridellindo</title>
   <meta name="description" content="{description}">
   <link rel="canonical" href="{canonical}">
   <link rel="manifest" href="/manifest.webmanifest">
-  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
-  <meta name="theme-color" content="#f5f8fd" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#070d1c" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="theme-color" content="#f4f6fc">
+  <meta name="color-scheme" content="light dark">
   <meta property="og:type" content="article">
   <meta property="og:title" content="{title} — Veridellindo">
   <meta property="og:description" content="{description}">
@@ -647,118 +647,129 @@ HEAD = """<!DOCTYPE html>
   <link rel="icon" type="image/png" sizes="96x96" href="/assets/img/brand/favicon-mark-96.png?v={build}">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/img/brand/favicon-mark-192.png?v={build}">
   <link rel="apple-touch-icon" href="/assets/img/brand/logo-180.png?v={build}">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600&amp;display=swap">
-  <link rel="stylesheet" href="/assets/css/styles.css?v={version}">
-  <link rel="stylesheet" href="/assets/css/app.css?v={version}">
-  <link rel="stylesheet" href="/assets/css/responsive.css?v={version}">
-  <link rel="stylesheet" href="/assets/css/brand-refresh.css?v={version}">
-  <link rel="stylesheet" href="/assets/css/reconstruction.css?v=7.0.1">
+  <link rel="stylesheet" href="/assets/css/brand-refresh.css?v={build}">
+  <link rel="stylesheet" href="/assets/css/reconstruction.css?v={build}">
+  <script src="/assets/js/global-theme.js?v={build}" defer></script>
   <script type="application/ld+json">{jsonld}</script>
 </head>
-<body class="page-article">
-  <div class="grain" aria-hidden="true"></div>
+<body class="static-article-page">
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="/#/">
-        <img class="brand-mark" src="/assets/img/brand/logo-96.png?v={build}" alt="Veridellindo" width="26" height="26" decoding="async">
-        <span class="brand-text"><strong>Veridellindo</strong><small>Understand a question. Follow the evidence.</small></span>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="Veridellindo home">
+        <span class="brand-mark"><img src="/assets/img/brand/logo-96.png?v={build}" srcset="/assets/img/brand/logo-96.png?v={build} 1x, /assets/img/brand/logo-192.png?v={build} 2x" alt="Veridellindo" width="38" height="38"></span>
+        <span><strong>Veridellindo</strong><small>Every answer, with its source.</small></span>
       </a>
 {nav}
+      <div class="header-tools"><a class="header-tool-link" href="/amigo/">Ask Amigo ↗</a></div>
     </div>
   </header>
-
-  <main id="main" class="wrap" tabindex="-1">
+  <main id="main" class="page-frame static-article-layout" tabindex="-1">
     <nav class="crumbs" aria-label="Breadcrumb">
-      <ol>
-        <li><a href="/#/">Home</a></li>
-        <li><a href="/topics/">Topics</a></li>
-        <li><span aria-current="page">{title}</span></li>
-      </ol>
+      <ol><li><a href="/">Home</a></li><li><a href="/articles/">Articles</a></li><li><span aria-current="page">{title}</span></li></ol>
     </nav>
-
     <div class="article-head">
-      <span class="kicker">Wikipedia · {lang}.wikipedia.org</span>
-      <h1 class="article-title">{title}</h1>
-      <p class="article-meta">From Wikipedia, the free encyclopedia · adapted reading view</p>
+      <span class="home-kicker">Wikipedia · {lang}.wikipedia.org</span>
+      <h1 class="home-title">{title}</h1>
+      <p class="home-intro">A complete, source-linked article with illustrations, quick facts and references.</p>
     </div>
-
     <div class="article-actions">
       <a class="btn btn-primary" href="/#/article/{slug_enc}">Open in Veridellindo</a>
-      <a class="btn btn-ghost" href="/#/ask?q={title_enc}">Ask about it</a>
+      <a class="btn btn-ghost" href="/#/search?q={title_enc}">Explore related knowledge</a>
       <a class="btn btn-ghost" href="/amigo/">Ask Amigo</a>
       <a class="btn btn-ghost" href="{wikiUrl}" target="_blank" rel="noopener noreferrer">Read on Wikipedia ↗</a>
     </div>
 """
 
 FOOT = """  </main>
-
-  <footer class="site-foot">
-    <div class="foot-inner">
-      <div class="foot-col">
-        <div class="foot-brand"><strong>Veridellindo</strong></div>
-        <p>A Wikipedia-based knowledge explorer. It turns free knowledge into a core answer, a topic-wise breakdown and Markdown you can keep.</p>
-      </div>
-      <div class="foot-col">
-        <strong>Project</strong>
-        <ul>
-          <li><a href="/topics/">Topics</a></li>
-          <li><a href="/questions/">Questions</a></li>
-          <li><a href="/#/library">Library</a></li>
-          <li><a href="/how-it-works/">How it works</a></li>
-          <li><a href="/help/">Help</a></li>
-          <li><a href="/#/sources">Sources &amp; attribution</a></li>
-        </ul>
-      </div>
-      <div class="foot-col">
-        <strong>Legal</strong>
-        <ul>
-          <li><a href="/#/privacy">Privacy</a></li>
-          <li><a href="/#/terms">Terms</a></li>
-          <li><a href="/#/accessibility">Accessibility</a></li>
-          <li><a href="https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use" target="_blank" rel="noopener">Wikimedia Terms of Use</a></li>
-        </ul>
-      </div>
+  <footer class="site-footer">
+    <div class="footer-main">
+      <div class="footer-brand"><strong>Veridellindo</strong><p>An independent knowledge reader built around public Wikimedia sources.</p></div>
+      <div><strong>Discover</strong><a href="/articles/">Article library</a><a href="/topics/">Topics</a><a href="/research/">Research</a></div>
+      <div><strong>Tools</strong><a href="/amigo/">Amigo assistant</a><a href="/help/">Help</a><a href="/how-it-works/">How it works</a></div>
+      <div><strong>Project</strong><a href="/#/credits">Credits &amp; contributors</a><a href="/#/sources">Sources &amp; attribution</a><a href="/#/privacy">Privacy</a></div>
     </div>
-    <div class="foot-legal">
-      <p>Wikipedia article text is available under the Creative Commons Attribution-ShareAlike Licence (CC BY-SA 4.0). Wikidata data is released under CC0 1.0. Files on Wikimedia Commons carry their own licence, shown with each image. Veridellindo is an independent reader and is not affiliated with or endorsed by the Wikimedia Foundation.</p>
-      <p>Veridellindo reformats, condenses and reorders this text for reading. The original, with its full edit history, is at <a href="{wikiUrl}" target="_blank" rel="noopener noreferrer">{lang}.wikipedia.org</a>.</p>
-      <p class="foot-version">Veridellindo <span id="appVersion">v{version}</span> <span id="appBuild" class="foot-build"></span></p>
+    <div class="footer-legal">
+      <p>Wikipedia article text is available under the Creative Commons Attribution-ShareAlike Licence (CC BY-SA 4.0). Wikidata data is released under CC0 1.0. Files on Wikimedia Commons carry their own licence. Veridellindo is independent and is not affiliated with or endorsed by the Wikimedia Foundation.</p>
+      <p>The original article, with its edit history, is at <a href="{wikiUrl}" target="_blank" rel="noopener noreferrer">{lang}.wikipedia.org</a>.</p>
+      <p>Veridellindo <span id="appVersion">v{version}</span> <span id="appBuild" class="foot-build"></span></p>
     </div>
   </footer>
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <a href="/">Home</a><a href="/articles/" aria-current="page">Articles</a><a href="/topics/">Topics</a><a href="/amigo/">Amigo</a>
+  </nav>
 {points}</body>
 </html>
 """
 
+def article_card_image(meta):
+    """Return a useful Wikimedia image for a card, even if PageImages is empty.
+
+    Some pages (notably Artificial intelligence) do not expose a PageImages
+    thumbnail although their article body contains photographs. Prefer the
+    page's own thumbnail, then its infobox image, then the best photograph
+    found in the lead/sections. The branded fallback guarantees a real image
+    element rather than an empty rectangle when Wikimedia has no usable media.
+    """
+    meta = meta or {}
+    thumb = str(meta.get("thumb") or "").strip()
+    infobox = meta.get("infoboxImage") or {}
+    candidates = []
+    if thumb:
+        candidates.append((10, thumb))
+    if infobox.get("src"):
+        candidates.append((9, str(infobox["src"])))
+    fragments = [meta.get("leadHtml") or ""]
+    fragments.extend(section.get("html", "") for section in meta.get("sections") or [])
+    for fragment in fragments:
+        soup = BeautifulSoup(fragment, "lxml")
+        for img in soup.select("img[src]"):
+            src = str(img.get("src") or "").strip()
+            name = src.split("?", 1)[0].lower()
+            if _ICONISH.search(name):
+                continue
+            if name.endswith((".jpg", ".jpeg", ".webp")):
+                score = 7
+            elif name.endswith(".png"):
+                score = 5
+            elif name.endswith(".svg"):
+                score = 2
+            else:
+                score = 1
+            candidates.append((score, src))
+    ranked = sorted(candidates, key=lambda item: item[0], reverse=True)
+    for _, source in ranked:
+        source = html.unescape(source).replace("&amp;", "&")
+        if source.startswith("//"):
+            source = "https:" + source
+        elif source.startswith("/"):
+            source = "https://upload.wikimedia.org" + source
+        if source.startswith("https://upload.wikimedia.org/"):
+            return source
+    return f"{ORIGIN}/assets/img/image-fallback.svg?v={BUILD}"
+
 
 def related_card(title, article_map=None):
-    """One related-topic card, with the article's own summary and its counts.
-
-    The card used to carry the line "Read the full breakdown of X." on every
-    card — the same sentence twenty-two times, saying nothing about the article
-    behind the link. A card is only worth its space if it tells the reader what
-    is inside: the lead summary the article already has, and how much is behind
-    it (sections, references, reading time).
-    """
+    """Render a related article as a visual, responsive image card."""
     meta = (article_map or {}).get(title) or {}
-    thumb = meta.get("thumb")
-    image = (f'<div class="card-thumb"><img src="{html.escape(thumb, quote=True)}"'
-             f' alt="{html.escape(title, quote=True)}" width="640" height="360" loading="lazy" decoding="async"></div>'
-             if thumb else '<div class="card-thumb placeholder" aria-hidden="true"></div>')
+    thumb = article_card_image(meta)
     summary = (meta.get("description") or meta.get("leadText") or "").strip()
-    body = f'<h3>{html.escape(title)}</h3>'
-    if summary:
-        body += f'<p>{html.escape(summary[:150])}</p>'
+    summary = summary[:150]
     counts = []
     if meta.get("sections"):
         counts.append(f'{len(meta["sections"])} sections')
     if meta.get("refs"):
         counts.append(f'{len(meta["refs"])} references')
-    if counts:
-        body += ('<div class="card-meta"><span class="card-meta-extra">'
-                 + html.escape(" \u00b7 ".join(counts)) + '</span></div>')
-    return (f'        <a class="card" href="/articles/{urllib.parse.quote(slug(title))}/">'
-            + image + f'<div class="card-body">{body}</div></a>\n')
+    details = " · ".join(counts)
+    return (
+        f'        <a class="article-card" href="/articles/{urllib.parse.quote(slug(title))}/">'
+        f'<span class="article-card-media"><img src="{html.escape(thumb, quote=True)}" '
+        f'alt="{html.escape(title, quote=True)}" width="640" height="360" loading="lazy" decoding="async"></span>'
+        f'<span class="article-card-body"><strong>{html.escape(title)}</strong>'
+        f'<span class="article-card-extract">{html.escape(summary)}</span>'
+        f'<span class="article-card-meta">{html.escape(details or "Read the full article")} ↗</span>'
+        f'</span></a>\n'
+    )
 
 
 def page_html(art, related, article_map=None):
@@ -774,13 +785,14 @@ def page_html(art, related, article_map=None):
         lead_text = re.sub(r"\s+", " ", strip_noise(art["leadText"] or "")).strip()
         description = (f"{description.rstrip('.')}. {lead_text}" if description else lead_text)
     description = clip(description, 155)
+    image_url = article_card_image(art)
     jsonld = json.dumps({
         "@context": "https://schema.org",
         "@type": "Article",
         "headline": art["title"],
         # The lead picture, which is what a rich result needs and what the page
         # already shows as its og:image.
-        "image": art["thumb"] or f"{ORIGIN}/assets/img/brand/social-card.png?v={BUILD}",
+        "image": image_url,
         "description": description,
         "url": canonical,
         "inLanguage": LANG,
@@ -802,7 +814,7 @@ def page_html(art, related, article_map=None):
         title_enc=urllib.parse.quote(art["title"]),
         wikiUrl=art["wikiUrl"],
         jsonld=jsonld,
-        imageUrl=html.escape(art["thumb"], quote=True) if art["thumb"] else f"{ORIGIN}/assets/img/brand/social-card.png?v={BUILD}",
+        imageUrl=html.escape(image_url, quote=True),
         version=VERSION,
         build=BUILD,
     )]
@@ -1186,72 +1198,90 @@ def main():
     else:
         print("  ! node not found — run `node scripts/gen-sitemap.mjs` to refresh sitemap.xml")
 
-    # A crawlable index of the static articles.
+    # A crawlable, image-led library using the same visual system as the home page.
     cards = "".join(
-        f'      <a class="card" href="/articles/{urllib.parse.quote(slug(t))}/">'
-        + (f'<div class="card-thumb"><img src="{html.escape(built[t]["thumb"], quote=True)}"'
-           f' alt="{html.escape(t, quote=True)}" width="640" height="360" loading="lazy" decoding="async"></div>'
-           if built[t].get("thumb")
-           else '<div class="card-thumb placeholder" aria-hidden="true"></div>')
-        + f'<div class="card-body"><h2>{html.escape(t)}</h2>'
-        f'<p>{html.escape((built[t]["description"] or built[t]["leadText"])[:150])}</p></div></a>\n'
+        f'      <a class="article-card" href="/articles/{urllib.parse.quote(slug(t))}/">'
+        f'<span class="article-card-media"><img src="{html.escape(article_card_image(built[t]), quote=True)}" '
+        f'alt="{html.escape(t, quote=True)}" width="640" height="360" loading="lazy" decoding="async"></span>'
+        f'<span class="article-card-body"><strong>{html.escape(t)}</strong>'
+        f'<span class="article-card-extract">{html.escape((built[t]["description"] or built[t]["leadText"])[:170])}</span>'
+        f'<span class="article-card-meta">{len(built[t]["sections"])} sections · {len(built[t]["refs"])} references ↗</span>'
+        f'</span></a>\n'
         for t in titles)
-    index = f"""<!DOCTYPE html>
-<html lang="en" data-theme="light" data-surface-style="balanced">
+
+    index = f"""<!doctype html>
+<html lang="en" data-theme="light">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Articles — Veridellindo</title>
-  <meta name="description" content="Curated Veridellindo article pages with images, cited sections and references. Search opens the full live Wikipedia catalogue.">
-  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="description" content="Explore Veridellindo's curated, illustrated, source-linked articles and open the complete reading experience.">
   <link rel="canonical" href="{ORIGIN}/articles/">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="theme-color" content="#f4f6fc">
+  <meta name="color-scheme" content="light dark">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Articles — Veridellindo">
-  <meta property="og:description" content="Twenty-two curated Veridellindo article pages with images, quick facts, cited sections and references. Search opens the full live Wikipedia catalogue.">
+  <meta property="og:description" content="Illustrated, source-linked articles across science, history, technology and the world around us.">
   <meta property="og:url" content="{ORIGIN}/articles/">
   <meta property="og:site_name" content="Veridellindo">
-  <meta property="og:locale" content="en_IN">
   <meta property="og:image" content="{ORIGIN}/assets/img/brand/social-card.png?v={BUILD}">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Articles — Veridellindo">
-  <meta name="twitter:description" content="Twenty-two curated Veridellindo article pages with images, quick facts, cited sections and references. Search opens the full live Wikipedia catalogue.">
   <meta name="twitter:image" content="{ORIGIN}/assets/img/brand/social-card.png?v={BUILD}">
-  <meta name="theme-color" content="#f5f8fd" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#070d1c" media="(prefers-color-scheme: dark)">
-  <link rel="icon" href="/assets/img/brand/logo-48.png?v={BUILD}" sizes="48x48" type="image/png">
-  <link rel="icon" href="/assets/img/brand/logo-192.png?v={BUILD}" sizes="192x192" type="image/png">
+  <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="48x48" href="/assets/img/brand/favicon-mark-48.png?v={BUILD}">
-  <link rel="icon" type="image/png" sizes="96x96" href="/assets/img/brand/favicon-mark-96.png?v={BUILD}">
-  <link rel="icon" type="image/png" sizes="192x192" href="/assets/img/brand/favicon-mark-192.png?v={BUILD}">
   <link rel="apple-touch-icon" href="/assets/img/brand/logo-180.png?v={BUILD}">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600&amp;display=swap">
-  <link rel="stylesheet" href="/assets/css/styles.css?v={VERSION}">
-  <link rel="stylesheet" href="/assets/css/app.css?v={VERSION}">
-  <link rel="stylesheet" href="/assets/css/responsive.css?v={VERSION}">
-  <link rel="stylesheet" href="/assets/css/refine.css?v={VERSION}">
-  <link rel="stylesheet" href="/assets/css/brand-refresh.css?v={VERSION}">
-  <link rel="stylesheet" href="/assets/css/reconstruction.css?v=7.0.1">
-  <script type="application/ld+json">
-  {{"@context":"https://schema.org","@type":"CollectionPage","name":"Articles — Veridellindo","url":"{ORIGIN}/articles/"}}
-  </script>
+  <link rel="stylesheet" href="/assets/css/brand-refresh.css?v={BUILD}">
+  <link rel="stylesheet" href="/assets/css/reconstruction.css?v={BUILD}">
+  <script src="/assets/js/global-theme.js?v={BUILD}" defer></script>
+  <script type="application/ld+json">{{"@context":"https://schema.org","@type":"CollectionPage","name":"Articles — Veridellindo","url":"{ORIGIN}/articles/"}}</script>
 </head>
-<body>
+<body class="article-library-page">
   <a class="skip-link" href="#main">Skip to content</a>
-  <div class="grain" aria-hidden="true"></div>
-  <header class="topbar"><div class="topbar-inner">
-    <a class="brand" href="/#/"><img src="/assets/img/brand/logo-96.png?v={BUILD}" alt="Veridellindo" width="26" height="26" decoding="async"><span class="brand-text"><strong>Veridellindo</strong><small>Understand a question. Follow the evidence.</small></span></a>
-{NAV}
-  </div></header>
-  <main id="main" class="wrap" tabindex="-1">
-    <div class="article-head">
-      <span class="kicker">{len(titles)} full articles</span>
-      <h1 class="article-title">Articles</h1>
-      <p class="article-sub">These are curated, crawlable examples: each has a lead summary, numbered contents, cited sections and a reference list. The live search opens any Wikipedia article in the same reading layout.</p>
-      <p class="article-actions"><a class="btn btn-primary" href="/#/search">Search all Wikipedia articles</a></p>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="Veridellindo home">
+        <span class="brand-mark"><img src="/assets/img/brand/logo-96.png?v={BUILD}" srcset="/assets/img/brand/logo-96.png?v={BUILD} 1x, /assets/img/brand/logo-192.png?v={BUILD} 2x" alt="Veridellindo" width="38" height="38"></span>
+        <span><strong>Veridellindo</strong><small>Every answer, with its source.</small></span>
+      </a>
+      <nav class="primary-nav" aria-label="Main navigation">
+        <a href="/#/explore">Explore</a><a href="/articles/" aria-current="page">Articles</a>
+        <a href="/#/topics">Topics</a><a href="/research/">Research</a><a href="/amigo/">Amigo</a>
+      </nav>
+      <div class="header-tools"><a class="header-tool-link" href="/amigo/">Ask Amigo ↗</a></div>
     </div>
-    <div class="grid">
+  </header>
+  <main id="main" class="page-frame article-library-layout" tabindex="-1">
+    <section class="article-library-intro">
+      <div class="home-kicker">{len(titles)} curated articles · Illustrated and source-linked</div>
+      <h1 class="home-title">The article library.<br><span>Knowledge, beautifully organised.</span></h1>
+      <p class="home-intro">Browse a growing collection across science, history, technology and culture. Every article opens in Veridellindo's complete reading experience, with references and related topics.</p>
+      <div class="article-library-actions">
+        <a class="primary-button" href="/#/search">Search all Wikipedia articles ↗</a>
+        <a class="secondary-button" href="/#/explore">Back to explore</a>
+      </div>
+    </section>
+    <div class="section-heading"><h2>Explore all articles</h2><small>{len(titles)} illustrated guides</small></div>
+    <div class="article-grid-cards library-grid">
 {cards}    </div>
-{FOOT.format(wikiUrl=f"https://{LANG}.wikipedia.org/", lang=LANG, version=VERSION, points=POINTS_SCRIPT)}
+  </main>
+  <footer class="site-footer">
+    <div class="footer-main">
+      <div class="footer-brand"><strong>Veridellindo</strong><p>An independent knowledge reader built around public Wikimedia sources.</p></div>
+      <div><strong>Discover</strong><a href="/articles/">Article library</a><a href="/topics/">Topics</a><a href="/research/">Research</a></div>
+      <div><strong>Tools</strong><a href="/amigo/">Amigo assistant</a><a href="/help/">Help</a><a href="/how-it-works/">How it works</a></div>
+      <div><strong>Project</strong><a href="/#/credits">Credits &amp; contributors</a><a href="/#/sources">Sources &amp; attribution</a><a href="/#/privacy">Privacy</a></div>
+    </div>
+    <div class="footer-legal">
+      <p>Wikipedia article text is available under the Creative Commons Attribution-ShareAlike Licence (CC BY-SA 4.0). Wikidata data is released under CC BY-SA 4.0. Veridellindo is independent and is not affiliated with the Wikimedia Foundation.</p>
+      <p>Veridellindo <span id="appVersion">v{VERSION}</span> <span id="appBuild" class="foot-build"></span></p>
+    </div>
+  </footer>
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <a href="/">Home</a><a href="/articles/" aria-current="page">Articles</a><a href="/topics/">Topics</a><a href="/amigo/">Amigo</a>
+  </nav>
+</body>
+</html>
 """
     write_page(os.path.join(ROOT, "articles", "index.html"), index)
     print("articles/index.html written")

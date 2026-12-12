@@ -484,3 +484,44 @@ body.page-article .foot-legal p { margin:5px 0; }
 .credits-page .credit-section-intro,
 .credits-page .credit-disclosure-note,
 .support-page p { max-width: 72ch; color: var(--muted); }
+
+/* ── Reference list: the number gets its own column ────────────────────────
+   The markers were drawn at the edge of the list padding, so on a phone the
+   "[118]" sat on top of the first letter of the entry ("[1]You Tube CEO…").
+   The number is a column of its own now, right-aligned, and the entry starts
+   after it — nothing can overlap however wide the number gets. */
+.reference-list {
+  padding-left: 0 !important;
+  list-style: none !important;
+  counter-reset: none;
+}
+.reference-list > li {
+  display: grid !important;
+  grid-template-columns: 2.9em minmax(0, 1fr);
+  column-gap: .55em;
+  padding-left: 0 !important;
+}
+.reference-list > li::before {
+  content: "[" counter(list-item) "]";
+  color: var(--accent-2);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.reference-list > li::marker { content: ""; }
+
+/* Related topics under an article use the same card as the home page. */
+.related-grid, .article-related-grid, .related-topics-grid {
+  display: grid !important;
+  gap: 16px !important;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)) !important;
+}
+.related-grid .card, .related-topics-grid .card, .article-related-grid .card,
+.article-related .card {
+  border: 1px solid var(--line) !important;
+  border-radius: 22px !important;
+  background: var(--surface-glass) !important;
+  box-shadow: var(--shadow-sm) !important;
+  overflow: hidden;
+}

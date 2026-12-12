@@ -71,7 +71,7 @@ function setTheme(mode, persist = true) {
   document.documentElement.dataset.theme = theme;
   document.documentElement.style.colorScheme = theme;
   if (persist) saveStorage(THEME_KEY, JSON.stringify(mode));
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#15191e' : '#ffffff');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#111827' : '#f4f6fc');
 }
 function notify(message) {
   if (!toastNode) return;
@@ -81,7 +81,7 @@ function notify(message) {
   toastTimer = setTimeout(() => toastNode.classList.remove('is-visible'), 2300);
 }
 function updateMetadata(title, description) {
-  document.title = title ? `${title} — Veridellindo` : 'Veridellindo — Knowledge, clearly presented';
+  document.title = title ? `${title} — Veridellindo` : 'Veridellindo — Explore knowledge beautifully';
   const desc = description || 'Explore and read source-linked encyclopaedia articles from Wikipedia and Wikimedia.';
   document.querySelector('meta[name="description"]')?.setAttribute('content', desc.slice(0, 300));
   document.querySelector('meta[property="og:title"]')?.setAttribute('content', document.title);
@@ -99,6 +99,7 @@ function teardown() {
   if (progressHandler) window.removeEventListener('scroll', progressHandler);
   progressHandler = null;
   document.querySelectorAll('.read-progress').forEach((node) => node.remove());
+  document.body.classList.remove('credits-page', 'support-page');
 }
 function setLoading(message = 'Loading…') {
   main.innerHTML = `<div class="loading-state" role="status">${esc(message)}</div>`;
@@ -139,17 +140,17 @@ async function renderHome(token) {
   updateMetadata('', 'Explore and read source-linked encyclopaedia articles from Wikipedia and Wikimedia, with a responsive article reader and Amigo research assistant.');
   main.innerHTML = `
     <section class="home-layout">
-      <div class="home-kicker">A source-first reference library</div>
-      <h1 class="home-title">Knowledge, clearly presented.</h1>
-      <p class="home-intro">Search the world’s encyclopaedia, open the complete article, and follow the references behind what you read. Ask Amigo when you need a researched explanation.</p>
-      ${searchForm('', 'Search for a person, place, event, or idea')}
-      <div class="search-hints"><span>Popular searches</span>${QUICK_CHIPS.slice(0, 7).map((q) => `<a class="topic-chip" href="${articleHref(q)}">${esc(q)}</a>`).join('')}</div>
-      <div class="section-heading"><h2>Explore by subject</h2><small>Choose a field to begin</small></div>
+      <div class="home-kicker">A brighter way to explore knowledge</div>
+      <h1 class="home-title">Ideas, stories and facts.<br><span>All in one place.</span></h1>
+      <p class="home-intro">Explore the world’s knowledge through complete, source-linked articles. Follow the references, discover connected topics, and use Amigo when you want a deeper explanation.</p>
+      ${searchForm('', 'Search a person, place, event, science or idea')}
+      <div class="search-hints"><span>Try exploring</span>${QUICK_CHIPS.slice(0, 7).map((q) => `<a class="topic-chip" href="${articleHref(q)}">${esc(q)}</a>`).join('')}</div>
+      <div class="section-heading"><h2>Explore by subject</h2><small>Choose a world to explore</small></div>
       <div class="topic-grid">${CATEGORIES.map((c) => `<a class="topic-card" href="#/search?q=${encodeURIComponent(c.query)}"><strong>${esc(c.label)}</strong><span>${esc(c.note)}</span></a>`).join('')}</div>
-      <div class="section-heading"><h2>Frequently read articles</h2><a href="/articles/">Browse the library</a></div>
-      <div id="homePopular" class="article-grid-cards"><div class="topic-card"><strong>Loading popular articles…</strong><span>Recent Wikimedia pageview data</span></div></div>
-      <div class="section-heading"><h2>Research with Amigo</h2></div>
-      <a class="topic-card" href="/amigo/"><strong>Ask a question and inspect the sources</strong><span>Amigo can research a topic, explain an answer and link back to supporting material.</span></a>
+      <div class="section-heading"><h2>Popular right now</h2><a href="/articles/">Explore the article library ↗</a></div>
+      <div id="homePopular" class="article-grid-cards"><div class="topic-card"><strong>Finding popular articles…</strong><span>Recent Wikimedia reading trends</span></div></div>
+      <div class="section-heading"><h2>Go beyond the article</h2><small>Explore ideas with Amigo</small></div>
+      <a class="topic-card amigo-feature" href="/amigo/"><strong>Ask a question. Follow the evidence.</strong><span>Use Amigo to explore a topic, understand an answer and open the sources behind it.</span></a>
     </section>`;
   const popular = document.getElementById('homePopular');
   try {
@@ -456,17 +457,107 @@ function renderAsk(route) {
   shellPage('Research assistant', 'Ask Amigo', 'For an explanation or multi-step research, continue to the Amigo assistant. The article reader remains focused on the complete source document.');
   main.insertAdjacentHTML('beforeend', `${searchForm(q, 'Write your question')}<p style="margin-top:14px"><a class="primary-button" href="/amigo/${q ? `?q=${encodeURIComponent(q)}` : ''}">Continue with Amigo ↗</a></p>`);
 }
+/* The four legal pages carry their real text, not a one-line summary. These
+ * paragraphs are the ones the site published before this frontend: the same
+ * About, Privacy, Terms and Accessibility wording, kept word for word so the
+ * promises the site makes about storage, the AI provider and analytics do not
+ * quietly change when the frontend does. */
+const LEGAL_PAGES = {
+  about: {
+    title: 'About Veridellindo',
+    body: [
+      'Veridellindo is an independent reader for the free knowledge published by the Wikimedia projects. Its reader views find relevant material, organise it into a shorter reading experience, and link back to the published source. Amigo at /amigo/ is a separate conversational assistant.',
+      'The article-reader views present material from published sources and should be distinguished from Amigo responses, which may be AI-generated. A model-generated explanation is not itself a primary source: readers should open the linked evidence and check important claims against it.',
+      'Search and article reading happen in your browser: requests go directly to the public Wikimedia APIs. Veridellindo also provides Amigo at /amigo/. When you send a message there, the conversation context is sent to this site’s same-origin /api/chat endpoint and forwarded to the AI provider selected or configured for the deployment. Cloudflare Workers AI is the only provider: it searches the web for sources and answers from them. Amigo conversation history is stored in your browser. Translate is a separate, user-initiated feature that sends the selected article text to its translation service. Do not send passwords, payment details, or other sensitive information to Amigo.',
+    ],
+  },
+  privacy: {
+    title: 'Privacy',
+    body: [
+      'No account is required for reading or for using Amigo. Search and article requests are sent directly from your browser to the public Wikimedia APIs, which may process request data under Wikimedia’s own privacy policy.',
+      'Bookmarks, reading history and preferences are stored in your browser. Amigo conversation history is stored locally in IndexedDB on your device. Clearing this site’s browser data removes those local records.',
+      'When you send a message to Amigo, the message and the conversation context needed to answer it are sent to this site’s /api/chat endpoint. The endpoint uses Cloudflare Workers AI, and searches the web for numbered sources before it answers. The configured AI provider receives the text needed to generate the response and handles it under its own terms and privacy policy. The site does not expose provider credentials to the browser. Do not submit passwords, payment details, or other sensitive information.',
+      'Translation is a separate, user-initiated feature. When you press Translate, the selected article text is sent to the configured machine-translation service, which processes it under its own terms. The original article is not modified.',
+      'The optional “Understand meaning” feature downloads a small model from a public CDN the first time you switch it on. It runs entirely on your device; your questions are not sent anywhere for it.',
+      'No analytics and no session replay runs on this site. Nothing records which pages you open or what you click, and no page-view data is sent to a third party.',
+    ],
+  },
+  terms: {
+    title: 'Terms of use',
+    body: [
+      'Veridellindo is provided as-is, for reading and research. It comes with no warranty of accuracy or availability.',
+      'The content it shows belongs to the Wikimedia community and is reused under the licences described on the Sources & attribution page. You are responsible for respecting those licences when you reuse it.',
+      'Do not use Veridellindo to misrepresent quoted material as original writing, or in any way that breaks the Wikimedia Foundation’s terms of use.',
+    ],
+  },
+  accessibility: {
+    title: 'Accessibility',
+    body: [
+      'Veridellindo aims to meet WCAG 2.2 level AA. Text is resizable, the interface works with a keyboard alone, and every interactive control has an accessible name.',
+      'The interface can follow your system light/dark preference, and a Reading comfort switch makes translucent surfaces fully opaque for readers who find them hard to read.',
+      'If something here is not usable for you, please tell us through the Feedback page. Accessibility reports go to the top of the queue.',
+    ],
+  },
+};
+
 function renderLegal(name) {
-  const pages = {
-    about: ['About Veridellindo', 'Veridellindo is an independent knowledge reader built around public Wikimedia sources. It provides search, article reading and a separate research assistant.'],
-    privacy: ['Privacy', 'Reading history and saved articles are stored locally in your browser. Wikimedia article requests are sent to Wikimedia services through the public API or the site’s same-origin read proxy. Amigo requests are processed by the configured server-side AI service.'],
-    terms: ['Terms', 'Veridellindo is provided as an independent reading and research interface. Wikipedia and Wikimedia content remains subject to the terms and licences of the original sources.'],
-    accessibility: ['Accessibility', 'The rebuilt reader supports semantic headings, keyboard-operable contents links, visible focus, responsive layouts and reduced-motion preferences.'],
-  };
-  const [title, desc] = pages[name] || pages.about;
-  updateMetadata(title, desc);
-  shellPage('Project', title, desc);
+  const page = LEGAL_PAGES[name] || LEGAL_PAGES.about;
+  updateMetadata(page.title, page.body[0]);
+  const node = shellPage('Project', page.title);
+  for (const para of page.body) {
+    const p = document.createElement('p');
+    p.textContent = para;
+    node.append(p);
+  }
+  if (name === 'about') {
+    const p = document.createElement('p');
+    p.className = 'page-note';
+    p.innerHTML = 'Who made it, what it stands on and every licence: <a href="#/credits">Credits &amp; contributors</a>. '
+      + 'Every source it reads: <a href="#/sources">Sources &amp; attribution</a>.';
+    node.append(p);
+  }
+  if (name === 'terms' || name === 'privacy') {
+    const p = document.createElement('p');
+    p.className = 'page-note';
+    p.innerHTML = 'See also <a href="#/terms">Terms of use</a> and <a href="#/privacy">Privacy</a>, and the licences on <a href="#/sources">Sources &amp; attribution</a>.';
+    node.append(p);
+  }
 }
+
+/* Credits & contributors, and Support, are full pages that already exist in
+ * assets/js/views/pages.js. They were left out of this frontend, so the footer
+ * links had nowhere to go. They are rendered from that module rather than
+ * copied, and the editorial sheet they are styled by is loaded on demand —
+ * once, and only on these two routes. */
+let legacySheetPromise = null;
+function loadLegacySheet() {
+  if (legacySheetPromise) return legacySheetPromise;
+  legacySheetPromise = new Promise((resolve) => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = '/assets/css/editorial-v7.css';
+    link.onload = () => resolve();
+    link.onerror = () => resolve();
+    document.head.append(link);
+  });
+  return legacySheetPromise;
+}
+
+async function renderLegacyPage(name, token) {
+  setLoading();
+  await loadLegacySheet();
+  if (token !== renderToken) return;
+  const mod = await import('../views/pages.js');
+  const node = name === 'credits' ? mod.renderCredits() : mod.renderSupport();
+  if (token !== renderToken) return;
+  document.body.classList.add(name === 'credits' ? 'credits-page' : 'support-page');
+  if (name === 'credits') updateMetadata('Credits & contributors', 'Who made Veridellindo, the knowledge and infrastructure it runs on, and every licence it depends on.');
+  else updateMetadata('Support', 'Where to get help, and what to do if something on the site is wrong.');
+  main.innerHTML = '';
+  main.append(node);
+  window.scrollTo({ top: 0, behavior: 'instant' in document.documentElement.style ? 'instant' : 'auto' });
+}
+
 async function renderCurrent() {
   teardown();
   const token = ++renderToken;
@@ -483,6 +574,7 @@ async function renderCurrent() {
   if (route.name === 'bookmarks' || route.name === 'saved') return renderBookmarks();
   if (route.name === 'history') return renderHistory();
   if (route.name === 'sources') return renderSources();
+  if (route.name === 'credits' || route.name === 'support') return renderLegacyPage(route.name, token);
   if (['about', 'privacy', 'terms', 'accessibility'].includes(route.name)) return renderLegal(route.name);
   updateMetadata('Page not found', 'This page could not be found.');
   main.innerHTML = '<div class="empty-message"><h1>Page not found</h1><a href="/#/">Return to Veridellindo</a></div>';

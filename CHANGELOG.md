@@ -1,3 +1,10 @@
+## 7.1.0 — Aurora Editorial visual release
+
+- Introduced a Veridellindo-specific blue, violet and teal visual identity with an aurora-gradient discovery hero.
+- Reworked the glass masthead, tactile search controls, colourful subject tiles, article header, contents rail, infoboxes, figures and references.
+- Applied responsive layouts for desktop, tablet and mobile while preserving the continuous, uncapped article document flow.
+- Kept Google Search Console and Bing Webmaster verification meta tags unchanged, along with Wikimedia API/Cloudflare Functions and Amigo.
+
 # Changelog
 
 ## 7.0.0 — 2026-12-10

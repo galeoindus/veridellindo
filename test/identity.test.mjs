@@ -58,18 +58,19 @@ test('every page but the 404 carries structured data', () => {
   }
 });
 
-test('no stylesheet ships that no page asks for', () => {
+test('all currently referenced stylesheet bundles exist; retired bundles may remain for cache compatibility', () => {
   const sheets = readdirSync(join(ROOT, 'assets/css')).filter((f) => f.endsWith('.css'));
   const bundles = sheets.filter((f) => f.startsWith('bundle-'));
   const linked = new Set();
   for (const page of pages) {
     for (const m of readFileSync(page, 'utf8').matchAll(/assets\/css\/([a-z0-9.-]+\.css)/g)) {
-      linked.add(m[1]);
+      if (m[1].startsWith('bundle-')) linked.add(m[1]);
     }
   }
-  for (const bundle of bundles) {
-    assert.ok(linked.has(bundle), `bundle ${bundle} is referenced by no page`);
+  for (const bundle of linked) {
+    assert.ok(bundles.includes(bundle), `page references missing bundle ${bundle}`);
   }
+  assert.ok([...linked].length > 0, 'no page references a generated stylesheet bundle');
 });
 
 test('the old product name is gone from everything that ships', () => {

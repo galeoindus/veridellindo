@@ -217,6 +217,9 @@ await send('Runtime.enable');
 // exact provider parsing path without depending on Chromium's network stack.
 await send('Page.addScriptToEvaluateOnNewDocument', { source: `
   (() => {
+    window.__veridellTranslationTrace = [];
+    window.__veridellTranslationFixtureHits = [];
+    window.addEventListener('unhandledrejection', (event) => window.__veridellTranslationTrace.push({ stage: 'unhandled-rejection', message: String(event.reason?.stack || event.reason || '') }));
     const nativeFetch = window.fetch.bind(window);
     window.fetch = (input, init = {}) => {
       const raw = typeof input === 'string' ? input : input?.url;
@@ -224,6 +227,7 @@ await send('Page.addScriptToEvaluateOnNewDocument', { source: `
       try { url = new URL(raw, location.href); } catch { return nativeFetch(input, init); }
       if (url.hostname === 'translate.googleapis.com') {
         const qs = url.searchParams.getAll('q');
+        window.__veridellTranslationFixtureHits.push({ path: url.pathname, count: qs.length });
         const payload = url.pathname.endsWith('/single')
           ? [[[ 'HI:' + (qs[0] || ''), qs[0] || '', null, null ]]]
           : qs.map((q) => 'HI:' + q);
@@ -332,6 +336,8 @@ const after = await ev(`(() => {
   };
 })()`);
 console.log('after:', JSON.stringify(after, null, 1));
+console.log('translation fixture hits:', JSON.stringify(await ev(`window.__veridellTranslationFixtureHits`)));
+console.log('translation trace:', JSON.stringify(await ev(`window.__veridellTranslationTrace`), null, 1));
 
 // The panel translates the *English original* by default (the report's F-05),
 // resolved through the article's interlanguage links, so the structure of the

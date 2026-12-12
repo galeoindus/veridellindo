@@ -39,6 +39,10 @@ function saveStorage(key, value) {
 function esc(value = '') {
   return String(value).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 }
+function brandImageFallback() {
+  const build = document.querySelector('meta[name="veridell-build"]')?.content || '';
+  return '/assets/img/brand/logo-192.png' + (build ? '?v=' + encodeURIComponent(build) : '');
+}
 function decode(value = '') {
   try { return decodeURIComponent(value); } catch { return value; }
 }
@@ -194,16 +198,16 @@ async function renderHome(token) {
       if (summaryImage) return [row.title, summaryImage];
       try {
         const image = await wiki.pageImage(language, row.title);
-        return [row.title, image?.src || '/assets/img/image-fallback.svg'];
+        return [row.title, image?.src || brandImageFallback()];
       } catch {
-        return [row.title, '/assets/img/image-fallback.svg'];
+        return [row.title, brandImageFallback()];
       }
     }));
     if (token !== renderToken || !popular?.isConnected) return;
     const imageMap = new Map(imageRows);
     popular.innerHTML = rows.map((row) => {
       const page = found.get(row.title) || {};
-      const thumb = imageMap.get(row.title) || '/assets/img/image-fallback.svg';
+      const thumb = imageMap.get(row.title) || brandImageFallback();
       const extract = (page.extract || '').replace(/\s+/g, ' ').trim();
       return '<a class="article-card" href="' + articleHref(row.title) + '">' +
         '<span class="article-card-media"><img src="' + esc(thumb) + '" alt="' + esc(row.title) + '" loading="lazy" decoding="async"></span>' +
@@ -214,7 +218,7 @@ async function renderHome(token) {
     popular.querySelectorAll('img').forEach((image) => image.addEventListener('error', () => {
       if (image.dataset.fallbackUsed) return;
       image.dataset.fallbackUsed = 'true';
-      image.src = '/assets/img/image-fallback.svg';
+      image.src = brandImageFallback();
     }));
   } catch {
     if (popular?.isConnected) popular.innerHTML = '<p class="empty-message">Popular article data is temporarily unavailable.</p>';
@@ -234,7 +238,10 @@ async function renderHomeArticleOfDay(mount, token) {
     mount.innerHTML =
       '<article class="home-featured-article">' +
         '<a class="home-featured-media" href="' + href + '" aria-label="Read ' + esc(article.title) + '">' +
-          '<img src="' + esc(article.thumb.src) + '" alt="' + esc(article.title) + '" width="1200" height="750" loading="eager" decoding="async">' +
+          '<img src="' + esc(article.thumb.src) + '" alt="' + esc(article.title) + '"' +
+            (Number(article.thumb.width) > 0 && Number(article.thumb.height) > 0
+              ? ' width="' + Number(article.thumb.width) + '" height="' + Number(article.thumb.height) + '"'
+              : '') + ' loading="eager" decoding="async">' +
         '</a>' +
         '<div class="home-featured-copy">' +
           '<p class="home-featured-kicker">Today’s featured read</p>' +
@@ -245,11 +252,21 @@ async function renderHomeArticleOfDay(mount, token) {
           '<p class="home-featured-credit">Source: Wikipedia · ' + esc(language) + ' edition</p>' +
         '</div>' +
       '</article>';
-    mount.querySelector('img')?.addEventListener('error', (event) => {
-      const image = event.currentTarget;
-      if (image.dataset.fallbackUsed) return;
-      image.dataset.fallbackUsed = 'true';
-      image.src = '/assets/img/image-fallback.svg';
+    const image = mount.querySelector('img');
+    image?.addEventListener('load', () => {
+      const width = image.naturalWidth || Number(article.thumb.width);
+      const height = image.naturalHeight || Number(article.thumb.height);
+      if (width > 0 && height > 0) {
+        image.width = width;
+        image.height = height;
+        image.style.aspectRatio = width + ' / ' + height;
+      }
+    }, { once: true });
+    image?.addEventListener('error', (event) => {
+      const failed = event.currentTarget;
+      if (failed.dataset.fallbackUsed) return;
+      failed.dataset.fallbackUsed = 'true';
+      failed.src = brandImageFallback();
     });
   } catch {
     if (token === renderToken && mount.isConnected) {
@@ -286,8 +303,8 @@ async function renderHomePictureOfDay(mount, token) {
       const image = event.currentTarget;
       if (image.dataset.fallbackUsed) return;
       image.dataset.fallbackUsed = 'true';
-      image.src = picture.fallback || '/assets/img/image-fallback.svg';
-      image.addEventListener('error', () => { image.onerror = null; image.src = '/assets/img/image-fallback.svg'; }, { once: true });
+      image.src = picture.fallback || brandImageFallback();
+      image.addEventListener('error', () => { image.onerror = null; image.src = brandImageFallback(); }, { once: true });
     });
   } catch {
     if (token === renderToken && mount.isConnected) {
@@ -623,6 +640,26 @@ async function renderArticle(route, token) {
   main.innerHTML = '';
   const page = document.createElement('section');
   page.className = 'article-page';
+  // Article links are local navigation, not SPA routes. Intercept every
+  // in-article fragment (TOC, References, Notes and citation numbers) so the
+  // route in the address bar stays #/article/... while the reader scrolls.
+  page.addEventListener('click', (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target?.closest?.('a[href^="#"]');
+    if (!link || !page.contains(link)) return;
+    const raw = link.getAttribute('href').slice(1);
+    const id = decode(raw);
+    if (!id) return;
+    const target = [...page.querySelectorAll('[id]')].find((node) => node.id === id);
+    if (!target) return;
+    event.preventDefault();
+    target.setAttribute('tabindex', '-1');
+    target.scrollIntoView({
+      block: 'start',
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    });
+    target.focus({ preventScroll: true });
+  });
   page.append(heading);
   const tabs = document.createElement('nav');
   tabs.className = 'article-tabs';

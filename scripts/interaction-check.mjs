@@ -203,12 +203,28 @@ await ev(`location.hash = '#/bookmarks'`);
 await sleep(1500);
 const emptyCount = await ev(`document.querySelectorAll('.saved-item').length`);
 await ev(`location.hash = '#/article/Test_page'`);
-await sleep(1800);
-await ev(`(() => { const b = [...document.querySelectorAll('.art-actions button')].find(x => /Bookmark/i.test(x.textContent)); b && b.click(); })()`);
-await sleep(600);
+let articleReady = false;
+for (let i = 0; i < 28; i += 1) {
+  articleReady = await ev(`Boolean(document.querySelector('.wiki-prose') && document.querySelector('[data-bookmark]') && /words/.test(document.getElementById('articleMeta')?.textContent || ''))`);
+  if (articleReady) break;
+  await sleep(250);
+}
+if (!articleReady) throw new Error('the test article did not finish rendering before the bookmark action');
+await ev(`document.querySelector('[data-bookmark]')?.click()`);
+let savedCount = 0;
+for (let i = 0; i < 12; i += 1) {
+  savedCount = await ev(`JSON.parse(localStorage.getItem('veridell:bookmarks') || '[]').length`);
+  if (savedCount === 1) break;
+  await sleep(100);
+}
+if (savedCount !== 1) throw new Error('the current article save control did not persist a bookmark');
 await ev(`history.back()`);
-await sleep(1500);
-const afterCount = await ev(`document.querySelectorAll('.saved-item').length`);
+let afterCount = 0;
+for (let i = 0; i < 20; i += 1) {
+  afterCount = await ev(`document.querySelectorAll('.saved-item').length`);
+  if (location.hash === '#/bookmarks' && afterCount === 1) break;
+  await sleep(250);
+}
 results.push(['bookmarks after Back', `${emptyCount} -> ${afterCount}`, afterCount === 1 ? 'PASS' : 'FAIL']);
 
 results.push(['runtime errors', String(errors.length), errors.length === 0 ? 'PASS' : 'FAIL']);

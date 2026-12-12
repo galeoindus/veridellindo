@@ -90,7 +90,7 @@ test('Article Library generator will preserve image cards and the new design', a
   assert.match(generator, /class="article-library-page"/);
   assert.match(generator, /class="article-card-media"/);
   assert.match(generator, /image_url = article_card_image\(art\)/);
-  assert.match(generator, /image-fallback\.svg/);
+  assert.match(generator, /assets\/img\/brand\/logo-192\.png/);
   execFileSync('python3', ['-c', 'import ast,sys; ast.parse(open(sys.argv[1], encoding="utf-8").read())', 'scripts/gen_articles.py'], { cwd: root, stdio: 'pipe' });
 });
 

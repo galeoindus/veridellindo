@@ -222,7 +222,8 @@ await ev(`history.back()`);
 let afterCount = 0;
 for (let i = 0; i < 20; i += 1) {
   afterCount = await ev(`document.querySelectorAll('.saved-item').length`);
-  if (location.hash === '#/bookmarks' && afterCount === 1) break;
+  const currentHash = await ev('location.hash');
+  if (currentHash === '#/bookmarks' && afterCount === 1) break;
   await sleep(250);
 }
 results.push(['bookmarks after Back', `${emptyCount} -> ${afterCount}`, afterCount === 1 ? 'PASS' : 'FAIL']);

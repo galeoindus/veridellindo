@@ -830,3 +830,94 @@ body.amigo-chat .composer .menu,
 body.page-article .article-grid:has(> .toc-rail:not([open])),
 body.page-article .article-grid:has(.toc-rail:not([open])) { grid-template-columns: minmax(0, 1fr) !important; }
 body.page-article .article-grid:has(> .toc-rail:not([open])) > .panel { grid-column: 1 !important; max-width: none !important; }
+
+/* ── Amigo's shell, on the home page's system ──────────────────────────────
+   The chat page kept the old cascade for its chrome — beige page, serif
+   headings, a bordered side list — while the composer already came from the
+   home page. The shell takes the same tokens now: the home page's canvas,
+   its card, its type and its buttons. */
+body.amigo-chat {
+  background:
+    radial-gradient(ellipse at 7% 7%, rgba(128,151,255,.12), transparent 32rem),
+    radial-gradient(ellipse at 96% 18%, rgba(58,205,194,.09), transparent 28rem),
+    linear-gradient(135deg, var(--page), var(--page-2) 58%, var(--page)) !important;
+  color: var(--text) !important;
+  font-family: var(--reader-font) !important;
+}
+body.amigo-chat .shell,
+body.amigo-chat .app { background: transparent !important; }
+
+/* the chat list */
+body.amigo-chat .sTop,
+body.amigo-chat .sBrand { border-bottom: 1px solid var(--line) !important; background: transparent !important; }
+body.amigo-chat .sBrand strong,
+body.amigo-chat .sBrand .star { font-family: var(--reader-font) !important; letter-spacing: -.02em; }
+body.amigo-chat .sNew,
+body.amigo-chat .sSearch input,
+body.amigo-chat .sSearch {
+  border: 1px solid var(--line) !important;
+  border-radius: 14px !important;
+  background: var(--surface) !important;
+  box-shadow: var(--shadow-xs) !important;
+  color: var(--text) !important;
+}
+body.amigo-chat .sNew { color: var(--accent) !important; font-weight: 700; }
+body.amigo-chat .sList .mitem,
+body.amigo-chat .sList a {
+  border-radius: 12px !important;
+  color: var(--muted) !important;
+}
+body.amigo-chat .sList .mitem:hover,
+body.amigo-chat .sList a:hover { background: var(--accent-soft) !important; color: var(--accent) !important; }
+
+/* the welcome card and the suggestion rows */
+body.amigo-chat .welcome,
+body.amigo-chat .intro,
+body.amigo-chat .hero-card {
+  border: 1px solid var(--line) !important;
+  border-radius: 22px !important;
+  background: var(--surface-glass) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+body.amigo-chat h1, body.amigo-chat h2, body.amigo-chat h3 {
+  font-family: var(--reader-font) !important;
+  letter-spacing: -.03em !important;
+  color: var(--text) !important;
+}
+body.amigo-chat .suggestion-card,
+body.amigo-chat .suggestion {
+  border: 1px solid var(--line) !important;
+  border-radius: 18px !important;
+  background: var(--surface-glass) !important;
+  box-shadow: var(--shadow-xs) !important;
+  color: var(--text) !important;
+}
+body.amigo-chat .suggestion-card:hover {
+  border-color: rgba(85,109,220,.38) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+/* the top bar of the chat column */
+body.amigo-chat .topbar,
+body.amigo-chat .chat-top,
+body.amigo-chat .sTop { background: var(--surface-glass) !important; border-color: var(--line) !important; }
+body.amigo-chat .hbtn,
+body.amigo-chat .toolbtn,
+body.amigo-chat .icon-button {
+  border: 1px solid var(--line) !important;
+  border-radius: 13px !important;
+  background: linear-gradient(145deg, var(--surface), var(--surface-soft)) !important;
+  color: var(--muted) !important;
+  box-shadow: 4px 4px 9px rgba(50,67,122,.07), -3px -3px 8px rgba(255,255,255,.76) !important;
+}
+body.amigo-chat .primary,
+body.amigo-chat .primary-button {
+  border: 0 !important;
+  border-radius: 16px !important;
+  color: #fff !important;
+  background: linear-gradient(125deg, #365fd9 0%, #6953df 54%, #3a9fce 100%) !important;
+  box-shadow: 0 8px 18px rgba(66,83,199,.24) !important;
+  font-weight: 750;
+}
+body.amigo-chat .foot-version,
+body.amigo-chat .site-version { color: var(--faint) !important; }

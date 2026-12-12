@@ -210,6 +210,32 @@ const ev = async (expr) => {
 
 await send('Page.enable');
 await send('Runtime.enable');
+// Keep translation deterministic at the browser API boundary. CDP request
+// interception proved unreliable for concurrent provider fetches in newer
+// headless Chromium builds: the fulfill commands were acknowledged while the
+// page's fetch promises remained pending. A native Response exercises the
+// exact provider parsing path without depending on Chromium's network stack.
+await send('Page.addScriptToEvaluateOnNewDocument', { source: `
+  (() => {
+    const nativeFetch = window.fetch.bind(window);
+    window.fetch = (input, init = {}) => {
+      const raw = typeof input === 'string' ? input : input?.url;
+      let url;
+      try { url = new URL(raw, location.href); } catch { return nativeFetch(input, init); }
+      if (url.hostname === 'translate.googleapis.com') {
+        const qs = url.searchParams.getAll('q');
+        const payload = url.pathname.endsWith('/single')
+          ? [[[ 'HI:' + (qs[0] || ''), qs[0] || '', null, null ]]]
+          : qs.map((q) => 'HI:' + q);
+        return Promise.resolve(new Response(JSON.stringify(payload), {
+          status: 200,
+          headers: { 'content-type': 'application/json; charset=utf-8' },
+        }));
+      }
+      return nativeFetch(input, init);
+    };
+  })();
+`});
 await send('Fetch.enable', { patterns: [
   { urlPattern: 'https://*', requestStage: 'Request' },
   { urlPattern: '*translate.googleapis.com/translate_a/*', requestStage: 'Request' },

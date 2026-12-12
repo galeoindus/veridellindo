@@ -4,8 +4,8 @@ document.addEventListener('error', (event) => {
   const image = event.target;
   if (!(image instanceof HTMLImageElement)) return;
 
-  // The Article of the Day runs a retry strategy which selects a different
-  // article image; do not replace its failing URL before that handler runs.
+  // The legacy Article of the Day has its own retry strategy. Let it try its
+  // alternate source before the global branded fallback takes over.
   if (image.closest('.aotd-media')) return;
 
   // Brand and people tiles have a deliberate initials fallback underneath.
@@ -17,10 +17,12 @@ document.addEventListener('error', (event) => {
   if (image.dataset.fallbackApplied === 'true') return;
   image.dataset.failedSrc = image.currentSrc || image.src || '';
   image.dataset.fallbackApplied = 'true';
+  image.dataset.fallbackUsed = 'true';
   image.classList.add('image-fallback');
-  // /assets/img/* is served immutable for a year, so the placeholder needs the
-  // build in its URL: without it a returning reader kept the previous artwork
-  // until the cache expired. The stamp is on every page's <head>.
+  // The fallback is the site's own identity mark, not a generic broken-image
+  // illustration. Remove srcset so it cannot override the selected logo.
   const build = (document.querySelector('meta[name="veridell-build"]') || {}).content || '';
-  image.src = '/assets/img/image-fallback.svg' + (build ? '?v=' + build : '');
+  image.removeAttribute('srcset');
+  image.removeAttribute('sizes');
+  image.src = '/assets/img/brand/logo-192.png' + (build ? '?v=' + encodeURIComponent(build) : '');
 }, true);

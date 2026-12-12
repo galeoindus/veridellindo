@@ -10,20 +10,22 @@ const read = (...parts) => readFile(join(root, ...parts), 'utf8');
 
 test('Article Library publishes all curated cards with searchable subject metadata', async () => {
   const html = await read('articles', 'index.html');
-  const cards = [...html.matchAll(/<a class="article-card"([^>]*)>([\\s\\S]*?)<\\/a>/g)];
+  const dom = new JSDOM(html, { runScripts: 'outside-only' });
+  const cards = [...dom.window.document.querySelectorAll('.library-grid .article-card')];
   assert.equal(cards.length, 22);
-  assert.ok(cards.every(([, attributes, body]) =>
-    /data-category="[^"]+"/.test(attributes)
-    && /data-search="[^"]+"/.test(attributes)
-    && /article-card-category/.test(body)
-    && /<img\\b/.test(body)));
+  assert.ok(cards.every((card) =>
+    card.dataset.category
+    && card.dataset.search
+    && card.querySelector('.article-card-category')
+    && card.querySelector('img')));
   for (const category of ['science', 'history', 'technology', 'culture', 'india', 'nature', 'space']) {
-    assert.match(html, new RegExp('data-library-filter="' + category + '"'));
+    assert.ok(dom.window.document.querySelector('[data-library-filter="' + category + '"]'));
   }
-  assert.match(html, /id="librarySearch"/);
-  assert.match(html, /id="libraryCount"/);
-  assert.match(html, /id="libraryEmpty"/);
-  assert.match(html, /assets\\/js\\/article-library\\.js/);
+  assert.ok(dom.window.document.getElementById('librarySearch'));
+  assert.ok(dom.window.document.getElementById('libraryCount'));
+  assert.ok(dom.window.document.getElementById('libraryEmpty'));
+  assert.ok(html.includes('assets/js/article-library.js'));
+  dom.window.close();
 });
 test('Article Library filters and searches cards without hiding the page shell', async () => {
   const html = await read('articles', 'index.html');

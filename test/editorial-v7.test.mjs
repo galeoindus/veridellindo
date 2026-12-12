@@ -96,8 +96,14 @@ test('the final article reader keeps an encyclopaedia measure and folds the cont
   assert.match(css, /\.article-view \.wiki-reader-grid > \.wiki-reading-column/);
   assert.match(css, /@media \(max-width: 1100px\)[\s\S]*?grid-template-columns: minmax\(0, 1fr\) !important/);
   assert.match(css, /\.page-article \.article-grid > \.toc-rail \{[\s\S]*?display: block/);
-  assert.match(css, /@media \(max-width: 560px\)[\s\S]*?grid-template-columns: minmax\(108px, 40%\) minmax\(0, 1fr\)/);
-  assert.match(css, /:not\(:has\(> \.infobox-image\)\) \.factbox/);
+  /* The owner's instruction, and Wikipedia's behaviour: the facts box stays in
+   * the right-hand column on a phone too, with the lead wrapping beside it.
+   * This used to assert a full-width two-column facts panel below 560 px,
+   * which pushed the introduction below a screen of boxed facts. */
+  assert.match(css, /@media \(max-width: 560px\)[\s\S]*?float: right !important/);
+  assert.match(css, /@media \(max-width: 560px\)[\s\S]*?width: clamp\(140px, 48%, 240px\)/);
+  assert.doesNotMatch(css, /@media \(max-width: 560px\)[\s\S]*?grid-template-columns: minmax\(108px, 40%\) minmax\(0, 1fr\)/,
+    'the facts box is not turned into a full-width panel on a phone');
   assert.match(css, /\.toc a\.is-active/);
   assert.ok(css.includes('Keep the compact contents control available while reading on touch-sized'), 'the mobile Contents rail remains available during reading');
   assert.ok(css.includes('    top: calc(var(--vd-header-h, 64px) + env(safe-area-inset-top, 0px) + 8px);'), 'the compact rail clears the header and safe area');

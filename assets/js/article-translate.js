@@ -75,19 +75,34 @@ function collectTextNodes(root) {
  */
 export async function translateFragment(root, target, { source = 'auto', signal, onProgress } = {}) {
   const nodes = collectTextNodes(root);
-  if (!nodes.length) return { translated: 0, failed: 0, total: 0, failedNodes: [] };
+
+  // Alt text and titles are part of the article too — a screen-reader user
+  // should hear the picture described in the language they chose. Collect
+  // them before starting so every request shares one bounded provider run.
+  const attrs = [];
+  root.querySelectorAll('img[alt], img[title]').forEach((node) => {
+    if (node.closest(SKIP)) return;
+    const alt = node.getAttribute('alt');
+    if (alt && worthTranslating(alt)) attrs.push({ node, name: 'alt', text: alt });
+    const title = node.getAttribute('title');
+    if (title && worthTranslating(title)) attrs.push({ node, name: 'title', text: title });
+  });
+
+  if (!nodes.length && !attrs.length) {
+    return { translated: 0, failed: 0, total: 0, failedNodes: [] };
+  }
 
   // Preserve the whitespace either side of each string, so inline text does
   // not run together after translation.
   const payload = nodes.map((node) => node.nodeValue.trim());
-  const leads = nodes.map((node) => (/^\s/.test(node.nodeValue) ? ' ' : ''));
-  const trails = nodes.map((node) => (/\s$/.test(node.nodeValue) ? ' ' : ''));
-
-  const results = await translateTexts(payload, target, { source, signal, onProgress });
+  const leads = nodes.map((node) => (/^\\s/.test(node.nodeValue) ? ' ' : ''));
+  const trails = nodes.map((node) => (/\\s$/.test(node.nodeValue) ? ' ' : ''));
+  const combined = [...payload, ...attrs.map((attr) => attr.text)];
+  const results = await translateTexts(combined, target, { source, signal, onProgress });
 
   let translated = 0;
   const failedNodes = [];
-  results.forEach((result, i) => {
+  results.slice(0, nodes.length).forEach((result, i) => {
     if (result.status !== 'translated') {
       // Keep the original words on screen, and say so in the markup.
       nodes[i].parentElement?.setAttribute('data-untranslated', 'true');
@@ -98,24 +113,13 @@ export async function translateFragment(root, target, { source = 'auto', signal,
     translated += 1;
   });
 
-  // Alt text and titles are part of the article too — a screen-reader user
-  // should hear the picture described in the language they chose.
-  const attrs = [];
-  root.querySelectorAll('img[alt], img[title]').forEach((node) => {
-    if (node.closest(SKIP)) return;
-    const alt = node.getAttribute('alt');
-    if (alt && worthTranslating(alt)) attrs.push({ node, name: 'alt', text: alt });
-    const title = node.getAttribute('title');
-    if (title && worthTranslating(title)) attrs.push({ node, name: 'title', text: title });
+  // Attribute failures leave the original accessible description intact.
+  results.slice(nodes.length).forEach((result, i) => {
+    if (result?.status === 'translated') {
+      attrs[i].node.setAttribute(attrs[i].name, result.text);
+    }
   });
-  if (attrs.length) {
-    const answers = await translateTexts(attrs.map((a) => a.text), target, { source, signal }).catch(() => []);
-    answers.forEach((result, i) => {
-      if (result?.status === 'translated') attrs[i].node.setAttribute(attrs[i].name, result.text);
-    });
-  }
 
-  onProgress?.(nodes.length, nodes.length);
   return { translated, failed: failedNodes.length, total: nodes.length, failedNodes };
 }
 

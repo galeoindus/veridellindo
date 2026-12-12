@@ -1,7 +1,7 @@
-/* Veridellindo 7.0 — the editorial reference system.
- * Loaded last, outside generated bundles. This sheet is deliberately restrained:
- * paper and ink, measured columns, fine rules, no glass, glow, gradient type or
- * decorative motion. Source-provided article structure remains untouched.
+/* Veridellindo 7.1 — shared editorial presentation.
+ * Loaded last, outside generated bundles. It carries the homepage's indigo,
+ * blue and teal identity across static pages while preserving their own
+ * reading layouts, sources, navigation and interactions.
  */
 
 :root {
@@ -2315,4 +2315,20 @@ body .dash-v7 #potd {
 .page-article .prose > .infobox .factbox dd,
 .page-article .prose aside.infobox .factbox dd {
   padding-left: 3px !important;
+}
+
+
+/* Shared homepage geometry: round the surfaces that act as cards or controls.
+   Editorial content itself (tables, code, infoboxes and article figures) keeps
+   its purpose-built geometry. */
+:where(
+  .card, .panel, .answer-card, .q-card, .cat-card, .topic-card,
+  .source-card, .dash-action, .howstep, .rail-card, .saved-item,
+  .credit-card, .suggestion-card, .welcome-block, .search-box,
+  .search-card, .result-card, .compare-card, .reference-card
+) {
+  border-radius: var(--vd-radius-card) !important;
+}
+:where(.btn, .btn-primary, .icon-button, .search-submit, .primary-new, .site-link) {
+  border-radius: var(--vd-radius-control) !important;
 }

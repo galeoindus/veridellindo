@@ -22,7 +22,7 @@ The supplied Veridellindo mark remains the single brand identity. Amigo is a fir
 
 ## Visual system
 
-The live homepage and `assets/css/reconstruction.css` define the current 7.1 visual reference. `assets/css/brand-refresh.css` supplies the shared brand tokens used by older page layouts.
+The live homepage and `assets/css/reconstruction.css` define the current 7.1 visual reference. `assets/css/design/tokens.css` carries its light and dark palette, typography and shared geometry to articles, Research Desk, Amigo and the other static routes.
 
 | Role | Light | Dark |
 |---|---|---|

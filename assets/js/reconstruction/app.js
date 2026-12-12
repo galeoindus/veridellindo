@@ -23,6 +23,8 @@ let activeObserver = null;
 let progressHandler = null;
 let toastTimer = 0;
 let renderToken = 0;
+const articleViewCache = new Map();
+let activeArticleViewKey = '';
 
 function safeStorage(key, fallback = '') {
   try { return localStorage.getItem(key) || fallback; } catch { return fallback; }
@@ -330,10 +332,79 @@ function updateReadProgress() {
   if (bar) bar.style.width = `${percent}%`;
 }
 
+function articleViewKey(route) {
+  return [route.lang || language, route.title || '', route.query?.toString?.() || ''].join('|');
+}
+function rememberArticleView() {
+  if (!activeArticleViewKey) return;
+  const page = main.querySelector('.article-page');
+  // Cache only a complete article. An aborted request or error screen is not
+  // a usable history entry and must be fetched again on the next visit.
+  if (page?.querySelector('.wiki-prose')) {
+    articleViewCache.delete(activeArticleViewKey);
+    articleViewCache.set(activeArticleViewKey, { page, scrollY: window.scrollY });
+    while (articleViewCache.size > 8) {
+      const oldest = articleViewCache.keys().next().value;
+      articleViewCache.delete(oldest);
+    }
+  }
+  activeArticleViewKey = '';
+}
+function mountArticleReadingChrome(page) {
+
+  activeObserver?.disconnect();
+  activeObserver = null;
+  const nav = page.querySelector('.toc-list');
+  const headings = [...page.querySelectorAll('.wiki-prose h2, .wiki-prose h3, .wiki-prose h4, .wiki-prose h5')]
+    .filter((heading) => heading.id);
+  if (nav && headings.length && 'IntersectionObserver' in window) {
+    const links = new Map([...nav.querySelectorAll('a[href^="#"]')].map((a) => [decode(a.hash.slice(1)), a]));
+    activeObserver = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        nav.querySelectorAll('a').forEach((a) => a.classList.remove('is-current'));
+        const link = links.get(entry.target.id);
+        link?.classList.add('is-current');
+      }
+    }, { rootMargin: '-90px 0px -70% 0px', threshold: 0 });
+    headings.forEach((heading) => activeObserver.observe(heading));
+  }
+  progressHandler = updateReadProgress;
+  window.addEventListener('scroll', progressHandler, { passive: true });
+  updateReadProgress();
+}
+function restoreArticleView(route) {
+  const key = articleViewKey(route);
+  const cached = articleViewCache.get(key);
+  if (!cached) return false;
+  // Refresh the LRU position before mounting the existing node again.
+  articleViewCache.delete(key);
+  articleViewCache.set(key, cached);
+  updateMetadata(route.title, 'Read the complete ' + route.title + ' article, its illustrations, tables, references and source links in Veridellindo.');
+  main.innerHTML = '';
+  main.append(cached.page);
+  activeArticleViewKey = key;
+  const bookmark = cached.page.querySelector('[data-bookmark]');
+  if (bookmark) {
+    const saved = getBookmarks().some((row) => row.title === route.title && row.lang === (route.lang || language));
+    bookmark.textContent = saved ? '★ Saved' : '☆ Save';
+  }
+  mountArticleReadingChrome(cached.page);
+  requestAnimationFrame(() => {
+    window.scrollTo({
+      top: cached.scrollY,
+      behavior: 'instant' in document.documentElement.style ? 'instant' : 'auto',
+    });
+    updateReadProgress();
+  });
+  return true;
+}
+
 async function renderArticle(route, token) {
   const title = String(route.title || '').trim();
   const lang = route.lang || language;
   if (!title) { main.innerHTML = '<div class="empty-message">No article title was provided.</div>'; return; }
+  activeArticleViewKey = articleViewKey(route);
   updateMetadata(title, `Read the complete ${title} article, its illustrations, tables, references and source links in Veridellindo.`);
   const wikiUrl = `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}`;
   const heading = document.createElement('header');
@@ -387,6 +458,8 @@ async function renderArticle(route, token) {
     documentNode.append(makeEndmatter(references, notes, wikiUrl));
     layout.innerHTML = '';
     layout.append(toc, documentNode);
+    // Match the static article-title hook once the source content is ready.
+    heading.querySelector('h1')?.classList.add('article-title');
     const words = (prose.textContent || '').trim().split(/\s+/).filter(Boolean).length;
     const meta = document.getElementById('articleMeta');
     if (meta) meta.textContent = `${words.toLocaleString()} words · ${headings.length} sections · ${references.length} references${data.revid ? ` · revision ${data.revid}` : ''}`;
@@ -394,20 +467,7 @@ async function renderArticle(route, token) {
     const alreadySaved = getBookmarks().some((row) => row.title === data.title && row.lang === lang);
     if (bookmarkBtn) bookmarkBtn.textContent = alreadySaved ? '★ Saved' : '☆ Save';
     addHistory(data.title, lang);
-    activeObserver?.disconnect();
-    if ('IntersectionObserver' in window) {
-      const links = new Map([...nav.querySelectorAll('a[href^="#"]')].map((a) => [decode(a.hash.slice(1)), a]));
-      activeObserver = new IntersectionObserver((entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          nav.querySelectorAll('a').forEach((a) => a.classList.remove('is-current'));
-          const link = links.get(entry.target.id);
-          link?.classList.add('is-current');
-        }
-      }, { rootMargin: '-90px 0px -70% 0px', threshold: 0 });
-      headings.forEach((h) => activeObserver.observe(h));
-    }
-    updateReadProgress();
+    mountArticleReadingChrome(page);
     const section = route.query.get('s');
     if (section) {
       const targetId = decode(section);
@@ -416,8 +476,6 @@ async function renderArticle(route, token) {
         target?.scrollIntoView({ block: 'start' });
       });
     }
-    progressHandler = updateReadProgress;
-    window.addEventListener('scroll', progressHandler, { passive: true });
     // Re-arm save action after the document exists.
     bookmarkBtn?.addEventListener('click', () => {
       const saved = toggleBookmark(data.title, lang);
@@ -583,12 +641,16 @@ async function renderLegacyPage(name, token) {
 }
 
 async function renderCurrent() {
+  rememberArticleView();
   teardown();
   const token = ++renderToken;
   const route = routeNow();
   setNavCurrent(route.name);
   if (langSelect && langSelect.value !== route.lang && route.name === 'article') langSelect.value = route.lang;
-  if (route.name === 'article') return renderArticle(route, token);
+  if (route.name === 'article') {
+    if (restoreArticleView(route)) return;
+    return renderArticle(route, token);
+  }
   if (route.name === 'search') return renderSearch(route, token);
   if (route.name === 'ask') return renderAsk(route);
   if (route.name === 'home') return renderHome(token);

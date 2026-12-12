@@ -610,7 +610,10 @@ function attachArticleTranslation({ page, articleContent, panel, toolbar, title,
             status.textContent = 'Translating ' + done + ' of ' + total + ' passages…';
           },
         });
-        if (controller.signal.aborted || activeTranslationAbort !== controller) return;
+        // The signal is the authoritative cancellation token. A teardown may
+        // clear the shared pointer after aborting it; do not discard a complete
+        // result solely because that bookkeeping reference has changed.
+        if (controller.signal.aborted || !panel.isConnected) return;
         result.append(translated);
         status.textContent = outcome.failed
           ? 'Translated to ' + language.name + ' with ' + outcome.failed + ' passage(s) left in the original language. The original article remains unchanged.'

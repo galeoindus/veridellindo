@@ -8,11 +8,10 @@
  * `AI` binding the Pages project already declares, so the chat works the
  * moment the site is deployed, with no Worker to create and no key to paste.
  *
- * One provider: Cloudflare Workers AI, on the `AI` binding. There is no second
- * provider, no key rotation and no secret to configure. An earlier build read
- * twelve `OPENROUTER_API_KEY_*` slots and rotated them per request; that whole
- * structure is gone, because a site that answers from one binding is simpler to
- * reason about and cannot half-work when a key is missing.
+ * Two server-side text providers are supported: OpenRouter (when the Pages
+ * Secret OPENROUTER_API_KEY exists) and Cloudflare Workers AI (the AI binding).
+ * Auto prefers OpenRouter; explicit Workers AI model selections stay on the
+ * Workers binding. No provider credential is ever sent to the browser.
  *
  * Contract: POST { messages, model?, max_tokens?, temperature?, stream? }
  *   → JSON { choices: [{ message: { content } }], provider, model }
@@ -23,6 +22,7 @@
 
 import { createLimiter } from './_limit.js';
 import { json, sameOrigin, readJsonLimited } from './_http.js';
+import { hasOpenRouter, hasWorkersAI, runTextCompletion, resolveTextProvider, streamOpenRouter } from './_ai.js';
 
 const WORKERS_MODEL = '@cf/google/gemma-4-26b-a4b-it';
 const WORKERS_STRONG = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
@@ -215,6 +215,8 @@ export async function onRequestPost({ request, env = {} }) {
     : 0.6;
   const model = String(body.model || '').slice(0, 120);
   const wantsStream = Boolean(body.stream);
+  const provider = String(body.provider || 'auto').slice(0, 24);
+  if (!['auto', 'workers-ai', 'openrouter'].includes(provider)) return json({ error: 'invalid_provider' }, 400);
 
   /* The picker in the UI sends a model. It used to be ignored: a model the
    * server did not recognise was quietly replaced by the default, so the label
@@ -222,9 +224,15 @@ export async function onRequestPost({ request, env = {} }) {
    * against a server-owned allowlist now — and only that allowlist. */
   let deltaSent = false;
 
-  const runOnce = async (send) => (wantsStream && send
-    ? streamWorkersAI(env, messages, model, maxTokens, temperature, send)
-    : runWorkersAI(env, messages, model, maxTokens, temperature));
+  const runOnce = async (send) => {
+    const selected = resolveTextProvider(env, provider);
+    if (wantsStream && send) {
+      return selected === 'openrouter'
+        ? streamOpenRouter(env, messages, { maxTokens, temperature, send })
+        : streamWorkersAI(env, messages, model, maxTokens, temperature, send);
+    }
+    return runTextCompletion(env, messages, { provider: selected, model, maxTokens, temperature });
+  };
 
   if (wantsStream) {
     const encoder = new TextEncoder();
@@ -276,8 +284,10 @@ export async function onRequestPost({ request, env = {} }) {
 export async function onRequestGet({ env = {} }) {
   return json({
     ok: true,
-    workersAI: Boolean(env?.AI && typeof env.AI.run === 'function'),
-    defaultModel: WORKERS_MODEL,
+    workersAI: hasWorkersAI(env),
+    openRouter: hasOpenRouter(env),
+    provider: hasOpenRouter(env) ? 'openrouter' : (hasWorkersAI(env) ? 'workers-ai' : 'none'),
+    defaultModel: hasOpenRouter(env) ? (env.OPENROUTER_MODEL || 'openai/gpt-4o-mini') : WORKERS_MODEL,
     models: [...WORKERS_MODELS],
   });
 }

@@ -30,6 +30,7 @@
 
 import { createLimiter } from './_limit.js';
 import { json, sameOrigin, readJsonLimited } from './_http.js';
+import { hasOpenRouter, hasWorkersAI, runTextCompletion } from './_ai.js';
 
 const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 const FALLBACK_MODEL = '@cf/meta/llama-3.1-8b-instruct';
@@ -183,6 +184,9 @@ export function parseReply(text) {
 }
 
 async function organise(env, messages) {
+  if (hasOpenRouter(env)) {
+    return runTextCompletion(env, messages, { provider: 'openrouter', maxTokens: 900, temperature: 0.2 });
+  }
   const models = [MODEL, FALLBACK_MODEL];
   let lastError = null;
   for (const model of models) {
@@ -195,7 +199,7 @@ async function organise(env, messages) {
       });
       const text = textOf(result);
       if (!String(text).trim()) throw new Error('empty reply');
-      return { text: String(text), model };
+      return { text: String(text), model, provider: 'workers-ai' };
     } catch (error) {
       lastError = error;
     }
@@ -232,9 +236,9 @@ export async function onRequestPost({ request, env }) {
   const sections = normaliseSections(payload?.sections);
   if (!sections.length) return json({ ok: false, error: 'No sections to organise' }, 400);
 
-  if (!env?.AI || typeof env.AI.run !== 'function') {
+  if (!hasWorkersAI(env) && !hasOpenRouter(env)) {
     // No binding: the page keeps its own ranking. This is not an error state.
-    return json({ ok: false, configured: false, error: 'Workers AI is not bound to this deployment' }, 503);
+    return json({ ok: false, configured: false, error: 'No text AI provider is configured' }, 503);
   }
 
   const messages = buildPrompt({
@@ -245,12 +249,12 @@ export async function onRequestPost({ request, env }) {
   });
 
   try {
-    const { text, model } = await organise(env, messages);
+    const { text, model, provider } = await organise(env, messages);
     const reply = parseReply(text);
     const organised = validateReply(reply, sections);
     return json({
       ok: organised.length > 0,
-      provider: 'workers-ai',
+      provider,
       model,
       sections: organised,
     });
@@ -262,7 +266,8 @@ export async function onRequestPost({ request, env }) {
 export async function onRequestGet({ env }) {
   return json({
     ok: true,
-    configured: Boolean(env?.AI && typeof env.AI.run === 'function'),
+    configured: hasWorkersAI(env) || hasOpenRouter(env),
+    provider: hasOpenRouter(env) ? 'openrouter' : (hasWorkersAI(env) ? 'workers-ai' : 'none'),
     model: MODEL,
   });
 }

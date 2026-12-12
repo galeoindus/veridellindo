@@ -1217,7 +1217,7 @@ function updateEngineStatus(){
   const el = $("#engineStatus"); if (!el) return;
   if (!workerConfigured()){ el.textContent = "Connect Cloudflare"; return; }
   const route = selectedAiRoute();
-  el.textContent = route.provider === "auto" ? "Workers AI · Auto" : engineLabel(route.provider, route.model);
+  el.textContent = route.provider === "auto" ? "AI · Auto" : engineLabel(route.provider, route.model);
 }
 
 
@@ -1473,6 +1473,7 @@ async function callAmigoAI(messages, overrides){
 function engineLabel(provider, model){
   const p = String(provider || "").toLowerCase(), m = String(model || "");
   if (m.indexOf("flux") >= 0) return "Workers AI · FLUX image";
+  if (p.indexOf("openrouter") >= 0) return "OpenRouter · " + (m || "configured model");
   if (p.indexOf("workers") >= 0 || m.indexOf("@cf/") === 0) return "Workers AI · " + (m.indexOf("gemma-4") >= 0 ? "Gemma 4" : m.indexOf("llama-4") >= 0 ? "Llama 4 Scout" : m.indexOf("llama-3.2") >= 0 ? "Llama 3.2" : "Llama 3.3");
   if (p === "workers-ai") return "Workers AI";
   return "AI";
@@ -3122,7 +3123,8 @@ $("#btnTest").addEventListener("click", async () => {
     const researchHealth = await workerRequest("/api/research").catch(() => null);
     const result = await callAmigoAI([{ role: "user", content: "Reply with exactly: OK" }]);
     const lines = [
-      "✅ Cloudflare Workers AI reachable",
+      "✅ AI gateway reachable",
+      "OpenRouter: " + (health.openRouter ? "configured" : "not configured"),
       "Workers AI binding: " + (health.workersAI ? "available" : "not configured"),
       "Web research: " + (researchHealth && researchHealth.ok ? "available" : "not available"),
       "Image generation: " + (health.imageGeneration ? "available" : "not configured"),

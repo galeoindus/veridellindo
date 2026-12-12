@@ -6,7 +6,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Amigo — Veridellindo</title>
-<meta name="description" content="Amigo is the assistant on Veridellindo: ask anything, attach a file, or ask for a picture. Answers come from Cloudflare Workers AI through this site's own endpoint — no account, no key in the browser.">
+<meta name="description" content="Amigo is the assistant on Veridellindo: ask anything, attach a file, or ask for a picture. Text AI runs through secure server-side OpenRouter or Cloudflare Workers AI; keys never enter the browser.">
 <link rel="canonical" href="https://veridellindo.pages.dev/amigo/">
   <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#f5f8fd" media="(prefers-color-scheme: light)">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Veridellindo">
 <meta property="og:title" content="Amigo — Veridellindo">
-<meta property="og:description" content="The assistant on Veridellindo. Cloudflare Workers AI, on this site's own endpoint.">
+<meta property="og:description" content="The assistant on Veridellindo. Secure server-side OpenRouter and Cloudflare Workers AI.">
 <meta property="og:url" content="https://veridellindo.pages.dev/amigo/">
 <meta property="og:image" content="https://veridellindo.pages.dev/assets/img/brand/social-card.png?v=7.1.0-4d8e4cd">
 <meta property="og:image:alt" content="Veridellindo gradient lotus mark on a dark background.">
@@ -157,7 +157,7 @@
         <option value="@cf/meta/llama-4-scout-17b-16e-instruct">Workers AI — Llama 4 Scout (vision)</option>
         <option value="@cf/google/gemma-4-26b-a4b-it">Workers AI — Google Gemma 4 26B A4B (efficient)</option>
       </select>
-      <div class="hint">Every model here runs on this site’s own Cloudflare Workers AI binding. There is no key to paste and no second provider: leave it on Auto unless you have a reason to pin one.</div>
+      <div class="hint">Auto prefers OpenRouter when OPENROUTER_API_KEY is configured as a Cloudflare Pages Secret; otherwise it uses the Workers AI binding. Set OPENROUTER_MODEL as a Pages environment variable (for example, openai/gpt-4o-mini). Never paste an API key into this page. Image generation remains on Workers AI.</div>
     </div>
 
     <div class="field" id="fVoice">

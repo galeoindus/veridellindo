@@ -207,3 +207,73 @@ test('image payload count and encoded size are bounded', async () => {
   assert.equal(oversizedImages.status, 400);
   assert.match((await oversizedImages.json()).message, /5 MiB context budget/);
 });
+
+
+test('OpenRouter is preferred in auto mode and its secret stays server-side', async () => {
+  let captured;
+  const env = {
+    OPENROUTER_API_KEY: 'test-secret-never-returned',
+    OPENROUTER_MODEL: 'openai/gpt-4o-mini',
+    OPENROUTER_FETCH: async (url, init) => {
+      captured = { url, init };
+      return new Response(JSON.stringify({ choices: [{ message: { content: 'OpenRouter answer' } }] }), {
+        status: 200, headers: { 'content-type': 'application/json' },
+      });
+    },
+  };
+  const res = await post({ messages: [{ role: 'user', content: 'hello' }], provider: 'auto' }, env);
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.provider, 'openrouter');
+  assert.equal(body.model, 'openai/gpt-4o-mini');
+  assert.equal(body.choices[0].message.content, 'OpenRouter answer');
+  assert.equal(captured.url, 'https://openrouter.ai/api/v1/chat/completions');
+  assert.equal(captured.init.headers.Authorization, 'Bearer test-secret-never-returned');
+  assert.doesNotMatch(JSON.stringify(body), /test-secret-never-returned/);
+});
+
+test('OpenRouter model allowlists constrain the configured model', async () => {
+  let payload;
+  const env = {
+    OPENROUTER_API_KEY: 'secret',
+    OPENROUTER_MODEL: 'vendor/not-allowed',
+    OPENROUTER_ALLOWED_MODELS: 'openai/gpt-4o-mini, anthropic/claude-3.5-haiku',
+    OPENROUTER_FETCH: async (_url, init) => {
+      payload = JSON.parse(init.body);
+      return new Response(JSON.stringify({ choices: [{ message: { content: 'Allowed model' } }] }), { status: 200 });
+    },
+  };
+  const res = await post({ messages: [{ role: 'user', content: 'hello' }], provider: 'openrouter' }, env);
+  assert.equal(res.status, 200);
+  assert.equal(payload.model, 'openai/gpt-4o-mini');
+});
+
+test('OpenRouter streaming deltas use the existing Amigo SSE contract', async () => {
+  const encoder = new TextEncoder();
+  const env = {
+    OPENROUTER_API_KEY: 'secret',
+    OPENROUTER_FETCH: async () => new Response(new ReadableStream({
+      start(controller) {
+        controller.enqueue(encoder.encode('data: {"choices":[{"delta":{"content":"Hello "}}]}\n\n'));
+        controller.enqueue(encoder.encode('data: {"choices":[{"delta":{"content":"there"}}]}\n\n'));
+        controller.enqueue(encoder.encode('data: [DONE]\n\n'));
+        controller.close();
+      },
+    }), { status: 200, headers: { 'content-type': 'text/event-stream' } }),
+  };
+  const res = await post({ messages: [{ role: 'user', content: 'hi' }], stream: true }, env);
+  const body = await res.text();
+  assert.match(body, /"provider":"openrouter"/);
+  assert.match(body, /"text":"Hello "/);
+  assert.match(body, /"text":"there"/);
+  assert.match(body, /Hello there/);
+});
+
+test('OpenRouter capability metadata never discloses the configured secret', async () => {
+  const res = await onRequestGet({ env: { OPENROUTER_API_KEY: 'secret', OPENROUTER_MODEL: 'openai/gpt-4o-mini' } });
+  const body = await res.json();
+  assert.equal(body.openRouter, true);
+  assert.equal(body.provider, 'openrouter');
+  assert.equal(body.defaultModel, 'openai/gpt-4o-mini');
+  assert.doesNotMatch(JSON.stringify(body), /secret/);
+});

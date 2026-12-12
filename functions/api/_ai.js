@@ -1,0 +1,108 @@
+/**
+ * Shared text-model gateway for Cloudflare Pages Functions.
+ * OPENROUTER_API_KEY is a Cloudflare Pages Secret, never a client setting.
+ */
+export const DEFAULT_OPENROUTER_MODEL = 'openai/gpt-4o-mini';
+const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
+
+export function hasOpenRouter(env = {}) {
+  return typeof env.OPENROUTER_API_KEY === 'string' && env.OPENROUTER_API_KEY.trim().length > 0;
+}
+export function hasWorkersAI(env = {}) {
+  return Boolean(env?.AI && typeof env.AI.run === 'function');
+}
+export function resolveTextProvider(env = {}, requested = 'auto') {
+  if (requested === 'workers-ai') return 'workers-ai';
+  if (requested === 'openrouter') {
+    if (!hasOpenRouter(env)) throw new Error('OpenRouter is not configured on this deployment');
+    return 'openrouter';
+  }
+  if (requested !== 'auto') throw new Error('Unsupported AI provider');
+  if (hasOpenRouter(env)) return 'openrouter';
+  if (hasWorkersAI(env)) return 'workers-ai';
+  throw new Error('No text AI provider is configured');
+}
+export function configuredOpenRouterModel(env = {}) {
+  const configured = String(env.OPENROUTER_MODEL || DEFAULT_OPENROUTER_MODEL).trim();
+  const allowed = String(env.OPENROUTER_ALLOWED_MODELS || '').split(',').map(x => x.trim()).filter(Boolean);
+  const valid = value => /^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,119}$/.test(value);
+  if (allowed.length) {
+    const safe = allowed.filter(valid);
+    if (!safe.length) throw new Error('OPENROUTER_ALLOWED_MODELS contains no valid model IDs');
+    return safe.includes(configured) ? configured : safe[0];
+  }
+  if (!valid(configured)) throw new Error('OPENROUTER_MODEL is not a valid model ID');
+  return configured;
+}
+function contentText(content) {
+  if (typeof content === 'string') return content;
+  if (Array.isArray(content)) return content.filter(p => p && typeof p.text === 'string').map(p => p.text).join('');
+  return '';
+}
+async function openRouterResponse(env, messages, { maxTokens = 2048, temperature = 0.6, stream = false } = {}) {
+  const model = configuredOpenRouterModel(env);
+  const fetcher = typeof env.OPENROUTER_FETCH === 'function' ? env.OPENROUTER_FETCH : fetch;
+  const response = await fetcher(OPENROUTER_URL, {
+    method: 'POST',
+    headers: {
+      Authorization: 'Bearer ' + env.OPENROUTER_API_KEY.trim(),
+      'Content-Type': 'application/json',
+      Accept: stream ? 'text/event-stream' : 'application/json',
+      'HTTP-Referer': 'https://veridellindo.pages.dev/',
+      'X-Title': 'Veridellindo',
+    },
+    body: JSON.stringify({ model, messages, max_tokens: maxTokens, temperature, stream }),
+    signal: AbortSignal.timeout(60000),
+  });
+  if (!response.ok) throw new Error('OpenRouter request failed (' + response.status + ')');
+  return { response, model };
+}
+export async function runTextCompletion(env, messages, { provider = 'auto', model = '', maxTokens = 2048, temperature = 0.6 } = {}) {
+  const selected = resolveTextProvider(env, provider);
+  if (selected === 'openrouter') {
+    const { response, model: actualModel } = await openRouterResponse(env, messages, { maxTokens, temperature });
+    const data = await response.json();
+    const text = contentText(data?.choices?.[0]?.message?.content);
+    if (!text.trim()) throw new Error('OpenRouter returned an empty answer');
+    return { text, provider: selected, model: actualModel };
+  }
+  if (!hasWorkersAI(env)) throw new Error('Workers AI is not bound to this deployment');
+  const chosen = model || '@cf/google/gemma-4-26b-a4b-it';
+  const result = await env.AI.run(chosen, { messages, max_tokens: maxTokens, temperature, stream: false });
+  const text = typeof result === 'string' ? result : (result?.response || result?.output_text || result?.choices?.[0]?.message?.content || '');
+  if (!String(text).trim()) throw new Error('Workers AI returned an empty answer');
+  return { text: String(text), provider: selected, model: chosen };
+}
+export async function streamOpenRouter(env, messages, { maxTokens = 2048, temperature = 0.6, send } = {}) {
+  const { response, model } = await openRouterResponse(env, messages, { maxTokens, temperature, stream: true });
+  if (!response.body) throw new Error('OpenRouter did not return a response stream');
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let full = '';
+  const consume = chunk => {
+    for (const line of chunk.split('\n')) {
+      const trimmed = line.trim();
+      if (!trimmed.startsWith('data:')) continue;
+      const payload = trimmed.slice(5).trim();
+      if (!payload || payload === '[DONE]') continue;
+      let event;
+      try { event = JSON.parse(payload); } catch { continue; }
+      const piece = contentText(event?.choices?.[0]?.delta?.content);
+      if (piece) { full += piece; send({ type: 'delta', text: piece }); }
+      if (event?.error) throw new Error('OpenRouter streaming request failed');
+    }
+  };
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split('\n');
+    buffer = lines.pop() || '';
+    consume(lines.join('\n'));
+  }
+  buffer += decoder.decode();
+  consume(buffer);
+  if (!full.trim()) throw new Error('OpenRouter streamed an empty answer');
+  return { text: full, provider: 'openrouter', model };
+}

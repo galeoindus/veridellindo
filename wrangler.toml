@@ -33,7 +33,14 @@ pages_build_output_dir = "."
 binding = "AI"
 
 # ── AI routing ────────────────────────────────────────────────────────────
-# One provider, one binding. /api/chat answers on Workers AI and /api/research
-# uses the same binding to plan a question and fan it out into searches. There
-# is no second provider and no key to set, so there are no AI_PROVIDER or
-# model flags here: the Functions own their model allowlists in code.
+# /api/chat, /api/answer and /api/research use the shared server-side text
+# gateway. Auto prefers OpenRouter when OPENROUTER_API_KEY exists as a Pages
+# Secret; otherwise it uses the AI binding above. Optional plain-text vars:
+# OPENROUTER_MODEL and OPENROUTER_ALLOWED_MODELS. Never put the API key here.
+
+# Optional OpenRouter text provider (Cloudflare Pages → Settings → Functions).
+# Add OPENROUTER_API_KEY as a Secret in the Cloudflare dashboard; do NOT put
+# the key in this file or in any client-side setting. Optional plain-text vars:
+# OPENROUTER_MODEL=openai/gpt-4o-mini
+# OPENROUTER_ALLOWED_MODELS=openai/gpt-4o-mini,anthropic/claude-3.5-haiku
+# The Pages Functions read these bindings from env at request time.

@@ -4,7 +4,7 @@
 
 Veridellindo is a Wikimedia knowledge research and discovery platform. Ask a question, or open a topic, and get a direct answer in question-by-question lines, a topic-wise breakdown, the facts from the infobox, and every source with a link back to Wikipedia.
 
-It is a **static single-page application** — plain HTML, CSS and ES modules with no frontend bundler — plus Cloudflare Pages Functions for Amigo chat and image generation. Before every ordinary text answer, Amigo calls the same-origin Wikimedia-only research endpoint; it does not run a browser-side multi-provider search stack. Cloudflare Pages runs a small Node build step to stamp each deployment and bundle the stylesheets. The reader also fetches Wikipedia and Wikidata content from public Wikimedia APIs. The AI endpoint uses the Cloudflare Workers AI binding the Pages project declares.
+It is a **static single-page application** — plain HTML, CSS and ES modules with no frontend bundler — plus Cloudflare Pages Functions for Amigo chat and image generation. Before every ordinary text answer, Amigo calls the same-origin Wikimedia-only research endpoint; it does not run a browser-side multi-provider search stack. Cloudflare Pages runs a small Node build step to stamp each deployment and bundle the stylesheets. The reader also fetches Wikipedia and Wikidata content from public Wikimedia APIs. Text generation can use an optional OpenRouter secret or the Cloudflare Workers AI binding declared by the Pages project.
 
 ### A note on the 6.11.0 mascot
 
@@ -81,6 +81,25 @@ disagree about who this site is.
 | **Site guide** — product help can use the repository's curated site facts; keep this separate from model-generated answers | `/amigo/`, `assets/js/site-knowledge.js` |
 | **PWA** — installable; cache headers help repeat loads, but there is no service worker and offline shell availability is not guaranteed | `manifest.webmanifest`, `_headers` |
 
+### Optional OpenRouter text provider
+
+Amigo, the Ask answer organiser and the Wikimedia query planner can use
+OpenRouter through the same-origin Pages Functions gateway. The browser never
+receives the provider key. In Cloudflare Pages → your Pages project → Settings → Variables and Secrets,
+add **`OPENROUTER_API_KEY`** under the production environment's Secrets. Optionally set **`OPENROUTER_MODEL`** as a
+server-side environment variable (default: `openai/gpt-4o-mini`) and
+**`OPENROUTER_ALLOWED_MODELS`** as a comma-separated model allowlist. Leave
+Amigo's engine on **Auto** to prefer OpenRouter when the secret exists; without
+it, Auto uses the Workers AI binding. Explicit Workers AI selections continue
+to use Cloudflare. Image generation remains on Workers AI because OpenRouter's
+chat-completions endpoint is not an image-generation API.
+
+The Pages Function sends requests to OpenRouter's OpenAI-compatible
+`/api/v1/chat/completions` endpoint and proxies streaming responses to the
+site's existing SSE format. Provider failures are returned as errors rather
+than silently switching providers. Add a Cloudflare WAF rate limit for
+`/api/*` as the per-isolate in-code limiter is only a local guard.
+
 ### The answer architecture
 
 Every answer — asked or opened — is laid out the same way, from components the
@@ -111,7 +130,7 @@ shows which level is active.
 
 The default ranker is keyword overlap with a rough IDF weighting. The optional **Understand meaning** switch loads a small open sentence-embedding model (`Xenova/all-MiniLM-L6-v2`, about 23 MB, once) via transformers.js and re-orders the same sentences by cosine similarity. In this extractive mode nothing is generated — every sentence is quoted from the article, and the ranking only chooses the order.
 
-The Pages Function at `/api/chat` answers on Cloudflare Workers AI — the only answer-generation provider — against a server-owned model allowlist. Before every ordinary text reply, `/api/research` classifies the question, plans up to three focused sub-queries, and retrieves numbered evidence only from Wikipedia, Wikidata, Wikimedia Commons and contextually relevant Wikimedia sister projects (Wiktionary, Wikinews, Wikivoyage, Wikisource, Wikibooks and Wikiversity). No Google, DuckDuckGo, GDELT, third-party search engine, aggregator, arbitrary URL reader or non-Wikimedia research provider is part of the chat path. Replies cite the numbered Wikimedia evidence; the page shows sources, available Commons media with author/licence details, retrieval limitations and varied follow-up prompts. This is a Wikimedia-grounded workflow inspired by publicly documented search-answer principles, not Google AI Mode or Gemini Search grounding. Amigo keeps conversation history in IndexedDB on the reader's device.
+The Pages Function at `/api/chat` answers through a server-side provider gateway: OpenRouter is preferred when its Cloudflare Pages Secret is configured; otherwise the Cloudflare Workers AI binding is used. The provider credential never reaches the browser. Before every ordinary text reply, `/api/research` classifies the question, plans up to three focused sub-queries, and retrieves numbered evidence only from Wikipedia, Wikidata, Wikimedia Commons and contextually relevant Wikimedia sister projects (Wiktionary, Wikinews, Wikivoyage, Wikisource, Wikibooks and Wikiversity). No Google, DuckDuckGo, GDELT, third-party search engine, aggregator, arbitrary URL reader or non-Wikimedia research provider is part of the chat path. Replies cite the numbered Wikimedia evidence; the page shows sources, available Commons media with author/licence details, retrieval limitations and varied follow-up prompts. This is a Wikimedia-grounded workflow inspired by publicly documented search-answer principles, not Google AI Mode or Gemini Search grounding. Amigo keeps conversation history in IndexedDB on the reader's device.
 
 ### Reading progress in the contents
 

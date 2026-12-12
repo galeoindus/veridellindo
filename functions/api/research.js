@@ -26,6 +26,7 @@
 
 import { createLimiter } from './_limit.js';
 import { json, sameOrigin, readJsonLimited } from './_http.js';
+import { hasOpenRouter, hasWorkersAI, runTextCompletion } from './_ai.js';
 
 const MAX_BODY_BYTES = 16 * 1024;
 const MAX_QUESTION_CHARS = 400;
@@ -649,7 +650,7 @@ export function followUpsFor(question, sources, intent, seed = Math.random()) {
 /* ── optional query planner ─────────────────────────────────────────────── */
 
 async function plannedQueries(env, question, lang) {
-  if (!env?.AI || typeof env.AI.run !== 'function') return null;
+  if (!hasWorkersAI(env) && !hasOpenRouter(env)) return null;
   const prompt = [
     'You are a query planner for a Wikimedia-only research assistant.',
     'Create 2 or 3 short search queries that cover the named subject and the most useful subtopics.',
@@ -659,21 +660,16 @@ async function plannedQueries(env, question, lang) {
   ].join(' ');
   let timer;
   try {
-    const call = env.AI.run('@cf/google/gemma-4-26b-a4b-it', {
-      messages: [
-        { role: 'system', content: prompt },
-        { role: 'user', content: `Question: ${question}\nLanguage code: ${lang}` },
-      ],
-      max_tokens: 150,
-      temperature: 0.15,
-      stream: false,
-    });
+    const call = runTextCompletion(env, [
+      { role: 'system', content: prompt },
+      { role: 'user', content: `Question: ${question}\nLanguage code: ${lang}` },
+    ], { maxTokens: 150, temperature: 0.15 });
     const result = await Promise.race([
       call,
       new Promise((resolve) => { timer = setTimeout(() => resolve(null), PLANNER_TIMEOUT); }),
     ]);
     if (!result) return null;
-    const text = typeof result === 'string' ? result : (result.response || result.output_text || '');
+    const text = result?.text || '';
     const start = String(text).indexOf('{');
     const end = String(text).lastIndexOf('}');
     if (start < 0 || end <= start) return null;
@@ -795,7 +791,8 @@ export async function onRequestPost({ request, env = {} }) {
 export async function onRequestGet({ env = {} }) {
   return json({
     ok: true,
-    configured: Boolean(env?.AI && typeof env.AI.run === 'function'),
+    configured: hasWorkersAI(env) || hasOpenRouter(env),
+    provider: hasOpenRouter(env) ? 'openrouter' : (hasWorkersAI(env) ? 'workers-ai' : 'none'),
     sources: ['Wikipedia', 'Wikidata', 'Wikimedia Commons', 'contextual Wikimedia sister projects'],
     allowedDomains: ['*.wikipedia.org', 'www.wikidata.org', '*.wikimedia.org', '*.wiktionary.org', '*.wikinews.org', '*.wikivoyage.org', '*.wikisource.org', '*.wikibooks.org', '*.wikiversity.org'],
     externalSources: false,

@@ -172,3 +172,33 @@ test('the answer endpoint refuses a same-host origin with a different scheme', a
   const response = await onRequestPost({ request, env: {} });
   assert.equal(response.status, 403);
 });
+
+
+test('the answer organiser uses the configured OpenRouter provider without exposing its key', async () => {
+  const request = new Request('https://veridellindo.pages.dev/api/answer', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      question: 'Where did Ashoka carve his edicts?',
+      sections: [{ id: 'a', title: 'Edicts', sentences: ['Ashoka carved his edicts on pillars and rocks.'] }],
+    }),
+  });
+  let requestBody;
+  const env = {
+    OPENROUTER_API_KEY: 'server-secret',
+    OPENROUTER_FETCH: async (_url, init) => {
+      requestBody = JSON.parse(init.body);
+      return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({
+        sections: [{ id: 'a', question: 'Where did Ashoka carve his edicts?', order: [0] }],
+      }) } }] }), { status: 200 });
+    },
+  };
+  const response = await onRequestPost({ request, env });
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.equal(data.provider, 'openrouter');
+  assert.equal(data.model, 'openai/gpt-4o-mini');
+  assert.equal(data.sections[0].order[0], 0);
+  assert.equal(requestBody.model, 'openai/gpt-4o-mini');
+  assert.doesNotMatch(JSON.stringify(data), /server-secret/);
+});

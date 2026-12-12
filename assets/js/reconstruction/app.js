@@ -477,10 +477,11 @@ function attachArticleTranslation({ page, articleContent, panel, toolbar, title,
       panel.querySelectorAll('.tr-lang').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
       result.replaceChildren();
       status.textContent = 'Preparing the complete ' + language.name + ' translation…';
-      const translated = makeTranslatedArticleCopy(page, articleContent);
-      translated.lang = target;
-      translated.dir = isRtlLang(target) ? 'rtl' : 'ltr';
       try {
+        const translated = makeTranslatedArticleCopy(page, articleContent);
+        translated.lang = target;
+        translated.dir = isRtlLang(target) ? 'rtl' : 'ltr';
+        status.textContent = 'Sending article passages to the translation provider…';
         const outcome = await translateFragment(translated, target, {
           source: lang || 'auto',
           signal: controller.signal,
@@ -495,7 +496,7 @@ function attachArticleTranslation({ page, articleContent, panel, toolbar, title,
           : 'Translated to ' + language.name + '. The original article remains unchanged.';
       } catch (error) {
         if (error?.name === 'AbortError') return;
-        status.textContent = 'Translation is temporarily unavailable. The original article has not been changed.';
+        status.textContent = 'Translation is temporarily unavailable: ' + (error?.message || 'Please try again.') + ' The original article has not been changed.';
       } finally {
         if (activeTranslationAbort === controller) activeTranslationAbort = null;
       }

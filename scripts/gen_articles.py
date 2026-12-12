@@ -1242,19 +1242,25 @@ def main():
         print("  ! node not found — run `node scripts/gen-sitemap.mjs` to refresh sitemap.xml")
 
     # A crawlable, image-led library using the same visual system as the home page.
-    cards = "".join(
-        f'      <a class="article-card" href="/articles/{urllib.parse.quote(slug(t))}/" '
-        f'data-category="{html.escape(" ".join(library_categories(t)[0]), quote=True)}" '
-        f'data-search="{html.escape((t + " " + (built[t]["description"] or built[t]["leadText"])).lower(), quote=True)}"'
-        f'{(" data-featured=\"true\"" if index == 0 else "")}>'
-        f'<span class="article-card-media"><img src="{html.escape(article_card_image(built[t]), quote=True)}" '
-        f'alt="{html.escape(t, quote=True)}" width="640" height="360" loading="lazy" decoding="async"></span>'
-        f'<span class="article-card-body"><span class="article-card-category">{html.escape(library_categories(t)[1])}</span>'
-        f'<strong>{html.escape(t)}</strong>'
-        f'<span class="article-card-extract">{html.escape((built[t]["description"] or built[t]["leadText"])[:170])}</span>'
-        f'<span class="article-card-meta">{len(built[t]["sections"])} sections · {len(built[t]["refs"])} references ↗</span>'
-        f'</span></a>\\n'
-        for index, t in enumerate(titles))
+    def library_card(index, title):
+        article = built[title]
+        category_keys, category_label = library_categories(title)
+        summary = article["description"] or article["leadText"]
+        featured = ' data-featured="true"' if index == 0 else ""
+        return (
+            f'      <a class="article-card" href="/articles/{urllib.parse.quote(slug(title))}/" '
+            f'data-category="{html.escape(" ".join(category_keys), quote=True)}" '
+            f'data-search="{html.escape((title + " " + summary).lower(), quote=True)}"{featured}>'
+            f'<span class="article-card-media"><img src="{html.escape(article_card_image(article), quote=True)}" '
+            f'alt="{html.escape(title, quote=True)}" width="640" height="360" loading="lazy" decoding="async"></span>'
+            f'<span class="article-card-body"><span class="article-card-category">{html.escape(category_label)}</span>'
+            f'<strong>{html.escape(title)}</strong>'
+            f'<span class="article-card-extract">{html.escape(summary[:170])}</span>'
+            f'<span class="article-card-meta">{len(article["sections"])} sections · {len(article["refs"])} references ↗</span>'
+            f'</span></a>\\n'
+        )
+
+    cards = "".join(library_card(index, title) for index, title in enumerate(titles))
 
     index = f"""<!doctype html>
 <html lang="en" data-theme="light">

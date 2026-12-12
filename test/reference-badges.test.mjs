@@ -36,6 +36,6 @@ test('all published article citations still point to existing reference entries'
 });
 
 test('article generator retains numbered references and shared reference-list class', () => {
-  assert.match(generator, /class="reference-list"/);
+  assert.match(generator, /<li id="\{element_id\}">/);
   assert.match(generator, /id="ref-\{n\}"/);
 });

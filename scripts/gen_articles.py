@@ -686,6 +686,7 @@ HEAD = """<!doctype html>
   <link rel="stylesheet" href="/assets/css/brand-refresh.css?v={build}">
   <link rel="stylesheet" href="/assets/css/reconstruction.css?v={build}">
   <script src="/assets/js/global-theme.js?v={build}" defer></script>
+  <script src="/assets/js/image-fallback.js?v={build}" defer></script>
   <script type="application/ld+json">{jsonld}</script>
 </head>
 <body class="static-article-page">

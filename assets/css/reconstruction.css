@@ -1689,3 +1689,150 @@ img.image-fallback {
   margin: 0 auto 8px;
   object-fit: contain;
 }
+
+
+/* Credits: section and category wrappers are structure, not cards. Keep one
+   visible surface per contributor/provider so three nested panels cannot form. */
+.credits-page .credit-section,
+.credits-page .credit-stack-group {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+.credits-page .credit-section {
+  margin: 0 0 clamp(28px, 3.5vw, 42px) !important;
+}
+.credits-page .credit-stack-group {
+  margin: 22px 0 0 !important;
+  padding: 20px 0 0 !important;
+  border-top: 1px solid var(--line) !important;
+}
+.credits-page .credit-stack-group:first-of-type {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  border-top: 0 !important;
+}
+.credits-page .credit-section-intro {
+  margin: 0 0 18px !important;
+}
+.credits-page .credit-stack-grid,
+.credits-page .credit-people-grid {
+  gap: clamp(16px, 2vw, 22px) !important;
+}
+.credits-page .credit-logo-frame.has-image > .credit-logo-fallback,
+.credits-page .credit-person-card[data-has-avatar="true"] .credit-person-initials {
+  display: none !important;
+  visibility: hidden !important;
+}
+.credits-page .credit-logo-frame > .credit-logo-image {
+  z-index: 2 !important;
+  background: #fff !important;
+}
+.credits-page .credit-person-avatar-v2 > img {
+  z-index: 2 !important;
+  background: var(--surface) !important;
+}
+
+/* Sources & attribution: separate, breathable cards with no nested card shell. */
+.source-catalog-intro {
+  max-width: 78ch;
+  margin: 0 0 clamp(22px, 3vw, 34px);
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.source-catalog-section {
+  min-width: 0;
+  margin: 0 0 clamp(30px, 4vw, 46px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.source-catalog-heading {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 16px;
+}
+.source-catalog-heading h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(19px, 2.2vw, 24px);
+  line-height: 1.25;
+  letter-spacing: -.025em;
+}
+.source-catalog-heading p {
+  max-width: 78ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+.source-catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  align-items: stretch;
+  gap: clamp(16px, 2.2vw, 24px);
+}
+.source-attribution-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: 156px;
+  gap: 10px;
+  padding: clamp(16px, 2vw, 22px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.source-attribution-card h3 {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.source-attribution-card h3 a {
+  color: var(--text);
+  text-decoration: none;
+}
+.source-attribution-card h3 a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.source-attribution-card p {
+  flex: 1;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.source-attribution-card small {
+  display: block;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+  color: var(--faint);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.source-catalog-note {
+  max-width: 90ch;
+  margin: 8px 0 42px;
+  padding: 15px 18px;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+@media (max-width: 600px) {
+  .source-catalog-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .source-attribution-card { min-height: 0; }
+  .credits-page .credit-stack-grid,
+  .credits-page .credit-people-grid { grid-template-columns: minmax(0, 1fr) !important; }
+}

@@ -2,35 +2,47 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
-const css = read('assets/css/editorial-v7.css');
+const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+const css = read('assets/css/reconstruction.css');
+const app = read('assets/js/reconstruction/app.js');
 const pages = read('assets/js/views/pages.js');
-const home = read('assets/js/views/home.js');
 
-test('homepage editorial regions are white surface cards with measured spacing', () => {
-  assert.match(css, /\.dash-v7 \.dash-hero,[\s\S]*?#aotdMount,[\s\S]*?#dashQuestions,[\s\S]*?#trendingMount/);
-  assert.match(css, /background:\s*var\(--vd-surface\)\s*!important/);
-  assert.match(css, /\.dash-v7 \.q-card[\s\S]*?border:\s*1px solid var\(--vd-line\)\s*!important/);
-  assert.match(css, /\.dash-v7 \.cat-card[\s\S]*?border:\s*1px solid var\(--vd-line\)\s*!important/);
-  assert.match(css, /\.dash-v7 \.howstep[\s\S]*?background:\s*var\(--vd-surface\)\s*!important/);
-  assert.match(home, /dash\.append\(hero\(ctx\)\)/);
+test('the live Sources page is built from the actual source registry', () => {
+  assert.match(app, /import \{ SOURCE_LIST \} from '\.\.\/sources\.js';/);
+  assert.match(app, /SOURCE_LIST\.filter\(\(source\) => source\.family === 'wikimedia'\)/);
+  assert.match(app, /SOURCE_LIST\.filter\(\(source\) => source\.family === 'books' \|\| source\.family === 'archive'\)/);
+  assert.match(app, /SOURCE_LIST\.filter\(\(source\) => source\.family === 'research'\)/);
+  assert.match(app, /Wikidata/);
+  assert.match(app, /Wikimedia Commons/);
+  assert.match(app, /Wikimedia Pageviews API/);
 });
 
-test('Sources & attribution is a dedicated card-based page and provider marks are centered', () => {
-  assert.match(pages, /class: 'wrap sources-page'/);
-  assert.match(css, /\.sources-page \.credit-tile[\s\S]*?place-items:\s*center\s*!important/);
-  assert.match(css, /\.sources-page \.credit-text[\s\S]*?align-items:\s*center/);
-  assert.match(css, /object-position:\s*center center\s*!important/);
+test('open-source dependencies and hosted providers are clearly separated', () => {
+  for (const name of ['Transformers.js', 'all-MiniLM-L6-v2', 'Node.js', 'jsdom', 'axe-core', 'sharp', 'ws']) {
+    assert.ok(app.includes(name), 'source catalogue missing ' + name);
+  }
+  for (const name of ['OpenRouter', 'Cloudflare Workers AI', 'Google Translate', 'MyMemory', 'GitHub Actions']) {
+    assert.ok(app.includes(name), 'hosted services catalogue missing ' + name);
+  }
+  assert.match(app, /Free public APIs, free tiers and open datasets are not guaranteed/);
 });
 
-test('contributor logos and profile marks use centered vertical cards', () => {
-  assert.match(css, /\.credits-page \.credit-logo-frame,[\s\S]*?align-self:\s*center\s*!important/);
-  assert.match(css, /\.credits-page \.credit-stack-body,[\s\S]*?align-items:\s*center\s*!important/);
-  assert.match(css, /\.credits-page \.credit-person-body/);
-  assert.match(css, /grid-template-columns:\s*repeat\(4, minmax\(0,1fr\)\)/);
+test('credit cards do not nest section or group cards around each contributor card', () => {
+  assert.match(css, /\.credits-page \.credit-section,\s*\.credits-page \.credit-stack-group\s*\{[\s\S]*?background:\s*transparent\s*!important/);
+  assert.match(css, /\.credits-page \.credit-stack-card/);
+  assert.match(pages, /class: 'credit-stack-card'/);
+  assert.match(pages, /class: 'credit-person-card'/);
 });
 
-test('the contributor list has explicit breathing room before the note/divider below it', () => {
-  assert.match(css, /\.credit-people-grid \+ \.ask-note\s*\{[^}]*margin:\s*0\s*!important;[^}]*padding:\s*16px 0 0\s*!important;[^}]*border-top:\s*1px solid var\(--vd-line\)/);
-  assert.match(css, /\.credit-people-grid \{[^}]*margin-bottom:\s*22px;[^}]*padding-bottom:\s*12px;/);
+test('logo fallbacks are hidden only after a successful image load', () => {
+  assert.match(pages, /image\.complete && image\.naturalWidth > 0/);
+  assert.match(pages, /frame\.classList\.add\('has-image'\)/);
+  assert.match(pages, /card\.dataset\.hasAvatar = 'true'/);
+  assert.match(css, /\.credit-logo-frame\.has-image > \.credit-logo-fallback[\s\S]*?display:\s*none\s*!important/);
+  assert.match(css, /data-has-avatar="true"\] \.credit-person-initials[\s\S]*?visibility:\s*hidden\s*!important/);
+});
+
+test('source cards have a measurable gap and collapse safely on phones', () => {
+  assert.match(css, /\.source-catalog-grid\s*\{[\s\S]*?gap:\s*clamp\(16px, 2\.2vw, 24px\)/);
+  assert.match(css, /@media \(max-width: 600px\)[\s\S]*?\.source-catalog-grid \{ grid-template-columns: minmax\(0, 1fr\); gap: 14px; \}/);
 });

@@ -1,60 +1,48 @@
-/* Regression coverage for the two credits surfaces and their narrow layouts.
- * Source & attribution used to paint fallback initials through transparent
- * provider marks. Credits & contributors also relied on image selectors and
- * event handlers that were attached after the src attribute had started a
- * cached request. These checks pin the explicit load/error state contract. */
-
+/* Active Credits & Sources layout regressions. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const pages = read('assets/js/views/pages.js');
-const appCss = read('assets/css/app.css');
-const polishCss = read('assets/css/polish.css');
-const experienceCss = read('assets/css/experience.css');
+const css = read('assets/css/reconstruction.css');
+const app = read('assets/js/reconstruction/app.js');
 
-function between(source, start, end) {
-  const from = source.indexOf(start);
-  assert.notEqual(from, -1, `missing source marker: ${start}`);
-  const to = source.indexOf(end, from + start.length);
-  assert.notEqual(to, -1, `missing end marker: ${end}`);
-  return source.slice(from, to);
-}
-
-test('credit image load/error handlers are attached before src is assigned', () => {
-  const helper = between(pages, 'function watchCreditImage(', '\nfunction creditsSection()');
+test('logo load listeners are registered before src and cached success is detected', () => {
+  const helper = pages.slice(pages.indexOf('function watchCreditImage('), pages.indexOf('\nfunction creditsSection()'));
   assert.ok(helper.indexOf("addEventListener('load'") < helper.indexOf('image.src = src'));
   assert.ok(helper.indexOf("addEventListener('error'") < helper.indexOf('image.src = src'));
+  assert.match(helper, /image\.complete && image\.naturalWidth > 0/);
 });
 
-test('Source & attribution hides fallback initials only after a logo loads', () => {
-  const view = between(pages, 'function creditsSection()', '\nexport function renderSources()');
-  assert.match(view, /watchCreditImage\([\s\S]*?credit\.logo[\s\S]*?tile\.classList\.add\('has-loaded-logo'\)/);
-  assert.match(view, /\(\) => \{ img\.remove\(\); tile\.classList\.remove\('has-loaded-logo'\); \}/);
-  assert.match(polishCss, /\.credit-tile\.has-loaded-logo \.credit-logo-initials\s*\{\s*visibility:\s*hidden;/);
-  assert.match(polishCss, /\.credit-tile\.has-logo img\s*\{[\s\S]*?background:\s*#fff;/);
+test('loaded project logos hide fallback text, failed logos keep it', () => {
+  assert.match(pages, /\(\) => frame\.classList\.add\('has-image'\)/);
+  assert.match(pages, /\(\) => \{ image\.remove\(\); frame\.classList\.remove\('has-image'\); \}/);
+  assert.match(css, /\.credit-logo-frame\.has-image > \.credit-logo-fallback[\s\S]*?display:\s*none\s*!important/);
+  assert.match(css, /\.credit-person-card\[data-has-avatar="true"\] \.credit-person-initials[\s\S]*?display:\s*none\s*!important/);
+  assert.match(css, /\.credit-logo-frame > \.credit-logo-image[\s\S]*?z-index:\s*2/);
 });
 
-test('Credits & contributors uses explicit loaded state, not :has(img)', () => {
-  const people = between(pages, 'const peopleGrid = el(', 'people.append(peopleGrid)');
-  assert.match(people, /watchCreditImage\([\s\S]*?person\.avatar[\s\S]*?card\.dataset\.hasAvatar = 'true'/);
-  assert.match(people, /delete card\.dataset\.hasAvatar/);
-  assert.match(appCss, /\[data-has-avatar="true"\] \.credit-person-initials/);
-  assert.doesNotMatch(appCss, /\.credit-person-avatar-v2:has\(img\)/);
-  assert.match(appCss, /\.credit-person-avatar-v2\.is-photo img/);
+test('Credits section and group wrappers are transparent; each provider/person keeps one card', () => {
+  assert.match(css, /\.credits-page \.credit-section,\s*\.credits-page \.credit-stack-group\s*\{[\s\S]*?border:\s*0\s*!important[\s\S]*?background:\s*transparent\s*!important[\s\S]*?box-shadow:\s*none\s*!important/);
+  assert.match(css, /\.credits-page \.credit-stack-card/);
+  assert.match(css, /\.credits-page \.credit-people-grid/);
+  assert.match(css, /\.credits-page \.credit-stack-grid,[\s\S]*?gap:\s*clamp\(16px, 2vw, 22px\)\s*!important/);
 });
 
-test('credit cards keep logos and text aligned on narrow phones', () => {
-  const mobile = between(appCss, '@media (max-width: 480px) {', '/* ------------------------------------------------------- the build stamp */');
-  assert.match(mobile, /\.credit-stack-grid, \.credit-people-grid\s*\{\s*grid-template-columns:\s*minmax\(0, 1fr\)/);
-  assert.match(mobile, /grid-template-columns:\s*54px minmax\(0, 1fr\)/);
-  assert.match(mobile, /overflow-wrap:\s*anywhere/);
+test('Sources & attribution renders separated catalogue cards with a real grid gutter', () => {
+  assert.match(app, /import \{ SOURCE_LIST \} from '\.\.\/sources\.js';/);
+  assert.match(app, /function renderSources\(\)[\s\S]*?source-catalog-grid/);
+  assert.match(app, /Wikimedia Pageviews API/);
+  assert.match(app, /Open-source software and models/);
+  assert.match(app, /Hosted platforms and external services/);
+  assert.match(css, /\.source-catalog-grid\s*\{[\s\S]*?gap:\s*clamp\(16px, 2\.2vw, 24px\)/);
+  assert.match(css, /\.source-attribution-card\s*\{[\s\S]*?border:\s*1px solid var\(--line\)/);
 });
 
-
-test('Credits & contributors restores card and text-column layout after the global row reset', () => {
-  assert.match(experienceCss, /\.credits-page \.credit-person-card\s*\{[\s\S]*?grid-template-columns:\s*54px minmax\(0, 1fr\)/);
-  assert.match(experienceCss, /\.credits-page \.credit-person-body\s*\{[\s\S]*?grid-column:\s*2;[\s\S]*?min-width:\s*0/);
-  assert.match(experienceCss, /\.credits-page \.credit-stack-card\s*\{[\s\S]*?display:\s*flex/);
+test('site credits identify OpenRouter separately from Workers AI', () => {
+  assert.match(pages, /name: 'OpenRouter'/);
+  assert.match(pages, /Preferred server-side text-model gateway/);
+  assert.match(pages, /Image generation remains on Workers AI/);
+  assert.match(pages, /title: 'Open-source build and test tools'/);
 });

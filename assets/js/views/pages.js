@@ -303,7 +303,8 @@ const CREDITS = [
   { name: 'Wikidata', role: 'Facts and identifiers', href: 'https://www.wikidata.org', initials: 'WD', logo: `${PROVIDERS}/wikidata.svg` },
   { name: 'Wikimedia Commons', role: 'Images and their licences', href: 'https://commons.wikimedia.org', initials: 'WC', logo: `${PROVIDERS}/commons.png` },
   { name: 'Cloudflare Pages', role: 'Hosting and delivery', href: 'https://www.cloudflare.com', initials: 'CF', logo: `${PROVIDERS}/cloudflare.png` },
-  { name: 'Workers AI', role: 'The model that answers in Amigo chat', href: 'https://developers.cloudflare.com/workers-ai/', initials: 'AI', logo: `${PROVIDERS}/cloudflare.png` },
+  { name: 'OpenRouter', role: 'Preferred server-side text-model gateway when its Cloudflare Pages Secret is configured; the key never reaches the browser', href: 'https://openrouter.ai/', initials: 'OR' },
+  { name: 'Workers AI', role: 'Text provider when OpenRouter is not configured or is explicitly selected; image generation remains on Workers AI', href: 'https://developers.cloudflare.com/workers-ai/', initials: 'AI', logo: `${PROVIDERS}/cloudflare.png` },
   { name: 'Sarvam AI', role: 'AI-assisted development contribution for parts of the code, writing and audits; not the live chat backend', href: 'https://www.sarvam.ai', initials: 'SA' },
   { name: 'Google Translate', role: 'Machine translation of articles', href: 'https://translate.google.com', initials: 'GT', logo: `${PROVIDERS}/translate.png` },
   { name: 'MyMemory', role: 'Fallback translation service', href: 'https://mymemory.translated.net', initials: 'MM', logo: 'https://mymemory.translated.net/favicon.ico' },
@@ -329,6 +330,9 @@ function watchCreditImage(image, src, onLoad, onError) {
   image.addEventListener('load', loaded, { once: true });
   image.addEventListener('error', failed, { once: true });
   image.src = src;
+  /* A cached image can already be complete by the time the element is
+     attached to its logo well. Observe that state as well as future events. */
+  if (image.complete && image.naturalWidth > 0) loaded();
   return image;
 }
 
@@ -531,7 +535,7 @@ export function renderStatic(name) {
  * business calling the GitHub API to tell you its own history.
  */
 
-const CREDITS_ASOF = '7 November 2026';
+const CREDITS_ASOF = '12 December 2026';
 
 const CREDIT_TIMELINE = [
   { date: '20 October 2026', title: 'The first commit', detail: 'The design system is scaffolded and Veridellindo starts as a folder of plain HTML, CSS and ES modules.' },
@@ -542,30 +546,43 @@ const CREDIT_TIMELINE = [
 const CREDIT_GROUPS = [
   {
     title: 'Knowledge and open data',
-    intro: 'The public knowledge layer: article text, structured facts, images and citations.',
+    intro: 'Public knowledge projects, structured data and media. Each project has its own reuse and attribution rules.',
     items: [
-      { name: 'Wikipedia', what: 'Article text, article summaries, page images and references are searched and read live. The original article remains one click away.', detail: 'Knowledge source', licence: 'Text: CC BY-SA 4.0 · images: per-file licence', href: 'https://www.wikipedia.org/', logo: `${PROVIDERS}/wikipedia.png`, initials: 'W' },
-      { name: 'Wikidata', what: 'Structured facts, identifiers, labels and cross-language links help connect related knowledge.', detail: 'Structured data', licence: 'CC0 1.0', href: 'https://www.wikidata.org/', logo: `${PROVIDERS}/wikidata.svg`, initials: 'WD' },
-      { name: 'Wikimedia Commons', what: 'Hosts many of the article images. Each file keeps its own author credit and licence information.', detail: 'Open media library', licence: 'Per-file licence', href: 'https://commons.wikimedia.org/', logo: `${PROVIDERS}/commons.png`, initials: 'WC' },
+      { name: 'Wikipedia', what: 'Article text, summaries, article images and references are read from the public encyclopaedia. The original page remains linked.', detail: 'Knowledge source', licence: 'Text: CC BY-SA 4.0 · images: per-file licence', href: 'https://www.wikipedia.org/', logo: `${PROVIDERS}/wikipedia.png`, initials: 'W' },
+      { name: 'Wikidata', what: 'Structured facts, identifiers, labels and cross-language links connect related knowledge.', detail: 'Structured data', licence: 'CC0 1.0', href: 'https://www.wikidata.org/', logo: `${PROVIDERS}/wikidata.svg`, initials: 'WD' },
+      { name: 'Wikimedia Commons', what: 'Media repository used for article imagery. Each file retains its own creator credit and licence.', detail: 'Open media library', licence: 'Per-file licence', href: 'https://commons.wikimedia.org/', logo: `${PROVIDERS}/commons.png`, initials: 'WC' },
+      { name: 'Wikimedia sister projects', what: 'Wikiquote, Wikisource, Wikinews, Wikibooks, Wikiversity, Wikivoyage and Wiktionary extend discovery beyond Wikipedia.', detail: 'Knowledge collections', licence: 'Project-specific CC BY-SA / CC BY terms', href: 'https://www.wikimedia.org/', initials: 'WM' },
     ],
   },
   {
-    title: 'Infrastructure and engineering',
-    intro: 'The services that host the site, run its server-side function and maintain the source code.',
+    title: 'Infrastructure and AI providers',
+    intro: 'The hosting platform, server-side API gateway and model providers. Hosted services are not described as open-source software.',
     items: [
-      { name: 'Cloudflare Pages', what: 'Serves the static website, custom headers and deployment output close to readers.', detail: 'Hosting and delivery', licence: 'Platform service', href: 'https://pages.cloudflare.com/', logo: `${PROVIDERS}/cloudflare.png`, initials: 'CF' },
-      { name: 'Cloudflare Workers AI', what: 'Optional server-side answer generation when that binding is configured. Provider credentials stay on the server.', detail: 'Optional AI runtime', licence: 'Platform service', href: 'https://developers.cloudflare.com/workers-ai/', logo: `${PROVIDERS}/cloudflare.png`, initials: 'AI' },
-      { name: 'GitHub', what: 'The public source repository, issue history, review trail and automation workflows used to maintain the project.', detail: 'Source collaboration', licence: 'Project code: MIT', href: SITE.repo, logo: 'https://github.com/favicon.ico', initials: 'GH' },
+      { name: 'Cloudflare Pages', what: 'Hosts the static site and serves the same-origin Pages Functions for chat, research, answers and Wikimedia reads.', detail: 'Hosting and API runtime', licence: 'Hosted platform service', href: 'https://pages.cloudflare.com/', logo: `${PROVIDERS}/cloudflare.png`, initials: 'CF' },
+      { name: 'OpenRouter', what: 'Preferred server-side text-model gateway when OPENROUTER_API_KEY is configured as a Cloudflare Pages Secret. The browser never receives the key.', detail: 'Preferred text AI gateway', licence: 'Hosted API · model pricing and provider terms vary', href: 'https://openrouter.ai/', initials: 'OR' },
+      { name: 'Cloudflare Workers AI', what: 'Provides text when OpenRouter is not configured or Workers AI is selected; image generation remains on this service.', detail: 'Text fallback / image generation', licence: 'Hosted inference service', href: 'https://developers.cloudflare.com/workers-ai/', logo: `${PROVIDERS}/cloudflare.png`, initials: 'AI' },
+      { name: 'GitHub', what: 'Public source repository, issue history, review trail and automation workflows used to maintain the project.', detail: 'Source collaboration', licence: 'Veridellindo code: MIT', href: SITE.repo, logo: 'https://github.com/favicon.ico', initials: 'GH' },
     ],
   },
   {
     title: 'Language and on-device research',
-    intro: 'Translation and semantic tools that help readers work across languages and understand article meaning.',
+    intro: 'Translation services and optional semantic tools. The meaning ranker runs in the reader’s browser after the reader enables it.',
     items: [
-      { name: 'Google Translate', what: 'An optional translation route for readers. Translation requests are sent to the service only when that feature is used.', detail: 'Machine translation', licence: 'External service', href: 'https://translate.google.com/', logo: `${PROVIDERS}/translate.png`, initials: 'GT' },
-      { name: 'MyMemory', what: 'The fallback translation service used when the primary translation route is unavailable.', detail: 'Translation fallback', licence: 'External service', href: 'https://mymemory.translated.net/', logo: 'https://mymemory.translated.net/favicon.ico', initials: 'MM' },
-      { name: 'Transformers.js', what: 'Runs a compact sentence-embedding model in the reader’s browser for local semantic re-ordering.', detail: 'Browser-side ML library', licence: 'Apache-2.0', href: 'https://github.com/huggingface/transformers.js', logo: 'https://github.com/huggingface.png?size=96', initials: 'TJ' },
-      { name: 'all-MiniLM-L6-v2', what: 'The sentence-embedding model used by the “Understand meaning” feature. It re-orders relevant sentences; it does not write new facts.', detail: 'Semantic model', licence: 'Apache-2.0', href: 'https://huggingface.co/Xenova/all-MiniLM-L6-v2', logo: 'https://huggingface.co/favicon.ico', initials: 'ML' },
+      { name: 'Google Translate', what: 'An optional translation route. Article text is sent to the service only when a reader starts a translation.', detail: 'Machine translation', licence: 'Hosted service · terms apply', href: 'https://translate.google.com/', logo: `${PROVIDERS}/translate.png`, initials: 'GT' },
+      { name: 'MyMemory', what: 'An additional translation route used by the article translation feature.', detail: 'Translation service', licence: 'Hosted service · free limits may change', href: 'https://mymemory.translated.net/', logo: 'https://mymemory.translated.net/favicon.ico', initials: 'MM' },
+      { name: 'Transformers.js', what: 'Runs the optional sentence-embedding pipeline in the browser for local semantic ranking.', detail: 'Browser-side ML library', licence: 'Apache-2.0', href: 'https://github.com/huggingface/transformers.js', logo: 'https://github.com/huggingface.png?size=96', initials: 'TJ' },
+      { name: 'all-MiniLM-L6-v2', what: 'The compact sentence-embedding model used by “Understand meaning”. It re-orders sentences; it does not write facts.', detail: 'On-device semantic model', licence: 'Apache-2.0', href: 'https://huggingface.co/Xenova/all-MiniLM-L6-v2', logo: 'https://huggingface.co/favicon.ico', initials: 'ML' },
+    ],
+  },
+  {
+    title: 'Open-source build and test tools',
+    intro: 'These dependencies support repository checks, accessibility audits, image processing and test automation; they are not all downloaded by a normal site visitor.',
+    items: [
+      { name: 'Node.js', what: 'JavaScript runtime used by the repository build, checks and test tooling.', detail: 'Build and test runtime', licence: 'MIT', href: 'https://nodejs.org/', initials: 'JS' },
+      { name: 'jsdom', what: 'DOM implementation used in automated tests and development checks.', detail: 'Test dependency', licence: 'MIT', href: 'https://github.com/jsdom/jsdom', initials: 'JD' },
+      { name: 'axe-core', what: 'Accessibility rule engine used by the site’s automated accessibility audit.', detail: 'Accessibility testing', licence: 'MPL-2.0', href: 'https://github.com/dequelabs/axe-core', initials: 'AX' },
+      { name: 'sharp', what: 'Image processing library used by build scripts to prepare image and brand assets.', detail: 'Build dependency', licence: 'Apache-2.0', href: 'https://github.com/lovell/sharp', initials: 'SH' },
+      { name: 'ws', what: 'WebSocket implementation used by browser and integration test tooling.', detail: 'Test dependency', licence: 'MIT', href: 'https://github.com/websockets/ws', initials: 'WS' },
     ],
   },
 ];
@@ -746,7 +763,7 @@ export function renderCredits() {
   sarvamCopy.append(el('a', { class: 'credit-official-link', href: 'https://www.sarvam.ai/brand-guidelines', target: '_blank', rel: 'noopener noreferrer', text: 'Official brand and logo guidelines ↗' }));
   sarvam.append(sarvamCopy);
   ai.append(sarvam);
-  ai.append(el('p', { class: 'credit-disclosure-note', text: 'Attribution note: this acknowledgement does not mean the website is “powered by Sarvam AI”, sponsored by Sarvam, or endorsed by the company. The current chat runtime runs on this site’s own Cloudflare Workers AI binding. The wordmark shown here is Sarvam AI’s own published brand asset, used unaltered to identify the contributor and for no other purpose; it appears on this credits page only.' }));
+  ai.append(el('p', { class: 'credit-disclosure-note', text: 'Attribution note: this acknowledgement does not mean the website is “powered by Sarvam AI”, sponsored by Sarvam, or endorsed by the company. Text chat uses OpenRouter when its Cloudflare Pages Secret is configured and otherwise can use Cloudflare Workers AI; image generation remains on Workers AI. Sarvam AI is credited for development assistance only, not as the live AI provider. The wordmark is shown unaltered to identify the contributor.' }));
   wrap.append(ai);
 
   /* --- contributors ---------------------------------------------------- */

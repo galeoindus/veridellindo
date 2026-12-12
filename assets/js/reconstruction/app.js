@@ -9,6 +9,7 @@ import * as wiki from '../api.js';
 import { clean } from '../parse.js';
 import { QUICK_CHIPS, CATEGORIES } from '../config.js';
 import { resolveAotdArticle } from '../views/home.js';
+import { SOURCE_LIST } from '../sources.js';
 import { translateFragment } from '../article-translate.js';
 import { WORLD_LANGS, isRtlLang } from '../world-langs.js';
 
@@ -805,9 +806,144 @@ function renderHistory() {
   main.insertAdjacentHTML('beforeend', rows.length ? rows.map((row) => `<a class="result-row" href="${articleHref(row.title, row.lang || language)}"><h2>${esc(row.title)}</h2><p>${esc(row.lang || language)} · ${esc(new Date(row.visitedAt).toLocaleString())}</p></a>`).join('') : '<div class="empty-message">Your reading history is empty.</div>');
 }
 function renderSources() {
-  updateMetadata('Sources & attribution', 'Information about the Wikimedia sources, content licences and attribution.');
-  shellPage('Project', 'Sources & attribution', 'Veridellindo is an independent reader of public Wikimedia material.');
-  main.insertAdjacentHTML('beforeend', '<div class="topic-card"><strong>Wikipedia article text</strong><span>Creative Commons Attribution-ShareAlike Licence 4.0 (CC BY-SA 4.0). Attribution links lead to the original page; reuse must follow the licence terms.</span></div><div class="topic-card"><strong>Wikidata</strong><span>Structured data is published under CC0 1.0.</span></div><div class="topic-card"><strong>Wikimedia Commons</strong><span>Images and media retain their individual file licences and attribution details.</span></div><p class="article-attribution">Veridellindo is not part of, and is not endorsed by, the Wikimedia Foundation.</p>');
+  updateMetadata('Sources & attribution', 'Open knowledge sources, research APIs, open-source software, models and hosted services used by Veridellindo.');
+  shellPage('Project', 'Sources & attribution', 'A transparent catalogue of the public knowledge sources, software licences and hosted services behind Veridellindo.');
+
+  const intro = document.createElement('p');
+  intro.className = 'source-catalog-intro';
+  intro.textContent = 'The site reads public knowledge and research APIs, uses open-source software, and relies on a small number of hosted services. These are different kinds of contribution, so they are listed separately rather than presented as if every provider were open source.';
+  main.append(intro);
+
+  function makeSection(title, description, entries) {
+    if (!entries.length) return;
+    const section = document.createElement('section');
+    section.className = 'source-catalog-section';
+    const heading = document.createElement('div');
+    heading.className = 'source-catalog-heading';
+    const h2 = document.createElement('h2');
+    h2.textContent = title;
+    const p = document.createElement('p');
+    p.textContent = description;
+    heading.append(h2, p);
+    section.append(heading);
+
+    const grid = document.createElement('div');
+    grid.className = 'source-catalog-grid';
+    for (const item of entries) {
+      const card = document.createElement('article');
+      card.className = 'source-attribution-card';
+      const h3 = document.createElement('h3');
+      const link = document.createElement('a');
+      link.href = item.href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = item.name;
+      h3.append(link);
+      const detail = document.createElement('p');
+      detail.textContent = item.detail;
+      const licence = document.createElement('small');
+      licence.textContent = 'Licence / access: ' + item.licence;
+      card.append(h3, detail, licence);
+      grid.append(card);
+    }
+    section.append(grid);
+    main.append(section);
+  }
+
+  const wikimedia = [
+    ...SOURCE_LIST.filter((source) => source.family === 'wikimedia').map((source) => ({
+      name: source.name,
+      href: source.home,
+      detail: source.kind + '. Used for source-linked knowledge discovery and reading.',
+      licence: source.licence || 'See the project terms',
+    })),
+    {
+      name: 'Wikidata',
+      href: 'https://www.wikidata.org/',
+      detail: 'Structured facts, identifiers and linked data used to enrich and verify knowledge.',
+      licence: 'CC0 1.0 for structured data',
+    },
+    {
+      name: 'Wikimedia Commons',
+      href: 'https://commons.wikimedia.org/',
+      detail: 'Media repository used for images. Every file keeps its own creator credit and licence.',
+      licence: 'Per-file licence; check the file description',
+    },
+    {
+      name: 'Wikimedia Pageviews API',
+      href: 'https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/',
+      detail: 'Public page-view metrics used for article popularity and discovery features.',
+      licence: 'Public API; follow Wikimedia API terms',
+    },
+  ];
+  makeSection(
+    'Wikimedia knowledge and media',
+    'These projects are related but not interchangeable: encyclopaedia text, structured data, media files and page-view metrics each have their own attribution rules.',
+    wikimedia
+  );
+
+  const booksAndArchives = SOURCE_LIST
+    .filter((source) => source.family === 'books' || source.family === 'archive')
+    .map((source) => ({
+      name: source.name,
+      href: source.home,
+      detail: source.kind + '. Used for public-domain books, catalogue records and archive discovery.',
+      licence: source.licence || 'Check the individual record',
+    }));
+  makeSection(
+    'Books and digital archives',
+    'Access and reuse depend on the individual book or archive item; a public catalogue does not mean every item is public domain.',
+    booksAndArchives
+  );
+
+  const researchSources = SOURCE_LIST
+    .filter((source) => source.family === 'research')
+    .map((source) => ({
+      name: source.name,
+      href: source.home,
+      detail: source.kind + '. Used for scholarly discovery, identifiers, abstracts and open-access metadata.',
+      licence: source.licence || 'Metadata / access terms vary by record',
+    }));
+  makeSection(
+    'Research and scholarly metadata',
+    'Metadata can be openly reusable even when the full text of a paper is not. Follow each publisher and repository licence before reusing full text.',
+    researchSources
+  );
+
+  const openSoftware = [
+    { name: 'Transformers.js', href: 'https://github.com/huggingface/transformers.js', detail: 'Optional in-browser semantic sentence ranking; downloaded only when the reader enables “Understand meaning”.', licence: 'Apache-2.0' },
+    { name: 'Xenova / all-MiniLM-L6-v2', href: 'https://huggingface.co/Xenova/all-MiniLM-L6-v2', detail: 'Compact sentence-embedding model used by the optional on-device meaning ranker.', licence: 'Apache-2.0' },
+    { name: 'Node.js', href: 'https://nodejs.org/', detail: 'JavaScript runtime used for the repository build, checks and test tooling; not a front-end framework.', licence: 'MIT' },
+    { name: 'jsdom', href: 'https://github.com/jsdom/jsdom', detail: 'Development and automated DOM-test dependency; not shipped as a browser runtime dependency.', licence: 'MIT' },
+    { name: 'axe-core', href: 'https://github.com/dequelabs/axe-core', detail: 'Accessibility audit dependency used by the project checks.', licence: 'MPL-2.0' },
+    { name: 'sharp', href: 'https://github.com/lovell/sharp', detail: 'Development/build dependency for image and brand-asset processing.', licence: 'Apache-2.0' },
+    { name: 'ws', href: 'https://github.com/websockets/ws', detail: 'Development/test dependency for WebSocket-based browser checks.', licence: 'MIT' },
+  ];
+  makeSection(
+    'Open-source software and models',
+    'Veridellindo itself is plain HTML, CSS and JavaScript with no front-end framework. The licences below identify the reusable projects used by the reader or its development and test tooling.',
+    openSoftware
+  );
+
+  const hostedServices = [
+    { name: 'Cloudflare Pages and Pages Functions', href: 'https://developers.cloudflare.com/pages/', detail: 'Static hosting and same-origin server endpoints for chat, research, answers and Wikimedia reads.', licence: 'Hosted platform; account plan and service terms apply' },
+    { name: 'OpenRouter', href: 'https://openrouter.ai/', detail: 'Preferred server-side text-model gateway when OPENROUTER_API_KEY is configured as a Cloudflare Pages Secret. The key is never sent to the browser.', licence: 'Hosted API; model pricing and provider terms vary' },
+    { name: 'Cloudflare Workers AI', href: 'https://developers.cloudflare.com/workers-ai/', detail: 'Text provider when OpenRouter is not configured or Workers AI is selected; image generation remains on Workers AI.', licence: 'Hosted inference; account limits and pricing apply' },
+    { name: 'Google Translate', href: 'https://translate.google.com/', detail: 'External translation service used only when a reader starts a translation.', licence: 'Hosted service; provider terms apply' },
+    { name: 'MyMemory', href: 'https://mymemory.translated.net/', detail: 'Translation service used as an additional translation route.', licence: 'Hosted service; free limits and terms may change' },
+    { name: 'GitHub Actions', href: 'https://github.com/features/actions', detail: 'Repository automation for continuous integration and release checks.', licence: 'Hosted service; public-repository quotas and terms apply' },
+    { name: 'Sarvam AI', href: 'https://www.sarvam.ai/', detail: 'Acknowledged for AI-assisted development work; it is not represented as the live chat backend or as an endorser of this site.', licence: 'Company/service acknowledgement; not an open-source dependency' },
+  ];
+  makeSection(
+    'Hosted platforms and external services',
+    'These services are not presented as open-source software. They provide hosting, inference, translation or repository automation; their free allowances, availability and pricing can change.',
+    hostedServices
+  );
+
+  const note = document.createElement('p');
+  note.className = 'source-catalog-note';
+  note.textContent = 'Free public APIs, free tiers and open datasets are not guaranteed to remain free or unchanged forever. Rate limits, access conditions and licences can change. Always check the linked project or the individual record before redistributing data, text, images or model files. Veridellindo is an independent project and is not endorsed by the Wikimedia Foundation or any provider listed here.';
+  main.append(note);
 }
 function renderAsk(route) {
   const q = route.query.get('q') || '';

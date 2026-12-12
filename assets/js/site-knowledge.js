@@ -38,15 +38,15 @@
     maker: 'Bhola Kumar',
     makerHandle: 'galeoindus',
     makerUrl: 'https://github.com/galeoindus',
-    firstCommit: '14 November 2026',
+    firstCommit: '20 October 2026',
     version: version,
     build: build,
-    what: 'A knowledge research and discovery site: ask a question in your own words and get a direct answer built from Wikipedia and Wikidata, with the source attached — or open the topic as a structured breakdown.',
-    stack: 'Plain HTML, CSS and JavaScript with no front-end framework, served as static files from Cloudflare Pages. Cloudflare Pages Functions serve the AI endpoints and /api/wiki, the same-origin Wikimedia reader every page reads through; no key is needed.',
+    what: 'An independent, source-led knowledge reader and research workspace. It provides Wikimedia-backed article reading, cross-source discovery, structured answers, a local reading library and Amigo, a conversational assistant that can explain the wider world and how this site works.',
+    stack: 'Plain HTML, CSS and JavaScript with no front-end framework, served from Cloudflare Pages. Cloudflare Pages Functions provide same-origin /api/chat, /api/research, /api/answer and /api/wiki endpoints. OpenRouter is the preferred text provider when OPENROUTER_API_KEY is configured as a Cloudflare Pages Secret; otherwise Workers AI can provide text. Image generation remains on Workers AI.',
     independence: 'An independent project. It is not part of, or endorsed by, the Wikimedia Foundation; it reads Wikipedia through its public API and links every answer back to the article it came from.',
     languages: 'The interface is English and हिन्दी. Content can be read in 117 languages, and questions can be asked in any of them.',
-    privacy: 'No account and no sign-in. Bookmarks, reading history, saved answers and chat history stay in this browser (IndexedDB with a localStorage fallback). Questions go to the site’s own endpoint, which holds the model credentials on the server; no key is ever sent to the browser.',
-    free: 'Free to use and open source under the MIT licence. There is no paid tier and no ad, and no third-party script: no analytics and no session replay runs on any page.',
+    privacy: 'No account or sign-in is required. Bookmarks, reading history and chat history are stored locally in this browser (Amigo uses IndexedDB with a localStorage fallback). General factual chat questions are researched through Wikimedia before answer generation. Site-specific questions use the published site guide. Chat messages and any attached content needed for an answer are sent to this site’s same-origin endpoint and then to the configured server-side AI provider (OpenRouter when its Secret is present, otherwise Workers AI). Provider credentials never reach the browser. Translation is a separate, user-initiated request to the selected translation service.',
+    free: 'The site has no reader subscription tier or advertising and its own code is MIT licensed. Public APIs and free-tier services may have rate limits or change their terms; hosted AI model usage can incur costs for the site operator. No analytics or session replay runs on the site.',
   };
 
   var pages = [
@@ -61,7 +61,7 @@
     { path: '#/bookmarks', what: 'Saved articles, kept on this device.' },
     { path: '#/history', what: 'Reading history, kept on this device.' },
     { path: '#/credits', what: 'Who made the site, what it runs on, and the licences.' },
-    { path: '/articles/<slug>/', what: 'The 13 published topic articles, as complete, indexable pages.' },
+    { path: '/articles/<slug>/', what: 'The 14 published topic articles, as complete, indexable pages.' },
     { path: '/topics/', what: 'Every topic the site publishes.' },
     { path: '/questions/', what: 'Common questions, each answered from a published article.' },
     { path: '/help/', what: 'How to use the site: search versus ask, saving, shortcuts, offline behaviour.' },
@@ -72,7 +72,7 @@
   var features = [
     'Ask a question and get a sourced answer; open the same thing as a structured article breakdown.',
     'Search, topics, an on-this-day timeline, an explore page and a cross-source library search.',
-    'Thirteen published articles with references, plus Markdown export of any answer or article.',
+    'Fourteen published articles with references, plus Markdown export of any answer or article.',
     'Translation of an article into 117 languages, with the source text kept beside it.',
     'Bookmarks and reading history that never leave the device.',
     'Light, dark and system themes, a reading-comfort mode, and a reading-progress bar.',
@@ -81,11 +81,12 @@
   ];
 
   var sources = [
-    'Wikipedia (article text, summaries and search)', 'Wikidata (facts and identifiers)',
-    'Wikimedia Commons (images)', 'Open Library and Gutendex (books)',
-    'Crossref, OpenAlex, Europe PMC, DOAJ and NCBI (research papers)',
-    'DuckDuckGo (web results)', 'Hacker News and GDELT (news)', 'GitHub (repositories and issues)',
-    'Open-Meteo (weather)', 'MyMemory and Google Translate (translation)',
+    'Wikimedia: Wikipedia, Wikidata, Wikimedia Commons, Wikiquote, Wikisource, Wikinews, Wikibooks, Wikiversity, Wikivoyage, Wiktionary and Wikimedia Pageviews',
+    'Books and archives: Project Gutenberg (Gutendex), Open Library and Internet Archive',
+    'Research metadata and open-access discovery: Crossref, OpenAlex, Europe PMC, PubMed and DOAJ',
+    'Translation services: Google Translate and MyMemory',
+    'On-device semantic ranking: Transformers.js and Xenova/all-MiniLM-L6-v2',
+    'AI providers: OpenRouter (preferred text provider when configured) and Cloudflare Workers AI (text fallback/selection and image generation)',
   ];
 
   /* The exact-fact questions. Each pattern is deliberately narrow: a question
@@ -104,8 +105,8 @@
     {
       id: 'started',
       test: /(?=.*(?:when|what year|kab|\u0915\u092c))(?=.*(?:site|website|web ?page|project|veridellindo|veridell|\u0938\u093e\u0907\u091f|\u0935\u0947\u092c\u0938\u093e\u0907\u091f))(?=.*(?:start|launch|built|build|made|created|released|went live|began|begin|bana|bani|shuru|\u092c\u0928\u093e|\u092c\u0928\u0940|\u092c\u0928\u093e\u092f\u093e|\u0936\u0941\u0930\u0942))/i,
-      en: 'The project began on **14 November 2026** — that is the first commit in the public repository. It has been rebuilt and renamed since: the site is **Veridellindo** now, and the version you are reading is **v' + version + (build ? ' (build ' + build + ')' : '') + '**.',
-      hi: 'प्रोजेक्ट **14 नवंबर 2026** को शुरू हुआ — यही पब्लिक रिपॉज़िटरी का पहला कमिट है। उसके बाद साइट कई बार बदली और नाम भी बदला: अब यह **Veridellindo** है, और आप जो वर्जन पढ़ रहे हैं वह **v' + version + (build ? ' (बिल्ड ' + build + ')' : '') + '** है।',
+      en: 'The project began on **20 October 2026** — that is the first commit in the public repository. It has been rebuilt and renamed since: the site is **Veridellindo** now, and the version you are reading is **v' + version + (build ? ' (build ' + build + ')' : '') + '**.',
+      hi: 'प्रोजेक्ट **20 अक्टूबर 2026** को शुरू हुआ — यही पब्लिक रिपॉज़िटरी का पहला कमिट है। उसके बाद साइट कई बार बदली और नाम भी बदला: अब यह **Veridellindo** है, और आप जो वर्जन पढ़ रहे हैं वह **v' + version + (build ? ' (बिल्ड ' + build + ')' : '') + '** है।',
     },
     {
       id: 'version',
@@ -128,20 +129,20 @@
     {
       id: 'privacy',
       test: /(?:\b(?:privacy|track|tracking|store|stores|stored|save my|my data|cookies?)\b[\s\S]{0,30}\b(?:data|history|chat|question|site|you)\b)|(?:\bdo you (?:track|store|save)\b)/i,
-      en: 'No account and no sign-in. Bookmarks, reading history, saved answers and chat history stay in this browser (IndexedDB, with a localStorage fallback). Questions go to the site’s own endpoint, which holds the model credentials on the server — no key is sent to the browser. No analytics and no session replay runs, and no page-view data is sent to a third party.',
-      hi: 'कोई अकाउंट नहीं और कोई साइन-इन नहीं। बुकमार्क, रीडिंग हिस्ट्री, सेव किए जवाब और चैट हिस्ट्री इसी ब्राउज़र में रहते हैं (IndexedDB, और ज़रूरत पर localStorage)। सवाल साइट के अपने एंडपॉइंट पर जाते हैं, जहां मॉडल की चाबियां सर्वर पर रहती हैं — ब्राउज़र में कोई key नहीं जाती। कोई एनालिटिक्स और कोई सत्र-रिकॉर्डिंग नहीं चलती, और किसी तीसरे पक्ष को पेज-व्यू डेटा नहीं भेजा जाता।',
+      en: 'No account or sign-in is required. Bookmarks, reading history and Amigo chat history are stored locally in this browser (IndexedDB, with a localStorage fallback). Chat messages and any attached content needed for an answer are sent to the same-origin server endpoint and then to the configured AI provider: OpenRouter when its Cloudflare Pages Secret is present, otherwise Workers AI. Provider keys never reach the browser. Translation is sent to its provider only when you start that feature. No analytics or session replay runs.',
+      hi: 'अकाउंट या साइन-इन की ज़रूरत नहीं है। बुकमार्क, रीडिंग हिस्ट्री और Amigo की चैट हिस्ट्री इसी ब्राउज़र में रहती है (IndexedDB और ज़रूरत पर localStorage)। चैट संदेश और जवाब के लिए ज़रूरी अटैचमेंट same-origin server endpoint से configured AI provider तक भेजे जाते हैं: Cloudflare Pages Secret मौजूद होने पर OpenRouter, अन्यथा Workers AI। Provider key ब्राउज़र तक नहीं जाती। Translation provider को टेक्स्ट तभी भेजा जाता है जब आप Translate शुरू करते हैं। कोई analytics या session replay नहीं चलता।',
     },
     {
       id: 'what',
       test: /(?:\bwhat (?:is|does) (?:this|the) (?:site|website|app|project)\b)|(?:\bwhat can (?:this|the) (?:site|website|app) do\b)|(?:yeh|yah|ye) site kya|(?:site kya hai)/i,
-      en: 'Veridellindo turns a question into an answer you can check. Ask in your own words and you get a direct answer, the topics the source covers, the facts from its infobox and a link to every source — or open the same material as a structured article breakdown. Around that: search, topics, an on-this-day timeline, a cross-source library, thirteen published articles, translation, Markdown export, bookmarks, reading history, and this chat.',
-      hi: 'Veridellindo सवाल को ऐसे जवाब में बदलता है जिसे आप जांच सकें। अपने शब्दों में पूछिए और आपको सीधा जवाब, सोर्स के विषय, इन्फोबॉक्स के तथ्य और हर सोर्स का लिंक मिलता है — या वही सामग्री एक संरचित आर्टिकल ब्रेकडाउन के रूप में। इसके अलावा: सर्च, टॉपिक्स, आज का दिन, लाइब्रेरी, तेरह प्रकाशित आर्टिकल, अनुवाद, Markdown एक्सपोर्ट, बुकमार्क, रीडिंग हिस्ट्री और यह चैट।',
+      en: 'Veridellindo turns a question into an answer you can check. Ask in your own words and you get a direct answer, the topics the source covers, facts from its infobox and links to the source — or open the same material as a structured article breakdown. The site also has search, topics, an on-this-day timeline, a cross-source library, 14 published articles, translation, Markdown export, bookmarks, reading history and Amigo, which can answer questions about the site itself.',
+      hi: 'Veridellindo सवाल को ऐसे जवाब में बदलता है जिसे आप जांच सकें। अपने शब्दों में पूछिए और आपको सीधा जवाब, सोर्स के विषय, इन्फोबॉक्स के तथ्य और मूल स्रोत के लिंक मिलते हैं — या वही सामग्री एक संरचित आर्टिकल ब्रेकडाउन के रूप में। साइट पर सर्च, टॉपिक्स, आज का दिन, cross-source लाइब्रेरी, 14 प्रकाशित आर्टिकल, अनुवाद, Markdown एक्सपोर्ट, बुकमार्क, रीडिंग हिस्ट्री और Amigo भी हैं, जो साइट के बारे में सवालों का जवाब दे सकता है।',
     },
     {
       id: 'free',
       test: /(?:\b(?:is|it|site)\b[\s\S]{0,15}\bfree\b)|(?:\bcost|price|paid|subscription\b)/i,
-      en: 'Free, with no paid tier and no ad. The code is open source under the MIT licence. There is no third-party script: no analytics and no session replay runs on any page.',
-      hi: 'मुफ़्त — कोई पेड टियर नहीं और कोई विज्ञापन नहीं। कोड MIT लाइसेंस के तहत ओपन सोर्स है। कोई तीसरी-पक्ष स्क्रिप्ट नहीं है — किसी भी पेज पर कोई एनालिटिक्स या सत्र-रिकॉर्डिंग नहीं चलती।',
+      en: 'The site has no reader subscription tier or advertising, and its own code is open source under the MIT licence. Public APIs and free tiers may have rate limits or change their terms; hosted AI model usage can cost the site operator. No analytics or session replay runs.',
+      hi: 'साइट पर कोई reader subscription tier या विज्ञापन नहीं है और इसका अपना कोड MIT लाइसेंस के तहत open source है। Public APIs और free tiers पर rate limits हो सकती हैं और उनकी शर्तें बदल सकती हैं; hosted AI model का खर्च साइट संचालक को हो सकता है। कोई analytics या session replay नहीं चलता।',
     },
     {
       id: 'languages',
@@ -151,9 +152,9 @@
     },
     {
       id: 'amigo',
-      test: /(?:\bwho (?:is|are) amigo\b)|(?:\bwhat is amigo\b)|(?:amigo kaun|amigo kya)/i,
-      en: 'Amigo is the assistant you are talking to. It runs on this site’s own endpoint (Cloudflare Workers AI), keeps your chat history in this browser, can research live sources such as Wikipedia and Wikidata before answering, read a file or photo you attach, speak an answer aloud, and draw an image when you ask for one.',
-      hi: 'Amigo वही असिस्टेंट है जिससे आप बात कर रहे हैं। यह साइट के अपने एंडपॉइंट पर चलता है (Cloudflare Workers AI), आपकी चैट हिस्ट्री इसी ब्राउज़र में रखता है, जवाब देने से पहले विकिपीडिया और विकिडेटा जैसे लाइव सोर्स देख सकता है, आपकी भेजी फ़ाइल या फ़ोटो पढ़ सकता है, जवाब बोलकर सुना सकता है, और कहने पर चित्र बना सकता है।',
+      test: /(?:\bwho (?:is|are) amigo\b)|(?:\bwhat (?:is|does) amigo\b)|(?:\bwhat can amigo\b)|(?:amigo kaun|amigo kya)/i,
+      en: 'Amigo is Veridellindo’s conversational assistant. It uses this site’s same-origin server endpoint; OpenRouter is preferred for text when its Cloudflare Pages Secret is configured, otherwise Workers AI can provide text. Image generation uses Workers AI. Amigo stores chat history locally, researches general factual questions through Wikimedia, uses the site guide for questions about Veridellindo itself, can read supported files and images, accept voice input and read answers aloud.',
+      hi: 'Amigo Veridellindo का conversational assistant है। यह साइट के same-origin server endpoint का उपयोग करता है; Cloudflare Pages Secret में OpenRouter key होने पर text के लिए OpenRouter प्राथमिक provider है, अन्यथा Workers AI text दे सकता है। Image generation Workers AI पर रहती है। Chat history इसी ब्राउज़र में रहती है; सामान्य factual सवालों के लिए Wikimedia research और साइट से जुड़े सवालों के लिए Veridellindo का अपना site guide इस्तेमाल होता है। यह समर्थित फ़ाइलें और तस्वीरें पढ़ सकता है, voice input ले सकता है और जवाब बोलकर सुना सकता है।',
     },
     {
       id: 'wikipedia',
@@ -162,6 +163,18 @@
       hi: 'नहीं। Veridellindo एक स्वतंत्र प्रोजेक्ट है; यह विकिमीडिया फ़ाउंडेशन का हिस्सा नहीं है और उससे संबद्ध भी नहीं है। यह विकिपीडिया को पब्लिक API से पढ़ता है और हर जवाब को उसी आर्टिकल से जोड़ता है।',
     },
   ];
+
+  var SITE_REFERENCE = /(?:\bveridellindo\b|\bthis (?:site|website|web ?app|project)\b|\bthe (?:site|website|app)\b|\bsite['’]s\b|\bwebsite['’]s\b|इस साइट|इस वेबसाइट|वेबसाइट पर|साइट पर|साइट का|वेबसाइट का)/i;
+  var SITE_FEATURE = /(?:\bcredits?\b|\bcontributors?\b|\bsources?\s*(?:&|and)\s*attribution\b|\battribution page\b|\barticle library\b|\breading history\b|\bbookmarks?\b|\bcontent language\b|\btranslate panel\b|\bopenrouter\b|\bworkers ai\b|\bcloudflare pages secret\b|\bsite guide\b|\bhow it works page\b|\bhelp page\b)/i;
+  var AMIGO_FEATURE = /(?:\bamigo\b[\s\S]{0,70}\b(?:settings?|engine|model|history|voice|files?|photos?|images?|research|provider|openrouter|workers ai|site|features?|chat interface)\b)|(?:\b(?:settings?|engine|model|history|voice|files?|photos?|images?|research|provider)\b[\s\S]{0,70}\bamigo\b)/i;
+
+  function isSiteQuestion(question) {
+    var q = String(question || '').trim();
+    if (!q || q.length > 800) return false;
+    if (SITE_REFERENCE.test(q) || SITE_FEATURE.test(q)) return true;
+    if (/\bwhat is amigo\b|\bwho is amigo\b|\bwhat does amigo\b|\bwhat can amigo\b|amigo kya hai|amigo kaun hai|अमिगो क्या है|अमिगो कौन है/i.test(q)) return true;
+    return AMIGO_FEATURE.test(q);
+  }
 
   function isHindi(text) {
     return /[\u0900-\u097f]/.test(String(text || ''));
@@ -286,6 +299,7 @@
     features: features,
     sources: sources,
     answer: answer,
+    isSiteQuestion: isSiteQuestion,
     prompt: prompt,
     matchArticle: matchArticle,
   };

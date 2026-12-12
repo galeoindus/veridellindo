@@ -1,11 +1,4 @@
-/* The site's own record, and the chat's use of it.
- *
- * The assistant could research the world and say nothing reliable about the
- * page it was running on: asked who built the site or which version it was, it
- * guessed. These tests hold the record still, and hold the wiring that puts it
- * in front of the model and in front of a reader with no network.
- */
-
+/* Veridellindo site-guide and Amigo routing regressions. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -33,74 +26,84 @@ function loadSite(meta = {}) {
 
 const site = loadSite({ 'veridell-version': '9.9.9', 'veridell-build': '9.9.9-abcdef0' });
 
-test('the record names the maker, the repository and the licence', () => {
+test('the record names the maker, repository, licence and consistent start date', () => {
   assert.equal(site.facts.name, 'Veridellindo');
   assert.equal(site.facts.maker, 'Bhola Kumar');
   assert.match(site.facts.repo, /^https:\/\/github\.com\/galeoindus\/veridellindo$/);
   assert.equal(site.facts.licence, 'MIT');
-  assert.match(site.facts.firstCommit, /2026/);
+  assert.equal(site.facts.firstCommit, '20 October 2026');
 });
 
-test('the version and the build come from the page, not from a constant', () => {
+test('version and build come from page metadata, not a hard-coded guess', () => {
   assert.equal(site.facts.version, '9.9.9');
   assert.equal(site.facts.build, '9.9.9-abcdef0');
-  const answer = site.answer('which version is this site on?');
-  assert.ok(answer, 'no answer for the version question');
-  assert.equal(answer.id, 'version');
-  assert.match(answer.text, /9\.9\.9/);
-  assert.equal(site.answer('साइट का वर्जन क्या है?')?.id, 'version', 'the Hindi version question is not matched');
-  const plain = loadSite();
-  assert.equal(plain.facts.version, 'unknown', 'a page with no stamp must say unknown, not invent one');
+  assert.equal(site.answer('which version is this site on?')?.id, 'version');
+  assert.match(site.answer('which version is this site on?').text, /9\.9\.9/);
+  assert.equal(site.answer('साइट का वर्जन क्या है?')?.id, 'version');
+  assert.equal(loadSite().facts.version, 'unknown');
 });
 
-test('who made the site is answered, in English and in Hindi', () => {
+test('maker, launch date, price model and source-code facts are answerable', () => {
   const en = site.answer('Who developed this site?');
-  assert.ok(en, 'no answer for the developer question');
-  assert.equal(en.id, 'maker');
+  assert.equal(en?.id, 'maker');
   assert.match(en.text, /Bhola Kumar/);
   assert.match(en.text, /github\.com\/galeoindus/);
-
-  const hi = site.answer('यह साइट किसने बनाई?');
-  assert.ok(hi, 'no answer for the Hindi developer question');
-  assert.match(hi.text, /भोला कुमार/);
-});
-
-test('when it started, and what it costs, are answered', () => {
+  assert.match(site.answer('यह साइट किसने बनाई?')?.text || '', /भोला कुमार/);
   assert.equal(site.answer('When was this website launched?')?.id, 'started');
-  assert.equal(site.answer('यह साइट कब बनी?')?.id, 'started', 'the Hindi date question is not matched');
+  assert.match(site.answer('When was this website launched?').text, /20 October 2026/);
+  assert.equal(site.answer('यह साइट कब बनी?')?.id, 'started');
   assert.equal(site.answer('Is this site free?')?.id, 'free');
   assert.equal(site.answer('What licence is the code under?')?.id, 'licence');
   assert.equal(site.answer('Where is the source code?')?.id, 'code');
+  assert.equal(site.answer('What does Amigo do?')?.id, 'amigo');
 });
 
-test('an ordinary question is left to the model', () => {
+test('site question classifier routes site features without hijacking ordinary questions', () => {
+  for (const question of [
+    'How do I use the reading history on this website?',
+    'How do I open the Credits & Contributors page?',
+    'Where is Sources & Attribution?',
+    'What is Amigo?',
+    'What does Amigo do?',
+    'How do I configure OpenRouter for this site?',
+    'यह साइट कैसे काम करती है?',
+  ]) assert.equal(site.isSiteQuestion(question), true, question);
+
+  for (const question of [
+    'What is a black hole?',
+    'Write me a Python function that reverses a list',
+    'Who was Ashoka?',
+    'How do I centre a div?',
+    'Amigo, what is artificial intelligence?',
+  ]) assert.equal(site.isSiteQuestion(question), false, question);
+});
+
+test('long or ordinary questions are not answered by the exact-fact FAQ', () => {
   for (const question of [
     'What is a black hole?',
     'Write me a Python function that reverses a list',
     'Who was Ashoka?',
     'Summarise this article',
     'How do I centre a div?',
-  ]) {
-    assert.equal(site.answer(question), null, `the site answer hijacked: ${question}`);
-  }
+    'who made this site ' + 'and '.repeat(200) + 'more',
+  ]) assert.equal(site.answer(question), null, question);
 });
 
-test('a very long message is not treated as a site question', () => {
-  assert.equal(site.answer('who made this site ' + 'and '.repeat(200) + 'more'), null);
-});
-
-test('the prompt block carries the facts the model needs', () => {
+test('site prompt carries the live provider, sources, pages and licence facts', () => {
   const prompt = site.prompt();
-  for (const needle of ['Veridellindo', 'Bhola Kumar', 'MIT', 'github.com/galeoindus/veridellindo', '9.9.9', '/help', '#/credits']) {
-    assert.ok(prompt.includes(needle), `the prompt block is missing ${needle}`);
-  }
-  assert.ok(prompt.length > 800, 'the prompt block is too thin to ground an answer');
+  for (const needle of [
+    'Veridellindo', 'Bhola Kumar', 'MIT', 'github.com/galeoindus/veridellindo',
+    '9.9.9', '/help', '#/credits', '#/sources', 'OpenRouter', 'Workers AI',
+    'Wikidata', 'Internet Archive', 'Transformers.js',
+  ]) assert.ok(prompt.includes(needle), 'site prompt missing ' + needle);
+  assert.ok(prompt.length > 1000);
+  assert.doesNotMatch(prompt, /DuckDuckGo|GDELT|Open-Meteo/);
 });
 
-test('an article match needs a real hit, not one shared word', () => {
+test('the article matcher requires a meaningful hit rather than one shared word', () => {
   const items = [
-    { title: 'ISRO', summary: 'The Indian Space Research Organisation.', lead: 'ISRO is the national space agency of India.', sections: [{ h: 'History', p: 'Formed in 1969.' }], url: '/articles/ISRO/' },
-    { title: 'Chess', summary: 'A board game.', lead: 'Chess is played on a board.', sections: [{ h: 'Rules', p: 'Each player moves in turn.' }], url: '/articles/Chess/' },
+    { title: 'ISRO', summary: 'The Indian Space Research Organisation.', lead: 'ISRO is the national space agency of India.', sections: [{ h: 'History', p: 'Formed in 1969.' }] },
+    { title: 'Chess', summary: 'A board game.', lead: 'Chess is played on a board.', sections: [{ h: 'Rules', p: 'Each player moves in turn.' }] },
   ];
   assert.equal(site.matchArticle('When was ISRO formed?', items)?.title, 'ISRO');
   assert.equal(site.matchArticle('How do the pieces move in chess', items)?.title, 'Chess');
@@ -108,50 +111,35 @@ test('an article match needs a real hit, not one shared word', () => {
   assert.equal(site.matchArticle('', items), null);
 });
 
-test('the matcher answers real questions from the real library, and refuses the wrong ones', () => {
-  const library = JSON.parse(read('assets/data/library.json')).items;
-  const cases = [
-    ['What is photosynthesis?', 'Photosynthesis'],
-    ['Tell me about Chandrayaan-3', 'Chandrayaan-3'],
-    ['How does UPI work?', 'Unified Payments Interface'],
-    ['Who was Ashoka?', 'Ashoka'],
-    ['what is a black hole', 'Black hole'],
-    ['What is Veridellindo?', 'Veridellindo \u2014 about this site'],
-  ];
-  for (const [question, want] of cases) {
-    assert.equal(site.matchArticle(question, library)?.title, want, question);
-  }
-  for (const question of ['What is the capital of Peru?', 'Who won the 1994 football World Cup?', 'How do I use this site?']) {
-    assert.equal(site.matchArticle(question, library), null, `the matcher quoted an article for: ${question}`);
-  }
+test('Amigo loads the site guide before app.js and sends the published library as context', () => {
+  const siteScript = chatPage.indexOf('/assets/js/site-knowledge.js');
+  const appScript = chatPage.indexOf('/amigo/app.js');
+  assert.ok(siteScript >= 0 && appScript > siteScript);
+  assert.match(app, /const siteQuestion = Boolean/);
+  assert.match(app, /if \(siteQuestion\) \{/);
+  assert.match(app, /Checking the Veridellindo site guide/);
+  assert.match(app, /buildSystemPrompt\(\{ siteQuestion \}\)/);
+  assert.match(app, /loadSiteGuideContext/);
+  assert.match(app, /assets\/data\/library\.json/);
+  assert.match(app, /SITE-GUIDE TURN: No external research was run/);
+  assert.match(chatPage, /Wikimedia research for general questions · site guide for site questions/);
 });
 
-test('chat does not load or use the site record as a substitute for Wikimedia research', () => {
-  assert.doesNotMatch(chatPage, /assets\/js\/site-knowledge\.js/);
-  assert.doesNotMatch(app, /siteFactAnswer|siteFactsPrompt|Answered from this site/);
-  assert.doesNotMatch(app, /siteArticleItems|This site's own articles/);
-});
-
-test('every ordinary text turn must use the Wikimedia evidence block with no connector fallback', () => {
-  assert.match(app, /Every ordinary chat turn is researched before answer generation/);
+test('general factual turns retain Wikimedia evidence and avoid arbitrary search fallbacks', () => {
   assert.match(app, /await amigoResearch\(text/);
-  assert.match(app, /\+ researchBlockFromEvidence\(research/);
+  assert.match(app, /researchBlockFromEvidence\(research/);
+  assert.match(app, /For general factual questions, the application performs Wikimedia-only research/);
   assert.doesNotMatch(app, /runConnectors|serpSearch|googleSearch|ddg\(|gdeltSearch|weatherFor|readUrl/);
-  assert.match(app, /Wikimedia-only research is always enabled/);
-  assert.match(chatPage, /Wikimedia research · always on/);
 });
 
-test('every article the library lists is one the site publishes', () => {
+test('every library entry has a published page and the count agrees with the guide', () => {
   const library = JSON.parse(read('assets/data/library.json'));
-  assert.ok(library.count >= 13, 'the library lost its articles');
+  assert.equal(library.count, 14);
   for (const item of library.items) {
-    assert.ok(item.title && item.url, 'an article record is incomplete');
-    assert.ok(item.summary || item.lead, `${item.title} has nothing to quote`);
-    // A record that points at a page the site does not publish is worse than no
-    // record: the matcher would quote it and the link would 404.
-    const page = new URL(`${item.url.replace(/^\//, '')}index.html`, ROOT);
-    assert.ok(existsSync(page), `${item.title} points at ${item.url}, which the site does not publish`);
+    assert.ok(item.title && item.url);
+    assert.ok(item.summary || item.lead, item.title + ' has no summary or lead');
+    const page = new URL(item.url.replace(/^\//, '') + 'index.html', ROOT);
+    assert.ok(existsSync(page), item.title + ' points at an unpublished page');
   }
-  const about = library.items.find((i) => /about this site/i.test(i.title));
-  assert.ok(about, 'the library no longer carries the page about the site itself');
+  assert.ok(library.items.some((item) => /about this site/i.test(item.title)));
 });

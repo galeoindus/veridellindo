@@ -564,6 +564,10 @@ function makeTranslatedArticleCopy(page, articleContent) {
   });
   return translated;
 }
+function traceArticleTranslation(stage, detail = {}) {
+  const trace = globalThis.__veridellTranslationTrace;
+  if (Array.isArray(trace)) trace.push({ stage, ...detail });
+}
 function attachArticleTranslation({ page, articleContent, panel, toolbar, title, lang }) {
   const trigger = toolbar.querySelector('[data-translate-toggle]');
   const close = panel.querySelector('.tr-close');
@@ -599,30 +603,38 @@ function attachArticleTranslation({ page, articleContent, panel, toolbar, title,
       panel.querySelectorAll('.tr-lang').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
       result.replaceChildren();
       status.textContent = 'Preparing the complete ' + language.name + ' translation…';
+      traceArticleTranslation('start', { connected: panel.isConnected, lang: target });
       const translated = makeTranslatedArticleCopy(page, articleContent);
       translated.lang = target;
       translated.dir = isRtlLang(target) ? 'rtl' : 'ltr';
       try {
+        traceArticleTranslation('before-await', { passages: translated.querySelectorAll('*').length });
         const outcome = await translateFragment(translated, target, {
           source: lang || 'auto',
           signal: controller.signal,
           onProgress(done, total) {
             status.textContent = 'Translating ' + done + ' of ' + total + ' passages…';
+            traceArticleTranslation('progress', { done, total });
           },
         });
         // The signal is the authoritative cancellation token. A teardown may
         // clear the shared pointer after aborting it; do not discard a complete
         // result solely because that bookkeeping reference has changed.
-        if (controller.signal.aborted || !panel.isConnected) return;
+        traceArticleTranslation('after-await', { aborted: controller.signal.aborted, connected: panel.isConnected, translated: outcome.translated, failed: outcome.failed });
+        if (controller.signal.aborted || !panel.isConnected) { traceArticleTranslation('guard-return'); return; }
         result.append(translated);
+        traceArticleTranslation('appended', { connected: translated.isConnected });
+        traceArticleTranslation('before-append');
         status.textContent = outcome.failed
           ? 'Translated to ' + language.name + ' with ' + outcome.failed + ' passage(s) left in the original language. The original article remains unchanged.'
           : 'Translated to ' + language.name + '. The original article remains unchanged.';
       } catch (error) {
+        traceArticleTranslation('catch', { name: error?.name || '', message: error?.message || '' });
         if (error?.name === 'AbortError') return;
         status.textContent = 'Translation is temporarily unavailable. The original article has not been changed.';
       } finally {
         if (activeTranslationAbort === controller) activeTranslationAbort = null;
+        traceArticleTranslation('finally', { aborted: controller.signal.aborted, connected: panel.isConnected });
       }
     });
   });

@@ -20,6 +20,12 @@ test('homepage has both daily editorial features and real article imagery', asyn
   assert.match(css, /\.amigo-promo-card/);
 });
 
+test('legacy Article of the Day logo fallback keeps its square proportions', async () => {
+  const home = await read('assets', 'js', 'views', 'home.js');
+  assert.match(home, /src: '\/assets\/img\/brand\/logo-192\.png', alt: 'Veridellindo logo'[\s\S]*?width: 192, height: 192/);
+  assert.doesNotMatch(home, /logo-192\.png[^\n]*[\s\S]{0,100}width: 1200, height: 750/);
+});
+
 test('article library uses the homepage card system and every card has an image', async () => {
   const html = await read('articles', 'index.html');
   const cards = [...html.matchAll(/<a class="article-card"[^>]*>([\s\S]*?)<\/a>/g)];

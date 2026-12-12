@@ -24,7 +24,7 @@ const ARTICLE = `<div class="mw-parser-output">
   <h2><span class="mw-headline" id="History">History</span></h2>
   <p>The organisation was founded in 1969 and renamed later that decade.</p>
   <p>It grew from a small committee into a national programme with many centres.</p>
-  <figure class="thumb"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Rocket.jpg/320px-Rocket.jpg" alt="A rocket on the pad">
+  <figure class="thumb"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Rocket.jpg/320px-Rocket.jpg" alt="">
     <figcaption>A rocket on the launch pad</figcaption></figure>
   <h2><span class="mw-headline" id="Today">Today</span></h2>
   <p>The agency builds launch vehicles, satellites and applications for the country.</p>

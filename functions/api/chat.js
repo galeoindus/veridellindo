@@ -286,6 +286,7 @@ export async function onRequestGet({ env = {} }) {
     ok: true,
     workersAI: hasWorkersAI(env),
     openRouter: hasOpenRouter(env),
+    imageGeneration: hasWorkersAI(env),
     provider: hasOpenRouter(env) ? 'openrouter' : (hasWorkersAI(env) ? 'workers-ai' : 'none'),
     defaultModel: hasOpenRouter(env) ? (env.OPENROUTER_MODEL || 'openai/gpt-4o-mini') : WORKERS_MODEL,
     models: [...WORKERS_MODELS],

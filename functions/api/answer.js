@@ -268,6 +268,6 @@ export async function onRequestGet({ env }) {
     ok: true,
     configured: hasWorkersAI(env) || hasOpenRouter(env),
     provider: hasOpenRouter(env) ? 'openrouter' : (hasWorkersAI(env) ? 'workers-ai' : 'none'),
-    model: MODEL,
+    model: hasOpenRouter(env) ? (env.OPENROUTER_MODEL || 'openai/gpt-4o-mini') : MODEL,
   });
 }

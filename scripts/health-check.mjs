@@ -46,13 +46,15 @@ for (const file of html) {
   const dupes = ids.filter((id, i) => ids.indexOf(id) !== i);
   if (dupes.length) problems.push(`${name}: duplicate id(s) ${[...new Set(dupes)].join(', ')}`);
 
-  // An empty alt is a defect as well as a missing one: Bing Webmaster Tools
-  // reports alt="" as "Alt attribute for images is missing" and stops the
-  // page from being counted as clean, so this check tests for a value.
+  // Empty alt text is correct for a decorative image. Require an explicit
+  // aria-hidden marker so intentional decoration is not confused with a
+  // forgotten accessible name.
   for (const tag of source.match(/<img\b[^>]*>/g) || []) {
     const alt = tag.match(/\salt\s*=\s*("[^"]*"|'[^']*')/);
-    if (!alt) problems.push(`${name}: <img> without alt — ${tag.slice(0, 70)}`);
-    else if (!alt[1].slice(1, -1).trim()) problems.push(`${name}: <img> with empty alt — ${tag.slice(0, 70)}`);
+    if (!alt) problems.push(name + ': <img> without alt — ' + tag.slice(0, 70));
+    else if (!alt[1].slice(1, -1).trim() && !/\baria-hidden\s*=\s*["']true["']/i.test(tag)) {
+      problems.push(name + ': <img> with empty alt but no aria-hidden marker — ' + tag.slice(0, 70));
+    }
   }
 
   const headings = [...source.matchAll(/<h([1-6])\b/g)].map((m) => Number(m[1]));

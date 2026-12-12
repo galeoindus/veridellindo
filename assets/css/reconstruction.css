@@ -343,7 +343,8 @@ body.page-article .foot-legal p { margin:5px 0; }
   .footer-legal { width:calc(100% - 36px); }
   .mobile-nav { position:fixed; z-index:60; bottom:0; left:12px; right:12px; display:flex; justify-content:space-around; padding:9px 8px calc(9px + env(safe-area-inset-bottom)); border:1px solid rgba(113,131,190,.22); border-radius:19px 19px 0 0; background:var(--surface-glass); box-shadow:0 -8px 28px rgba(52,68,126,.1); backdrop-filter:blur(22px) saturate(1.4); }
   .mobile-nav a { color:var(--muted); font-size:11px; font-weight:750; }
-  body { padding-bottom:65px; }
+  /* Only pages with the mobile dock reserve its height. Amigo is a full-height workspace. */
+  body:not(.amigo-chat) { padding-bottom:65px; }
   .toast { bottom:78px; }
   .reader-layout { display:block; }
   .toc-panel { position:relative; top:auto; max-height:none; overflow:visible; margin:0 0 22px; }

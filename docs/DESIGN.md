@@ -1,87 +1,99 @@
-# Veridellindo design and reader system
+# Veridellindo design system
 
-Version: 7.0.0  
-Product: Veridellindo — a source-led reference library  
+Version: 7.1.0  
+Product: Veridellindo — a source-led knowledge library  
 Assistant: Amigo
 
 ## Product character
 
-Veridellindo is a reference library, not a promotional landing page and not a generic AI chat skin. Its visual language comes from editorial publishing: paper, ink, rules, measured columns, restrained colour and a clear hierarchy of evidence. The site should feel contemporary in its interaction and dependable in its reading surfaces. It should not imitate an AI-generated dashboard, use gratuitous gradients, oversized rounded cards, decorative glow, glass effects or fabricated status controls.
+Veridellindo makes reliable knowledge easier to discover and read. Its homepage is the visual reference for the product: calm, open, modern and welcoming, with an indigo-led identity, clear typography, generous spacing and source-first content. The interface should feel polished without becoming loud or decorative.
 
-The Veridellindo identity remains the supplied hexagonal mark. Amigo is a tool within the library, not a second product brand. Do not introduce a mascot or assistant character.
+The supplied Veridellindo mark remains the single brand identity. Amigo is a first-party workspace within the library, not a separate product brand. It uses the same palette, typography, surfaces and interaction language.
 
 ## Design principles
 
-1. **Read before you decorate.** Content, references and navigation take priority over illustration and surface effects.
-2. **One clear hierarchy.** A page has one primary task. Related links are grouped in navigation or simple lists, not repeated in multiple card bands.
-3. **Editorial, not theatrical.** Use quiet surfaces, thin rules, square or lightly softened corners, restrained accent colour and typography that supports long reading.
-4. **Source integrity.** The article DOM, source order, image URLs, captions, alt text, references and attribution are content. A visual redesign must not rewrite or reorder them without an explicit editorial task.
-5. **Mobile is a reading mode.** Side rails become in-flow or collapsible navigation; prose and images remain inside the viewport; two-dimensional tables scroll within their own region.
-6. **Honest controls.** A control is interactive only when it changes a real setting or action. Persistent research behaviour is described as information, not presented as a non-functional switch.
-7. **Keep the existing QA architecture.** Extend the test suite and repository checks; do not delete, bypass or weaken them to make a release green.
+1. **Clarity before decoration.** Give the reader one obvious next step and a visible information hierarchy.
+2. **One shared visual language.** Use the same colour tokens, type scale, buttons, focus states and card treatment across discovery, articles, research and Amigo.
+3. **Evidence stays visible.** Sources, citations, attribution, captions and article structure are product content, not decoration.
+4. **Comfortable reading.** Keep article text in a measured column, preserve paragraph rhythm, and keep tables and code scrollable within their own containers.
+5. **Mobile is a first-class layout.** Avoid page-level horizontal overflow, keep touch targets comfortable, and reserve bottom navigation space only on pages that actually show it.
+6. **Controls must work.** A visible control must perform its labelled action and expose its state to assistive technology.
+7. **Keep the quality gates honest.** Fix the cause of a failed check; never remove, skip or weaken a test merely to make CI green.
 
 ## Visual system
 
-`assets/css/design/tokens.css` is the semantic token source for the v7 palette. `assets/css/editorial-v7.css` is the final cross-site editorial layer and is deliberately kept outside the legacy CSS bundle by `scripts/stamp-build.mjs`. It applies after the existing component and page styles.
+The live homepage and `assets/css/reconstruction.css` define the current 7.1 visual reference. `assets/css/brand-refresh.css` supplies the shared brand tokens used by older page layouts.
 
 | Role | Light | Dark |
 |---|---|---|
-| Page | `#f4f1e9` | `#171d22` |
-| Surface | `#fffdf8` | `#202930` |
-| Raised surface | `#ece7dc` | `#29343b` |
-| Main text | `#202932` | `#eee9df` |
-| Secondary text | `#58636b` | `#b0b8b9` |
-| Accent | `#25566d` | `#9ac1ca` |
-| Warm marker | `#9a593e` | `#d09a7a` |
-| Border | `#d8d1c4` | `#3a464c` |
+| Page | `#f4f6fc` | `#111827` |
+| Secondary page | `#edf1fb` | `#172136` |
+| Surface | `#ffffff` | `#1b263a` |
+| Soft surface | `#f5f7ff` | `#222f48` |
+| Main text | `#18233a` | `#eef3ff` |
+| Secondary text | `#5c6880` | `#c0cbe0` |
+| Primary accent | `#315ed8` | `#8ba7ff` |
+| Secondary accent | `#7653e8` | `#b09aff` |
+| Teal accent | `#16b7b2` | `#55d6ce` |
+| Border | `rgba(99,116,157,.18)` | `rgba(173,190,231,.14)` |
 
-Display headings and long-form reading use a serif stack; controls and navigation use the system sans-serif stack. Corners stay modest. Shadows are not used to imply depth where a rule, background or spacing can do the job. The layout uses explicit maximum widths and responsive breakpoints rather than letting content stretch across an ultrawide display.
+Use Inter first, followed by a platform sans-serif stack. Display headings are bold and compact; long-form article text uses comfortable line height and a constrained measure. Cards and controls use softly rounded corners, fine borders and restrained shadows. Gradients are reserved for the brand mark, small accents and selected emphasis. Glass effects belong on persistent navigation and floating controls, never behind long passages of reading text.
+
+The main frame is capped at 1440px. Keep gutters fluid and preserve readable measure on wide screens. Test the 320px, 360px, 390px, 768px, 1024px and 1280px viewport widths used by the browser gate. Amigo is a full-height workspace and must not inherit the site's mobile-dock body padding.
 
 ## Page architecture
 
-- **Home SPA:** `assets/js/views/home.js` owns the content sequence. It presents one question entry point, the featured article, popular questions, Picture of the Day, categories, current reading/trending material and a short explanation of the service. Repeated quick-action and second search bands are not rendered.
-- **Article collection:** `articles/*/index.html` contains readable, crawlable article pages. The frame is maintained by `scripts/wiki-frame.mjs`; article text and structured sections are generated by `scripts/gen_articles.py`.
-- **Article reader:** source article HTML remains in document order. The reader adds navigation, a table of contents, page tools, readable measure, references and attribution around it. It must not move image elements to a newly invented gallery or central banner.
-- **Amigo:** `amigo/` retains its existing chat logic, local history, upload controls, model/provider integration and service-worker/API contract. Its visual surface follows the same editorial tokens, without turning the chat into the entire identity of the site.
-- **Research and utility pages:** existing routes, data contracts and interactions remain in place; the shared design layer should provide consistent spacing, controls, typography and responsive behaviour.
+- **Homepage:** `index.html` provides a semantic, useful first-render fallback. `assets/js/reconstruction/app.js` enhances it with discovery, search, subject categories, popular articles, language selection and route handling.
+- **Articles:** `articles/*/index.html` remains crawlable and preserves the source article's order, references, figures, captions and attribution.
+- **Reader:** article routes add navigation, contents, reading tools and a constrained text measure without rewriting source content.
+- **Research:** `research/` provides the research workspace and its existing data/API contracts.
+- **Amigo:** `amigo/` retains conversation history, attachments, provider integration and its Cloudflare endpoint. Its shell follows the homepage's indigo, blue and teal palette while preserving its full-height chat layout.
+- **Utility and project pages:** help, topics, questions, credits, sources and policy pages share the same type, spacing, surfaces and responsive rules.
+
+A route should keep its existing working functionality when its styling changes. Do not remove a feature simply because it is not visible on the homepage.
 
 ## Article and image fidelity
 
-The article source is treated as editorial material. Do not reorder sections, paragraphs, references, tables, captions or figures merely to fit a new layout. Preserve the existing Wikimedia `src`, `srcset`, intrinsic width and height, alt text and captions.
+Treat source article HTML as editorial material. Do not reorder sections, paragraphs, references, tables, captions or figures merely to fit a new layout. Preserve Wikimedia `src`, `srcset`, intrinsic dimensions, alt text and captions.
 
-Image alignment follows the MediaWiki markup when present: `mw-halign-left`, `mw-halign-right`, `mw-halign-center` and `mw-halign-none`. A default-size thumbnail with no explicit alignment retains the conventional right-side placement in left-to-right pages. Legacy `thumb` alignment classes are honoured as well. Images use `object-fit: contain`; never crop the source photograph to create a uniform card tile. Galleries stay galleries and do not float alongside paragraph text.
+Honor MediaWiki image alignment when present, including `mw-halign-left`, `mw-halign-right`, `mw-halign-center` and `mw-halign-none`, along with legacy thumbnail alignment classes. Images must remain legible and proportional; do not crop article photographs merely to make uniform tiles. Galleries remain galleries and should not float beside paragraph text.
 
-The article generator now prefers the actual image embedded in the source Wikipedia infobox for the article's own infobox. The pageimages thumbnail remains available for search cards and social metadata. If the source infobox contains no Wikimedia-hosted image, the existing page thumbnail is a fallback. This separation avoids replacing the article's chosen lead image with a different discovery thumbnail.
+## Search ownership and release metadata
 
-MediaWiki references: [HTML markup specification](https://www.mediawiki.org/wiki/Specs/HTML), [Images help](https://www.mediawiki.org/wiki/Help:Images), [Action API parse output](https://www.mediawiki.org/wiki/API:Parsing_wikitext).
+The Google Search Console `google-site-verification` and Bing Webmaster Tools `msvalidate.01` values in the root `index.html` are owner-supplied verification tokens. They are release invariants: do not rotate, rewrite, remove or replace them as part of a design change.
 
-## Search ownership and metadata invariants
-
-The Google Search Console `google-site-verification` token and Bing Webmaster Tools `msvalidate.01` token in the root `index.html` are owner-supplied identity values. They are release invariants. Do not rotate, rewrite, remove, duplicate or replace them as part of a design release. The v7 regression test asserts their exact content.
-
-The release build may update the site's own `veridell-version` / `veridell-build` metadata and local asset cache-busters. It must not rewrite third-party site-ownership verification values.
+Release tooling may update `veridell-version`, `veridell-build`, `assets/version.json` and cache-busted local asset URLs. It must not alter third-party ownership tokens.
 
 ## Accessibility and resilience
 
-- Keep a visible keyboard focus indicator and a skip-to-content path.
-- Keep semantic headings in order and use landmarks for navigation, main content and complementary rails.
-- Every form control needs an accessible name; icon-only actions need a descriptive label.
-- Respect `prefers-reduced-motion`; do not use motion as the only state signal.
-- Keep text contrast at WCAG AA where measured, including muted labels and focus states.
-- Test narrow screens, 200% zoom, keyboard operation and both themes.
-- Keep a useful crawlable page when JavaScript is disabled; never replace it with an empty shell.
+- Provide one meaningful `h1` per page, ordered headings, landmarks and a skip-to-content link.
+- Give every form control an accessible name; icon-only actions need descriptive labels.
+- Preserve visible keyboard focus, sufficient contrast and reduced-motion preferences.
+- Keep mobile controls reachable above system safe areas and avoid phantom page padding.
+- Show a useful page heading and explanation before client-side rendering completes.
+- Handle unavailable APIs, denied local storage and failed media without taking down unrelated page features.
+- Keep dark and light themes usable across all routes.
 
 ## Build and quality gates
 
-Run these from the repository root before release:
+Run the project checks from the repository root before release:
 
 ```sh
-npm test
-npm run check
-npm run audit:deep
-node --test test/editorial-v7.test.mjs
+npm ci
+npm run verify
+npm run doctor
+npm run check:layout
+npm run check:site
+npm run check:browser
 ```
 
-The v7 regression test also compares the Wikimedia image URL sequence and figure-class sequence of the published article set with the captured source-release fixture. A deliberate content refresh may change that fixture only after the affected images and placement are reviewed. The pre-existing QA suites remain in place.
+The CI workflow is the release gate. The browser matrix must pass at phone, tablet and desktop sizes. A source audit is not a substitute for rendered browser evidence; verify the site in both themes and with keyboard navigation after visual changes.
 
-For browser verification, run the repository's browser-check scripts in an environment with the browser runner and its dependencies installed. Confirm desktop, tablet and phone widths, both themes, keyboard access, long tables, infobox wrapping and float clearing. A static source-code audit is not a substitute for a browser screenshot or a real-device check.
+## Source files of the shared visual language
+
+- `assets/css/brand-refresh.css` — brand and semantic palette tokens.
+- `assets/css/reconstruction.css` — homepage reference layout and shared 7.1 presentation.
+- `assets/js/reconstruction/app.js` — homepage enhancement and client-side routes.
+- `amigo/redesign.css` and `amigo/app.css` — Amigo workspace layout and controls.
+- `scripts/stamp-build.mjs` — consistent HTML, asset and build identifiers.
+- `scripts/doctor.mjs` — consolidated code, metadata, health and drift checks.

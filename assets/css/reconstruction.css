@@ -525,3 +525,72 @@ body.page-article .foot-legal p { margin:5px 0; }
   box-shadow: var(--shadow-sm) !important;
   overflow: hidden;
 }
+
+/* ── Credits & contributors, on this site's own tokens ─────────────────────
+   These pages were rendered with the old editorial sheet, so their cards,
+   their type and their round avatar came from a design the rest of the site no
+   longer uses. They are built from the same pieces as the home page now. */
+.credits-page .credit-identity,
+.credits-page .credit-maker,
+.credits-page .credit-stack-group,
+.credits-page .credit-section {
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface-glass);
+  box-shadow: var(--shadow-sm);
+  padding: 22px;
+  margin: 0 0 18px;
+}
+.credits-page .credit-identity { display: flex; align-items: center; gap: 18px; }
+.credits-page .credit-identity-mark { width: 54px; height: 54px; border-radius: 14px; overflow: hidden; flex: 0 0 auto; }
+.credits-page .credit-identity-mark img { width: 100%; height: 100%; object-fit: contain; }
+.credits-page .credit-identity-copy strong { display: block; font-size: 17px; letter-spacing: -.02em; }
+.credits-page .credit-identity-copy span { color: var(--muted); font-size: 13px; }
+.credits-page .credit-identity-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.credits-page .credit-identity-chip {
+  padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px;
+  background: rgba(255,255,255,.5); color: var(--muted); font-size: 11.5px; white-space: nowrap;
+}
+
+/* the maintainer card: a square photograph, never a stretched one */
+.credits-page .credit-maker { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 20px; align-items: start; }
+.credits-page .credit-avatar {
+  position: relative; width: 88px; height: 88px; border-radius: 18px; overflow: hidden;
+  display: grid; place-items: center; flex: 0 0 auto;
+  background: linear-gradient(135deg, #315ed8, #139d9d); color: #fff;
+}
+.credits-page .credit-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+.credits-page .credit-avatar[data-has-photo="true"] .credit-initials { opacity: 0; }
+.credits-page .credit-initials { font-size: 26px; font-weight: 800; letter-spacing: .02em; }
+.credits-page .credit-who .kicker { display: block; margin-bottom: 3px; color: var(--muted); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; }
+.credits-page .credit-name { margin: 0 0 6px; font-size: 22px; font-weight: 780; letter-spacing: -.02em; }
+.credits-page .credit-who p { margin: 0 0 8px; max-width: 62ch; color: var(--muted); font-size: 13.5px; line-height: 1.6; }
+.credits-page .credit-who a { color: var(--accent); font-size: 13px; }
+
+/* the history list: a date and a title are two things, not one run-on line */
+.credits-page ol, .credits-page .credit-history { display: grid; gap: 14px; margin: 0; padding-left: 20px; }
+.credits-page ol > li { padding-left: 6px; color: var(--muted); font-size: 13.5px; line-height: 1.6; }
+.credits-page ol > li strong, .credits-page ol > li b { display: block; margin-bottom: 3px; color: var(--text); font-size: 14.5px; }
+
+/* stat row: the same card, in a row of five */
+.credits-page .credit-stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin: 0 0 18px; }
+.credits-page .credit-stat {
+  padding: 16px 18px; border: 1px solid var(--line); border-radius: 18px;
+  background: var(--surface-glass); box-shadow: var(--shadow-sm);
+}
+.credits-page .credit-stat span, .credits-page .credit-stat dt { display: block; color: var(--muted); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; }
+.credits-page .credit-stat strong, .credits-page .credit-stat dd { display: block; margin: 5px 0 0; color: var(--text); font-size: 14px; font-weight: 700; }
+
+/* the person and project cards in the grid */
+.credits-page .credit-person-card, .credits-page .credit-stack-card {
+  padding: 18px; border: 1px solid var(--line); border-radius: 20px;
+  background: var(--surface-glass); box-shadow: var(--shadow-sm);
+}
+.credits-page h2 { margin: 26px 0 14px; font-size: 22px; letter-spacing: -.02em; }
+.credits-page h3 { margin: 0 0 6px; font-size: 15.5px; letter-spacing: -.01em; }
+.credits-page .credit-section-intro, .credits-page .credit-disclosure-note { max-width: 72ch; color: var(--muted); font-size: 13.5px; line-height: 1.6; }
+@media (max-width: 640px) {
+  .credits-page .credit-maker { grid-template-columns: 1fr; }
+  .credits-page .credit-identity { flex-wrap: wrap; }
+  .credits-page .credit-identity-tags { margin-left: 0; }
+}

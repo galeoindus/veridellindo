@@ -567,7 +567,9 @@ function loadLegacySheet() {
 
 async function renderLegacyPage(name, token) {
   setLoading();
-  await loadLegacySheet();
+  /* No legacy stylesheet: Credits and Support are drawn with this frontend's
+     own tokens and card, the same ones the home page uses. Loading the old
+     editorial sheet here was what made them look like a different website. */
   if (token !== renderToken) return;
   const mod = await import('../views/pages.js');
   const node = name === 'credits' ? mod.renderCredits() : mod.renderSupport();

@@ -1,9 +1,10 @@
 # Releases
 
-Every version this repository has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 144 versions between 2026-11-14 and 2026-12-13. Do not edit by hand; run the script.
+Every version this repository has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 145 versions between 2026-11-14 and 2026-12-13. Do not edit by hand; run the script.
 
 | Version | Date | Commit | Notes |
 |---|---|---|---|
+| [v7.1.21](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.21) | 2026-12-13 | `0bf982c5` | The release section covered the last twelve versions. |
 | [v7.1.20](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.20) | 2026-12-13 | `5e9a4c8b` | The repository had published twelve versions and not one GitHub Release. |
 | [v7.1.19](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.19) | 2026-12-13 | `8e96df82` | Polyglotarium — the 145-language coding reference and its review skill — was installed and run against this repository. |
 | [v7.1.18](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.18) | 2026-12-13 | `0b8986bb` | The three items the last audit left open, closed. |

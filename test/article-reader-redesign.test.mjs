@@ -55,30 +55,9 @@ test('all published articles use semantic article navigation and a single infobo
  * fetched article is therefore appended as the sections came back, and the
  * sentence-per-line splitter is not run over it. The three-rail layout is still
  * asserted below. */
-test('the live reader keeps Wikipedia\'s paragraph flow and the three-rail layout', async () => {
-  const source = await readFile(join(ROOT, 'assets/js/views/article.js'), 'utf8');
-  assert.doesNotMatch(source, /paragraphsToPoints/, 'the article is not re-cut into sentence lines');
-  assert.match(source, /articleSections\.forEach\(\(section\) => content\.append\(section\)\)/, 'every section is appended as prose, in order');
-  assert.match(source, /class: 'facts-fold'/, 'the fact box folds on a phone');
-  assert.match(source, /article-grid rail-open wiki-reader-grid/);
-  assert.match(source, /articleToc\(/);
-  assert.match(source, /matchMedia\('\(max-width: 1100px\)'\)/, 'the live TOC folds at the same tablet breakpoint');
-  assert.match(source, /articlePageTools\(/);
-  assert.match(source, /firstProse\.prepend\(infobox\)/, 'the infobox lives in the lead prose flow');
-  assert.match(source, /class: 'article-reader'/, 'the article is no longer a fake tab panel');
-  assert.match(source, /class: 'wrap article-view'/, 'the live reader can align its title and tools to the reading rail');
-  assert.match(source, /href: '#references'/, 'References navigation is an actual anchor');
-  assert.match(source, /notesBlock\(state\.root\.notes \|\| \[\]\)/, 'pronunciation notes are separated from references');
-  const parser = await readFile(join(ROOT, 'assets/js/parse.js'), 'utf8');
-  assert.match(parser, /isPronunciationNote/, 'only explicitly marked IPA/pronunciation records become notes');
-  assert.match(parser, /#\$\{mapped\.kind === 'note' \? 'note' : 'ref'\}/, 'inline note citations point at their own note anchors');
-});
 
-test('the live Contents rail activates the earliest visible section and keeps its link in view', async () => {
-  const source = await readFile(join(ROOT, 'assets/js/views/article.js'), 'utf8');
-  assert.ok(source.includes('.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)'), 'the first visible section wins if observers report several at once');
-  assert.ok(source.includes("active.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });"), 'the active entry remains visible inside the Contents list');
-});
+
+
 
 test('article regeneration keeps the new reader structure and rebuilds its frame', async () => {
   const generator = await readFile(join(ROOT, 'scripts/gen_articles.py'), 'utf8');

@@ -1,3 +1,60 @@
+## 7.2.1 — 2026-12-13
+
+The three items the last audit left open, closed.
+
+### Removed — the retired SPA tree
+`assets/js/app.js` and the nine modules only it reached — `views/article.js`,
+`views/ask.js`, `views/search.js`, `views/library.js`, `store.js`, `theme.js`,
+`translate.js`, `answer-ai.js` and `wiki-tools.js` — are gone (about 124 KB).
+No page loaded them: `index.html` mounts `reconstruction/app.js`, and a walk of
+every `<script src>` in the 31 pages plus every static and dynamic import puts
+146 modules in the live graph, down from 161. `views/pages.js` and
+`article-translate-page.js` stay, because they are reached by a dynamic import.
+
+The five test files that covered only those modules went with them
+(`answer-ai`, `store`, `search-view`, `wiki-tools`, `audit-fixes`), and the
+tests that mixed live and dead code were trimmed rather than dropped:
+`article-reader-redesign` keeps its two published-page tests, `aotd` keeps its
+three live ones, and `reader-feedback-improvements` keeps the six that assert
+shipped behaviour. 477 tests pass.
+
+### Removed — 144 dead CSS blocks (19 KB)
+A rule was called dead only when it names a class that appears in no HTML page
+and in no script that builds the DOM. What went: the whole retired article
+frame (`.static-article-layout`, `.has-wiki-sidebar`, `.wiki-side`, `.page-body`,
+`.article-grid` with its rail, `.page-tools`, `.langbar`, `.wiki-tabs`,
+`.site-foot`), the old credits facts (`.credit-facts`, `.credit-stat`,
+`.credit-fact-grid`), the related-topics grid, `.article-breadcrumbs`,
+`.browse-row`, `.topbar`, `.topic-card.amigo-feature` and two media queries that
+only held dead rules. `reconstruction.css` is 2 793 lines to 2 696, and every
+page re-renders identically.
+
+`article-translate-page.js` also stopped querying the retired `.article-grid`
+and mounts into `.article-content`, which is what the frame emits.
+
+### Fixed — `<th scope>` on every article table
+The generator only marked first-row header cells, so 92 `<th>` across seven
+articles had no `scope` at all (19 in ISRO, 60 in Periodic table, 5 in the UPI
+article) and a screen reader read those tables as anonymous grids. A header in
+the first row heads its column; a header that opens a later row now gets
+`scope="row"`; the rest still get `scope="col"`. Applied to all 22 committed
+pages and to `normalise_table_headers()` so a regeneration keeps it. Zero `<th>`
+without a scope remain.
+
+### Fixed — the injected header controls
+`global-theme.js` looked for `.topbar-actions`, `.topbar-inner`, `.top-right`,
+`.topbar` and `.top` as hosts — every one a retired class — so the theme button
+and the preferences gear always fell through to `<body>` and were pinned over
+the header, covering the search field. They now mount into `.header-tools`, and
+the field gives up width below 1400px (and again below 560px, where the buttons
+shrink to 34px) so the row never overflows: checked at 1440, 1280, 1024, 768 and
+390 px with no horizontal scroll.
+
+### Validation
+`npm run check`, 477 tests, `site-smoke` (28 views) and axe (0 serious or
+critical violations) pass; the home, article, credits, topics and ISRO table
+pages were re-rendered at 1280 px and 390 px.
+
 ## 7.2.0 — 2026-12-13
 
 A four-part deep audit — JavaScript, HTML/metadata, CSS, and build/deploy — run

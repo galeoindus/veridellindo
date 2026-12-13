@@ -302,12 +302,18 @@ def normalise_table_headers(table):
     """
     rows = table.find_all("tr")
     for index, row in enumerate(rows):
-        for cell in row.find_all("th"):
-            if cell.get("scope"):
+        cells = row.find_all(["th", "td"], recursive=False) or row.find_all(["th", "td"])
+        for position, cell in enumerate(cells):
+            if cell.name != "th" or cell.get("scope"):
                 continue
-            # A header above nothing but other headers (a two-row head) still
-            # heads a column, so the first row is the one that gets scope="col".
+            # The first row heads columns. A header cell further down that
+            # opens its row labels that row instead, and the rest of the header
+            # cells in a later row still head their column.
             if index == 0:
+                cell["scope"] = "col"
+            elif position == 0:
+                cell["scope"] = "row"
+            else:
                 cell["scope"] = "col"
     for cell in table.find_all("td"):
         if cell.get("scope") == "row":

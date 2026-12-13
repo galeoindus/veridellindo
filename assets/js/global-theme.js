@@ -164,7 +164,12 @@
     button.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[readMode()]}</svg>`;
     // Pick the innermost suitable host: a selector list would return the first
     // match in document order, which is the outer header, not its inner row.
-    const host = document.querySelector('.topbar-actions')
+    /* The live header is .site-header > .header-inner > .header-tools. Every
+       name below it is a retired class, so the button always fell through to
+       <body> and landed on top of the header, covering the search field. */
+    const host = document.querySelector('.header-tools')
+      || document.querySelector('.header-inner')
+      || document.querySelector('.topbar-actions')
       || document.querySelector('.topbar-inner')
       || document.querySelector('.top-right')
       || document.querySelector('.topbar')

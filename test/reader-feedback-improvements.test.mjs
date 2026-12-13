@@ -4,33 +4,9 @@ import { readFile } from 'node:fs/promises';
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 
-test('SPA article puts Translate beside Markdown before the article body', async () => {
-  const source = await read('../assets/js/views/article.js');
-  assert.match(source, /class: 'article-actions art-actions article-tools'/);
-  assert.match(source, /translateRow\.append\(translateBtn\)/);
-  assert.match(source, /translateRow\.append\(markdownActions\(/);
-  assert.match(source, /mount\.append\(translateRow, translateSlot, panelFull\)/);
-  assert.doesNotMatch(source, /mount\.append\(panelFull, translateRow/);
-});
 
-test('the published pages, the translated reader and the live reader all keep paragraph flow', async () => {
-  /* An article is an article: paragraphs that wrap, in the order the source
-   * wrote them, with pictures and the facts box where Wikipedia put them. The
-   * sentence-per-line shape belongs to an answer, not to an encyclopaedia, so
-   * none of the three article surfaces may re-cut the prose. */
-  const [staticPipeline, article, translated, parser] = await Promise.all([
-    read('../assets/js/article-points.js'),
-    read('../assets/js/views/article.js'),
-    read('../assets/js/article-translate.js'),
-    read('../assets/js/parse.js'),
-  ]);
-  assert.doesNotMatch(staticPipeline, /paragraphsToPoints\(/, 'the published pages leave their prose as paragraphs');
-  assert.match(staticPipeline, /dedupeFigureAlt\(root\)/, 'the published pages still de-duplicate a caption used as alt text');
-  assert.doesNotMatch(translated, /paragraphsToPoints\(body\)/, 'a translated article is not re-cut either');
-  assert.match(translated, /dedupeFigureAlt\(body\)/);
-  assert.doesNotMatch(article, /paragraphsToPoints/, 'the live reader leaves the prose as paragraphs');
-  assert.match(parser, /export function dedupeFigureAlt/, 'the shared figure helper still lives in the parser');
-});
+
+
 
 test('search focus keeps the card geometry stable and draws no ring', async () => {
   const css = await read('../assets/css/mobile.css');

@@ -22,14 +22,6 @@ test('failed external images use the Veridellindo brand mark', async () => {
   assert.match(fallback, /Veridellindo logo shown when an external image is unavailable/);
 });
 
-test('References navigation scrolls to the rendered section and moves keyboard focus', async () => {
-  const article = await read('assets/js/views/article.js');
-  assert.match(article, /wrap\.addEventListener\('click'/);
-  assert.match(article, /wrap\.querySelector\('#references'\)/);
-  assert.match(article, /target\.scrollIntoView/);
-  assert.match(article, /target\.focus\(\{ preventScroll: true \}\)/);
-});
-
 test('source and attribution cards have consistent gutters', async () => {
   const css = await read('assets/css/reconstruction.css');
   assert.match(css, /\.sources-page \.src-grid\s*\{[\s\S]*?gap:\s*clamp\(16px/);

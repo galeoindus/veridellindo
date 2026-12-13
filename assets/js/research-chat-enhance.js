@@ -132,35 +132,37 @@
     }
   }, true);
 
+  /* Writing the same text again replaces the text node, which is a childList
+   * mutation, which runs the observer, which calls this function again — an
+   * endless loop that froze the whole desk the moment a search started. Every
+   * write below is therefore made only when the text actually differs. */
+  const setText = (node, text) => {
+    if (node && node.textContent !== text) node.textContent = text;
+  };
+
   function updateStatus() {
     if (!results || results.hidden || thread.hidden) return;
-    if (resultsTitle && resultsTitle.textContent !== 'Research conversation') resultsTitle.textContent = 'Research conversation';
-    if (resultsSubtitle && resultsSubtitle.textContent !== 'Your question, followed by the original references that may help answer it.') {
-      resultsSubtitle.textContent = 'Your question, followed by the original references that may help answer it.';
-    }
+    setText(resultsTitle, 'Research conversation');
+    setText(resultsSubtitle, 'Your question, followed by the original references that may help answer it.');
     const loading = $('.no-results.is-loading', resultList);
     if (loading) {
-      const heading = $('h3', loading);
-      const paragraph = $('p', loading);
-      if (heading) heading.textContent = 'Finding relevant references';
-      if (paragraph) paragraph.textContent = 'Collecting source titles, original excerpts, and article context.';
-      status.textContent = 'Searching for matching reference entries…';
+      setText($('h3', loading), 'Finding relevant references');
+      setText($('p', loading), 'Collecting source titles, original excerpts, and article context.');
+      setText(status, 'Searching for matching reference entries…');
       status.classList.add('is-pending');
       return;
     }
     const empty = $('.no-results', resultList);
     if (empty) {
-      const heading = $('h3', empty);
-      const paragraph = $('p', empty);
-      if (heading) heading.textContent = 'No matching references yet';
-      if (paragraph) paragraph.textContent = 'Try a broader phrase, another spelling, or a different language.';
-      status.textContent = 'No matching references were found. You can refine the question and try again.';
+      setText($('h3', empty), 'No matching references yet');
+      setText($('p', empty), 'Try a broader phrase, another spelling, or a different language.');
+      setText(status, 'No matching references were found. You can refine the question and try again.');
       status.classList.remove('is-pending');
       return;
     }
     const cards = resultList.querySelectorAll('.source-card').length;
     if (cards) {
-      status.textContent = `Found ${cards} relevant reference${cards === 1 ? '' : 's'}. Open a source for its original context, or save and compare excerpts below.`;
+      setText(status, `Found ${cards} relevant reference${cards === 1 ? '' : 's'}. Open a source for its original context, or save and compare excerpts below.`);
       status.classList.remove('is-pending');
     }
   }

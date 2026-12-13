@@ -1,3 +1,16 @@
+## 7.1.13 — 2026-12-13
+
+### Fixed
+- **The Research Desk no longer freezes.** `research-chat-enhance.js` rewrote the loading panel's heading and paragraph from a `MutationObserver` that watched the same panel, so every write re-fired the observer and called itself again. The main thread locked the moment a search started: no button responded and the page had to be reloaded. Every write is now guarded with a text comparison, so the loop cannot start.
+- **The ✳ on the subject tiles is gone.** It read as decoration rather than information. The ↗ on the popular-article tiles stays, because it says the card is a link.
+
+### Changed
+- **The editorial serif is finally in use.** `--title-font` (Iowan Old Style / Palatino / Georgia) has been declared in the design tokens since the Aurora Editorial release and was never applied: every heading on the site was the same geometric sans as the body — one typeface, one purple gradient, three equal boxes, the shape of a generated site. Display headings (hero, article titles, page headings, section headings) now carry the serif; reading text and controls stay in the sans.
+- **The hero has a slow aurora drift**, named for the brand and disabled entirely under `prefers-reduced-motion`.
+
+### Validation
+- `npm run check` passes, 523 tests pass, all 23 pages re-rendered at 1280 px and 390 px, and the Research Desk was driven end to end on both widths (suggestion, search, five source cards, composer, rail buttons).
+
 ## 7.1.11 — 2026-12-13
 
 ### Changed

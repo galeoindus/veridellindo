@@ -1,3 +1,45 @@
+## 7.2.2 — 2026-12-13
+
+Polyglotarium — the 145-language coding reference and its review skill — was
+installed and run against this repository. Its own validators pass
+(`selfcheck.py`: 31 skill files, 12 references, 7 modules, 12 evals;
+`check_kb.py`: 145 profiles, 145 dictionaries, 12,259 terms recomputed), and its
+review module was then applied to `functions/api/` and the article tooling.
+
+### Fixed — failure paths and limits (the review's blocking list)
+- **The daily image allowance belonged to the deployment, not the caller.**
+  One caller — or one script — could spend all 200 pictures and leave every
+  reader with a 429 until UTC midnight. It is now counted per caller
+  (`IMAGE_DAILY_LIMIT`, default 25), with a separate deployment ceiling of 200
+  and its own error code, so a crowd cannot exhaust the Workers AI allocation
+  either.
+- **`env.AI.run()` had no deadline.** Every other outbound call in the folder
+  carries one; a slow model held the request to the platform limit after the
+  caller had already spent an allowance slot. It now races a 45-second timer.
+- **The shared limiter evicted by insertion order.** Map order is insertion
+  order and re-setting a key does not move it, so the buckets dropped first
+  were the longest-known — usually the busiest — and deleting one reset its
+  count to zero, which is the bypass the limiter exists to prevent. The least
+  recently seen bucket goes first now.
+- **Provider error text reached the caller.** `chat.js`, `answer.js` and
+  `image.js` returned `error.message` verbatim, naming which secret was
+  missing, which upstream refused and with what status. `clientMessage()` in
+  `_http.js` logs the detail with a short reference and returns one stable
+  sentence plus that reference. Configuration errors are the exception: they
+  say what the deployment lacks, name no secret, and are marked `expose` so the
+  operator reading the page learns what to fix.
+
+### Changed
+- `README.md` — "Running it locally" now covers both paths (static server and
+  `npm run dev` with Wrangler), what each one cannot do (`/api/wiki` and the
+  Amigo chat are Functions, not files), and the Node 22.12 / 22.19 requirement
+  that `engines` already declared.
+
+### Validation
+- Two new tests in `test/caller-limits.test.mjs`, both of which fail on the
+  previous code and pass on this one: the per-caller allowance, and the
+  eviction order. 479 tests pass, `npm run check` passes.
+
 ## 7.2.1 — 2026-12-13
 
 The three items the last audit left open, closed.

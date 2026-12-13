@@ -21,7 +21,7 @@
  */
 
 import { createLimiter } from './_limit.js';
-import { json, sameOrigin, readJsonLimited } from './_http.js';
+import { json, clientMessage, sameOrigin, readJsonLimited } from './_http.js';
 import { hasOpenRouter, hasWorkersAI, runTextCompletion, resolveTextProvider, streamOpenRouter } from './_ai.js';
 
 const WORKERS_MODEL = '@cf/google/gemma-4-26b-a4b-it';
@@ -254,7 +254,7 @@ export async function onRequestPost({ request, env = {} }) {
           send({ type: 'done', answer: result.text, provider: result.provider,
                  model: result.model, streamed: deltaSent });
         } catch (error) {
-          send({ type: 'error', message: error?.message || 'The assistant could not answer.' });
+          send({ type: 'error', message: clientMessage(error, 'The assistant could not answer.') });
         } finally {
           controller.close();
         }
@@ -277,7 +277,7 @@ export async function onRequestPost({ request, env = {} }) {
       model: result.model,
     });
   } catch (error) {
-    return json({ error: 'assistant_unavailable', message: error?.message || 'The assistant could not answer.' }, 503);
+    return json({ error: 'assistant_unavailable', message: clientMessage(error, 'The assistant could not answer.') }, 503);
   }
 }
 

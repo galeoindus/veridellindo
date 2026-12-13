@@ -353,15 +353,62 @@ section and old ones are never rewritten.
 
 ## Running it locally
 
-There is nothing to build. Serve the folder over HTTP:
+There is nothing to build — the pages are committed HTML, CSS and ES modules.
+Two ways to run it, and they differ in what works.
+
+### Quick preview (static server)
 
 ```bash
-npx serve . -l 4173  # or: python3 -m http.server 4173
+git clone https://github.com/galeoindus/veridellindo.git
+cd veridellindo
+python3 -m http.server 4173      # or: npx serve . -l 4173
 ```
 
-Then open <http://localhost:4173/>.
+Open <http://localhost:4173/>.
 
-> Open it over `http://localhost`, not `file://` — ES modules and the Wikimedia APIs need a real origin.
+This is enough to read the site: the home page, the 22 articles, topics,
+questions, help, how-it-works and the research desk all render, and the
+Wikipedia data arrives through the direct API call the app falls back to.
+
+Two things do not work on a plain static server, because they are Cloudflare
+Pages Functions rather than files:
+
+| Path | What it is | On a static server |
+|---|---|---|
+| `/api/wiki` | the same-origin Wikipedia proxy | 404 — the app calls Wikipedia directly instead |
+| `/api/chat`, `/api/answer`, `/api/image` | Amigo's server-side AI | 404 — the chat cannot answer |
+
+### Full stack, including the Functions (Wrangler)
+
+```bash
+npm ci                            # 52 packages; needed for the checks and for Wrangler
+npm run dev                       # wrangler pages dev . --port 4173
+```
+
+`npm run dev` serves the site *and* the Functions, so `/api/wiki` and the Amigo
+chat work the way they do in production. It needs **Node.js 22.19 or newer**
+(Wrangler refuses older runtimes) and an internet connection the first time,
+because `npx` downloads Wrangler.
+
+### Requirements
+
+- **Node.js 22.12 or newer** for `npm ci`, `npm test` and the scripts
+  (`package.json` declares this in `engines`); **22.19 or newer** for Wrangler.
+- **Python 3** for `python3 -m http.server` and for the article tooling
+  (`pip install -r requirements.txt` installs Beautiful Soup and lxml, which
+  `scripts/gen_articles.py` needs).
+- Nothing else. No database, no build step, no API key for reading the site.
+
+> Open it over `http://localhost`, not `file://` — ES modules, the Wikimedia
+> APIs and the service worker all need a real origin.
+
+### Checking the install
+
+```bash
+npm test          # 477 assertions over the behaviour that ships
+npm run check     # module graph, asset paths, one build id, the article frame
+npm run doctor    # the six repository scans (add :full for the test suite too)
+```
 
 ## Deploying to Cloudflare Pages
 

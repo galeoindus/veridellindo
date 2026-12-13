@@ -11,7 +11,7 @@
  * per isolate — a fast guard, not a global limit. Put a Cloudflare WAF rate
  * limit in front of /api/* if this ever gets real traffic.
  */
-import { json, sameOrigin, readJsonLimited } from './_http.js';
+import { json, clientMessage, sameOrigin, readJsonLimited } from './_http.js';
 
 const MODEL = '@cf/black-forest-labs/flux-1-schnell';
 const MAX_PROMPT = 400;
@@ -20,10 +20,18 @@ const MAX_IMAGE_BYTES = 6 * 1024 * 1024;
 // Base64 expands binary data by roughly 4/3; allow a small data-URI header.
 const MAX_IMAGE_BASE64_CHARS = Math.ceil(MAX_IMAGE_BYTES / 3) * 4 + 128;
 const PER_CALLER_MS = 8_000;
+const IMAGE_TIMEOUT_MS = 45_000;
 const PER_CALLER_MINUTE = 12;
-const DAILY_LIMIT = 200;
+const PER_CALLER_DAILY = 25;
+const DEPLOYMENT_DAILY_LIMIT = 200;
 
 const callerHits = new Map();
+/* The daily allowance used to be one counter for the whole deployment, so a
+ * single caller — or a script — could spend the 200 pictures every reader
+ * shares and leave everyone else with a 429 until UTC midnight. It is now
+ * counted per caller, with a separate ceiling on the deployment as a whole so
+ * a crowd cannot exhaust the Workers AI allocation either. */
+const dailyByCaller = new Map();
 let day = { key: '', count: 0 };
 
 const clean = (value, max) => String(value || '')
@@ -40,22 +48,29 @@ function callerId(request) {
     || 'unknown';
 }
 
-function throttle(request) {
+function throttle(request, perCallerDaily = PER_CALLER_DAILY, minInterval = PER_CALLER_MS) {
   const now = Date.now();
   const key = callerId(request);
   const today = dayKey();
-  if (day.key !== today) day = { key: today, count: 0 };
-  if (day.count >= DAILY_LIMIT) {
+  const untilMidnight = () => Math.max(60, Math.ceil((Date.parse(`${today}T24:00:00Z`) - now) / 1000));
+  if (day.key !== today) {
+    day = { key: today, count: 0 };
+    dailyByCaller.clear();
+  }
+  const mine = dailyByCaller.get(key) || 0;
+  if (mine >= perCallerDaily) {
     // The counter resets at UTC midnight, so the wait is "until then", not an
     // hour: a client honouring Retry-After would have retried all day.
-    const untilMidnight = Math.max(60, Math.ceil((Date.parse(`${today}T24:00:00Z`) - now) / 1000));
-    return json({ error: 'daily_quota_reached', message: 'The daily image allowance is used up.' }, 429, { 'retry-after': String(untilMidnight) });
+    return json({ error: 'daily_quota_reached', message: 'Your daily image allowance is used up. It resets at midnight UTC.' }, 429, { 'retry-after': String(untilMidnight()) });
+  }
+  if (day.count >= DEPLOYMENT_DAILY_LIMIT) {
+    return json({ error: 'deployment_quota_reached', message: 'The site has used its pictures for today. Try again tomorrow.' }, 429, { 'retry-after': String(untilMidnight()) });
   }
   const entry = callerHits.get(key) || { minute: [], last: 0 };
   entry.minute = entry.minute.filter((at) => now - at < 60_000);
-  if (entry.last && now - entry.last < PER_CALLER_MS) {
+  if (entry.last && now - entry.last < minInterval) {
     callerHits.set(key, entry);
-    const wait = Math.ceil((PER_CALLER_MS - (now - entry.last)) / 1000) || 1;
+    const wait = Math.ceil((minInterval - (now - entry.last)) / 1000) || 1;
     return json({ error: 'rate_limited', message: 'One picture at a time — give it a few seconds.' }, 429, { 'retry-after': String(wait) });
   }
   if (entry.minute.length >= PER_CALLER_MINUTE) {
@@ -69,6 +84,7 @@ function throttle(request) {
   entry.last = now;
   callerHits.set(key, entry);
   day.count += 1;
+  dailyByCaller.set(key, (dailyByCaller.get(key) || 0) + 1);
   if (callerHits.size > 500) {
     for (const [k, v] of callerHits) if (!v.minute.length || now - v.last > 300_000) callerHits.delete(k);
   }
@@ -110,11 +126,24 @@ export async function onRequestPost({ request, env = {} }) {
   const prompt = clean(body.prompt, MAX_PROMPT);
   if (prompt.length < 3) return json({ error: 'invalid_prompt', message: 'Describe the picture you want.' }, 400);
 
-  const blocked = throttle(request);
+  /* Both limits are deployment settings: IMAGE_DAILY_LIMIT overrides the 25
+   * pictures per caller per day, IMAGE_MIN_INTERVAL_MS the gap between them. */
+  const blocked = throttle(
+    request,
+    Number(env.IMAGE_DAILY_LIMIT) > 0 ? Number(env.IMAGE_DAILY_LIMIT) : undefined,
+    Number.isFinite(Number(env.IMAGE_MIN_INTERVAL_MS)) ? Number(env.IMAGE_MIN_INTERVAL_MS) : undefined,
+  );
   if (blocked) return blocked;
 
   try {
-    const result = await env.AI.run(MODEL, { prompt, steps: 4 });
+    /* Every other outbound call in this directory carries a deadline; this one
+     * did not, so a slow model held the request to the platform limit after the
+     * caller had already spent an allowance slot. */
+    let timer;
+    const result = await Promise.race([
+      env.AI.run(MODEL, { prompt, steps: 4 }),
+      new Promise((_, reject) => { timer = setTimeout(() => reject(Object.assign(new Error('image model timed out'), { status: 504 })), IMAGE_TIMEOUT_MS); }),
+    ]).finally(() => clearTimeout(timer));
     let image = '';
     if (typeof result === 'string') image = result;
     else if (result?.image) image = result.image;
@@ -137,7 +166,7 @@ export async function onRequestPost({ request, env = {} }) {
     // that was supplied and expects that name.
     return json({ ok: true, image, dataURI: image, model: MODEL, prompt });
   } catch (error) {
-    return json({ error: 'image_failed', message: error?.message || 'Image generation failed.' }, 502);
+    return json({ error: 'image_failed', message: clientMessage(error, 'Image generation failed.') }, 502);
   }
 }
 

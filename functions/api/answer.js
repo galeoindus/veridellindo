@@ -29,7 +29,7 @@
  */
 
 import { createLimiter } from './_limit.js';
-import { json, sameOrigin, readJsonLimited } from './_http.js';
+import { json, clientMessage, sameOrigin, readJsonLimited } from './_http.js';
 import { hasOpenRouter, hasWorkersAI, runTextCompletion } from './_ai.js';
 
 const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
@@ -259,7 +259,7 @@ export async function onRequestPost({ request, env }) {
       sections: organised,
     });
   } catch (error) {
-    return json({ ok: false, configured: true, error: String(error?.message || error) }, 502);
+    return json({ ok: false, configured: true, error: clientMessage(error, 'The answer could not be composed.') }, 502);
   }
 }
 

@@ -55,12 +55,19 @@ export function createLimiter({ windowMs, limit, maxKeys = 5000 }) {
       for (const [other, times] of hits) {
         if (!times.length || now - times[times.length - 1] >= windowMs) hits.delete(other);
       }
-      // Still over the ceiling (a burst of live callers): drop the oldest
-      // inserted buckets, never the whole map.
+      /* Still over the ceiling (a burst of live callers). Map order is
+       * insertion order and re-setting an existing key does not move it, so
+       * walking the keys dropped the longest-known callers — usually the
+       * busiest — and reset their count to zero, which is the bypass this
+       * limiter exists to prevent. The least recently seen bucket goes first. */
       let excess = hits.size - maxKeys;
-      for (const other of hits.keys()) {
-        if (excess-- <= 0) break;
-        hits.delete(other);
+      if (excess > 0) {
+        const byRecency = [...hits.entries()]
+          .sort((a, b) => (a[1][a[1].length - 1] || 0) - (b[1][b[1].length - 1] || 0));
+        for (const [other] of byRecency) {
+          if (excess-- <= 0) break;
+          hits.delete(other);
+        }
       }
     }
 

@@ -11,16 +11,29 @@ export function hasOpenRouter(env = {}) {
 export function hasWorkersAI(env = {}) {
   return Boolean(env?.AI && typeof env.AI.run === 'function');
 }
+
+/**
+ * A configuration error, which is safe to show the caller.
+ *
+ * It says what this deployment lacks — no provider, no binding — and names no
+ * secret and no upstream response. `clientMessage()` passes an error carrying
+ * `expose` straight through, so the operator reading the page learns what to
+ * fix while a provider's own failure text stays in the log.
+ */
+function configError(message) {
+  return Object.assign(new Error(message), { expose: true });
+}
+
 export function resolveTextProvider(env = {}, requested = 'auto') {
   if (requested === 'workers-ai') return 'workers-ai';
   if (requested === 'openrouter') {
-    if (!hasOpenRouter(env)) throw new Error('OpenRouter is not configured on this deployment');
+    if (!hasOpenRouter(env)) throw configError('OpenRouter is not configured on this deployment');
     return 'openrouter';
   }
-  if (requested !== 'auto') throw new Error('Unsupported AI provider');
+  if (requested !== 'auto') throw configError('Unsupported AI provider');
   if (hasOpenRouter(env)) return 'openrouter';
   if (hasWorkersAI(env)) return 'workers-ai';
-  throw new Error('No text AI provider is configured (Workers AI or OpenRouter)');
+  throw configError('No text AI provider is configured (Workers AI or OpenRouter)');
 }
 export function configuredOpenRouterModel(env = {}) {
   const configured = String(env.OPENROUTER_MODEL || DEFAULT_OPENROUTER_MODEL).trim();
@@ -66,7 +79,7 @@ export async function runTextCompletion(env, messages, { provider = 'auto', mode
     if (!text.trim()) throw new Error('OpenRouter returned an empty answer');
     return { text, provider: selected, model: actualModel };
   }
-  if (!hasWorkersAI(env)) throw new Error('Workers AI is not bound to this deployment');
+  if (!hasWorkersAI(env)) throw configError('Workers AI is not bound to this deployment');
   const chosen = model || '@cf/google/gemma-4-26b-a4b-it';
   const result = await env.AI.run(chosen, { messages, max_tokens: maxTokens, temperature, stream: false });
   const text = typeof result === 'string' ? result : (result?.response || result?.output_text || result?.choices?.[0]?.message?.content || '');

@@ -85,3 +85,23 @@ export async function readJsonLimited(request, maxBytes) {
   }
   return { text: new TextDecoder().decode(bytes) };
 }
+
+/**
+ * The sentence a reader sees when a provider fails.
+ *
+ * A provider's own error text names internal things — which secret is missing,
+ * which upstream refused, sometimes a request id — and putting it in the
+ * response tells any caller how this deployment is wired. The detail goes to
+ * the log with a short reference; the reader gets the fallback plus that
+ * reference, which is enough for an operator to find the line.
+ *
+ * An error the server raised about the *request* (status 400) is safe to show,
+ * so it is passed through unchanged.
+ */
+export function clientMessage(error, fallback) {
+  const detail = String(error?.message || error || '').trim();
+  if (error?.status === 400 || error?.expose === true) return detail || fallback;
+  const id = (globalThis.crypto?.randomUUID?.() || `${Date.now()}`).slice(0, 8);
+  if (detail) console.error(`[${id}] ${detail}`);
+  return `${fallback} (reference ${id})`;
+}

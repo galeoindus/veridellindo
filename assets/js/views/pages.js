@@ -551,7 +551,7 @@ const CREDIT_GROUPS = [
       { name: 'Wikipedia', what: 'Article text, summaries, article images and references are read from the public encyclopaedia. The original page remains linked.', detail: 'Knowledge source', licence: 'Text: CC BY-SA 4.0 · images: per-file licence', href: 'https://www.wikipedia.org/', logo: `${PROVIDERS}/wikipedia.png`, initials: 'W' },
       { name: 'Wikidata', what: 'Structured facts, identifiers, labels and cross-language links connect related knowledge.', detail: 'Structured data', licence: 'CC0 1.0', href: 'https://www.wikidata.org/', logo: `${PROVIDERS}/wikidata.svg`, initials: 'WD' },
       { name: 'Wikimedia Commons', what: 'Media repository used for article imagery. Each file retains its own creator credit and licence.', detail: 'Open media library', licence: 'Per-file licence', href: 'https://commons.wikimedia.org/', logo: `${PROVIDERS}/commons.png`, initials: 'WC' },
-      { name: 'Wikimedia sister projects', logo: `${PROVIDERS}/commons.png`, what: 'Wikiquote, Wikisource, Wikinews, Wikibooks, Wikiversity, Wikivoyage and Wiktionary extend discovery beyond Wikipedia.', detail: 'Knowledge collections', licence: 'Project-specific CC BY-SA / CC BY terms', href: 'https://www.wikimedia.org/', initials: 'WM' },
+      { name: 'Wikimedia sister projects', logo: 'https://cdn.simpleicons.org/wikimediafoundation', what: 'Wikiquote, Wikisource, Wikinews, Wikibooks, Wikiversity, Wikivoyage and Wiktionary extend discovery beyond Wikipedia.', detail: 'Knowledge collections', licence: 'Project-specific CC BY-SA / CC BY terms', href: 'https://www.wikimedia.org/', initials: 'WM' },
     ],
   },
   {

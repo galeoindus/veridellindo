@@ -417,6 +417,13 @@ npm run doctor    # the six repository scans (add :full for the test suite too)
 - **Every version, with its date and commit:**
   <https://github.com/galeoindus/veridellindo/blob/main/RELEASES.md> — generated
   from `git log` by `scripts/release-index.mjs`, so it cannot drift.
+The project is older than this repository: it was founded on 20 October 2026,
+first published as v3.0.0 on 23 October, and ran as **Encyclopaedia Mundi**
+through 5.29–5.34 in a previous repository (`galeoindus/indusmova`, renamed
+through **Veridell** to **Veridellindo**). Those commits are not here — the first
+commit in this repository is a deliberate fresh start — so `RELEASES.md` records
+that era from the project's own changelog, and says so.
+
 - **GitHub Releases:** <https://github.com/galeoindus/veridellindo/releases> —
   a Release per version on the 7.x line, and one grouped Release per 6.x minor
   line (6.2, 6.3, 6.4, 6.5, 6.6, 6.10, 6.11, 6.12), each listing its patches.

@@ -155,6 +155,28 @@ for (const v of [...versions].reverse()) {
   out.push(`| [v${v.version}](https://github.com/galeoindus/veridellindo/releases/tag/v${v.version}) | ${v.date} | \`${v.hash.slice(0, 8)}\` | ${note} |`);
 }
 out.push('');
+/* The project is older than this repository. These rows cannot be derived from
+ * git — the commits live in a previous repository that no longer resolves — so
+ * they are stated once here, from the project's own record: the changelog of
+ * the time ("The site ran as Encyclopaedia Mundi through 5.29–5.34 before this
+ * repository carried it") and the Credits page (founded 20 October 2026, first
+ * public release v3.0.0 on 23 October 2026). Nothing below is invented, and
+ * nothing here pretends to be a commit. */
+out.push('## Before this repository');
+out.push('');
+out.push('The project is older than its git history. These releases happened in a previous repository, and their commits are not in this one — the first commit here says why: *"Built as a separate repository so it can be deployed to a new Cloudflare account without inheriting the old Pages project\'s GitHub link."*');
+out.push('');
+out.push('| Date | Version | What it was |');
+out.push('|---|---|---|');
+out.push('| 20 October 2026 | — | Project founded |');
+out.push('| 23 October 2026 | v3.0.0 | First public release |');
+out.push('| through 5.34 | 5.29 – 5.34 | The site ran as **Encyclopaedia Mundi** |');
+out.push('| 14 November 2026 | 6.2.0 | This repository begins, with a rewrite of the same site |');
+out.push('');
+out.push('**Names it has carried.** `indusmova` → `Veridell` (the commit *rename: the site is now Veridell*, 14 November) → `Veridellindo` (the repository was renamed and every reference repointed). The old repository at `galeoindus/indusmova` answers 404 today rather than a redirect, so its commit log cannot be read from here.');
+out.push('');
+out.push('Every row in the table above this section is read from `git log`; the rows in this section are the project\'s own record.');
+out.push('');
 out.push('## How this is published');
 out.push('');
 out.push('- A version commit is any commit whose subject starts `release: vX.Y.Z`, including the automatic patch bumps.');

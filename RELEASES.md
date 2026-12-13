@@ -150,6 +150,21 @@ Every version this repository has published, newest first. Generated from `git l
 | [v6.3.0](https://github.com/galeoindus/veridellindo/releases/tag/v6.3.0) | 2026-11-14 | `08038e43` | 6.3.0 — one finishing layer, and a chat that stops fighting the reader |
 | [v6.2.0](https://github.com/galeoindus/veridellindo/releases/tag/v6.2.0) | 2026-11-14 | `79dc3a03` | 6.2.0 — the page says which build it is |
 
+## Before this repository
+
+The project is older than its git history. These releases happened in a previous repository, and their commits are not in this one — the first commit here says why: *"Built as a separate repository so it can be deployed to a new Cloudflare account without inheriting the old Pages project's GitHub link."*
+
+| Date | Version | What it was |
+|---|---|---|
+| 20 October 2026 | — | Project founded |
+| 23 October 2026 | v3.0.0 | First public release |
+| through 5.34 | 5.29 – 5.34 | The site ran as **Encyclopaedia Mundi** |
+| 14 November 2026 | 6.2.0 | This repository begins, with a rewrite of the same site |
+
+**Names it has carried.** `indusmova` → `Veridell` (the commit *rename: the site is now Veridell*, 14 November) → `Veridellindo` (the repository was renamed and every reference repointed). The old repository at `galeoindus/indusmova` answers 404 today rather than a redirect, so its commit log cannot be read from here.
+
+Every row in the table above this section is read from `git log`; the rows in this section are the project's own record.
+
 ## How this is published
 
 - A version commit is any commit whose subject starts `release: vX.Y.Z`, including the automatic patch bumps.

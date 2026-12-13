@@ -1,3 +1,29 @@
+## 7.1.22 — 2026-12-13
+
+The release index started at 6.2.0 on 14 November, which is where this
+repository starts — not where the project starts.
+
+### Fixed
+- **`RELEASES.md` now carries the history before this repository.** The project
+  was founded on 20 October 2026, first published as v3.0.0 on 23 October, and
+  ran as **Encyclopaedia Mundi** through 5.29–5.34 in a previous repository.
+  That repository is `galeoindus/indusmova`, renamed through **Veridell** (the
+  commit *rename: the site is now Veridell*) to **Veridellindo**. The old path
+  answers 404 rather than a redirect, so its commit log cannot be read — the
+  section is written from the project's own changelog and the Credits page, and
+  says plainly which rows come from git and which do not.
+- **The README** states the same history beside the three release links.
+
+### Why the commits are not here
+The first commit in this repository (14 November 2026) reads: *"Built as a
+separate repository so it can be deployed to a new Cloudflare account without
+inheriting the old Pages project's GitHub link."* A fresh start was deliberate,
+so the 3.0.0 → 5.34 era has no commits in this tree to read.
+
+### Validation
+- `node scripts/release-index.mjs --check` passes (145 versions).
+- `npm run check`, the test suite and the accessibility audit pass.
+
 ## 7.1.21 — 2026-12-13
 
 The release section covered the last twelve versions. The repository has

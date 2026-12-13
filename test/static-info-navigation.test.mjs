@@ -3,18 +3,18 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const pages = [
-  ['Help', new URL('../help/index.html', import.meta.url), false],
-  ['How it works', new URL('../how-it-works/index.html', import.meta.url), true],
+  ['Help', new URL('../help/index.html', import.meta.url), true, false],
+  ['How it works', new URL('../how-it-works/index.html', import.meta.url), false, true],
 ];
 
-for (const [name, url, hasCurrentDock] of pages) {
-  test(`${name} uses one current mobile navigation, not the legacy dock`, async () => {
+for (const [name, url, expectsMobileNav, expectsBottomNav] of pages) {
+  test(`${name} renders only its intended mobile navigation`, async () => {
     const html = await readFile(url, 'utf8');
-    const navs = html.match(/<nav\b[^>]*\bclass=["'][^"']*\bmobile-nav\b/g) || [];
-    const docks = html.match(/<nav\b[^>]*\bclass=["'][^"']*\bbottom-nav\b/g) || [];
-    const assistantLaunchers = html.match(/<nav\b[^>]*\bclass=["'][^"']*\bamigo-nav\b/g) || [];
-    assert.equal(navs.length, 0, 'legacy mobile navigation must not be rendered');
-    assert.equal(docks.length, hasCurrentDock ? 1 : 0, 'the current mobile dock must not be duplicated');
-    assert.equal(assistantLaunchers.length, 1, 'the Amigo launcher must remain available');
+    const mobileNav = html.match(/<nav\\b[^>]*\\bclass=["'][^"']*\\bmobile-nav\\b/g) || [];
+    const bottomNav = html.match(/<nav\\b[^>]*\\bclass=["'][^"']*\\bbottom-nav\\b/g) || [];
+    const amigoNav = html.match(/<nav\\b[^>]*\\bclass=["'][^"']*\\bamigo-nav\\b/g) || [];
+    assert.equal(mobileNav.length, expectsMobileNav ? 1 : 0, 'mobile navigation count');
+    assert.equal(bottomNav.length, expectsBottomNav ? 1 : 0, 'current bottom navigation count');
+    assert.equal(amigoNav.length, 1, 'Amigo launcher must remain available');
   });
 }

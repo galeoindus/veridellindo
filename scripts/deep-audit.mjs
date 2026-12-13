@@ -148,9 +148,14 @@ for (const file of jsFiles) {
     add('js', `${label}: syntax — ${String(error.stderr || '').split('\n').slice(0, 2).join(' ')}`);
     continue;
   }
-  if (/\bconsole\.(log|debug|dir|table)\(/.test(src)) add('js', `${label}: leftover console call`);
-  if (/\bdebugger\b/.test(src)) add('js', `${label}: leftover debugger`);
-  if (/(?:api[_-]?key|secret|token)\s*[:=]\s*['"][A-Za-z0-9_\-]{16,}['"]/i.test(src)) add('js', `${label}: possible hardcoded credential`);
+  const tooling = label.startsWith('scripts/') || label.startsWith('test/');
+  // CLI/audit/test modules legitimately report their results on stdout and may
+  // mention debugger in explanatory text. These are not browser bundles.
+  if (!tooling && /\bconsole\.(log|debug|dir|table)\(/.test(src)) add('js', `${label}: leftover console call`);
+  if (!tooling && /\bdebugger\b/.test(src)) add('js', `${label}: leftover debugger`);
+  // Test fixtures deliberately contain fake credential-shaped strings to
+  // exercise rejection paths; production and maintenance code remain scanned.
+  if (!label.startsWith('test/') && /(?:api[_-]?key|secret|token)\s*[:=]\s*['"][A-Za-z0-9_\-]{16,}['"]/i.test(src)) add('js', `${label}: possible hardcoded credential`);
 
   const names = new Set();
   for (const m of src.matchAll(/export\s+(?:async\s+)?function\s+([A-Za-z0-9_$]+)/g)) names.add(m[1]);

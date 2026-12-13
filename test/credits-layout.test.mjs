@@ -80,8 +80,8 @@ test('Credits cards use home-style corner colour accents without changing shared
   for (const selector of ['.credit-identity', '.credit-maker', '.credit-fact-card', '.credit-release-card', '.credit-stack-card', '.credit-person-card', '.credit-sarvam-card']) {
     assert.ok(visualCss.includes(selector), 'missing corner treatment for ' + selector);
   }
-  assert.match(visualCss, /radial-gradient\\(ellipse 145px 118px at 100% 0%/);
-  assert.match(visualCss, /radial-gradient\\(ellipse 115px 95px at 0% 100%/);
+  assert.ok(visualCss.includes('radial-gradient(ellipse 145px 118px at 100% 0%'));
+  assert.ok(visualCss.includes('radial-gradient(ellipse 115px 95px at 0% 100%'));
   assert.match(visualCss, /pointer-events:\s*none/);
 });
 

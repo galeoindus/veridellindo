@@ -88,7 +88,7 @@ test('Credits cards use home-style corner colour accents without changing shared
 test('project history uses numbered semantic release cards and verified milestone dates', () => {
   assert.ok(pages.includes("index: '01', version: 'FOUNDATION', date: '20 October 2026'"));
   assert.ok(pages.includes("index: '02', version: 'v3.0.0', date: '23 October 2026'"));
-  assert.ok(pages.includes("index: '03', version: `v${SITE.version}`, date: '12 December 2026'"));
+  assert.ok(pages.includes("index: '03', version: `v${SITE.version}`, date: '13 December 2026'"));
   assert.ok(pages.includes("class: 'credit-release-topline'"));
   assert.ok(pages.includes("class: 'credit-release-version'"));
   assert.ok(pages.includes("class: 'credit-release-title'"));
@@ -101,4 +101,23 @@ test('Pages Function document CSP stays byte-for-byte aligned with the static _h
   const functionPolicy = read('functions/_middleware.js').match(/const HTML_CSP = "([^"]+)";/)?.[1];
   assert.ok(declared);
   assert.equal(functionPolicy, declared);
+});
+
+
+test('Credits page documents the real repository layout and current release date', () => {
+  assert.ok(pages.includes("class: 'credit-structure-grid'"));
+  for (const path of ['assets/js/', 'assets/css/design/', 'functions/api/', 'amigo/ · amigo-worker/', 'articles/ · topics/ · questions/', 'scripts/ · test/', 'docs/ · .github/']) {
+    assert.ok(pages.includes("path: '" + path + "'"), 'missing project structure area: ' + path);
+  }
+  assert.ok(pages.includes("const CREDITS_ASOF = '13 December 2026'"));
+  assert.ok(pages.includes("Latest release · v7.1.6"));
+  assert.ok(visualCss.includes('.credit-structure-grid'));
+  assert.ok(visualCss.includes('.credit-structure-card'));
+});
+
+test('shared card families receive the same subtle colourful corner treatment', () => {
+  for (const selector of ['.card', '.q-card', '.cat-card', '.topic-card', '.suggestion-card', '.source-card', '.result-card', '.answer-card', '.source-attribution-card']) {
+    assert.ok(visualCss.includes(selector), 'missing site-wide card accent for ' + selector);
+  }
+  assert.ok(visualCss.includes('credit-structure-card'));
 });

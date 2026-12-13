@@ -1,3 +1,13 @@
+## 7.1.6 — 2026-12-13
+
+### Changed
+- Extended the shared colourful corner accents from the Credits page to the site's reusable card families, including category, topic, answer, result and source cards.
+- Added a repository structure overview to Credits & contributors, describing the browser app, design system, Pages Functions, Amigo, published content, QA tooling and project operations.
+- Corrected the contributor timeline to identify v7.1.6 as the current release on 13 December 2026.
+
+### Validation
+- Added regression coverage for the current release milestone, repository map and shared card accent selectors.
+
 ## 7.1.0 — Aurora Editorial visual release
 
 - Introduced a Veridellindo-specific blue, violet and teal visual identity with an aurora-gradient discovery hero.

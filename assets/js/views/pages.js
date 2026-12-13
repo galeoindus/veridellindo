@@ -537,21 +537,38 @@ export function renderStatic(name) {
 
 const CREDITS_ASOF = '13 December 2026';
 
+/* One record of the project's dates, used by the release panel and by the
+ * timeline below it. They used to be typed twice, and drifted: the panel said
+ * v7.1.7 while the timeline still said "Latest release · v7.1.6". */
+const PROJECT_FOUNDED = { date: '20 October 2026', iso: '2026-10-20' };
+const FIRST_RELEASE = { version: 'v3.0.0', date: '23 October 2026', iso: '2026-10-23' };
+const LATEST_RELEASE = { version: `v${SITE.version}`, date: '13 December 2026', iso: '2026-12-13' };
+const DAYS_TO_FIRST_RELEASE_AFTER_FOUNDING = daysBetween(PROJECT_FOUNDED.iso, FIRST_RELEASE.iso);
+const DAYS_SINCE_FIRST_RELEASE = daysBetween(FIRST_RELEASE.iso, LATEST_RELEASE.iso);
+
+function daysBetween(fromIso, toIso) {
+  const from = Date.parse(`${fromIso}T00:00:00Z`);
+  const to = Date.parse(`${toIso}T00:00:00Z`);
+  if (Number.isNaN(from) || Number.isNaN(to)) return 0;
+  return Math.round((to - from) / 86400000);
+}
+
 const CREDIT_TIMELINE = [
   {
-    index: '01', version: 'FOUNDATION', date: '20 October 2026',
+    index: '01', version: 'FOUNDATION', date: PROJECT_FOUNDED.date, iso: PROJECT_FOUNDED.iso,
     title: 'Project founded',
     detail: 'The repository history records the first project files and the foundations of the plain HTML, CSS and JavaScript application.',
   },
   {
-    index: '02', version: 'v3.0.0', date: '23 October 2026',
+    index: '02', version: FIRST_RELEASE.version, date: FIRST_RELEASE.date, iso: FIRST_RELEASE.iso,
     title: 'First public release',
     detail: 'The first public version brought Ask, Search, article reading, On this day, Explore and source attribution to Cloudflare Pages.',
   },
   {
-    index: '03', version: `v${SITE.version}`, date: '13 December 2026',
-    title: 'Latest release · v7.1.6',
-    detail: 'The current 7.1.6 release continues the Aurora Editorial design system, shared visual consistency, source attribution and contributor-page improvements.',
+    index: '03', version: LATEST_RELEASE.version, date: LATEST_RELEASE.date, iso: LATEST_RELEASE.iso,
+    title: 'Latest release',
+    detail: 'The current release continues the Aurora Editorial design system, with one card language across the site, a rebuilt release panel and clearer source attribution.',
+    current: true,
   },
 ];
 
@@ -705,12 +722,27 @@ export function renderCredits() {
 
   /* --- project facts --------------------------------------------------- */
   const facts = el('section', { class: 'credit-facts-section', 'aria-label': 'Project version and release details' });
-  const factGrid = el('div', { class: 'credit-fact-grid' });
+  const releasePanel = el('div', { class: 'credit-release-panel' });
+
+  /* The running version leads, because that is the question a reader opens
+     this page to answer. Its exact build sits underneath as a chip, where a
+     ­40-character id can wrap without pushing the value out of its card. */
+  const hero = el('div', { class: 'credit-release-hero' });
+  hero.append(el('span', { class: 'credit-release-badge', text: 'Running now' }));
+  hero.append(el('strong', { class: 'credit-release-number', text: LATEST_RELEASE.version }));
+  hero.append(el('p', { class: 'credit-release-when', text: `Released ${LATEST_RELEASE.date} — the version this site is serving.` }));
+  hero.append(el('p', {
+    class: 'credit-release-count',
+    text: `${DAYS_SINCE_FIRST_RELEASE} days after the first public release, which arrived ${DAYS_TO_FIRST_RELEASE_AFTER_FOUNDING} days after the project was founded.`,
+  }));
+  hero.append(el('span', { id: 'creditBuild', class: 'credit-release-build', text: `v${SITE.version} · checking the deployed build…` }));
+  releasePanel.append(hero);
+
+  const factGrid = el('div', { class: 'credit-release-grid' });
   const factCards = [
-    { label: 'Project started', value: '20 October 2026', detail: 'The first project files and design system.' },
-    { label: 'First public release', value: 'v3.0.0', detail: 'Released 23 October 2026 · first public version.' },
-    { label: 'Latest release', value: `v${SITE.version}`, detail: 'Current repository release · 13 December 2026.' },
-    { label: 'Code licence', value: 'MIT', detail: 'Open-source licence for Veridellindo code.' },
+    { label: 'First public release', value: FIRST_RELEASE.version, detail: `${FIRST_RELEASE.date} · the first version published to the web.` },
+    { label: 'Project founded', value: PROJECT_FOUNDED.date, detail: 'The first project files and the design system.' },
+    { label: 'Code licence', value: 'MIT', detail: 'Open source: reuse and modify it, keep the notice.' },
   ];
   for (const item of factCards) {
     const card = el('article', { class: 'credit-fact-card' });
@@ -719,12 +751,8 @@ export function renderCredits() {
     card.append(el('p', { class: 'credit-fact-detail', text: item.detail }));
     factGrid.append(card);
   }
-  const buildCard = el('article', { class: 'credit-fact-card credit-fact-card-build' });
-  buildCard.append(el('span', { class: 'credit-fact-label', text: 'Live build' }));
-  buildCard.append(el('strong', { id: 'creditBuild', class: 'credit-fact-value credit-build', text: `v${SITE.version} · checking…` }));
-  buildCard.append(el('p', { class: 'credit-fact-detail', text: 'Exact deployed build and timestamp, checked against version.json.' }));
-  factGrid.append(buildCard);
-  facts.append(factGrid);
+  releasePanel.append(factGrid);
+  facts.append(releasePanel);
   wrap.append(facts);
 
   /* --- the timeline ---------------------------------------------------- */
@@ -733,45 +761,18 @@ export function renderCredits() {
   history.append(el('p', { class: 'credit-section-intro', text: 'A short history of the project, from its first files to the current release.' }));
   const ol = el('ol', { class: 'credit-timeline credit-timeline-grid', 'aria-label': 'Veridellindo project milestones' });
   for (const step of CREDIT_TIMELINE) {
-    const li = el('li', { class: 'credit-release-card' });
+    const li = el('li', { class: 'credit-release-card', 'data-current': step.current ? 'true' : 'false' });
     const topline = el('div', { class: 'credit-release-topline' });
     topline.append(el('span', { class: 'credit-release-index', 'aria-hidden': 'true', text: step.index }));
     topline.append(el('span', { class: 'credit-release-version', text: step.version }));
     li.append(topline);
-    li.append(el('time', { class: 'credit-when', text: step.date, datetime: step.date === '20 October 2026' ? '2026-10-20' : step.date === '23 October 2026' ? '2026-10-23' : '2026-12-13' }));
+    li.append(el('time', { class: 'credit-when', text: step.date, datetime: step.iso }));
     li.append(el('h3', { class: 'credit-release-title', text: step.title }));
     li.append(el('p', { class: 'credit-release-detail', text: step.detail }));
     ol.append(li);
   }
   history.append(ol);
   wrap.append(history);
-
-  /* --- project structure ----------------------------------------------- */
-  const structure = el('section', { class: 'sec credit-section credit-structure-section' });
-  structure.append(sectionHead({ title: 'Project structure' }));
-  structure.append(el('p', {
-    class: 'credit-section-intro',
-    text: 'A map of the repository: each area has one responsibility, from the browser interface and design system to server functions, generated content and quality checks.',
-  }));
-  const structureItems = [
-    { path: 'assets/js/', title: 'Browser application', detail: 'ES modules for routing, state, search, article reading, translation, voice and shared UI. The views/ folder contains individual screens; reconstruction/ contains the active app shell.' },
-    { path: 'assets/css/design/', title: 'Design system', detail: 'tokens.css defines colour, spacing, type and surfaces; base.css defines global foundations; components.css defines reusable cards, controls, grids and page components.' },
-    { path: 'functions/api/', title: 'Server-side endpoints', detail: 'Cloudflare Pages Functions handle same-origin API work, including grounded chat and other protected server operations. Secrets stay on the server.' },
-    { path: 'amigo/ · amigo-worker/', title: 'Amigo assistant', detail: 'amigo/ contains the standalone chat interface and its styles; amigo-worker/ contains the optional Worker deployment package.' },
-    { path: 'articles/ · topics/ · questions/', title: 'Published knowledge', detail: 'Generated, indexable article pages and static discovery indexes. The browser app also reads public Wikimedia sources directly.' },
-    { path: 'scripts/ · test/', title: 'Build, release and QA', detail: 'scripts/ contains build stamping, generation, audits and release utilities; test/ contains Node.js regression, integration, accessibility and runtime tests.' },
-    { path: 'docs/ · .github/', title: 'Project operations', detail: 'Documentation, contribution guidance, audits, issue templates and GitHub Actions workflows live here.' },
-  ];
-  const structureGrid = el('div', { class: 'credit-structure-grid' });
-  for (const item of structureItems) {
-    const card = el('article', { class: 'credit-structure-card' });
-    card.append(el('code', { class: 'credit-structure-path', text: item.path }));
-    card.append(el('h3', { class: 'credit-structure-title', text: item.title }));
-    card.append(el('p', { class: 'credit-structure-detail', text: item.detail }));
-    structureGrid.append(card);
-  }
-  structure.append(structureGrid);
-  wrap.append(structure);
 
   /* --- providers and source projects ---------------------------------- */
   const stack = el('section', { class: 'sec credit-section' });

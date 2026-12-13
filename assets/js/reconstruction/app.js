@@ -1050,46 +1050,63 @@ const LEGAL_PAGES = {
 function renderLegal(name) {
   const page = LEGAL_PAGES[name] || LEGAL_PAGES.about;
   updateMetadata(page.title, page.body[0]);
-  const node = shellPage('Project', page.title);
-  for (const para of page.body) {
+
+  /* The heading used to sit in a card and the promises it makes floated on the
+     bare page underneath it — the hardest text on the site to read. Each
+     paragraph is now a card of its own, numbered, in the same language as the
+     rest of the site. */
+  main.innerHTML = '';
+  const layout = document.createElement('div');
+  layout.className = 'legal-layout';
+
+  const heading = document.createElement('div');
+  heading.className = 'page-heading';
+  const eyebrow = document.createElement('div');
+  eyebrow.className = 'eyebrow';
+  eyebrow.textContent = 'Project';
+  const title = document.createElement('h1');
+  title.textContent = page.title;
+  heading.append(eyebrow, title);
+  layout.append(heading);
+
+  const stack = document.createElement('div');
+  stack.className = 'legal-stack';
+  page.body.forEach((para, index) => {
+    const card = document.createElement('article');
+    card.className = 'legal-card';
+    const mark = document.createElement('span');
+    mark.className = 'legal-mark';
+    mark.setAttribute('aria-hidden', 'true');
+    mark.textContent = String(index + 1).padStart(2, '0');
     const p = document.createElement('p');
     p.textContent = para;
-    node.append(p);
-  }
-  if (name === 'about') {
-    const p = document.createElement('p');
-    p.className = 'page-note';
-    p.innerHTML = 'Who made it, what it stands on and every licence: <a href="#/credits">Credits &amp; contributors</a>. '
-      + 'Every source it reads: <a href="#/sources">Sources &amp; attribution</a>.';
-    node.append(p);
-  }
-  if (name === 'terms' || name === 'privacy') {
-    const p = document.createElement('p');
-    p.className = 'page-note';
-    p.innerHTML = 'See also <a href="#/terms">Terms of use</a> and <a href="#/privacy">Privacy</a>, and the licences on <a href="#/sources">Sources &amp; attribution</a>.';
-    node.append(p);
-  }
-}
-
-/* Credits & contributors, and Support, are full pages that already exist in
- * assets/js/views/pages.js. They were left out of this frontend, so the footer
- * links had nowhere to go. They are rendered from that module rather than
- * copied, and the editorial sheet they are styled by is loaded on demand —
- * once, and only on these two routes. */
-let legacySheetPromise = null;
-function loadLegacySheet() {
-  if (legacySheetPromise) return legacySheetPromise;
-  legacySheetPromise = new Promise((resolve) => {
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = '/assets/css/editorial-v7.css';
-    link.onload = () => resolve();
-    link.onerror = () => resolve();
-    document.head.append(link);
+    card.append(mark, p);
+    stack.append(card);
   });
-  return legacySheetPromise;
+  layout.append(stack);
+
+  const note = document.createElement('article');
+  note.className = 'legal-card legal-card-note';
+  const noteBody = document.createElement('p');
+  if (name === 'about') {
+    noteBody.innerHTML = 'Who made it, what it stands on and every licence: <a href="#/credits">Credits &amp; contributors</a>. '
+      + 'Every source it reads: <a href="#/sources">Sources &amp; attribution</a>.';
+  } else if (name === 'terms' || name === 'privacy') {
+    noteBody.innerHTML = 'See also <a href="#/terms">Terms of use</a> and <a href="#/privacy">Privacy</a>, and the licences on <a href="#/sources">Sources &amp; attribution</a>.';
+  } else {
+    noteBody.innerHTML = 'Something here still hard to use? <a href="#/feedback">Tell us through the Feedback page</a> and it goes to the top of the queue.';
+  }
+  note.append(noteBody);
+  layout.append(note);
+
+  main.append(layout);
 }
 
+/* Credits & contributors, Support and Feedback are full pages that already
+ * exist in assets/js/views/pages.js. They are rendered from that module rather
+ * than copied, and drawn with this frontend's own card and tokens — the old
+ * editorial sheet that used to be loaded here is what made them look like a
+ * different website, and it is gone. */
 async function renderLegacyPage(name, token) {
   setLoading();
   /* No legacy stylesheet: Credits and Support are drawn with this frontend's
@@ -1176,8 +1193,7 @@ document.addEventListener('click', (event) => {
     const route = routeNow();
     go(`/article/${encodeURIComponent(route.title)}?lang=${encodeURIComponent(route.lang || language)}`);
   }
-    renderCurrent();
-  });
+});
 document.getElementById('themeToggle')?.addEventListener('click', () => setTheme(currentTheme() === 'dark' ? 'light' : 'dark'));
 window.addEventListener('storage', (event) => { if (event.key === THEME_KEY) setTheme(savedThemeMode(), false); });
 window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (savedThemeMode() === 'auto') setTheme('auto', false); });

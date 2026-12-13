@@ -47,7 +47,11 @@ function canonicalBundle() {
       .filter(Boolean);
     if (sheets.length === BASE_SHEETS.length && sheets.every((s, i) => s === BASE_SHEETS[i])) return name;
   }
-  throw new Error('no bundle matches the base sheet set — run the bundler first');
+  /* The retired visual layer's bundles are gone: the article pages now load
+     brand-refresh.css and reconstruction.css directly, so there is no shared
+     bundle left to point them at. That is not an error any more — step 1 below
+     simply has nothing to do. */
+  return null;
 }
 
 const NAV = (v) => `<nav class="wiki-side" aria-label="Site">
@@ -102,7 +106,7 @@ for (const file of files) {
   const notes = [];
 
   // 1. one bundle for the whole article family
-  const bundleRef = html.match(/\/assets\/css\/bundle-[0-9a-f]+\.css/);
+  const bundleRef = bundle && html.match(/\/assets\/css\/bundle-[0-9a-f]+\.css/);
   if (bundleRef && !bundleRef[0].endsWith(`/${bundle}`)) {
     html = html.replace(bundleRef[0], `/assets/css/bundle-${bundle.replace('bundle-', '')}`);
     notes.push('bundle');

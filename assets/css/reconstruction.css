@@ -10,6 +10,7 @@
   --page-2: #edf1fb;
   --surface: #ffffff;
   --surface-soft: #f5f7ff;
+  --surface-2: #eef2fb;
   --surface-glass: rgba(255,255,255,.76);
   --text: #18233a;
   --muted: #5c6880;
@@ -41,6 +42,7 @@ html[data-theme="dark"] {
   --page-2: #172136;
   --surface: #1b263a;
   --surface-soft: #222f48;
+  --surface-2: #24314b;
   --surface-glass: rgba(25,37,58,.82);
   --text: #eef3ff;
   --muted: #c0cbe0;
@@ -131,7 +133,9 @@ html[data-theme="dark"] .site-footer { background:rgba(20,30,48,.56); }
 .home-layout { position:relative; isolation:isolate; max-width:1240px; margin:22px auto 80px; }
 .home-layout::before { position:absolute; z-index:-1; content:""; top:-44px; left:-8vw; width:min(70vw,760px); height:500px; pointer-events:none; background:radial-gradient(ellipse,rgba(123,145,255,.21),rgba(123,145,255,.05) 43%,transparent 72%); filter:blur(18px); }
 .home-kicker,.eyebrow { display:inline-flex; align-items:center; gap:9px; color:var(--accent); font-size:11px; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
-.home-kicker::before,.eyebrow::before { content:""; width:20px; height:2px; border-radius:3px; background:linear-gradient(90deg,var(--accent),var(--teal)); }
+/* The rule that used to draw a short dash before every kicker is gone: a
+   stray horizontal line sitting in front of the first word on every page.
+   The eyebrow now stands on its colour and letter-spacing alone. */
 .home-title { max-width:900px; margin:18px 0 16px; font:750 clamp(43px,6.6vw,76px)/1.03 var(--reader-font); letter-spacing:-.065em; }
 .home-title::first-line { color:var(--text); }
 .home-title span { color:transparent; background:linear-gradient(100deg,#315ed8 4%,#7653e8 48%,#16aaa9 96%); -webkit-background-clip:text; background-clip:text; }
@@ -2027,4 +2031,567 @@ img.image-fallback {
   .credits-page .credit-timeline-grid { grid-template-columns: minmax(0, 1fr); }
   .credits-page .credit-fact-card { min-height: 0; }
   .credits-page .credit-release-card { min-height: 0; }
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   7.2 — One card language for the whole site
+   The home page's subject tiles were the only cards that carried colour: a
+   soft pastel tile in the corner and a lightly tinted face. Every other card
+   — article cards, search results, source cards, credit facts, legal pages,
+   helpline rows — was flat grey. These rules give every one of them the same
+   treatment from a single place, so a card reads as a Veridellindo card
+   wherever it appears.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* The card set. Anything that behaves like a card belongs in this list. */
+.topic-card,
+.result-row,
+.browse-row,
+.article-card,
+.empty-message,
+.panel,
+.q-card,
+.card,
+.howstep,
+.source-attribution-card,
+.credit-fact-card,
+.credit-release-card,
+.credit-person-card,
+.credit-stack-card,
+.credit-identity,
+.credit-maker,
+.credit-sarvam-card,
+.credit-stat,
+.legal-card,
+.crisis-line,
+.state,
+.home-editorial-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* The tinted face: a whisper of the brand gradient under the glass. */
+:is(.topic-card, .result-row, .browse-row, .empty-message, .panel, .q-card,
+    .card, .howstep, .source-attribution-card, .credit-fact-card,
+    .credit-release-card, .credit-person-card, .credit-stack-card,
+    .credit-identity, .credit-maker, .credit-sarvam-card, .credit-stat,
+    .legal-card, .crisis-line, .state, .home-editorial-panel) {
+  background:
+    linear-gradient(150deg, rgba(118,139,250,.06), rgba(71,207,195,.04) 58%, transparent 82%),
+    var(--surface-glass);
+}
+
+/* The pastel corner tile, exactly as the subject cards draw it. */
+:is(.topic-card, .result-row, .browse-row, .empty-message, .panel, .q-card,
+    .card, .howstep, .source-attribution-card, .credit-fact-card,
+    .credit-release-card, .credit-person-card, .credit-stack-card,
+    .credit-identity, .credit-maker, .credit-sarvam-card, .credit-stat,
+    .legal-card, .crisis-line, .state, .home-editorial-panel)::before {
+  position: absolute;
+  z-index: -1;
+  content: "";
+  top: -42px;
+  right: -34px;
+  width: 150px;
+  height: 150px;
+  border-radius: 42px;
+  transform: rotate(27deg);
+  background: linear-gradient(145deg, rgba(118,139,250,.20), rgba(71,207,195,.11));
+  box-shadow: inset 3px 3px 10px rgba(255,255,255,.55), inset -5px -7px 15px rgba(82,102,192,.05);
+  pointer-events: none;
+}
+:is(.topic-card, .result-row, .browse-row, .empty-message, .panel, .q-card,
+    .card, .howstep, .source-attribution-card, .credit-fact-card,
+    .credit-release-card, .credit-person-card, .credit-stack-card,
+    .credit-identity, .credit-maker, .credit-sarvam-card, .credit-stat,
+    .legal-card, .crisis-line, .state, .home-editorial-panel):nth-child(3n+2)::before {
+  background: linear-gradient(145deg, rgba(244,151,128,.22), rgba(236,192,104,.13));
+}
+:is(.topic-card, .result-row, .browse-row, .empty-message, .panel, .q-card,
+    .card, .howstep, .source-attribution-card, .credit-fact-card,
+    .credit-release-card, .credit-person-card, .credit-stack-card,
+    .credit-identity, .credit-maker, .credit-sarvam-card, .credit-stat,
+    .legal-card, .crisis-line, .state, .home-editorial-panel):nth-child(3n)::before {
+  background: linear-gradient(145deg, rgba(47,190,188,.20), rgba(106,135,234,.13));
+}
+html[data-theme="dark"] :is(.topic-card, .result-row, .browse-row, .empty-message,
+    .panel, .q-card, .card, .howstep, .source-attribution-card, .credit-fact-card,
+    .credit-release-card, .credit-person-card, .credit-stack-card, .credit-identity,
+    .credit-maker, .credit-sarvam-card, .credit-stat, .legal-card, .crisis-line,
+    .state, .home-editorial-panel)::before {
+  opacity: .55;
+}
+
+/* Article cards carry a photograph where the corner tile would sit, so their
+   tile moves behind the text block instead, where the glass lets it through. */
+/* A photograph occupies the corner the tile would use, and these cards are
+   smaller than a subject tile, so the tile becomes a soft glow behind the text
+   block: it scales with the card instead of being sliced by its edge. */
+.article-card::before {
+  position: absolute;
+  z-index: -1;
+  content: "";
+  right: -18%;
+  bottom: -34%;
+  width: 62%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, rgba(118,139,250,.30), rgba(71,207,195,.14) 62%, transparent 74%);
+  pointer-events: none;
+}
+.article-card:nth-child(3n+2)::before { background: radial-gradient(circle at 50% 50%, rgba(244,151,128,.32), rgba(236,192,104,.16) 62%, transparent 74%); }
+.article-card:nth-child(3n)::before { background: radial-gradient(circle at 50% 50%, rgba(47,190,188,.30), rgba(106,135,234,.16) 62%, transparent 74%); }
+.article-card-body { position: relative; }
+
+/* Hover: the same lift everywhere, with a warmer edge. */
+:is(.article-card, .result-row, .browse-row, .source-attribution-card,
+    .credit-fact-card, .credit-release-card, .credit-person-card,
+    .credit-stack-card, .legal-card, .crisis-line, .home-editorial-panel):hover {
+  border-color: rgba(85,109,220,.38);
+  box-shadow: var(--shadow-md);
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Base components the rendered pages use
+   These classes are emitted by views/pages.js and components.js. They were
+   styled only in the retired sheets, so Credits, Support, Feedback and the
+   not-found page arrived on screen as unstyled text. They live here now,
+   beside the tokens they are built from.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.btn,
+a.btn,
+button.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 9px 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text);
+  background: linear-gradient(145deg, var(--surface), var(--surface-soft));
+  box-shadow: var(--shadow-xs);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.btn:hover { transform: translateY(-1px); border-color: var(--line-strong); color: var(--text); text-decoration: none; }
+.btn-primary,
+a.btn-primary,
+button.btn-primary {
+  border-color: transparent;
+  color: #fff;
+  background: linear-gradient(115deg, #315ed8, #6950d7 62%, #139d9d);
+  box-shadow: 0 10px 22px rgba(62,80,171,.22), inset 0 1px 0 rgba(255,255,255,.24);
+}
+.btn-primary:hover { color: #fff; box-shadow: 0 14px 28px rgba(62,80,171,.28), inset 0 1px 0 rgba(255,255,255,.24); }
+.btn-ghost { background: var(--surface-glass); }
+.btn-icon { width: 42px; padding: 0; }
+
+/* Page head used by Credits, Support, Feedback and the 404 page. The static
+   information pages already had this shape; now every rendered page does. */
+.article-head {
+  margin: 20px 0 22px;
+  padding: 26px 30px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: linear-gradient(125deg, rgba(255,255,255,.82), rgba(231,237,255,.72) 58%, rgba(222,248,246,.62));
+  box-shadow: var(--shadow-sm);
+}
+html[data-theme="dark"] .article-head {
+  background: linear-gradient(125deg, rgba(31,45,69,.92), rgba(44,51,91,.72) 58%, rgba(25,75,82,.38));
+}
+.article-title { margin: 0 0 9px; font: 750 clamp(28px,3.6vw,40px)/1.12 var(--reader-font); letter-spacing: -.05em; }
+.article-sub { margin: 0 0 12px; color: var(--muted); font-size: 15px; line-height: 1.65; }
+.article-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; color: var(--muted); font-size: 11px; }
+.article-meta span { padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-glass); font-weight: 650; }
+
+.sec { margin: 0 0 30px; }
+.sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 14px; margin: 0 0 8px; }
+.sec-head h2 { margin: 0; font: 720 clamp(19px,2.2vw,25px)/1.25 var(--reader-font); letter-spacing: -.035em; }
+.sec-head .more, .sec-head a { color: var(--accent); font-size: 12px; font-weight: 700; }
+
+.ask-note, .page-note, .credits-note {
+  max-width: 74ch;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+.page-note a, .ask-note a, .credits-note a { color: var(--accent); font-weight: 650; }
+
+/* Empty and error states */
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 46px 26px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--surface-glass);
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+}
+.state .ic {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 18px;
+  color: #fff;
+  background: linear-gradient(135deg, #315ed8, #6950d7 62%, #139d9d);
+  box-shadow: 0 10px 22px rgba(60,82,186,.22);
+}
+.state .ic svg { width: 26px; height: 26px; }
+.state h3 { margin: 4px 0 0; font-size: 19px; letter-spacing: -.03em; }
+.state p { max-width: 56ch; margin: 0 0 6px; color: var(--muted); font-size: 13.5px; line-height: 1.65; }
+.error-box { padding: 20px 22px; border: 1px solid rgba(214,110,96,.32); border-radius: 20px; background: rgba(242,139,119,.08); }
+.error-box p { margin: 0 0 10px; color: var(--text); font-size: 14px; line-height: 1.65; }
+.error-query { color: var(--muted); font-style: italic; }
+.error-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Legal pages — About, Privacy, Terms, Accessibility
+   The heading sat in a card and the actual promises floated underneath it on
+   the bare page, which is where they were hardest to read. Each paragraph is
+   now its own card, in the same language as the rest of the site.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.legal-layout { max-width: 960px; margin: 0 auto; }
+.legal-stack { display: grid; gap: 14px; margin: 0 0 18px; }
+.legal-card {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 0 16px;
+  align-items: start;
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface-glass);
+  box-shadow: var(--shadow-sm);
+}
+.legal-card p { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.78; }
+.legal-card p + p { margin-top: 12px; }
+.legal-card a { color: var(--accent); font-weight: 650; }
+.legal-card .legal-mark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+.legal-card-note { grid-template-columns: minmax(0, 1fr); border-style: dashed; background: var(--surface-soft); }
+.legal-card-note p { font-size: 13px; }
+@media (max-width: 620px) {
+  .legal-card { grid-template-columns: minmax(0, 1fr); padding: 18px; }
+  .legal-card .legal-mark { margin-bottom: 10px; }
+  .article-head { padding: 20px 18px; border-radius: 20px; }
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Credits — version and release panel
+   Five equal tiles gave a 44-character build id the same weight as the year
+   the project started, and the value overflowed its card. The current
+   release now leads, the two dates sit beside it, and the exact build is a
+   chip underneath where it can wrap in peace.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.credits-page .credit-release-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 16px;
+  margin: 0 0 30px;
+}
+.credits-page .credit-release-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 26px 28px;
+  border: 1px solid rgba(91,112,218,.26);
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at 92% 8%, rgba(255,255,255,.5), transparent 58%),
+    linear-gradient(135deg, #315ed8 0%, #6950d7 56%, #139d9d 100%);
+  box-shadow: 0 20px 42px rgba(58,76,168,.24), inset 0 1px 0 rgba(255,255,255,.3);
+  color: #fff;
+}
+.credits-page .credit-release-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border: 1px solid rgba(255,255,255,.4);
+  border-radius: 999px;
+  background: rgba(255,255,255,.16);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.credits-page .credit-release-badge::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #b8ffe9;
+  box-shadow: 0 0 0 3px rgba(184,255,233,.28);
+}
+.credits-page .credit-release-number {
+  margin: 2px 0 0;
+  color: #fff;
+  font: 800 clamp(34px,4.4vw,52px)/1 var(--reader-font);
+  letter-spacing: -.055em;
+}
+.credits-page .credit-release-when { margin: 0; color: rgba(255,255,255,.9); font-size: 13.5px; line-height: 1.6; }
+.credits-page .credit-release-count { margin: 0; color: rgba(255,255,255,.78); font-size: 12px; line-height: 1.6; }
+.credits-page .credit-release-build {
+  display: inline-block;
+  max-width: 100%;
+  margin-top: 6px;
+  padding: 7px 12px;
+  border: 1px solid rgba(255,255,255,.28);
+  border-radius: 10px;
+  background: rgba(8,18,44,.28);
+  color: #fff;
+  font: 600 11.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  overflow-wrap: anywhere;
+}
+.credits-page .credit-release-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 14px;
+  align-content: start;
+  min-width: 0;
+}
+.credits-page .credit-fact-card { min-height: 0; justify-content: flex-start; }
+.credits-page .credit-fact-card .credit-fact-value { font-size: clamp(17px,1.7vw,21px); }
+.credits-page .credit-fact-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* Timeline: the index used to collide with the version, printing "01FOUNDATION". */
+.credits-page .credit-release-topline { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; }
+.credits-page .credit-release-index {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.credits-page .credit-release-version {
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.credits-page .credit-release-title { margin: 0 0 4px; font-size: 15.5px; letter-spacing: -.02em; }
+.credits-page .credit-release-detail { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.62; }
+.credits-page .credit-when { display: block; margin: 0 0 6px; color: var(--faint); font-size: 11.5px; font-weight: 700; }
+.credits-page .credit-release-card[data-current="true"] { border-color: rgba(85,109,220,.42); background: linear-gradient(150deg, rgba(118,139,250,.1), rgba(71,207,195,.06)), var(--surface-glass); }
+.credits-page .credit-release-card[data-current="true"] .credit-release-index { color: #fff; background: linear-gradient(135deg,#315ed8,#139d9d); }
+
+@media (max-width: 860px) {
+  .credits-page .credit-release-panel { grid-template-columns: minmax(0, 1fr); }
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Support — helpline rows
+   The five numbers ran together into one blue paragraph because their rows
+   had no styling left. Each line is a card with the number as a dial button.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.support-page .crisis-help { display: grid; gap: 12px; margin: 0 0 18px; }
+.support-page .crisis-where { margin: 0 0 4px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.support-page .crisis-line {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr);
+  gap: 0 18px;
+  align-items: center;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface-glass);
+  box-shadow: var(--shadow-sm);
+  color: var(--text);
+  text-decoration: none;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.support-page .crisis-line:hover { transform: translateY(-3px); border-color: rgba(85,109,220,.38); box-shadow: var(--shadow-md); text-decoration: none; color: var(--text); }
+.support-page .crisis-line .num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  border-radius: 14px;
+  color: #fff;
+  background: linear-gradient(135deg, #315ed8, #6950d7 60%, #139d9d);
+  box-shadow: 0 9px 20px rgba(60,82,186,.2);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+.support-page .crisis-line .meta { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
+.support-page .crisis-line .name { color: var(--text); font-size: 14.5px; font-weight: 750; }
+.support-page .crisis-line .detail { color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+.support-page .crisis-emergency { margin: 4px 0 0; padding: 14px 18px; border: 1px solid rgba(214,110,96,.34); border-radius: 16px; background: rgba(242,139,119,.1); color: var(--text); font-size: 13.5px; }
+.support-page .crisis-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 0; }
+.support-page .crisis-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 9px 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text);
+  background: var(--surface-glass);
+  box-shadow: var(--shadow-xs);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.support-page .crisis-btn:hover { border-color: var(--line-strong); color: var(--accent); text-decoration: none; }
+@media (max-width: 560px) {
+  .support-page .crisis-line { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .support-page .crisis-line .num { justify-self: start; min-width: 108px; padding: 0 14px; }
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   The floating Amigo doorway
+   `.amigo-nav` lost its positioning rule when the retired sheets stopped being
+   loaded, so the launcher dropped into the document flow at the bottom left of
+   every static page — a blue chip half off the screen instead of a floating
+   button. launcher-drag.js reads the button's position to drag it, so the
+   corner it starts in has to be declared here.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.amigo-nav {
+  position: fixed;
+  right: 18px;
+  bottom: 20px;
+  z-index: 70;
+  display: flex;
+  align-items: flex-end;
+}
+.amigo-launcher {
+  display: inline-flex;
+  align-items: center;
+  transform: translateY(var(--launcher-y, 0px));
+  touch-action: none;
+}
+@media (max-width: 760px) {
+  .amigo-nav { right: 12px; bottom: 78px; }
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   The site-wide appearance controls
+   global-theme.js injects a theme button and a preferences gear into whatever
+   header a page has. Their rules lived in design-system.css and
+   preferences.css, neither of which is loaded any more — so the gear arrived
+   as an empty white box, and the panel behind it had no layout at all.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.im-theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  margin-inline-start: 8px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--text);
+  background: linear-gradient(145deg, var(--surface), var(--surface-soft));
+  box-shadow: var(--shadow-xs);
+  cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.im-theme-toggle svg { display: block; width: 19px; height: 19px; }
+.im-theme-toggle:hover { transform: translateY(-1px); border-color: var(--line-strong); box-shadow: var(--shadow-sm); }
+.im-theme-toggle:active { transform: translateY(0); }
+.im-preferences-toggle { margin-inline-start: 6px; }
+body > .im-theme-toggle {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
+  z-index: 65;
+}
+
+.im-preferences-panel {
+  position: fixed;
+  z-index: 80;
+  top: max(86px, calc(env(safe-area-inset-top) + 78px));
+  right: max(14px, env(safe-area-inset-right));
+  width: min(360px, calc(100vw - 24px));
+  padding: 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-md);
+}
+.im-preferences-panel[hidden] { display: none !important; }
+.im-preferences-panel h2 { margin: 0 0 14px; font-size: 16px; font-weight: 720; letter-spacing: -.02em; }
+.im-pref-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(132px, 46%);
+  gap: 12px;
+  align-items: center;
+  min-height: 48px;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+  color: var(--text);
+  font-size: 13px;
+}
+.im-pref-row select {
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font: inherit;
+}
+.im-pref-note { margin: 11px 0 12px; color: var(--muted); font-size: 11px; line-height: 1.55; }
+.im-pref-close {
+  width: 100%;
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--accent-soft);
+  color: var(--text);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.im-pref-close:hover { border-color: var(--accent); }
+.im-preferences-panel :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 600px) {
+  .im-preferences-panel { top: auto; right: 10px; bottom: calc(74px + env(safe-area-inset-bottom)); left: 10px; width: auto; }
+  .im-pref-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
 }

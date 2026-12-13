@@ -1,3 +1,26 @@
+## 7.1.8 — 2026-12-13
+
+### Fixed
+- **The colourful corner accent reaches every card.** The pastel corner tile was declared in `visual-consistency.css`, a sheet no page loads any more, so only the home page's subject tiles ever showed it. It now lives in `reconstruction.css` — the one sheet every page loads — and covers article cards, search results, source cards, credit cards, legal pages, helpline rows and empty states, with the three-colour rotation preserved.
+- **The stray line before every first word is gone.** A 20 px gradient dash was drawn by `.home-kicker::before` and `.eyebrow::before`, so every page opened with a horizontal line in front of its first word.
+- **Terms of use, Privacy, About and Accessibility read inside cards.** Their headings sat in a card while the promises floated on the bare page underneath; each paragraph is now its own numbered card.
+- **The version panel on Credits is rebuilt.** The running version leads in its own panel with its release date, the number of days since the first public release, and the exact deployed build as a chip; the first release, the founding date and the licence sit beside it. The milestone timeline keeps its numbers and now marks the current release.
+- **No more internal file paths on a public page.** The "Project structure" block printed `assets/js/`, `assets/css/design/` and the rest in the middle of Credits & contributors. It is gone; the repository map belongs in the README.
+- **A stale version can no longer be printed.** The credits timeline announced "Latest release · v7.1.6" while the panel said v7.1.7. Both dates now come from one record.
+- **Every click no longer re-renders the page.** A stray `renderCurrent()` in the global click handler redrew the current route on every click anywhere on the site.
+- **The Amigo launcher floats again.** `.amigo-nav` lost its positioning rule with the retired sheets, so on 26 static pages the button fell into the document flow at the bottom left, half off screen.
+- **The appearance gear is no longer an empty box.** `global-theme.js` injects a theme button and a preferences panel whose rules lived in `design-system.css` and `preferences.css`; both are now styled from the shared sheet.
+- **`--surface-2` exists.** Article infoboxes, hatnotes and thumbnail wells referenced a token that was never defined, so those backgrounds silently dropped.
+
+### Removed
+- **`404.html` rebuilt on the current site.** It was still the retired topbar/bottom-nav page loading ten stylesheets from the previous visual layer; it now carries the same header, footer and card language as the rest of the site.
+- **Twelve retired stylesheets deleted** (the three old bundles, the old entry sheet, and the morph, research-desk and responsive layers): 1.3 MB that no page, script or test referenced.
+- The dead `loadLegacySheet()` helper in the reconstruction entry point.
+
+### Validation
+- `npm run check` passes; `node --test` passes 527 tests, including rewritten credits-layout regressions that assert the new release panel, the single source of release dates, the absence of internal paths and the shared card accent.
+- `wiki-frame.mjs --check` no longer requires a retired bundle to exist.
+
 ## 7.1.6 — 2026-12-13
 
 ### Changed

@@ -64,36 +64,58 @@ test('every Credits & Contributors technology item has a real logo or upstream p
   }
 });
 
-test('first release, current version and live build are presented as individual cards', () => {
-  assert.ok(pages.includes("class: 'credit-fact-grid'"));
-  assert.ok(pages.includes("label: 'First public release', value: 'v3.0.0'"));
-  assert.ok(pages.includes("id: 'creditBuild', class: 'credit-fact-value credit-build'"));
+test('the running version leads, with the first release and licence beside it', () => {
+  /* The five equal tiles gave a 44-character build id the same weight as the
+     year the project started, and the value overflowed its card. The running
+     version now leads in its own panel, and the exact build is a chip under it
+     where it can wrap. */
+  assert.ok(pages.includes("class: 'credit-release-panel'"));
+  assert.ok(pages.includes("class: 'credit-release-hero'"));
+  assert.ok(pages.includes("class: 'credit-release-number'"));
+  assert.ok(pages.includes("id: 'creditBuild', class: 'credit-release-build'"));
+  assert.ok(pages.includes("label: 'First public release'"));
+  assert.ok(pages.includes("label: 'Project founded'"));
+  assert.ok(pages.includes("label: 'Code licence'"));
   assert.ok(pages.includes("class: 'credit-timeline credit-timeline-grid'"));
   assert.ok(pages.includes("class: 'credit-release-card'"));
+  assert.ok(css.includes('.credits-page .credit-release-hero'));
+  assert.ok(css.includes('.credits-page .credit-release-number'));
   assert.ok(css.includes('.credits-page .credit-fact-card'));
   assert.ok(css.includes('.credits-page .credit-release-card'));
 });
 
 
 
-test('Credits cards use home-style corner colour accents without changing shared card surfaces', () => {
-  for (const selector of ['.credit-identity', '.credit-maker', '.credit-fact-card', '.credit-release-card', '.credit-stack-card', '.credit-person-card', '.credit-sarvam-card']) {
-    assert.ok(visualCss.includes(selector), 'missing corner treatment for ' + selector);
+test('every card on the site carries the same corner colour accent', () => {
+  /* The accent has to live in the sheet every page loads. It used to live in
+     visual-consistency.css, which no page loads — so the intent was recorded
+     and never delivered. */
+  for (const selector of ['.credit-identity', '.credit-maker', '.credit-fact-card', '.credit-release-card', '.credit-stack-card', '.credit-person-card', '.credit-sarvam-card', '.article-card', '.result-row', '.source-attribution-card', '.legal-card', '.crisis-line']) {
+    assert.ok(css.includes(selector), 'missing corner treatment for ' + selector);
   }
-  assert.ok(visualCss.includes('radial-gradient(ellipse 145px 118px at 100% 0%'));
-  assert.ok(visualCss.includes('radial-gradient(ellipse 115px 95px at 0% 100%'));
-  assert.match(visualCss, /pointer-events:\s*none/);
+  assert.match(css, /\.article-card::before\s*\{[\s\S]*?border-radius:\s*50%/);
+  assert.match(css, /:is\([^)]*\.credit-fact-card[^)]*\)::before\s*\{[\s\S]*?pointer-events:\s*none/);
+  assert.match(css, /\.legal-card\s*\{/);
 });
 
 test('project history uses numbered semantic release cards and verified milestone dates', () => {
-  assert.ok(pages.includes("index: '01', version: 'FOUNDATION', date: '20 October 2026'"));
-  assert.ok(pages.includes("index: '02', version: 'v3.0.0', date: '23 October 2026'"));
-  assert.ok(pages.includes("index: '03', version: `v${SITE.version}`, date: '13 December 2026'"));
+  /* The three dates live in one record now. They used to be typed twice — in
+     the facts strip and in the timeline — and drifted: the strip said v7.1.7
+     while the timeline still announced "Latest release · v7.1.6". */
+  assert.ok(pages.includes("const PROJECT_FOUNDED = { date: '20 October 2026', iso: '2026-10-20' }"));
+  assert.ok(pages.includes("const FIRST_RELEASE = { version: 'v3.0.0', date: '23 October 2026', iso: '2026-10-23' }"));
+  assert.ok(pages.includes('const LATEST_RELEASE = { version: `v${SITE.version}`'));
+  assert.ok(pages.includes("index: '01', version: 'FOUNDATION', date: PROJECT_FOUNDED.date, iso: PROJECT_FOUNDED.iso"));
+  assert.ok(pages.includes("index: '02', version: FIRST_RELEASE.version, date: FIRST_RELEASE.date, iso: FIRST_RELEASE.iso"));
+  assert.ok(pages.includes("index: '03', version: LATEST_RELEASE.version, date: LATEST_RELEASE.date, iso: LATEST_RELEASE.iso"));
+  const hardCoded = pages.replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.ok(!/v7\.1\.6/.test(hardCoded), 'a hard-coded older version is back in the credits page');
   assert.ok(pages.includes("class: 'credit-release-topline'"));
   assert.ok(pages.includes("class: 'credit-release-version'"));
   assert.ok(pages.includes("class: 'credit-release-title'"));
-  assert.ok(visualCss.includes('.credit-release-topline'));
-  assert.ok(visualCss.includes('grid-template-columns: repeat(3, minmax(0, 1fr))'));
+  assert.ok(css.includes('.credits-page .credit-release-topline'));
+  assert.ok(css.includes('.credits-page .credit-release-index'));
+  assert.ok(css.includes('.credits-page .credit-release-version'));
 });
 
 test('Pages Function document CSP stays byte-for-byte aligned with the static _headers policy', () => {
@@ -104,20 +126,22 @@ test('Pages Function document CSP stays byte-for-byte aligned with the static _h
 });
 
 
-test('Credits page documents the real repository layout and current release date', () => {
-  assert.ok(pages.includes("class: 'credit-structure-grid'"));
-  for (const path of ['assets/js/', 'assets/css/design/', 'functions/api/', 'amigo/ · amigo-worker/', 'articles/ · topics/ · questions/', 'scripts/ · test/', 'docs/ · .github/']) {
-    assert.ok(pages.includes("path: '" + path + "'"), 'missing project structure area: ' + path);
+test('the public Credits page carries no internal source paths', () => {
+  /* It used to print a "Project structure" map of the repository — assets/js/,
+     assets/css/design/ and the rest — in the middle of a public credit page.
+     Repository layout belongs in the README, not in front of a reader. */
+  assert.ok(!pages.includes('credit-structure'), 'the internal project-structure block is back on the public page');
+  for (const path of ['assets/js/', 'assets/css/design/', 'functions/api/', 'scripts/ · test/', 'docs/ · .github/']) {
+    assert.ok(!pages.includes("path: '" + path + "'"), 'internal path shown on the public page: ' + path);
   }
   assert.ok(pages.includes("const CREDITS_ASOF = '13 December 2026'"));
-  assert.ok(pages.includes("Latest release · v7.1.6"));
-  assert.ok(visualCss.includes('.credit-structure-grid'));
-  assert.ok(visualCss.includes('.credit-structure-card'));
 });
 
 test('shared card families receive the same subtle colourful corner treatment', () => {
-  for (const selector of ['.card', '.q-card', '.cat-card', '.topic-card', '.suggestion-card', '.source-card', '.result-card', '.answer-card', '.source-attribution-card']) {
-    assert.ok(visualCss.includes(selector), 'missing site-wide card accent for ' + selector);
+  for (const selector of ['.card', '.q-card', '.topic-card', '.source-attribution-card', '.result-row', '.empty-message', '.home-editorial-panel', '.article-card', '.legal-card', '.crisis-line', '.state']) {
+    assert.ok(css.includes(selector), 'missing site-wide card accent for ' + selector);
   }
-  assert.ok(visualCss.includes('credit-structure-card'));
+  /* Three pastel tiles, rotated, so a grid is never one flat colour. */
+  assert.match(css, /:nth-child\(3n\+2\)::before\s*\{[\s\S]{0,160}rgba\(244,151,128/);
+  assert.match(css, /:nth-child\(3n\)::before\s*\{[\s\S]{0,160}rgba\(47,190,188/);
 });

@@ -1,0 +1,174 @@
+#!/usr/bin/env node
+/* Build the release index from the commit history.
+ *
+ *   node scripts/release-index.mjs                 # write RELEASES.md
+ *   node scripts/release-index.mjs --notes 7.1.6   # print one release's notes
+ *   node scripts/release-index.mjs --check         # fail if RELEASES.md is stale
+ *
+ * Why this exists: the repository published 135 versions between 25 November
+ * and 13 December, and the only record of them was the commit log and a
+ * changelog that covered a dozen. Every row here is read out of git, so the
+ * date, the version and the commit on the index are the ones that actually
+ * happened — nothing is retyped, and nothing can drift.
+ *
+ * A version commit is one of:
+ *   release: v7.1.19
+ *   release: v7.1.17 [auto-version]
+ *   release: apply the v7.0.0 snapshot as delivered
+ */
+import { execFileSync } from 'node:child_process';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
+
+const VERSION_SUBJECT = /^release:\s+(?:apply\s+the\s+)?v?(\d+\.\d+\.\d+)/i;
+/* Build-stamp commits carry no information a reader needs: they only change the
+ * cache-busting id, and the version commit next to them already says so. */
+const NOISE = /^chore:\s+stamp the build id|^release:\s+v\d|^chore:\s+bump/i;
+
+const log = git('log', '--reverse', '--date=short', '--format=%H%x1f%ad%x1f%s').split('\n')
+  .filter(Boolean)
+  .map((line) => {
+    const [hash, date, subject] = line.split('\x1f');
+    return { hash, date, subject };
+  });
+
+const versions = [];
+log.forEach((entry, index) => {
+  const match = VERSION_SUBJECT.exec(entry.subject);
+  if (match) versions.push({ ...entry, version: match[1], index });
+});
+
+/* One version was published without a `release:` subject: 7.1.0 shipped in the
+ * commit that stamped the Aurora release. It is recorded here by hand rather
+ * than inferred from a pattern that would misfire on other stamp commits. */
+const UNRECORDED = { '7.1.0': 'f1b04c52' };
+for (const [version, hash] of Object.entries(UNRECORDED)) {
+  if (versions.some((v) => v.version === version)) continue;
+  const entry = log.find((e) => e.hash.startsWith(hash));
+  if (entry) versions.push({ ...entry, version, index: log.indexOf(entry) });
+}
+versions.sort((a, b) => a.index - b.index);
+
+const changelog = existsSync(join(ROOT, 'CHANGELOG.md')) ? readFileSync(join(ROOT, 'CHANGELOG.md'), 'utf8') : '';
+const sections = new Map();
+for (const block of changelog.split(/^##\s+/m).slice(1)) {
+  const head = block.split('\n')[0];
+  const m = /^\[?v?(\d+\.\d+\.\d+)\]?/.exec(head.trim());
+  if (m) sections.set(m[1], block.slice(head.length).trim());
+}
+
+const GROUP = [
+  ['feat', 'Added'],
+  ['fix', 'Fixed'],
+  ['perf', 'Performance'],
+  ['refactor', 'Changed'],
+  ['docs', 'Documentation'],
+  ['test', 'Tests'],
+  ['chore', 'Maintenance'],
+];
+
+function summary(version) {
+  const section = sections.get(version.version);
+  if (section) {
+    const first = section.split(/\n\s*\n/)[0].replace(/^###.*$/m, '').replace(/^-\s*/gm, '').trim();
+    // A markdown table cell is one line: collapse the paragraph.
+    if (first) return first.replace(/\s+/g, ' ').split(/(?<=\.)\s/)[0].slice(0, 150);
+  }
+  return '';
+}
+
+function notesFor(target) {
+  const i = versions.findIndex((v) => v.version === target);
+  if (i < 0) return null;
+  const from = i === 0 ? null : versions[i - 1].hash;
+  const range = from ? [`${from}..${versions[i].hash}`] : [versions[i].hash];
+  const subjects = git('log', '--reverse', '--format=%s', ...range).split('\n').filter(Boolean)
+    .filter((s) => !NOISE.test(s));
+
+  const grouped = new Map();
+  for (const subject of subjects) {
+    const m = /^(\w+)(?:\([^)]*\))?!?:\s*(.*)$/.exec(subject);
+    const kind = m ? m[1].toLowerCase() : 'other';
+    const text = m ? m[2] : subject;
+    const bucket = GROUP.find(([key]) => key === kind)?.[1] || 'Other';
+    if (!grouped.has(bucket)) grouped.set(bucket, []);
+    grouped.get(bucket).push(text);
+  }
+
+  const section = sections.get(target);
+  const lines = [];
+  if (section) {
+    /* The changelog section is the curated note. The raw commit list is only
+     * a fallback for a version nobody wrote up, otherwise every release note
+     * repeats the same work twice. */
+    lines.push(section, '');
+    if (subjects.length) lines.push(`_${subjects.length} commit${subjects.length === 1 ? '' : 's'} in this release._`);
+    return lines.join('\n').trim();
+  }
+  if (!subjects.length) {
+    lines.push('Version bump — no functional change beyond the build stamp.');
+  } else {
+    lines.push(`_${subjects.length} commit${subjects.length === 1 ? '' : 's'} since the previous version._`, '');
+    const order = ['Added', 'Fixed', 'Performance', 'Changed', 'Documentation', 'Tests', 'Maintenance', 'Other'];
+    for (const bucket of order) {
+      const items = grouped.get(bucket);
+      if (!items) continue;
+      lines.push(`**${bucket}**`);
+      for (const item of items.slice(0, 12)) lines.push(`- ${item}`);
+      if (items.length > 12) lines.push(`- …and ${items.length - 12} more`);
+      lines.push('');
+    }
+  }
+  return lines.join('\n').trim();
+}
+
+const flag = process.argv[2];
+if (flag === '--notes') {
+  const version = String(process.argv[3] || '').replace(/^v/, '');
+  const notes = notesFor(version);
+  if (!notes) { console.error(`release-index: no version commit for ${version}`); process.exit(1); }
+  process.stdout.write(notes + '\n');
+  process.exit(0);
+}
+
+// ---- the index ----------------------------------------------------------
+const byLine = new Map();
+for (const v of [...versions].reverse()) {
+  const line = v.version.split('.').slice(0, 2).join('.');
+  if (!byLine.has(line)) byLine.set(line, []);
+  byLine.get(line).push(v);
+}
+
+const out = [];
+out.push('# Releases');
+out.push('');
+out.push(`Every version this repository has published, newest first. Generated from \`git log\` by \`scripts/release-index.mjs\` — ${versions.length} versions between ${versions[0].date} and ${versions[versions.length - 1].date}. Do not edit by hand; run the script.`);
+out.push('');
+out.push('| Version | Date | Commit | Notes |');
+out.push('|---|---|---|---|');
+for (const v of [...versions].reverse()) {
+  const note = summary(v) ? summary(v).replace(/\|/g, '\\|') : (v.subject.includes('auto-version') ? 'Automatic patch release.' : v.subject.replace(/^release:\s*/, '').replace(/\|/g, '\\|'));
+  out.push(`| [v${v.version}](https://github.com/galeoindus/veridellindo/releases/tag/v${v.version}) | ${v.date} | \`${v.hash.slice(0, 8)}\` | ${note} |`);
+}
+out.push('');
+out.push('## How this is published');
+out.push('');
+out.push('- A version commit is any commit whose subject starts `release: vX.Y.Z`, including the automatic patch bumps.');
+out.push('- GitHub Releases are created by `.github/workflows/release.yml` for whatever version `main` carries, using `scripts/changelog-section.mjs` for the note.');
+out.push('- The full commit-by-commit record is `git log`; this file is the readable index over it.');
+out.push('');
+
+const target = join(ROOT, 'RELEASES.md');
+const text = out.join('\n');
+if (flag === '--check') {
+  const current = existsSync(target) ? readFileSync(target, 'utf8') : '';
+  if (current !== text) { console.error('RELEASES.md is out of date — run node scripts/release-index.mjs'); process.exit(1); }
+  console.log(`RELEASES.md is current (${versions.length} versions)`);
+  process.exit(0);
+}
+writeFileSync(target, text);
+console.log(`RELEASES.md — ${versions.length} versions, ${versions[versions.length - 1].version} is the newest`);

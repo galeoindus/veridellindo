@@ -73,3 +73,20 @@ jobs:
             --notes-file /tmp/notes.md \
             --latest
           echo "Published $TAG"
+
+      # RELEASES.md lists versions from git, so it can only include this one
+      # after the release commit exists. Regenerating it here keeps the index
+      # honest without a second human step; a push with no change does nothing.
+      - name: Keep RELEASES.md current
+        run: |
+          set -euo pipefail
+          node scripts/release-index.mjs
+          if git diff --quiet -- RELEASES.md; then
+            echo "RELEASES.md is already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add RELEASES.md
+          git commit -m "docs: refresh the release index for v$(node -p "require('./package.json').version")"
+          git push

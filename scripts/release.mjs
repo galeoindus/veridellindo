@@ -59,5 +59,8 @@ if (checkPkg.version !== next || checkLock.version !== next || checkLock.package
 
 // Propagate the new version into config.js, every page and version.json.
 execFileSync('node', [join(ROOT, 'scripts/stamp-build.mjs')], { cwd: ROOT, stdio: 'inherit' });
+/* The release index is read out of git, never typed, so it is regenerated here
+ * and travels in the same commit as the version it describes. */
+execFileSync('node', [join(ROOT, 'scripts/release-index.mjs')], { cwd: ROOT, stdio: 'inherit' });
 
 process.stdout.write(`\nReleased ${current} -> ${next}. Suggested commit message:\n  release: v${next}\n`);

@@ -412,8 +412,14 @@ npm run doctor    # the six repository scans (add :full for the test suite too)
 
 ## Releases
 
-Every version has a GitHub Release with the notes from
-[`CHANGELOG.md`](CHANGELOG.md): <https://github.com/galeoindus/veridellindo/releases>.
+- **Changelog:** <https://github.com/galeoindus/veridellindo/blob/main/CHANGELOG.md>
+  — the written record, newest first, one section per released version.
+- **Every version, with its date and commit:**
+  <https://github.com/galeoindus/veridellindo/blob/main/RELEASES.md> — generated
+  from `git log` by `scripts/release-index.mjs`, so it cannot drift.
+- **GitHub Releases:** <https://github.com/galeoindus/veridellindo/releases> —
+  a Release per version on the 7.x line, and one grouped Release per 6.x minor
+  line (6.2, 6.3, 6.4, 6.5, 6.6, 6.10, 6.11, 6.12), each listing its patches.
 
 ```bash
 npm run release          # bump, stamp every page and asset URL, write the note

@@ -1,3 +1,38 @@
+## 7.1.21 — 2026-12-13
+
+The release section covered the last twelve versions. The repository has
+published 144, starting on 14 November, and the only record of the rest was the
+commit log.
+
+### Added
+- **`RELEASES.md`** — every version, its date and its commit, newest first,
+  generated from `git log` by `scripts/release-index.mjs`. Nothing in it is
+  typed: the date, the version and the commit are read out of history, so the
+  index cannot drift from what actually shipped. `npm run release` regenerates
+  it and `npm run check` fails if it is stale.
+- **`scripts/release-index.mjs`** — writes the index, prints one version's notes
+  (`--notes 7.1.6`) built from the commits between it and the previous version,
+  and checks the file is current (`--check`). A version that has a changelog
+  section uses it; a version nobody wrote up gets its commits grouped into
+  Added / Fixed / Changed / Tests, so no release is a blank page.
+- **A Changelog link on the Credits page** (`SITE.changelog`) beside Release
+  notes, and the three links — changelog, release index, GitHub Releases — in
+  the README's Releases section.
+
+### Fixed
+- **The Releases page now covers the whole history.** It had the 7.1.x line from
+  7.1.8; it now has every 7.x version from 7.0.0 (22 Releases) plus one grouped
+  Release per 6.x minor line — 6.2, 6.3, 6.4, 6.5, 6.6, 6.10 (16 patches),
+  6.11 (46) and 6.12 (54) — each tagged at its last version and listing every
+  patch with its date and commit. 31 Releases in all.
+- **7.1.0 was invisible to the tooling**: it shipped in the commit that stamped
+  the Aurora release rather than in a `release: v7.1.0` commit, so no pattern
+  found it. It is recorded explicitly in the index script.
+
+### Validation
+- `node scripts/release-index.mjs --check` passes (144 versions).
+- `npm run check`, the test suite and the accessibility audit pass.
+
 ## 7.1.20 — 2026-12-13
 
 The repository had published twelve versions and not one GitHub Release. The

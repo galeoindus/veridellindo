@@ -1,9 +1,9 @@
 {
   "name": "veridellindo",
-  "version": "7.1.20",
+  "version": "7.1.21",
   "private": true,
   "type": "module",
-  "description": "Veridellindo — a privacy-first Wikimedia research and discovery platform with Amigo multi-turn AI conversation, cited answers and local chat history.",
+  "description": "Veridellindo \u2014 a privacy-first Wikimedia research and discovery platform with Amigo multi-turn AI conversation, cited answers and local chat history.",
   "homepage": "https://veridellindo.pages.dev/",
   "repository": {
     "type": "git",
@@ -48,7 +48,9 @@
     "verify": "npm run check && npm run test",
     "verify:live": "node scripts/post-deploy-check.mjs",
     "indexnow": "node scripts/indexnow.mjs",
-    "check:a11y": "node scripts/run-browser-check.mjs axe-audit.mjs"
+    "check:a11y": "node scripts/run-browser-check.mjs axe-audit.mjs",
+    "releases": "node scripts/release-index.mjs",
+    "releases:check": "node scripts/release-index.mjs --check"
   },
   "devDependencies": {
     "axe-core": "^4.14.1",

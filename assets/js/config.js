@@ -9,7 +9,7 @@ export const SITE = {
   name: 'Veridellindo',
   title: 'Veridellindo — every answer, with its source',
   tagline: 'Every answer, with its source',
-  version: '7.1.20',
+  version: '7.1.21',
   // The canonical origin. Everything that has to be an absolute URL — canonical
   // links, Open Graph, the sitemap — is built from this and nothing else, so a
   // single edit moves the whole site.
@@ -19,6 +19,9 @@ export const SITE = {
   // the repository once published twelve versions with no Release at all, and
   // a news site read that empty page as an abandoned project.
   releases: 'https://github.com/galeoindus/veridellindo/releases',
+  // The changelog is a file in the repository, so this is where a reader can
+  // check what changed and when, version by version.
+  changelog: 'https://github.com/galeoindus/veridellindo/blob/main/CHANGELOG.md',
   description:
     'Veridellindo is a Wikimedia knowledge research and discovery platform. Ask a question or open a topic and get a direct answer, the key points, the facts from the infobox and the sources behind them.',
   ogDescription:

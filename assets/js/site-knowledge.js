@@ -63,7 +63,7 @@
     { path: '#/credits', what: 'Who made the site, what it runs on, and the licences.' },
     { path: '#/support', what: 'Support information and India helplines for urgent situations.' },
     { path: '#/feedback', what: 'A local feedback form that prepares an email draft or copies a report; it does not submit automatically.' },
-    { path: '/articles/<slug>/', what: 'The 14 published topic articles, as complete, indexable pages.' },
+    { path: '/articles/<slug>/', what: 'The 22 published topic articles, as complete, indexable pages.' },
     { path: '/topics/', what: 'Every topic the site publishes.' },
     { path: '/questions/', what: 'Common questions, each answered from a published article.' },
     { path: '/help/', what: 'How to use the site: search versus ask, saving, shortcuts, offline behaviour.' },
@@ -170,7 +170,7 @@
     {
       id: 'what',
       test: /(?:\bwhat (?:is|does) (?:this|the) (?:site|website|app|project)\b)|(?:\bwhat can (?:this|the) (?:site|website|app) do\b)|(?:yeh|yah|ye) site kya|(?:site kya hai)/i,
-      en: 'Veridellindo turns a question into an answer you can check. Ask in your own words and you get a direct answer, the topics the source covers, facts from its infobox and links to the source — or open the same material as a structured article breakdown. The site also has search, topics, an on-this-day timeline, a cross-source library, 14 published articles, translation, Markdown export, bookmarks, reading history and Amigo, which can answer questions about the site itself.',
+      en: 'Veridellindo turns a question into an answer you can check. Ask in your own words and you get a direct answer, the topics the source covers, facts from its infobox and links to the source — or open the same material as a structured article breakdown. The site also has search, topics, an on-this-day timeline, a cross-source library, 22 published articles, translation, Markdown export, bookmarks, reading history and Amigo, which can answer questions about the site itself.',
       hi: 'Veridellindo सवाल को ऐसे जवाब में बदलता है जिसे आप जांच सकें। अपने शब्दों में पूछिए और आपको सीधा जवाब, सोर्स के विषय, इन्फोबॉक्स के तथ्य और मूल स्रोत के लिंक मिलते हैं — या वही सामग्री एक संरचित आर्टिकल ब्रेकडाउन के रूप में। साइट पर सर्च, टॉपिक्स, आज का दिन, cross-source लाइब्रेरी, 14 प्रकाशित आर्टिकल, अनुवाद, Markdown एक्सपोर्ट, बुकमार्क, रीडिंग हिस्ट्री और Amigo भी हैं, जो साइट के बारे में सवालों का जवाब दे सकता है।',
     },
     {

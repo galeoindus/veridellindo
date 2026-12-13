@@ -1,6 +1,6 @@
 {
   "name": "veridellindo",
-  "version": "7.1.15",
+  "version": "7.1.16",
   "private": true,
   "type": "module",
   "description": "Veridellindo — a privacy-first Wikimedia research and discovery platform with Amigo multi-turn AI conversation, cited answers and local chat history.",
@@ -23,7 +23,7 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "articles": "python3 scripts/gen_articles.py && python3 scripts/article_frame.py && node scripts/stamp-build.mjs",
+    "articles": "python3 scripts/gen_articles.py && python3 scripts/article_frame.py && node scripts/gen-library.mjs && node scripts/stamp-build.mjs",
     "frame": "python3 scripts/article_frame.py",
     "frame:check": "python3 scripts/article_frame.py --check",
     "brand-assets": "node scripts/brand-assets.mjs",

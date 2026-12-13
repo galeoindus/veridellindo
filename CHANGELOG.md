@@ -1,3 +1,55 @@
+## 7.2.0 — 2026-12-13
+
+A four-part deep audit — JavaScript, HTML/metadata, CSS, and build/deploy — run
+file by file over all 490 source files. What follows is what was wrong and what
+changed.
+
+### Fixed — accessibility (axe: 23 serious violations → 0)
+- **`--faint` failed WCAG AA everywhere it was used.** `#8590a6` measured 3.21:1 on white and 2.97:1 on the page tint, and it coloured every caption, meta line, breadcrumb and placeholder. It is now `#667085` (4.60:1 on the page).
+- **The article source pill was unreadable in dark mode.** `color: var(--accent)` sat on a literal 64% white fill: 1.08:1. It now uses `--accent-soft` (4.84:1 light, 5.01:1 dark).
+- **Topic chips and the credits identity chips** used literal white tints that put `--muted` at 1.75:1 and 1.91:1 in dark mode; both now use the themed surface tokens.
+- **The release count** at 78% white on the violet end measured 4.09:1; it is 92% now (4.68:1).
+- **The language select had `outline: none` and no focus rule at all** — a keyboard user could not see it. It has a `:focus-visible` ring now.
+- **The brand link's `aria-label` excluded its own visible text**, which failed `label-content-name-mismatch` on 16 pages; the same for the Amigo promo card. Both labels are gone — the visible text names them.
+- The Amigo chat label was 3.62:1 on its card; it uses the accent token now.
+
+### Fixed — behaviour
+- **`article-tools.js` read `event.currentTarget` after an `await`**, which is always null: Cite and Share never changed their label and the deferred reset threw. The button is captured before the await.
+- **The research planner abandoned a promise with no handler**, recording an unhandled rejection for a request that had already been answered.
+- **An in-page anchor was read as a route.** After clicking a Contents link the hash is `#section-3`, so changing the content language sent the reader to the home page. The last real route is remembered now.
+- **The Picture of the day wrote API URLs into `href` without a scheme check** — escaped, but still executable if the source ever returned `javascript:`. Both URLs go through a protocol allow-list.
+- **Amigo's markdown link pass escaped the href twice**, turning `&` into `&amp;amp;` and corrupting query strings.
+- **`amigo-worker` answered 502 for a malformed client message**; it returns 400 like every other validation failure.
+- **The source-logo initials fallback split on `/\\s+/`** (a literal backslash), so "Wikimedia Commons" produced "W".
+- **The theme gear sat on top of the theme button** on every page that has no header control; it steps left now.
+- **The toast and the floating launcher shared the same band** at ≤820px; the toast sits above it.
+
+### Fixed — data and build
+- **`assets/data/library.json` was eight articles stale** (14 entries for 22 published pages) and nothing regenerated it. `gen-library.mjs` also looked for `class="prose"`, which the article frame renamed to `wiki-prose`, so it silently fell back to the whole document. Both fixed; the pipeline regenerates the library after the articles, and the test now derives the count from the published pages instead of asserting 14.
+- **`site-knowledge.js` told the assistant the site publishes 14 articles.** It says 22.
+- **`article_frame.py --check` reported a broken page as up to date**, because "already framed" and "cannot parse this page" both returned None. Unrecognised markup now fails the check; proven by stripping the frame from one page.
+- **`.assetsignore` did not exist**, so `wrangler.toml`'s `pages_build_output_dir = "."` published `scripts/`, `test/`, `docs/`, `functions/` and `package.json` as fetchable paths. Added.
+- **The CSP allowed `https://*.workers.dev`** — every Cloudflare user's subdomain — and `fonts.googleapis.com`, which nothing loads. Both removed from `_headers` and from the middleware copy (still byte-identical).
+- **`robots.txt`** now also closes `*.md`, `*.toml` and `*.json` at the root as a second line of defence, and still allows `/llms.txt` and `/api/wiki`.
+- **`manifest.webmanifest`** launched an installed app at `/#/` and declared `#ffffff` while the pages declare `#f4f6fc`; both corrected.
+- **`health-check.mjs` only resolved single-quoted imports**, so a broken double-quoted import passed silently.
+- `answer-compose.js` had a ternary whose arms were both `2`.
+
+### Fixed — metadata and SEO
+- **Article structured data had no author and no dates**, so all 22 pages were ineligible for an Article rich result. `author`, `publisher`, `datePublished` and `dateModified` are emitted, in the committed pages and in the generator.
+- **The breadcrumb named `/topics/` as the parent of `/articles/<Title>/`**; it names `/articles/`.
+- **`twitter:title` and `twitter:description` were missing on all 22 articles.**
+- **The home page had 66 crawlable words** and a "Preparing your knowledge library…" status line as its only body text. It now carries a real section with the five doorways into the site.
+- `/amigo/`'s meta description was 197 characters; it is 140.
+
+### Validation
+- `npm run check`, `node --test` (523), `site-smoke` (28 views), and axe (0 serious/critical violations) all pass; every page re-rendered at 1280px and 390px.
+
+### Known, not changed
+- `assets/js/app.js` and the views it alone reaches (`views/ask.js`, `views/article.js`, `views/search.js`, `views/library.js`, `store.js`, `theme.js`, `translate.js`, `answer-ai.js`) are a retired SPA entry that no page loads. Removing it means rewriting the tests that assert those modules, so it is left for a separate change.
+- About 400 lines of CSS keyed to classes no page emits any more (`.static-article-layout`, `.has-wiki-sidebar`, `.topbar`, `.site-foot`, `.credit-stat`, `.related-grid`) are dead but harmless.
+- `data tables in article prose carry no `<th scope>`; adding it correctly needs row-vs-column detection in the generator.
+
 ## 7.1.13 — 2026-12-13
 
 ### Fixed

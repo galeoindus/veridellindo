@@ -42,7 +42,13 @@ const items = [];
 for (const slug of articles) {
   const html = read(`articles/${slug}/index.html`);
   const title = text((html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || slug.replace(/_/g, ' '));
-  const prose = (html.match(/<div class="prose">([\s\S]*?)<\/div>\s*(?:<div class="sources|<\/article|<\/main)/) || [])[1] || html;
+  /* The article frame names the body `wiki-prose` (the fetched article's own
+     class). Falling back to the whole document, as this did, silently fed the
+     header, the endmatter and the footer into the entry. */
+  const prose = (html.match(/<div class="(?:prose|wiki-prose)"[^>]*>([\s\S]*?)<\/div>\s*<div class="article-endmatter/) || [])[1]
+    || (html.match(/<div class="(?:prose|wiki-prose)"[^>]*>([\s\S]*?)<\/div>\s*(?:<\/article|<\/main|<section class="sec")/) || [])[1]
+    || '';
+  if (!prose) { console.error(`gen-library: no article body found in articles/${slug}/index.html`); process.exitCode = 1; }
   const paras = [...prose.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => text(m[1])).filter((p) => p.length > 80);
   const lead = paras[0] || '';
   const facts = [...html.matchAll(/<dt[^>]*>([\s\S]*?)<\/dt>\s*<dd[^>]*>([\s\S]*?)<\/dd>/g)]

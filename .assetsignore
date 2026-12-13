@@ -1,0 +1,23 @@
+# Cloudflare Pages publishes pages_build_output_dir (the repository root), so
+# everything that is not a page has to be excluded here or it is fetchable at
+# /scripts/gen_articles.py, /package.json and so on.
+.github/
+.agents/
+.git/
+node_modules/
+scripts/
+test/
+docs/
+amigo-worker/
+functions/
+*.md
+!llms.txt
+package.json
+package-lock.json
+requirements.txt
+wrangler.toml
+.env.example
+.dev.vars.example
+cloudflare.env.example
+.editorconfig
+.gitignore

@@ -522,7 +522,9 @@ function mdLite(t, citeMax){
     x = x.replace(/!\[([^\]]*)\]\((https?:[^)\s]+)\)/g, (m, label, src) => '<img class="mdimg" src="' + src + '" alt="' + (label.trim() || "Image") + '" loading="lazy">');
     x = x.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, label, href) => {
       const safe = safeExternalHref(href);
-      return safe ? '<a href="' + esc(safe) + '" target="_blank" rel="noopener noreferrer">' + label + '</a>' : label;
+      // The whole line was escaped once before the inline pass runs, so the
+      // href is already safe here; escaping it again turned & into &amp;amp;.
+      return safe ? '<a href="' + safe + '" target="_blank" rel="noopener noreferrer">' + label + '</a>' : label;
     });
     x = x.replace(/\[\^([^\]]+)\]/g, function(m, id){
       const k = noteIndex(id);

@@ -129,7 +129,7 @@ for (const file of js) {
     problems.push(`${name}: console.log left in shipped code`);
   }
   if (/^\s*debugger\s*;?\s*$/m.test(source)) problems.push(`${name}: debugger statement`);
-  for (const m of source.matchAll(/from '(\.[^']+)'/g)) {
+  for (const m of source.matchAll(/from\s+['"](\.[^'"]+)['"]/g)) {
     const target = resolve(dirname(file), m[1]);
     if (!existsSync(target)) problems.push(`${name}: imports ${m[1]}, which does not exist`);
   }

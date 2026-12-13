@@ -429,7 +429,7 @@ body.amigo-chat .amigo-chat-label {
   padding:7px 11px;
   border:1px solid var(--amigo-line);
   border-radius:99px;
-  color:var(--amigo-warm);
+  color:var(--amigo-accent);
   background:var(--amigo-card);
   font-size:.7rem;
   font-weight:800;

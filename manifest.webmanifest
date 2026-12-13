@@ -1,14 +1,14 @@
 {
-  "name": "Veridellindo — Knowledge, clearly presented",
+  "name": "Veridellindo \u2014 Knowledge, clearly presented",
   "short_name": "Veridellindo",
   "description": "Explore and read source-linked encyclopaedia articles from Wikipedia and Wikimedia, with a responsive article reader and Amigo research assistant.",
   "id": "/",
-  "start_url": "/#/",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#f8f9fa",
-  "theme_color": "#ffffff",
+  "background_color": "#f4f6fc",
+  "theme_color": "#f4f6fc",
   "lang": "en",
   "dir": "ltr",
   "categories": [
@@ -18,19 +18,19 @@
   ],
   "icons": [
     {
-      "src": "assets/img/brand/veridellindo-round.svg?v=7.1.15-2d3cc38",
+      "src": "assets/img/brand/veridellindo-round.svg?v=7.1.16-cfd98c5",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "assets/img/brand/logo-512.png?v=7.1.15-2d3cc38",
+      "src": "assets/img/brand/logo-512.png?v=7.1.16-cfd98c5",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "assets/img/brand/logo-maskable-512.png?v=7.1.15-2d3cc38",
+      "src": "assets/img/brand/logo-maskable-512.png?v=7.1.16-cfd98c5",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

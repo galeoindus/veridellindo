@@ -14,7 +14,7 @@
   --surface-glass: rgba(255,255,255,.76);
   --text: #18233a;
   --muted: #5c6880;
-  --faint: #8590a6;
+  --faint: #667085;
   --line: rgba(99,116,157,.18);
   --line-strong: rgba(79,100,151,.28);
   --link: #315ed8;
@@ -108,6 +108,7 @@ img { max-width: 100%; }
 .header-tools { display:flex; align-items:center; gap:9px; }
 .icon-button { display:grid; place-items:center; width:40px; height:40px; border:1px solid var(--line); border-radius:14px; background:linear-gradient(145deg,var(--surface),var(--surface-soft)); box-shadow:4px 4px 9px rgba(50,67,122,.07),-3px -3px 8px rgba(255,255,255,.76); font-size:19px; }
 .icon-button:hover { transform:translateY(-1px); border-color:var(--line-strong); }
+.language-control select:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
 .language-control select { height:40px; min-width:68px; padding:0 11px; border:1px solid var(--line); border-radius:14px; outline:none; color:var(--text); background:var(--surface-glass); box-shadow:var(--shadow-inset); }
 .page-frame { width:min(100% - 52px,var(--frame)); min-height:52vh; margin:30px auto 80px; outline:none; }
 
@@ -151,7 +152,7 @@ html[data-theme="dark"] .home-title span { background-image:linear-gradient(100d
 html[data-theme="dark"] .search-box button,html[data-theme="dark"] .primary-button { color:#fff; }
 .search-hints { display:flex; flex-wrap:wrap; align-items:center; gap:9px; margin:16px 0 56px; color:var(--faint); font-size:11px; }
 .search-hints > span { margin-right:5px; font-weight:700; letter-spacing:.04em; }
-.topic-chip { display:inline-flex; align-items:center; min-height:31px; padding:6px 12px; border:1px solid var(--line); border-radius:999px; color:var(--muted); background:rgba(255,255,255,.56); box-shadow:0 3px 9px rgba(53,69,124,.045); font-size:12px; font-weight:630; }
+.topic-chip { display:inline-flex; align-items:center; min-height:31px; padding:6px 12px; border:1px solid var(--line); border-radius:999px; color:var(--muted); background:var(--surface); box-shadow:0 3px 9px rgba(53,69,124,.045); font-size:12px; font-weight:630; }
 .topic-chip:hover { transform:translateY(-2px); border-color:rgba(91,112,218,.38); color:var(--accent); background:var(--surface); text-decoration:none; }
 .section-heading { display:flex; align-items:baseline; justify-content:space-between; gap:18px; margin:47px 0 19px; padding-bottom:13px; border-bottom:1px solid var(--line); }
 .section-heading h2 { margin:0; font:720 clamp(20px,2.3vw,26px)/1.2 var(--reader-font); letter-spacing:-.04em; }
@@ -195,7 +196,7 @@ html[data-theme="dark"] .page-heading { background:linear-gradient(125deg,rgba(3
 .article-header { position:relative; max-width:100%; margin:0 0 14px; padding:30px 34px 25px; overflow:hidden; border:1px solid rgba(109,128,196,.18); border-radius:26px; background:linear-gradient(112deg,rgba(255,255,255,.92),rgba(239,242,255,.9) 53%,rgba(225,249,245,.83)); box-shadow:var(--shadow-sm); }
 .article-header::after { position:absolute; content:""; top:-110px; right:-60px; width:300px; height:300px; border-radius:50%; background:radial-gradient(circle,rgba(107,126,239,.19),rgba(46,201,190,.09) 52%,transparent 70%); pointer-events:none; }
 html[data-theme="dark"] .article-header { background:linear-gradient(112deg,rgba(29,43,67,.96),rgba(44,48,84,.9) 53%,rgba(22,78,80,.52)); }
-.article-header .article-source { position:relative; z-index:1; display:inline-flex; align-items:center; margin-bottom:12px; padding:6px 11px; border:1px solid rgba(81,107,206,.19); border-radius:999px; color:var(--accent); background:rgba(255,255,255,.64); font-size:11px; font-weight:750; letter-spacing:.035em; }
+.article-header .article-source { position:relative; z-index:1; display:inline-flex; align-items:center; margin-bottom:12px; padding:6px 11px; border:1px solid rgba(81,107,206,.19); border-radius:999px; color:var(--accent); background:var(--accent-soft); font-size:11px; font-weight:750; letter-spacing:.035em; }
 .article-header h1 { position:relative; z-index:1; max-width:1050px; margin:0 0 9px; color:var(--text); font:760 clamp(34px,4.4vw,54px)/1.07 var(--reader-font); letter-spacing:-.06em; overflow-wrap:anywhere; }
 .article-header .article-description { position:relative; z-index:1; margin:0; color:var(--muted); font-size:13px; }
 .article-tabs { display:flex; align-items:center; gap:22px; min-height:50px; margin:0 0 14px; padding:0 17px; border:1px solid var(--line); border-radius:16px; background:var(--surface-glass); box-shadow:var(--shadow-xs); backdrop-filter:blur(14px); }
@@ -352,7 +353,8 @@ body.page-article .foot-legal p { margin:5px 0; }
   .mobile-nav a { color:var(--muted); font-size:11px; font-weight:750; }
   /* Only pages with the mobile dock reserve its height. Amigo is a full-height workspace. */
   body:not(.amigo-chat) { padding-bottom:65px; }
-  .toast { bottom:78px; }
+  /* the launcher sits at bottom:78px on a phone; the toast goes above it */
+  .toast { bottom:calc(78px + 60px); }
   .reader-layout { display:block; }
   .toc-panel { position:relative; top:auto; max-height:none; overflow:visible; margin:0 0 22px; }
   .article-document { width:100%; }
@@ -568,7 +570,7 @@ body.page-article .foot-legal p { margin:5px 0; }
 .credits-page .credit-identity-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
 .credits-page .credit-identity-chip {
   padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px;
-  background: rgba(255,255,255,.5); color: var(--muted); font-size: 11.5px; white-space: nowrap;
+  background: var(--surface-soft); color: var(--muted); font-size: 11.5px; white-space: nowrap;
 }
 
 /* the maintainer card: a square photograph, never a stretched one */
@@ -2427,7 +2429,7 @@ html[data-theme="dark"] .article-head {
   letter-spacing: -.055em;
 }
 .credits-page .credit-release-when { margin: 0; color: rgba(255,255,255,.9); font-size: 13.5px; line-height: 1.6; }
-.credits-page .credit-release-count { margin: 0; color: rgba(255,255,255,.78); font-size: 12px; line-height: 1.6; }
+.credits-page .credit-release-count { margin: 0; color: rgba(255,255,255,.92); font-size: 12px; line-height: 1.6; }
 .credits-page .credit-release-build {
   display: inline-block;
   max-width: 100%;
@@ -2607,6 +2609,14 @@ body > .im-theme-toggle {
   right: max(14px, env(safe-area-inset-right));
   z-index: 65;
 }
+/* The gear is appended after the theme button and both land in the same
+   corner, so it used to sit on top of it. It steps left instead. */
+body > .im-preferences-toggle {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(62px, calc(env(safe-area-inset-right) + 48px));
+  z-index: 65;
+}
 
 .im-preferences-panel {
   position: fixed;
@@ -2771,3 +2781,13 @@ body.page-article .article-header h1,
 @media (prefers-reduced-motion: reduce) {
   .home-layout::before { animation: none; }
 }
+
+
+/* The home page's no-JavaScript / crawler content. The app replaces it on boot,
+   so it is styled to read as an ordinary section rather than a stub. */
+.home-static { max-width: 780px; margin: 30px 0 10px; padding: 22px 24px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface-glass); box-shadow: var(--shadow-sm); }
+.home-static h2 { margin: 0 0 12px; font-family: var(--title-font); font-weight: 600; font-size: 20px; letter-spacing: -.02em; }
+.home-static ul { margin: 0 0 14px; padding-left: 20px; }
+.home-static li { margin: 0 0 8px; color: var(--muted); font-size: 14px; line-height: 1.65; }
+.home-static a { color: var(--accent); font-weight: 650; }
+.home-static p { margin: 0; color: var(--faint); font-size: 12.5px; line-height: 1.6; }

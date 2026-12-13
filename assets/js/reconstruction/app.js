@@ -47,18 +47,25 @@ function brandImageFallback() {
 function decode(value = '') {
   try { return decodeURIComponent(value); } catch { return value; }
 }
+let lastRoute = { name: 'home', query: new URLSearchParams() };
 function routeNow() {
   // Route hashes use '#/…'. Plain '#section' fragments belong to the article document
-  // and must not be interpreted as application routes.
+  // and must not be interpreted as application routes: once a reader clicks a
+  // Contents link the hash is '#section-3', and treating that as "home" sent
+  // them to the front page when they changed the content language.
   const hash = location.hash || '#/';
-  const raw = hash.startsWith('#/') ? hash.slice(1) : '/';
+  if (!hash.startsWith('#/')) return lastRoute;
+  const raw = hash.slice(1);
   const qAt = raw.indexOf('?');
   const path = (qAt < 0 ? raw : raw.slice(0, qAt)).replace(/\/+$/, '') || '/';
   const query = new URLSearchParams(qAt < 0 ? '' : raw.slice(qAt + 1));
-  if (path.startsWith('/article/')) return { name: 'article', title: decode(path.slice('/article/'.length)).replace(/_/g, ' '), lang: query.get('lang') || language, query };
-  if (path === '/ask') return { name: 'ask', query };
-  if (path === '/search') return { name: 'search', query };
-  return { name: path.slice(1) || 'home', query };
+  let route;
+  if (path.startsWith('/article/')) route = { name: 'article', title: decode(path.slice('/article/'.length)).replace(/_/g, ' '), lang: query.get('lang') || language, query };
+  else if (path === '/ask') route = { name: 'ask', query };
+  else if (path === '/search') route = { name: 'search', query };
+  else route = { name: path.slice(1) || 'home', query };
+  lastRoute = route;
+  return route;
 }
 function go(path) {
   if (!path.startsWith('/')) path = `/${path}`;
@@ -176,7 +183,7 @@ async function renderHome(token) {
       '<div class="section-heading"><h2>Popular right now</h2><a href="/articles/">Explore the article library ↗</a></div>' +
       '<div id="homePopular" class="article-grid-cards"><div class="topic-card"><strong>Finding popular articles…</strong><span>Recent Wikimedia reading trends</span></div></div>' +
       '<div class="section-heading"><h2>Go beyond the article</h2><small>Research, writing and ideas</small></div>' +
-      '<a class="amigo-promo-card" href="/amigo/" aria-label="Open Amigo research assistant">' +
+      '<a class="amigo-promo-card" href="/amigo/">' +
         '<span class="amigo-promo-mark" aria-hidden="true">✦</span>' +
         '<span class="amigo-promo-copy"><strong>Ask a question. Follow the evidence.</strong><span>Research a topic, shape an idea or get a clear explanation with sources you can open.</span></span>' +
         '<span class="amigo-promo-action">Start a chat ↗</span>' +
@@ -288,9 +295,17 @@ async function renderHomePictureOfDay(mount, token) {
       mount.innerHTML = '<div class="home-feature-empty"><img class="home-feature-fallback" src="' + brandImageFallback() + '" alt="Veridellindo logo" width="76" height="76"><strong>Today’s picture is temporarily unavailable.</strong><p>The Commons picture feed can be checked again later.</p><a href="https://commons.wikimedia.org/wiki/Main_Page" target="_blank" rel="noopener noreferrer">Explore Wikimedia Commons ↗</a></div>';
       return;
     }
-    const page = picture.page || 'https://commons.wikimedia.org/wiki/Main_Page';
+    /* The Commons payload is data, not markup: an escaped `javascript:` URL is
+       still an executable link, so both URLs go through the protocol check. */
+    const safeLink = (value, fallback) => {
+      try {
+        const parsed = new URL(String(value || ''));
+        return ['http:', 'https:'].includes(parsed.protocol) ? parsed.href : fallback;
+      } catch { return fallback; }
+    };
+    const page = safeLink(picture.page, 'https://commons.wikimedia.org/wiki/Main_Page');
     const credit = (picture.artist || picture.credit || '').replace(/\s+/g, ' ').trim();
-    const licence = picture.license || null;
+    const licence = picture.license ? { ...picture.license, url: safeLink(picture.license.url, page) } : null;
     mount.innerHTML =
       '<figure class="home-picture-card">' +
         '<a class="home-picture-media" href="' + esc(page) + '" target="_blank" rel="noopener noreferrer">' +
@@ -862,7 +877,7 @@ function renderSources() {
         brand.setAttribute('aria-hidden', 'true');
         const fallback = document.createElement('span');
         fallback.className = 'source-attribution-fallback';
-        fallback.textContent = item.mark || item.name.split(/\\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase();
+        fallback.textContent = item.mark || item.name.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase();
         const image = document.createElement('img');
         image.className = 'source-attribution-logo';
         image.alt = '';

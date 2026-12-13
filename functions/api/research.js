@@ -664,6 +664,10 @@ async function plannedQueries(env, question, lang) {
       { role: 'system', content: prompt },
       { role: 'user', content: `Question: ${question}\nLanguage code: ${lang}` },
     ], { maxTokens: 150, temperature: 0.15 });
+    /* If the timeout wins, this call is abandoned. Without a handler its
+       rejection surfaces as an unhandled rejection for a request that was
+       already answered. */
+    call.catch(() => {});
     const result = await Promise.race([
       call,
       new Promise((resolve) => { timer = setTimeout(() => resolve(null), PLANNER_TIMEOUT); }),

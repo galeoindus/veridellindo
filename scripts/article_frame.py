@@ -77,21 +77,32 @@ def first(patterns, source, default=""):
     return default
 
 
+class Unrecognised(Exception):
+    """The page has a <main> but no article body this script can find."""
+
+
 def build_main(source: str) -> str | None:
-    """Return the new <main>…</main>, or None when the page already has it."""
+    """Return the new <main>…</main>, or None when the page already has it.
+
+    Returning None for both "already framed" and "could not parse this page"
+    made --check report a broken page as up to date. A page it cannot recognise
+    now raises instead.
+    """
     main_start = source.find("<main")
     if main_start < 0:
-        return None
+        raise Unrecognised("no <main>")
     main_end = match_close(source, main_start, "main")
     if main_end < 0:
-        return None
+        raise Unrecognised("unclosed <main>")
     main_html = source[main_start:main_end]
     if FRAME_MARKER in main_html:
         return None
 
     prose_start = main_html.find('class="prose"')
     if prose_start < 0:
-        return None
+        prose_start = main_html.find('class="wiki-prose"')
+    if prose_start < 0:
+        raise Unrecognised("no article body")
     prose_start = main_html.rfind("<div", 0, prose_start)
     prose_end = match_close(main_html, prose_start, "div")
     if prose_end < 0:
@@ -208,11 +219,15 @@ def pages() -> list[Path]:
 
 
 def main() -> int:
-    changed, behind = 0, []
+    changed, behind, broken = 0, [], []
     for path in pages():
         source = path.read_text(encoding="utf-8")
         updated = source
-        new_main = build_main(source)
+        try:
+            new_main = build_main(source)
+        except Unrecognised as error:
+            broken.append(f"{path.relative_to(ROOT)}: {error}")
+            continue
         if new_main is not None:
             main_start = source.find("<main")
             main_end = match_close(source, main_start, "main")
@@ -226,6 +241,12 @@ def main() -> int:
         behind.append(str(path.relative_to(ROOT)))
         if not CHECK:
             path.write_text(updated, encoding="utf-8")
+
+    if broken:
+        print("these pages are neither framed nor parseable:", file=sys.stderr)
+        for line in broken:
+            print("  " + line, file=sys.stderr)
+        return 1
 
     if CHECK:
         if changed:

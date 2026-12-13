@@ -243,7 +243,8 @@ export function composeNoModel({ question, sources = [], intent = '', warnings =
     };
   }
 
-  const core = pickDistinct(usable, shape === 'definition' || shape === 'person' ? 2 : 2);
+  // Both arms were 2, so the shape test never changed anything.
+  const core = pickDistinct(usable, 2);
   const coreTexts = core.map((item) => item.text);
   const points = pickDistinct(usable, 5, coreTexts);
   const pointTexts = points.map((item) => item.text);

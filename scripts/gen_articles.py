@@ -10,6 +10,7 @@ licence requires.
 Run:  python3 scripts/gen_articles.py   (needs beautifulsoup4 and lxml)
 """
 
+import datetime
 import html
 import json
 import os
@@ -21,6 +22,9 @@ import time
 import urllib.parse
 import urllib.request
 from bs4 import BeautifulSoup, NavigableString
+
+# The date a page is published or last reviewed, for the Article structured data.
+TODAY_ISO = datetime.date.today().isoformat()
 
 # The repository root, so the script can be run from anywhere.
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -678,6 +682,8 @@ HEAD = """<!doctype html>
   <meta property="og:site_name" content="Veridellindo">
   <meta property="og:image" content="{imageUrl}">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{title} — Veridellindo">
+  <meta name="twitter:description" content="{description}">
   <meta name="twitter:image" content="{imageUrl}">
   <link rel="icon" type="image/png" sizes="48x48" href="/assets/img/brand/favicon-mark-48.png?v={build}">
   <link rel="icon" type="image/png" sizes="96x96" href="/assets/img/brand/favicon-mark-96.png?v={build}">
@@ -842,7 +848,13 @@ def page_html(art, related, article_map=None):
         "inLanguage": LANG,
         "isBasedOn": art["wikiUrl"],
         "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+        # Google will not show an Article rich result without an author and a
+        # publication date. The source's own revision timestamp is the honest
+        # date for "when this text was last updated at the source".
+        "author": {"@type": "Organization", "name": "Veridellindo", "url": ORIGIN + "/"},
         "publisher": {"@type": "Organization", "name": "Veridellindo", "url": ORIGIN + "/"},
+        "datePublished": art.get("published") or art.get("modified") or TODAY_ISO,
+        "dateModified": art.get("modified") or art.get("published") or TODAY_ISO,
         "isAccessibleForFree": True,
     }, ensure_ascii=False)
 

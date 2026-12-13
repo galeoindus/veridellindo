@@ -181,7 +181,7 @@ function validateMessages(messages) {
       });
       return { role: message.role, content: parts };
     }
-    throw new Error("Each message must include text or supported content parts");
+    throw badRequest("Each message must include text or supported content parts");
   });
 }
 

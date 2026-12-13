@@ -1,7 +1,7 @@
 /* Veridellindo site-guide and Amigo routing regressions. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import vm from 'node:vm';
 
 const ROOT = new URL('..', import.meta.url);
@@ -141,7 +141,13 @@ test('general factual turns retain Wikimedia evidence and avoid arbitrary search
 
 test('every library entry has a published page and the count agrees with the guide', () => {
   const library = JSON.parse(read('assets/data/library.json'));
-  assert.equal(library.count, 14);
+  /* The count must follow the published pages, not a number typed once: it
+     said 14 while 22 article directories existed, so the assistant answered
+     "14 articles" for a site that publishes 22. */
+  const published = readdirSync(new URL('../articles/', import.meta.url), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory()).length;
+  assert.equal(library.count, published + 1, `library.json holds ${library.count} entries for ${published} published articles`);
+  assert.equal(library.items.length, library.count);
   for (const item of library.items) {
     assert.ok(item.title && item.url);
     assert.ok(item.summary || item.lead, item.title + ' has no summary or lead');

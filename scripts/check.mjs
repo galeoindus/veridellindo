@@ -33,7 +33,7 @@ function walkAllModules(dir, out = []) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (entry.isDirectory()) {
       if (!skip.has(entry.name)) walkAllModules(join(dir, entry.name), out);
-    } else if (entry.isFile() && /\\.(?:js|mjs)$/.test(entry.name)) {
+    } else if (entry.isFile() && /\.(?:js|mjs)$/.test(entry.name)) {
       out.push(join(dir, entry.name));
     }
   }

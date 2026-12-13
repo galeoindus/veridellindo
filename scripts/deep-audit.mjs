@@ -45,7 +45,7 @@ const exists = async (p) => { try { await stat(p); return true; } catch { return
 const files = await walk(ROOT);
 const rel = (f) => relative(ROOT, f).split(sep).join('/');
 const htmlFiles = files.filter((f) => f.endsWith('.html'));
-const jsFiles = files.filter((f) => /\\.(?:js|mjs)$/.test(f) && !f.endsWith('.min.js'));
+const jsFiles = files.filter((f) => /\.(?:js|mjs)$/.test(f) && !f.endsWith('.min.js'));
 const cssFiles = files.filter((f) => f.endsWith('.css'));
 const pythonFiles = files.filter((f) => f.endsWith('.py'));
 

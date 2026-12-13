@@ -1,0 +1,75 @@
+# Publish the GitHub Release for whatever version main is carrying.
+#
+# The repository shipped twelve versions with no Release at all, so the
+# Releases page showed GitHub's default "no published releases" text and a news
+# site wrote the project up as inactive. This workflow is the reason that
+# cannot happen again: every push to main, and every automatic version bump,
+# checks whether the version in package.json has a Release and creates it from
+# the matching CHANGELOG section.
+#
+# It is idempotent. A version that already has a Release is skipped, so the
+# job is safe to re-run and safe to trigger by hand.
+name: release
+
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    # The automatic bump commits with GITHUB_TOKEN, and GitHub does not start
+    # workflows for those pushes — so a `push` trigger alone would never see
+    # the versions the bot publishes.
+    workflows: ["automatic-version-bump"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Create the Release for the current version
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./package.json').version")"
+          TAG="v${VERSION}"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "$TAG is already published — nothing to do."
+            exit 0
+          fi
+
+          # The note is the changelog's own section, never retyped. A version
+          # with no section (an automatic patch bump) says so and points at the
+          # release that carries the content.
+          if node scripts/changelog-section.mjs "$VERSION" > /tmp/notes.md 2>/dev/null; then
+            TITLE="$TAG"
+          else
+            PREV="$(node -e "const v='$VERSION'.split('.');v[2]=String(Number(v[2])-1);console.log(v.join('.'))")"
+            {
+              echo "Automatic version bump — no functional change beyond the build stamp."
+              echo
+              echo "See [v${PREV}](https://github.com/${GITHUB_REPOSITORY}/releases/tag/v${PREV}) for the content of this release."
+            } > /tmp/notes.md
+            TITLE="$TAG — version bump"
+          fi
+
+          gh release create "$TAG" \
+            --target "$(git rev-parse HEAD)" \
+            --title "$TITLE" \
+            --notes-file /tmp/notes.md \
+            --latest
+          echo "Published $TAG"

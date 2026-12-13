@@ -1,4 +1,39 @@
-## 7.2.2 — 2026-12-13
+## 7.1.20 — 2026-12-13
+
+The repository had published twelve versions and not one GitHub Release. The
+Releases page showed GitHub's default "no published releases" text, so a news
+site wrote the project up as having no version numbers, no changelog and no
+downloadable packages — and that page is the first thing a reader, a contributor
+or a search result sees.
+
+### Fixed
+- **Twelve Releases published**, v7.1.8 to v7.1.19, each tagged at its own
+  release commit and carrying the note from this changelog. v7.1.19 is marked
+  Latest.
+- **The changelog named versions that were never released.** Five headings had
+  been written before `npm run release` chose the number, so they claimed 7.2.0,
+  7.2.1 and 7.2.2 for what shipped as 7.1.16, 7.1.18 and 7.1.19 — and 7.1.9 and
+  7.1.11 for what shipped as 7.1.10 and 7.1.12. Every heading now names the
+  version its tag and commit carry.
+
+### Added
+- **`.github/workflows/release.yml`** publishes the Release for whatever version
+  `main` carries, on every push and after every automatic version bump (a push
+  made with `GITHUB_TOKEN` does not start workflows, so the bump needs its own
+  trigger). It is idempotent: a version that already has a Release is skipped.
+- **`scripts/changelog-section.mjs`** prints one version's section of the
+  changelog, so a release note is never retyped. A version with no section — an
+  automatic patch bump — is reported as such and points at the release that
+  carries the content.
+- **A Releases link** on the Credits page (`SITE.releases`) and a Releases
+  section in the README, so the version history is reachable from the site.
+
+### Validation
+- The workflow's shell body was run locally: it finds v7.1.19 already published
+  and exits without touching anything.
+- `npm run check`, the test suite and the accessibility audit still pass.
+
+## 7.1.19 — 2026-12-13
 
 Polyglotarium — the 145-language coding reference and its review skill — was
 installed and run against this repository. Its own validators pass
@@ -40,7 +75,7 @@ review module was then applied to `functions/api/` and the article tooling.
   previous code and pass on this one: the per-caller allowance, and the
   eviction order. 479 tests pass, `npm run check` passes.
 
-## 7.2.1 — 2026-12-13
+## 7.1.18 — 2026-12-13
 
 The three items the last audit left open, closed.
 
@@ -97,7 +132,7 @@ shrink to 34px) so the row never overflows: checked at 1440, 1280, 1024, 768 and
 critical violations) pass; the home, article, credits, topics and ISRO table
 pages were re-rendered at 1280 px and 390 px.
 
-## 7.2.0 — 2026-12-13
+## 7.1.16 — 2026-12-13
 
 A four-part deep audit — JavaScript, HTML/metadata, CSS, and build/deploy — run
 file by file over all 490 source files. What follows is what was wrong and what
@@ -162,7 +197,7 @@ changed.
 ### Validation
 - `npm run check` passes, 523 tests pass, all 23 pages re-rendered at 1280 px and 390 px, and the Research Desk was driven end to end on both widths (suggestion, search, five source cards, composer, rail buttons).
 
-## 7.1.11 — 2026-12-13
+## 7.1.12 — 2026-12-13
 
 ### Changed
 - **The 22 published articles now carry the same frame as a fetched article.** `/articles/<Title>/` and `/#/article/<Title>` were two different documents: the published pages had a navigation column, breadcrumbs, a second header, a page-tools rail and a related-topics band, while a fetched article had a source pill, a two-tab strip, a toolbar, a contents panel and the article document with its references as endmatter. The published pages are now rewritten into the fetched frame by `scripts/article_frame.py`, which keeps the article text, the references and the head byte for byte.
@@ -178,7 +213,7 @@ changed.
 ### Validation
 - `npm run check` passes, 523 tests pass, and every page was re-rendered at 1280 px and 390 px.
 
-## 7.1.9 — 2026-12-13
+## 7.1.10 — 2026-12-13
 
 ### Changed
 - **Terms of use, Privacy, About and Accessibility are one card each.** They were split into a card per paragraph, which chopped one document into five boxes. The whole text now reads inside a single card, numbered point by point, with a hairline between the points and the cross-links as a footer row inside the same card.

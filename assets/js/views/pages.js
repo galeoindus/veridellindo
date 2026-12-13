@@ -715,6 +715,8 @@ export function renderCredits() {
   const links = el('p', { class: 'credit-links' });
   links.append(el('a', { href: SITE.repo, target: '_blank', rel: 'noopener noreferrer', text: 'Explore source code ↗' }));
   links.append(el('span', { text: ' · ' }));
+  links.append(el('a', { href: SITE.releases, target: '_blank', rel: 'noopener noreferrer', text: 'Release notes ↗' }));
+  links.append(el('span', { text: ' · ' }));
   links.append(el('a', { href: '#/feedback', text: 'Send a correction' }));
   who.append(links);
   maker.append(who);

@@ -410,6 +410,23 @@ npm run check     # module graph, asset paths, one build id, the article frame
 npm run doctor    # the six repository scans (add :full for the test suite too)
 ```
 
+## Releases
+
+Every version has a GitHub Release with the notes from
+[`CHANGELOG.md`](CHANGELOG.md): <https://github.com/galeoindus/veridellindo/releases>.
+
+```bash
+npm run release          # bump, stamp every page and asset URL, write the note
+git commit -am "release: v$(node -p "require('./package.json').version")"
+git push
+```
+
+The `release` workflow then publishes the GitHub Release for that version, using
+`scripts/changelog-section.mjs` to read the note out of the changelog rather than
+retyping it. It is idempotent — a version that already has a Release is skipped —
+and it also runs after an automatic version bump, because a push made with
+`GITHUB_TOKEN` does not start workflows on its own.
+
 ## Deploying to Cloudflare Pages
 
 **Option A — Git integration.** Push this repository to GitHub, then in the Cloudflare dashboard create a Pages project and connect the repo. Use:

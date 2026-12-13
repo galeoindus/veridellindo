@@ -535,23 +535,23 @@ export function renderStatic(name) {
  * business calling the GitHub API to tell you its own history.
  */
 
-const CREDITS_ASOF = '12 December 2026';
+const CREDITS_ASOF = '13 December 2026';
 
 const CREDIT_TIMELINE = [
   {
     index: '01', version: 'FOUNDATION', date: '20 October 2026',
     title: 'Project founded',
-    detail: 'The first commit establishes the project structure, design foundations and plain HTML, CSS and JavaScript modules.',
+    detail: 'The repository history records the first project files and the foundations of the plain HTML, CSS and JavaScript application.',
   },
   {
     index: '02', version: 'v3.0.0', date: '23 October 2026',
     title: 'First public release',
-    detail: 'Ask, Search, article reading, On this day, Explore and source attribution become available on Cloudflare Pages.',
+    detail: 'The first public version brought Ask, Search, article reading, On this day, Explore and source attribution to Cloudflare Pages.',
   },
   {
-    index: '03', version: `v${SITE.version}`, date: '12 December 2026',
-    title: 'Current public release',
-    detail: 'The 7.1 release line brings the Aurora Editorial identity, stronger source attribution and refinements to the contributor experience.',
+    index: '03', version: `v${SITE.version}`, date: '13 December 2026',
+    title: 'Latest release · v7.1.6',
+    detail: 'The current 7.1.6 release continues the Aurora Editorial design system, shared visual consistency, source attribution and contributor-page improvements.',
   },
 ];
 
@@ -709,7 +709,7 @@ export function renderCredits() {
   const factCards = [
     { label: 'Project started', value: '20 October 2026', detail: 'The first project files and design system.' },
     { label: 'First public release', value: 'v3.0.0', detail: 'Released 23 October 2026 · first public version.' },
-    { label: 'Current release', value: `v${SITE.version}`, detail: 'Version recorded in the site configuration.' },
+    { label: 'Latest release', value: `v${SITE.version}`, detail: 'Current repository release · 13 December 2026.' },
     { label: 'Code licence', value: 'MIT', detail: 'Open-source licence for Veridellindo code.' },
   ];
   for (const item of factCards) {
@@ -738,13 +738,40 @@ export function renderCredits() {
     topline.append(el('span', { class: 'credit-release-index', 'aria-hidden': 'true', text: step.index }));
     topline.append(el('span', { class: 'credit-release-version', text: step.version }));
     li.append(topline);
-    li.append(el('time', { class: 'credit-when', text: step.date, datetime: step.date === '20 October 2026' ? '2026-10-20' : step.date === '23 October 2026' ? '2026-10-23' : '2026-12-12' }));
+    li.append(el('time', { class: 'credit-when', text: step.date, datetime: step.date === '20 October 2026' ? '2026-10-20' : step.date === '23 October 2026' ? '2026-10-23' : '2026-12-13' }));
     li.append(el('h3', { class: 'credit-release-title', text: step.title }));
     li.append(el('p', { class: 'credit-release-detail', text: step.detail }));
     ol.append(li);
   }
   history.append(ol);
   wrap.append(history);
+
+  /* --- project structure ----------------------------------------------- */
+  const structure = el('section', { class: 'sec credit-section credit-structure-section' });
+  structure.append(sectionHead({ title: 'Project structure' }));
+  structure.append(el('p', {
+    class: 'credit-section-intro',
+    text: 'A map of the repository: each area has one responsibility, from the browser interface and design system to server functions, generated content and quality checks.',
+  }));
+  const structureItems = [
+    { path: 'assets/js/', title: 'Browser application', detail: 'ES modules for routing, state, search, article reading, translation, voice and shared UI. The views/ folder contains individual screens; reconstruction/ contains the active app shell.' },
+    { path: 'assets/css/design/', title: 'Design system', detail: 'tokens.css defines colour, spacing, type and surfaces; base.css defines global foundations; components.css defines reusable cards, controls, grids and page components.' },
+    { path: 'functions/api/', title: 'Server-side endpoints', detail: 'Cloudflare Pages Functions handle same-origin API work, including grounded chat and other protected server operations. Secrets stay on the server.' },
+    { path: 'amigo/ · amigo-worker/', title: 'Amigo assistant', detail: 'amigo/ contains the standalone chat interface and its styles; amigo-worker/ contains the optional Worker deployment package.' },
+    { path: 'articles/ · topics/ · questions/', title: 'Published knowledge', detail: 'Generated, indexable article pages and static discovery indexes. The browser app also reads public Wikimedia sources directly.' },
+    { path: 'scripts/ · test/', title: 'Build, release and QA', detail: 'scripts/ contains build stamping, generation, audits and release utilities; test/ contains Node.js regression, integration, accessibility and runtime tests.' },
+    { path: 'docs/ · .github/', title: 'Project operations', detail: 'Documentation, contribution guidance, audits, issue templates and GitHub Actions workflows live here.' },
+  ];
+  const structureGrid = el('div', { class: 'credit-structure-grid' });
+  for (const item of structureItems) {
+    const card = el('article', { class: 'credit-structure-card' });
+    card.append(el('code', { class: 'credit-structure-path', text: item.path }));
+    card.append(el('h3', { class: 'credit-structure-title', text: item.title }));
+    card.append(el('p', { class: 'credit-structure-detail', text: item.detail }));
+    structureGrid.append(card);
+  }
+  structure.append(structureGrid);
+  wrap.append(structure);
 
   /* --- providers and source projects ---------------------------------- */
   const stack = el('section', { class: 'sec credit-section' });

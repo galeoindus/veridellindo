@@ -23,9 +23,10 @@ test('all published articles use semantic article navigation and a single infobo
     const html = await readFile(file, 'utf8');
     const name = file.split('/').at(-2);
     assert.match(html, /<h1\b[^>]*class=["'][^"']*article-title/i, `${name}: article title`);
-    assert.match(html, /<nav\b[^>]*class=["'][^"']*wiki-tabs/i, `${name}: semantic article navigation`);
-    assert.doesNotMatch(html, /class=["'][^"']*wiki-tabs[^"']*["'][^>]*role=["']tablist/i, `${name}: no simulated tab widget`);
-    assert.match(html, /href=["']#article-content["']/, `${name}: Article link has a destination`);
+    assert.match(html, /<nav\b[^>]*class=["'][^"']*article-tabs/i, `${name}: semantic article navigation`);
+    assert.doesNotMatch(html, /class=["'][^"']*article-tabs[^"']*["'][^>]*role=["']tablist/i, `${name}: no simulated tab widget`);
+    assert.match(html, /href=["']#article-top["']/, `${name}: Article link has a destination`);
+    assert.match(html, /id=["']article-content["']/, `${name}: the article body anchor exists`);
     assert.match(html, /href=["']#references["']/, `${name}: References link has a destination`);
     assert.match(html, /id=["']references["']/, `${name}: reference section exists`);
     assert.match(html, /class=["'][^"']*infobox/i, `${name}: infobox exists`);
@@ -87,5 +88,5 @@ test('article regeneration keeps the new reader structure and rebuilds its frame
   assert.match(generator, /class="infobox"/);
   assert.match(generator, /id="notes"/);
   assert.match(generator, /page_tool_links \+= '<li><a href="#notes">Notes<\/a><\/li>'/);
-  assert.match(packageJson.scripts.articles, /gen_articles\.py.*stamp-build\.mjs.*wiki-frame\.mjs/);
+  assert.match(packageJson.scripts.articles, /gen_articles\.py.*article_frame\.py.*stamp-build\.mjs/);
 });

@@ -5,7 +5,15 @@
  * real controls rather than decoration.
  */
 (() => {
-  const tocLinks = [...document.querySelectorAll('.toc a[href^="#"]')];
+  /* The contents panel is folded on a phone and open on a desktop, the same
+     rule the fetched article applies when it builds its contents. */
+  const tocPanel = document.querySelector('details.toc-panel');
+  if (tocPanel && !tocPanel.dataset.userToggled) {
+    tocPanel.open = window.matchMedia('(min-width: 761px)').matches;
+    tocPanel.addEventListener('toggle', () => { tocPanel.dataset.userToggled = 'true'; }, { once: true });
+  }
+
+  const tocLinks = [...document.querySelectorAll('.toc a[href^="#"], .toc-list a[href^="#"]')];
   const targets = tocLinks
     .map((a) => ({ link: a, el: document.getElementById(decodeURIComponent(a.hash.slice(1))) }))
     .filter((x) => x.el);
@@ -49,6 +57,30 @@
   });
 
   const title = document.querySelector('.article-title')?.textContent?.trim() || document.title;
+
+  /* The published pages carry the same Save control as a fetched article. The
+     store is the one the reader already uses (veridell:bookmarks), so an
+     article saved here shows up in the app's saved list. */
+  const BOOKMARK_KEY = 'veridell:bookmarks';
+  const readBookmarks = () => {
+    try { return JSON.parse(localStorage.getItem(BOOKMARK_KEY) || '[]'); } catch { return []; }
+  };
+  const bookmarkButton = document.querySelector('[data-bookmark]');
+  if (bookmarkButton) {
+    const bookmarkTitle = bookmarkButton.dataset.bookmark || title;
+    const bookmarkLang = bookmarkButton.dataset.lang || 'en';
+    const isSaved = () => readBookmarks().some((row) => row.title === bookmarkTitle && row.lang === bookmarkLang);
+    const paint = () => { bookmarkButton.textContent = isSaved() ? '\u2605 Saved' : '\u2606 Save'; };
+    paint();
+    bookmarkButton.addEventListener('click', () => {
+      const list = readBookmarks();
+      const index = list.findIndex((row) => row.title === bookmarkTitle && row.lang === bookmarkLang);
+      if (index >= 0) list.splice(index, 1);
+      else list.unshift({ title: bookmarkTitle, lang: bookmarkLang, savedAt: new Date().toISOString() });
+      try { localStorage.setItem(BOOKMARK_KEY, JSON.stringify(list.slice(0, 200))); } catch { /* storage can be blocked */ }
+      paint();
+    });
+  }
 
   document.querySelector('[data-cite]')?.addEventListener('click', async (e) => {
     const url = location.href;

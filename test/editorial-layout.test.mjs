@@ -46,7 +46,13 @@ test('all 22 static article readers use the shared responsive shell', async () =
     const html = await read('articles', name, 'index.html');
     assert.match(html, /class="site-header"/, name);
     assert.match(html, /class="site-footer"/, name);
-    assert.match(html, /class="page-frame static-article-layout has-wiki-sidebar"/, name);
+    /* The published page now carries the same frame the reader gets when an
+       article is fetched: article-page > article-header + tabs + toolbar +
+       article-content > reader-layout. */
+    assert.match(html, /class="page-frame"/, name);
+    assert.match(html, /<section class="article-page"/, name);
+    assert.match(html, /class="article-tabs"/, name);
+    assert.match(html, /class="reader-layout"/, name);
     assert.match(html, /class="mobile-nav"/, name);
     assert.doesNotMatch(html, /<nav\b[^>]*\bclass=["'][^"']*\bbottom-nav\b/, name);
     assert.doesNotMatch(html, /bundle-[a-f0-9]+\.css/, name);

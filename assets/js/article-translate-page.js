@@ -30,7 +30,7 @@ const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(pre
  * when the document is already complete) removes the race entirely. */
 function start() {
   const actions = document.querySelector('.article-actions');
-  const body = document.querySelector('.article-grid');
+  const body = document.querySelector('.article-grid, .article-content');
   if (actions && body && !document.getElementById('pageTranslate')) build(actions, body);
 }
 

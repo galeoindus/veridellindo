@@ -1,6 +1,6 @@
 {
   "name": "veridellindo",
-  "version": "7.1.11",
+  "version": "7.1.12",
   "private": true,
   "type": "module",
   "description": "Veridellindo — a privacy-first Wikimedia research and discovery platform with Amigo multi-turn AI conversation, cited answers and local chat history.",
@@ -23,14 +23,14 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "articles": "python3 scripts/gen_articles.py && node scripts/stamp-build.mjs && node scripts/wiki-frame.mjs",
-    "frame": "node scripts/wiki-frame.mjs",
-    "frame:check": "node scripts/wiki-frame.mjs --check",
+    "articles": "python3 scripts/gen_articles.py && python3 scripts/article_frame.py && node scripts/stamp-build.mjs",
+    "frame": "python3 scripts/article_frame.py",
+    "frame:check": "python3 scripts/article_frame.py --check",
     "brand-assets": "node scripts/brand-assets.mjs",
     "gen:library": "node scripts/gen-library.mjs",
     "audit:deep": "node scripts/deep-audit.mjs",
     "audit:site": "node scripts/audit-site.mjs",
-    "check": "node scripts/check.mjs && node scripts/audit-site.mjs && node scripts/wiki-frame.mjs --check",
+    "check": "node scripts/check.mjs && node scripts/audit-site.mjs && python3 scripts/article_frame.py --check",
     "check:browser": "node scripts/run-browser-check.mjs back-nav-check.mjs && node scripts/run-browser-check.mjs translate-check.mjs && node scripts/run-browser-check.mjs interaction-check.mjs && node scripts/run-browser-check.mjs site-smoke.mjs",
     "check:layout": "node scripts/run-browser-check.mjs amigo-layout-check.mjs",
     "check:site": "node scripts/run-browser-check.mjs site-sweep.mjs",

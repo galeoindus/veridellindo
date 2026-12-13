@@ -19,11 +19,12 @@ test('every published article keeps the encyclopedia page structure', () => {
   for (const name of articleNames) {
     const html = readFileSync(join(articleRoot, name, 'index.html'), 'utf8');
     for (const [label, pattern] of [
-      ['article grid', /class="article-grid rail-open"/],
-      ['contents rail', /class="toc-rail"/],
+      ['article page frame', /class="article-page"/],
+      ['reading layout', /class="reader-layout"/],
+      ['contents panel', /class="toc-panel"/],
       ['infobox', /class="infobox"/],
-      ['article prose', /class="prose"/],
-      ['Wikipedia namespace tabs', /class="wiki-tabs"/],
+      ['article prose', /class="wiki-prose"/],
+      ['article tabs', /class="article-tabs"/],
       ['references section', /id="references"/],
     ]) assert.match(html, pattern, `${name}: missing ${label}`);
   }

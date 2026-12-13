@@ -2686,3 +2686,34 @@ img[data-fallback-used="true"][style*="aspect-ratio"] {
   aspect-ratio: auto !important;
   height: 100%;
 }
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   The facts box inside the reading frame
+   A fetched article brings its infobox back as <table class="infobox">. The
+   published pages carry the same facts as <aside class="infobox"> with a
+   <figure> and a <div class="factbox"> holding <dl> rows. Both now sit inside
+   .wiki-prose, so both get one set of rules — before this, the published
+   pages' labels and values ran into each other.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.wiki-prose .infobox .factbox { padding: 12px 14px 14px; }
+.wiki-prose .infobox .factbox h2 { margin: 0 0 10px; font-size: 15px; line-height: 1.3; letter-spacing: -.02em; }
+.wiki-prose .infobox .factbox h2::after { display: none; }
+.wiki-prose .infobox .factbox dl { margin: 0; }
+.wiki-prose .infobox .factbox .row {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.wiki-prose .infobox .factbox dt { color: var(--muted); font-weight: 700; overflow-wrap: anywhere; }
+.wiki-prose .infobox .factbox dd { margin: 0; color: var(--text); overflow-wrap: anywhere; }
+.wiki-prose .infobox .infobox-image { margin: 0; }
+.wiki-prose .infobox .infobox-image img { display: block; width: 100%; height: auto; border-radius: 0; }
+@media (max-width: 620px) {
+  .wiki-prose .infobox .factbox .row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}

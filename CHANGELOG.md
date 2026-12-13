@@ -1,3 +1,19 @@
+## 7.1.11 — 2026-12-13
+
+### Changed
+- **The 22 published articles now carry the same frame as a fetched article.** `/articles/<Title>/` and `/#/article/<Title>` were two different documents: the published pages had a navigation column, breadcrumbs, a second header, a page-tools rail and a related-topics band, while a fetched article had a source pill, a two-tab strip, a toolbar, a contents panel and the article document with its references as endmatter. The published pages are now rewritten into the fetched frame by `scripts/article_frame.py`, which keeps the article text, the references and the head byte for byte.
+- **The facts box reads properly again.** The published pages carry the infobox as an `<aside>` with a `<dl class="factbox">`; inside the new frame its labels and values ran into each other. One set of `.wiki-prose .infobox .factbox` rules now serves both the table a fetched article returns and the list the published pages carry.
+- **The text column is no longer squeezed on a phone.** With the infobox inside `.wiki-prose`, the narrow-screen rule that gives it the full width applies again.
+- **Save and Translate work on published pages.** `article-tools.js` writes the same `veridell:bookmarks` store the app uses, so an article saved here appears in the app's saved list.
+- The contents panel folds on a phone and opens on a desktop, matching the fetched article.
+
+### Removed
+- `scripts/wiki-frame.mjs` and `test/wiki-frame.test.mjs`, the retired frame and its guard; `scripts/article_frame.py` and its `--check` replace them in `npm run articles` and `npm run check`.
+- `wiki-tools.js` from the article pages — the header search, appearance group and navigation column it drove no longer exist there.
+
+### Validation
+- `npm run check` passes, 523 tests pass, and every page was re-rendered at 1280 px and 390 px.
+
 ## 7.1.9 — 2026-12-13
 
 ### Changed

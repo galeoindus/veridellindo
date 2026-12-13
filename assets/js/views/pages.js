@@ -538,9 +538,21 @@ export function renderStatic(name) {
 const CREDITS_ASOF = '12 December 2026';
 
 const CREDIT_TIMELINE = [
-  { date: '20 October 2026', title: 'The first commit', detail: 'The design system is scaffolded and Veridellindo starts as a folder of plain HTML, CSS and ES modules.' },
-  { date: '23 October 2026', title: 'v3.0.0, first public release', detail: 'Ask, Search, Article, On this day, Explore and the Sources page go live on Cloudflare Pages.' },
-  { date: '7 November 2026', title: `v${SITE.version}`, detail: 'A unified theme system, responsive multimorphism, clearer source attribution and an expanded contributors experience.' },
+  {
+    index: '01', version: 'FOUNDATION', date: '20 October 2026',
+    title: 'Project founded',
+    detail: 'The first commit establishes the project structure, design foundations and plain HTML, CSS and JavaScript modules.',
+  },
+  {
+    index: '02', version: 'v3.0.0', date: '23 October 2026',
+    title: 'First public release',
+    detail: 'Ask, Search, article reading, On this day, Explore and source attribution become available on Cloudflare Pages.',
+  },
+  {
+    index: '03', version: `v${SITE.version}`, date: '12 December 2026',
+    title: 'Current public release',
+    detail: 'The 7.1 release line brings the Aurora Editorial identity, stronger source attribution and refinements to the contributor experience.',
+  },
 ];
 
 const CREDIT_GROUPS = [
@@ -719,13 +731,16 @@ export function renderCredits() {
   const history = el('section', { class: 'sec credit-section credit-history-section' });
   history.append(sectionHead({ title: 'Project history & releases' }));
   history.append(el('p', { class: 'credit-section-intro', text: 'A short history of the project, from its first files to the current release.' }));
-  const ol = el('ol', { class: 'credit-timeline credit-timeline-grid' });
+  const ol = el('ol', { class: 'credit-timeline credit-timeline-grid', 'aria-label': 'Veridellindo project milestones' });
   for (const step of CREDIT_TIMELINE) {
     const li = el('li', { class: 'credit-release-card' });
-    li.append(el('span', { class: 'credit-release-mark', 'aria-hidden': 'true', text: step.title.toLowerCase().includes('release') ? '↗' : '✦' }));
-    li.append(el('span', { class: 'credit-when', text: step.date }));
-    li.append(el('strong', { text: step.title }));
-    li.append(el('p', { text: step.detail }));
+    const topline = el('div', { class: 'credit-release-topline' });
+    topline.append(el('span', { class: 'credit-release-index', 'aria-hidden': 'true', text: step.index }));
+    topline.append(el('span', { class: 'credit-release-version', text: step.version }));
+    li.append(topline);
+    li.append(el('time', { class: 'credit-when', text: step.date, datetime: step.date === '20 October 2026' ? '2026-10-20' : step.date === '23 October 2026' ? '2026-10-23' : '2026-12-12' }));
+    li.append(el('h3', { class: 'credit-release-title', text: step.title }));
+    li.append(el('p', { class: 'credit-release-detail', text: step.detail }));
     ol.append(li);
   }
   history.append(ol);

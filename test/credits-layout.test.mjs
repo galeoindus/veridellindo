@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const pages = read('assets/js/views/pages.js');
 const css = read('assets/css/reconstruction.css');
+const visualCss = read('assets/css/visual-consistency.css');
 const app = read('assets/js/reconstruction/app.js');
 
 test('logo load listeners are registered before src and cached success is detected', () => {
@@ -73,12 +74,31 @@ test('first release, current version and live build are presented as individual 
   assert.ok(css.includes('.credits-page .credit-release-card'));
 });
 
-test('first release, current version and live build are presented as individual cards', () => {
-  assert.match(pages, /class: 'credit-fact-grid'/);
-  assert.match(pages, /label: 'First public release', value: 'v3\\.0\\.0'/);
-  assert.match(pages, /id: 'creditBuild', class: 'credit-fact-value credit-build'/);
-  assert.match(pages, /class: 'credit-timeline credit-timeline-grid'/);
-  assert.match(pages, /class: 'credit-release-card'/);
-  assert.match(css, /\\.credits-page \\.credit-fact-card/);
-  assert.match(css, /\\.credits-page \\.credit-release-card/);
+
+
+test('Credits cards use home-style corner colour accents without changing shared card surfaces', () => {
+  for (const selector of ['.credit-identity', '.credit-maker', '.credit-fact-card', '.credit-release-card', '.credit-stack-card', '.credit-person-card', '.credit-sarvam-card']) {
+    assert.ok(visualCss.includes(selector), 'missing corner treatment for ' + selector);
+  }
+  assert.match(visualCss, /radial-gradient\\(ellipse 145px 118px at 100% 0%/);
+  assert.match(visualCss, /radial-gradient\\(ellipse 115px 95px at 0% 100%/);
+  assert.match(visualCss, /pointer-events:\s*none/);
+});
+
+test('project history uses numbered semantic release cards and verified milestone dates', () => {
+  assert.ok(pages.includes("index: '01', version: 'FOUNDATION', date: '20 October 2026'"));
+  assert.ok(pages.includes("index: '02', version: 'v3.0.0', date: '23 October 2026'"));
+  assert.ok(pages.includes("index: '03', version: `v\\${SITE.version}`, date: '12 December 2026'"));
+  assert.ok(pages.includes("class: 'credit-release-topline'"));
+  assert.ok(pages.includes("class: 'credit-release-version'"));
+  assert.ok(pages.includes("class: 'credit-release-title'"));
+  assert.ok(visualCss.includes('.credit-release-topline'));
+  assert.ok(visualCss.includes('grid-template-columns: repeat(3, minmax(0, 1fr))'));
+});
+
+test('Pages Function document CSP stays byte-for-byte aligned with the static _headers policy', () => {
+  const declared = read('_headers').match(/^  Content-Security-Policy: (.+)$/m)?.[1];
+  const functionPolicy = read('functions/_middleware.js').match(/const HTML_CSP = "([^"]+)";/)?.[1];
+  assert.ok(declared);
+  assert.equal(functionPolicy, declared);
 });

@@ -365,3 +365,177 @@ textarea::placeholder {
 @media (max-width: 640px) {
   .dash-actions > :last-child:nth-child(odd) { grid-column: 1 / -1 !important; }
 }
+
+
+/* Credits & Contributors: use the same restrained, colourful corner treatment
+   as the home discovery cards. The accents live in pseudo-elements so they
+   remain visible even when the shared card layer resets background-image. */
+.credits-page :is(
+  .credit-identity,
+  .credit-maker,
+  .credit-fact-card,
+  .credit-release-card,
+  .credit-stack-card,
+  .credit-person-card,
+  .credit-sarvam-card
+) {
+  position: relative;
+  isolation: isolate;
+}
+.credits-page :is(
+  .credit-identity,
+  .credit-maker,
+  .credit-fact-card,
+  .credit-release-card,
+  .credit-stack-card,
+  .credit-person-card,
+  .credit-sarvam-card
+)::before,
+.credits-page :is(
+  .credit-identity,
+  .credit-maker,
+  .credit-fact-card,
+  .credit-release-card,
+  .credit-stack-card,
+  .credit-person-card,
+  .credit-sarvam-card
+)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.credits-page :is(
+  .credit-identity,
+  .credit-maker,
+  .credit-fact-card,
+  .credit-release-card,
+  .credit-stack-card,
+  .credit-person-card,
+  .credit-sarvam-card
+)::before {
+  background:
+    radial-gradient(ellipse 145px 118px at 100% 0%, rgba(91, 111, 238, .19), transparent 76%),
+    radial-gradient(ellipse 115px 95px at 0% 100%, rgba(20, 183, 190, .13), transparent 76%);
+}
+.credits-page :is(
+  .credit-identity,
+  .credit-maker,
+  .credit-fact-card,
+  .credit-release-card,
+  .credit-stack-card,
+  .credit-person-card,
+  .credit-sarvam-card
+)::after {
+  inset: 0 auto auto 0;
+  width: 68px;
+  height: 5px;
+  border-radius: 0 0 8px 0;
+  background: linear-gradient(90deg, #4268e8, #8660e8 58%, #25b8bd);
+  opacity: .68;
+}
+.credits-page :is(
+  .credit-identity,
+  .credit-maker,
+  .credit-fact-card,
+  .credit-release-card,
+  .credit-stack-card,
+  .credit-person-card,
+  .credit-sarvam-card
+) > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* A release card is a milestone, not a plain list item: index, version,
+   date and description each have a consistent and readable place. */
+.credits-page .credit-timeline-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.credits-page .credit-release-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: 220px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface-glass);
+  box-shadow: var(--shadow-sm);
+}
+.credits-page .credit-release-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  margin-bottom: 22px;
+}
+.credits-page .credit-release-index {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border: 1px solid rgba(76, 103, 220, .20);
+  border-radius: 13px;
+  background: linear-gradient(145deg, rgba(76, 103, 220, .15), rgba(130, 91, 224, .12) 58%, rgba(25, 177, 184, .12));
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: .04em;
+}
+.credits-page .credit-release-version {
+  max-width: calc(100% - 48px);
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .07em;
+  overflow-wrap: anywhere;
+}
+.credits-page .credit-release-card .credit-when {
+  display: block;
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 750;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+}
+.credits-page .credit-release-title {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(17px, 1.7vw, 20px);
+  line-height: 1.3;
+  letter-spacing: -.025em;
+}
+.credits-page .credit-release-detail {
+  margin: 9px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+@media (max-width: 900px) {
+  .credits-page .credit-timeline-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .credits-page .credit-timeline-grid { grid-template-columns: minmax(0, 1fr); }
+  .credits-page .credit-release-card { min-height: 0; padding: 18px; }
+  .credits-page .credit-release-topline { margin-bottom: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .credits-page .credit-release-card { transition: none; }
+}

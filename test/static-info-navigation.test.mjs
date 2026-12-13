@@ -2,14 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const pages = [
-  ['Help', new URL('../help/index.html', import.meta.url)],
-  ['How it works', new URL('../how-it-works/index.html', import.meta.url)],
-];
+const pages = ['help', 'how-it-works', 'questions', 'topics'];
 
-for (const [name, url] of pages) {
-  test(`${name} uses the shared mobile navigation without an unstyled legacy dock`, async () => {
-    const html = await readFile(url, 'utf8');
+for (const page of pages) {
+  test(`${page} uses the shared mobile navigation without an unstyled legacy dock`, async () => {
+    const html = await readFile(new URL(`../${page}/index.html`, import.meta.url), 'utf8');
     const mobileNav = html.match(/<nav\b[^>]*\bclass=["'][^"']*\bmobile-nav\b/g) || [];
     const bottomNav = html.match(/<nav\b[^>]*\bclass=["'][^"']*\bbottom-nav\b/g) || [];
     const amigoNav = html.match(/<nav\b[^>]*\bclass=["'][^"']*\bamigo-nav\b/g) || [];

@@ -20,10 +20,11 @@ audit that release was measured against.
 
 ## What this release changes
 
-Veridellindo 6.0 is the whole site rebuilt on one identity, one stylesheet layer and
-one checked set of pages. The reading model — a question in, a sourced answer
-out — is unchanged, because it was the right one. What changed is everything
-around it.
+The 7.1.6 release line continues the site's source-first reading model on one
+identity, a shared design system and a checked set of pages. The application is
+plain HTML, CSS and JavaScript modules, with Cloudflare Pages Functions for
+server-side features. This document describes the repository as it exists on
+13 December 2026.
 
 **One name, everywhere.** The product, the package, the Pages project, the
 manifest, the storage keys, the meta tags and the canonical host are all
@@ -269,42 +270,35 @@ section scrolls to it and opens it; the panel closes itself.
 
 ```
 veridellindo/
-├── index.html                 the app shell (one document, hash-routed)
+├── index.html                 browser app shell and hash-routed entry point
 ├── 404.html                   Cloudflare Pages not-found page
-├── topics/                    crawlable index pages (static, no JS needed)
-├── questions/
-├── how-it-works/
-├── help/
-├── manifest.webmanifest       PWA manifest
-├── robots.txt · sitemap.xml
-├── _headers · _redirects      Cloudflare Pages configuration
+├── articles/                  generated, indexable article pages
+├── topics/ · questions/       static discovery indexes
+├── help/ · how-it-works/      public help and product explanations
+├── amigo/                     standalone Amigo chat interface
+├── amigo-worker/              optional standalone Worker package
+├── functions/
+│   ├── _middleware.js          shared Pages Function middleware and policy
+│   └── api/                    same-origin server-side API endpoints
 ├── assets/
-│   ├── css/styles.css         the base design language (kept intact)
-│   ├── css/app.css            components and corrections on top of it
-│   ├── css/design-system.css  the shared tokens every layer reads (loaded last)
-│   ├── img/                   favicon, icons, Open Graph image
-│   └── js/
-│       ├── app.js             entry point: context, header, router, rail
-│       ├── global-theme.js    the one theme controller, on every route
-│       ├── config.js          site constants, categories, depths, sources
-│       ├── api.js             the Wikimedia client (cache, retry, errors)
-│       ├── parse.js           clean Wikipedia HTML, split into parts
-│       ├── answer.js          compose an answer from a question + article
-│       ├── rank.js            keyword ranking + optional meaning model
-│       ├── markdown.js        Markdown export
-│       ├── i18n.js            English + Hindi chrome strings
-│       ├── store.js           localStorage: bookmarks, history, prefs
-│       ├── theme.js           reading comfort and progress (theme lives in global-theme.js)
-│       ├── router.js          hash router
-│       ├── answerui.js        the shared answer architecture
-│       ├── ui.js · icons.js · components.js · composer.js
-│       └── views/             home, search, ask, article, pages
-├── functions/api/             the Pages Functions (chat, answer, image, wiki)
-├── scripts/                   build, audit, release and maintenance scripts
-├── test/                      the suite, one file per concern
-├── docs/                      design, quality, audit, contribution, runbook
-├── CHANGELOG.md               what changed, release by release
-└── package.json
+│   ├── css/
+│   │   ├── design/             tokens, foundations and reusable components
+│   │   ├── visual-consistency.css  cross-page card and brand refinements
+│   │   └── *.css               page, feature and compatibility layers
+│   ├── js/
+│   │   ├── reconstruction/     active browser app shell
+│   │   ├── views/              home, search, article and project pages
+│   │   └── *.js                shared modules, APIs, routing and state
+│   ├── data/                   generated source and library data
+│   ├── img/                    brand, provider and content imagery
+│   └── version.json            version and build stamp
+├── scripts/                    build, generation, audit and release tools
+├── test/                       Node.js regression, integration and QA tests
+├── docs/                       design, quality, audit and contribution guides
+├── .github/                    issue templates and automation workflows
+├── CHANGELOG.md                release history
+├── package.json                scripts, runtime and development dependencies
+└── wrangler.toml               Cloudflare Pages configuration
 ```
 
 ---

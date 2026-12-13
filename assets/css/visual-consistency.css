@@ -539,3 +539,73 @@ textarea::placeholder {
 @media (prefers-reduced-motion: reduce) {
   .credits-page .credit-release-card { transition: none; }
 }
+
+
+/* One colourful corner language across the site, not just the Credits page.
+   The wash is a non-interactive overlay: it never changes card content, image
+   sizing, focus order or hit targets. Existing Credits accents stay stronger. */
+:is(
+  .card, .q-card, .cat-card, .topic-card, .suggestion-card, .source-card,
+  .result-card, .answer-card, .source-attribution-card, .credit-structure-card
+) {
+  position: relative;
+  isolation: isolate;
+}
+:is(
+  .card, .q-card, .cat-card, .topic-card, .suggestion-card, .source-card,
+  .result-card, .answer-card, .source-attribution-card, .credit-structure-card
+)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 132px 104px at 100% 0%, rgba(91, 111, 238, .16), transparent 76%),
+    radial-gradient(ellipse 108px 88px at 0% 100%, rgba(20, 183, 190, .11), transparent 76%);
+}
+:is(
+  .card, .q-card, .cat-card, .topic-card, .suggestion-card, .source-card,
+  .result-card, .answer-card, .source-attribution-card, .credit-structure-card
+) > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* The repository map uses the same card grid and colour language as the
+   project timeline, with a compact path label above each responsibility. */
+.credits-page .credit-structure-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+}
+.credits-page .credit-structure-card {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--vl-card-radius);
+  background: var(--surface);
+}
+.credits-page .credit-structure-path {
+  display: inline-block;
+  margin: 0 0 10px;
+  color: var(--accent);
+  font-size: .78rem;
+  overflow-wrap: anywhere;
+}
+.credits-page .credit-structure-title {
+  margin: 0 0 7px;
+  font-size: 1rem;
+}
+.credits-page .credit-structure-detail {
+  margin: 0;
+  color: var(--muted);
+  font-size: .9rem;
+  line-height: 1.55;
+}
+@media (max-width: 640px) {
+  .credits-page .credit-structure-grid { grid-template-columns: minmax(0, 1fr); }
+  .credits-page .credit-structure-card { padding: 16px; }
+}

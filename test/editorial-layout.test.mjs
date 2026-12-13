@@ -47,6 +47,8 @@ test('all 22 static article readers use the shared responsive shell', async () =
     assert.match(html, /class="site-header"/, name);
     assert.match(html, /class="site-footer"/, name);
     assert.match(html, /class="page-frame static-article-layout has-wiki-sidebar"/, name);
+    assert.match(html, /class="mobile-nav"/, name);
+    assert.doesNotMatch(html, /<nav\b[^>]*\bclass=["'][^"']*\bbottom-nav\b/, name);
     assert.doesNotMatch(html, /bundle-[a-f0-9]+\.css/, name);
     assert.equal((html.match(/rel="stylesheet"/g) || []).length, 2, name);
   }
@@ -97,6 +99,7 @@ test('Article Library generator will preserve image cards and the new design', a
   assert.match(generator, /class="article-card-media"/);
   assert.match(generator, /image_url = article_card_image\(art\)/);
   assert.match(generator, /assets\/img\/brand\/logo-192\.png/);
+  assert.doesNotMatch(generator, /class=["'][^"']*\bbottom-nav\b/);
   execFileSync('python3', ['-c', 'import ast,sys; ast.parse(open(sys.argv[1], encoding="utf-8").read())', 'scripts/gen_articles.py'], { cwd: root, stdio: 'pipe' });
 });
 

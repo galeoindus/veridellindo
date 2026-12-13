@@ -1940,3 +1940,91 @@ img.image-fallback {
   line-height: 1.6;
 }
 .feedback-page .feedback-privacy-note { margin-top: 18px; }
+
+
+/* Credits release facts and milestones: each item is its own responsive card,
+   rather than a compressed row of plain text values. */
+.credits-page .credit-facts-section { margin: 0 0 22px; }
+.credits-page .credit-fact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 14px;
+}
+.credits-page .credit-fact-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: 132px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface-glass);
+  box-shadow: var(--shadow-sm);
+}
+.credits-page .credit-fact-label {
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 750;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+}
+.credits-page .credit-fact-value {
+  display: block;
+  margin-top: 10px;
+  color: var(--text);
+  font-size: clamp(19px, 2vw, 24px);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.credits-page .credit-fact-detail {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.credits-page .credit-fact-card-build {
+  border-color: var(--line-strong);
+  background: linear-gradient(145deg, var(--surface), var(--accent-soft));
+}
+.credits-page .credit-timeline-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.credits-page .credit-release-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: 178px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.credits-page .credit-release-mark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-bottom: 12px;
+  border-radius: 11px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 18px;
+  font-weight: 800;
+}
+.credits-page .credit-release-card .credit-when { margin-bottom: 4px; }
+.credits-page .credit-release-card strong { font-size: 15px; }
+.credits-page .credit-release-card p { margin: 7px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+@media (max-width: 600px) {
+  .credits-page .credit-fact-grid,
+  .credits-page .credit-timeline-grid { grid-template-columns: minmax(0, 1fr); }
+  .credits-page .credit-fact-card { min-height: 0; }
+  .credits-page .credit-release-card { min-height: 0; }
+}

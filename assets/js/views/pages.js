@@ -551,7 +551,7 @@ const CREDIT_GROUPS = [
       { name: 'Wikipedia', what: 'Article text, summaries, article images and references are read from the public encyclopaedia. The original page remains linked.', detail: 'Knowledge source', licence: 'Text: CC BY-SA 4.0 · images: per-file licence', href: 'https://www.wikipedia.org/', logo: `${PROVIDERS}/wikipedia.png`, initials: 'W' },
       { name: 'Wikidata', what: 'Structured facts, identifiers, labels and cross-language links connect related knowledge.', detail: 'Structured data', licence: 'CC0 1.0', href: 'https://www.wikidata.org/', logo: `${PROVIDERS}/wikidata.svg`, initials: 'WD' },
       { name: 'Wikimedia Commons', what: 'Media repository used for article imagery. Each file retains its own creator credit and licence.', detail: 'Open media library', licence: 'Per-file licence', href: 'https://commons.wikimedia.org/', logo: `${PROVIDERS}/commons.png`, initials: 'WC' },
-      { name: 'Wikimedia sister projects', what: 'Wikiquote, Wikisource, Wikinews, Wikibooks, Wikiversity, Wikivoyage and Wiktionary extend discovery beyond Wikipedia.', detail: 'Knowledge collections', licence: 'Project-specific CC BY-SA / CC BY terms', href: 'https://www.wikimedia.org/', initials: 'WM' },
+      { name: 'Wikimedia sister projects', logo: `${PROVIDERS}/commons.png`, what: 'Wikiquote, Wikisource, Wikinews, Wikibooks, Wikiversity, Wikivoyage and Wiktionary extend discovery beyond Wikipedia.', detail: 'Knowledge collections', licence: 'Project-specific CC BY-SA / CC BY terms', href: 'https://www.wikimedia.org/', initials: 'WM' },
     ],
   },
   {
@@ -559,7 +559,7 @@ const CREDIT_GROUPS = [
     intro: 'The hosting platform, server-side API gateway and model providers. Hosted services are not described as open-source software.',
     items: [
       { name: 'Cloudflare Pages', what: 'Hosts the static site and serves the same-origin Pages Functions for chat, research, answers and Wikimedia reads.', detail: 'Hosting and API runtime', licence: 'Hosted platform service', href: 'https://pages.cloudflare.com/', logo: `${PROVIDERS}/cloudflare.png`, initials: 'CF' },
-      { name: 'OpenRouter', what: 'Preferred server-side text-model gateway when OPENROUTER_API_KEY is configured as a Cloudflare Pages Secret. The browser never receives the key.', detail: 'Preferred text AI gateway', licence: 'Hosted API · model pricing and provider terms vary', href: 'https://openrouter.ai/', initials: 'OR' },
+      { name: 'OpenRouter', logo: 'https://cdn.simpleicons.org/openrouter', what: 'Preferred server-side text-model gateway when OPENROUTER_API_KEY is configured as a Cloudflare Pages Secret. The browser never receives the key.', detail: 'Preferred text AI gateway', licence: 'Hosted API · model pricing and provider terms vary', href: 'https://openrouter.ai/', initials: 'OR' },
       { name: 'Cloudflare Workers AI', what: 'Provides text when OpenRouter is not configured or Workers AI is selected; Image generation remains on Workers AI.', detail: 'Text fallback / image generation', licence: 'Hosted inference service', href: 'https://developers.cloudflare.com/workers-ai/', logo: `${PROVIDERS}/cloudflare.png`, initials: 'AI' },
       { name: 'GitHub', what: 'Public source repository, issue history, review trail and automation workflows used to maintain the project.', detail: 'Source collaboration', licence: 'Veridellindo code: MIT', href: SITE.repo, logo: 'https://github.com/favicon.ico', initials: 'GH' },
     ],
@@ -578,16 +578,16 @@ const CREDIT_GROUPS = [
     title: 'Open-source build and test tools',
     intro: 'These dependencies support repository checks, accessibility audits, image processing and test automation; they are not all downloaded by a normal site visitor.',
     items: [
-      { name: 'Python 3', what: 'Build-time runtime for generating static article pages and repository content.', detail: 'Article generator runtime', licence: 'PSF-2.0', href: 'https://www.python.org/', initials: 'PY' },
-      { name: 'Beautiful Soup 4', what: 'HTML parsing library used by the Python article generator.', detail: 'Build dependency', licence: 'MIT', href: 'https://www.crummy.com/software/BeautifulSoup/', initials: 'BS' },
-      { name: 'lxml', what: 'HTML/XML parser used by the Python article generator.', detail: 'Build dependency', licence: 'BSD-3-Clause', href: 'https://lxml.de/', initials: 'LX' },
-      { name: 'Git', what: 'Open-source version-control tool used to maintain and release the repository.', detail: 'Development tool', licence: 'GPL-2.0-only', href: 'https://git-scm.com/', initials: 'GT' },
-      { name: 'Chromium', what: 'Open-source browser used for automated responsive and interaction checks.', detail: 'Browser test target', licence: 'BSD-3-Clause', href: 'https://www.chromium.org/', initials: 'CH' },
-      { name: 'Node.js', what: 'JavaScript runtime used by the repository build, checks and test tooling.', detail: 'Build and test runtime', licence: 'MIT', href: 'https://nodejs.org/', initials: 'JS' },
-      { name: 'jsdom', what: 'DOM implementation used in automated tests and development checks.', detail: 'Test dependency', licence: 'MIT', href: 'https://github.com/jsdom/jsdom', initials: 'JD' },
-      { name: 'axe-core', what: 'Accessibility rule engine used by the site’s automated accessibility audit.', detail: 'Accessibility testing', licence: 'MPL-2.0', href: 'https://github.com/dequelabs/axe-core', initials: 'AX' },
-      { name: 'sharp', what: 'Image processing library used by build scripts to prepare image and brand assets.', detail: 'Build dependency', licence: 'Apache-2.0', href: 'https://github.com/lovell/sharp', initials: 'SH' },
-      { name: 'ws', what: 'WebSocket implementation used by browser and integration test tooling.', detail: 'Test dependency', licence: 'MIT', href: 'https://github.com/websockets/ws', initials: 'WS' },
+      { name: 'Python 3', logo: '/assets/img/credits/python.svg', what: 'Build-time runtime for generating static article pages and repository content.', detail: 'Article generator runtime', licence: 'PSF-2.0', href: 'https://www.python.org/', initials: 'PY' },
+      { name: 'Beautiful Soup 4', logo: 'https://github.com/wention.png?size=96', what: 'HTML parsing library used by the Python article generator.', detail: 'Build dependency', licence: 'MIT', href: 'https://www.crummy.com/software/BeautifulSoup/', initials: 'BS' },
+      { name: 'lxml', logo: 'https://github.com/lxml.png?size=96', what: 'HTML/XML parser used by the Python article generator.', detail: 'Build dependency', licence: 'BSD-3-Clause', href: 'https://lxml.de/', initials: 'LX' },
+      { name: 'Git', logo: '/assets/img/credits/git.svg', what: 'Open-source version-control tool used to maintain and release the repository.', detail: 'Development tool', licence: 'GPL-2.0-only', href: 'https://git-scm.com/', initials: 'GT' },
+      { name: 'Chromium', logo: 'https://github.com/chromium.png?size=96', what: 'Open-source browser used for automated responsive and interaction checks.', detail: 'Browser test target', licence: 'BSD-3-Clause', href: 'https://www.chromium.org/', initials: 'CH' },
+      { name: 'Node.js', logo: '/assets/img/credits/nodedotjs.svg', what: 'JavaScript runtime used by the repository build, checks and test tooling.', detail: 'Build and test runtime', licence: 'MIT', href: 'https://nodejs.org/', initials: 'JS' },
+      { name: 'jsdom', logo: 'https://github.com/jsdom.png?size=96', what: 'DOM implementation used in automated tests and development checks.', detail: 'Test dependency', licence: 'MIT', href: 'https://github.com/jsdom/jsdom', initials: 'JD' },
+      { name: 'axe-core', logo: 'https://github.com/dequelabs.png?size=96', what: 'Accessibility rule engine used by the site’s automated accessibility audit.', detail: 'Accessibility testing', licence: 'MPL-2.0', href: 'https://github.com/dequelabs/axe-core', initials: 'AX' },
+      { name: 'sharp', logo: '/assets/img/credits/sharp.svg', what: 'Image processing library used by build scripts to prepare image and brand assets.', detail: 'Build dependency', licence: 'Apache-2.0', href: 'https://github.com/lovell/sharp', initials: 'SH' },
+      { name: 'ws', logo: 'https://github.com/websockets.png?size=96', what: 'WebSocket implementation used by browser and integration test tooling.', detail: 'Test dependency', licence: 'MIT', href: 'https://github.com/websockets/ws', initials: 'WS' },
     ],
   },
 ];
@@ -692,30 +692,37 @@ export function renderCredits() {
   wrap.append(maker);
 
   /* --- project facts --------------------------------------------------- */
-  const facts = el('dl', { class: 'credit-facts credit-facts-v2' });
-  for (const [label, value] of [
-    ['Started', '20 October 2026'],
-    ['First public release', 'v3.0.0 · 23 October 2026'],
-    ['Current release', `v${SITE.version}`],
-    ['Code licence', 'MIT'],
-  ]) facts.append(el('div', {}, [el('dt', { text: label }), el('dd', { text: value })]));
-  // The exact build this page came from, filled from version.json by
-  // build-watch.js. The version above is the one baked into the page; this line
-  // is the one the edge is actually serving, so a stale page is visible as a
-  // difference between the two rather than a vague feeling that something is off.
-  facts.append(el('div', {}, [
-    el('dt', { text: 'This build' }),
-    el('dd', { id: 'creditBuild', class: 'credit-build', text: `${SITE.version} · checking…` }),
-  ]));
+  const facts = el('section', { class: 'credit-facts-section', 'aria-label': 'Project version and release details' });
+  const factGrid = el('div', { class: 'credit-fact-grid' });
+  const factCards = [
+    { label: 'Project started', value: '20 October 2026', detail: 'The first project files and design system.' },
+    { label: 'First public release', value: 'v3.0.0', detail: 'Released 23 October 2026 · first public version.' },
+    { label: 'Current release', value: `v${SITE.version}`, detail: 'Version recorded in the site configuration.' },
+    { label: 'Code licence', value: 'MIT', detail: 'Open-source licence for Veridellindo code.' },
+  ];
+  for (const item of factCards) {
+    const card = el('article', { class: 'credit-fact-card' });
+    card.append(el('span', { class: 'credit-fact-label', text: item.label }));
+    card.append(el('strong', { class: 'credit-fact-value', text: item.value }));
+    card.append(el('p', { class: 'credit-fact-detail', text: item.detail }));
+    factGrid.append(card);
+  }
+  const buildCard = el('article', { class: 'credit-fact-card credit-fact-card-build' });
+  buildCard.append(el('span', { class: 'credit-fact-label', text: 'Live build' }));
+  buildCard.append(el('strong', { id: 'creditBuild', class: 'credit-fact-value credit-build', text: `v${SITE.version} · checking…` }));
+  buildCard.append(el('p', { class: 'credit-fact-detail', text: 'Exact deployed build and timestamp, checked against version.json.' }));
+  factGrid.append(buildCard);
+  facts.append(factGrid);
   wrap.append(facts);
 
   /* --- the timeline ---------------------------------------------------- */
-  const history = el('section', { class: 'sec credit-section' });
-  history.append(sectionHead({ title: 'How it was made' }));
+  const history = el('section', { class: 'sec credit-section credit-history-section' });
+  history.append(sectionHead({ title: 'Project history & releases' }));
   history.append(el('p', { class: 'credit-section-intro', text: 'A short history of the project, from its first files to the current release.' }));
-  const ol = el('ol', { class: 'credit-timeline' });
+  const ol = el('ol', { class: 'credit-timeline credit-timeline-grid' });
   for (const step of CREDIT_TIMELINE) {
-    const li = el('li');
+    const li = el('li', { class: 'credit-release-card' });
+    li.append(el('span', { class: 'credit-release-mark', 'aria-hidden': 'true', text: step.title.toLowerCase().includes('release') ? '↗' : '✦' }));
     li.append(el('span', { class: 'credit-when', text: step.date }));
     li.append(el('strong', { text: step.title }));
     li.append(el('p', { text: step.detail }));

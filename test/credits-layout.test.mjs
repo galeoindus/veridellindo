@@ -49,3 +49,26 @@ test('site credits identify OpenRouter separately from Workers AI', () => {
   assert.match(pages, /name: 'Beautiful Soup 4'/);
   assert.match(pages, /name: 'lxml'/);
 });
+
+
+test('every Credits & Contributors technology item has a real logo or upstream project avatar', () => {
+  const start = pages.indexOf('const CREDIT_GROUPS = [');
+  const end = pages.indexOf('\\n];', start);
+  const groups = pages.slice(start, end);
+  for (const name of ['Wikipedia', 'Wikidata', 'Wikimedia Commons', 'Wikimedia sister projects', 'Cloudflare Pages', 'OpenRouter', 'Cloudflare Workers AI', 'GitHub', 'Google Translate', 'MyMemory', 'Transformers.js', 'all-MiniLM-L6-v2', 'Python 3', 'Beautiful Soup 4', 'lxml', 'Git', 'Chromium', 'Node.js', 'jsdom', 'axe-core', 'sharp', 'ws']) {
+    const i = groups.indexOf("name: '" + name + "'");
+    assert.ok(i >= 0, 'missing credit entry: ' + name);
+    const next = groups.indexOf('},', i);
+    assert.match(groups.slice(i, next < 0 ? groups.length : next), /logo:/, name + ' must have a logo or upstream avatar');
+  }
+});
+
+test('first release, current version and live build are presented as individual cards', () => {
+  assert.match(pages, /class: 'credit-fact-grid'/);
+  assert.match(pages, /label: 'First public release', value: 'v3\\.0\\.0'/);
+  assert.match(pages, /id: 'creditBuild', class: 'credit-fact-value credit-build'/);
+  assert.match(pages, /class: 'credit-timeline credit-timeline-grid'/);
+  assert.match(pages, /class: 'credit-release-card'/);
+  assert.match(css, /\\.credits-page \\.credit-fact-card/);
+  assert.match(css, /\\.credits-page \\.credit-release-card/);
+});

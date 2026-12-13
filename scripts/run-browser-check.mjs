@@ -12,13 +12,13 @@
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { extname, join, normalize } from 'node:path';
+import { extname, join, resolve as resolvePath, relative, isAbsolute, sep } from 'node:path';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const script = process.argv[2];
-if (!script || script !== script.split(/[\\/]/).pop() || !/^[a-z0-9-]+\\.mjs$/i.test(script)) {
+if (!script || script !== script.split(/[\\/]/).pop() || !/^[a-z0-9-]+\.mjs$/i.test(script)) {
   console.error('usage: node scripts/run-browser-check.mjs <check-name.mjs>');
   process.exit(2);
 }
@@ -42,8 +42,12 @@ const server = createServer(async (req, res) => {
     const url = new URL(req.url, 'http://127.0.0.1');
     let path = decodeURIComponent(url.pathname);
     if (path.endsWith('/')) path += 'index.html';
-    const file = normalize(join(ROOT, path));
-    if (!file.startsWith(ROOT)) { res.writeHead(403).end(); return; }
+    const file = resolvePath(ROOT, `.${path}`);
+    const rel = relative(ROOT, file);
+    if (rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel)) {
+      res.writeHead(403).end();
+      return;
+    }
     /* No Pages Function runs under this static server, and /api/* must say so.
      *
      * The SPA fallback below answers every missing path with index.html and a

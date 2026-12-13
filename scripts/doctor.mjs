@@ -83,7 +83,7 @@ for (const step of STEPS) {
   const mark = ok ? 'ok  ' : 'FAIL';
   console.log(`  ${mark}  ${step.name.padEnd(8)} ${String(Math.round(ms)).padStart(5)} ms  ${step.what}`);
   if (!ok) {
-    const output = `${run.stdout || ''}\n${run.stderr || ''}`.trim().split('\n').filter(Boolean);
+    const output = out.trim().split('\n').filter(Boolean);
     // Surface actionable findings before advisory notes. The old first-12-lines
     // preview showed only CSS/var warnings and hid the actual failing checks.
     const findings = output.filter((line) => /\bFAIL\b|\b\d+ problem\(s\)|\bno problems found\b|\bError:\b|\bERR_[A-Z_]+\b/.test(line));

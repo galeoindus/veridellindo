@@ -90,12 +90,12 @@ test('every card on the site carries the same corner colour accent', () => {
   /* The accent has to live in the sheet every page loads. It used to live in
      visual-consistency.css, which no page loads — so the intent was recorded
      and never delivered. */
-  for (const selector of ['.credit-identity', '.credit-maker', '.credit-fact-card', '.credit-release-card', '.credit-stack-card', '.credit-person-card', '.credit-sarvam-card', '.article-card', '.result-row', '.source-attribution-card', '.legal-card', '.crisis-line']) {
+  for (const selector of ['.credit-identity', '.credit-maker', '.credit-fact-card', '.credit-release-card', '.credit-stack-card', '.credit-person-card', '.credit-sarvam-card', '.article-card', '.result-row', '.source-attribution-card', '.legal-doc', '.crisis-line']) {
     assert.ok(css.includes(selector), 'missing corner treatment for ' + selector);
   }
   assert.match(css, /\.article-card::before\s*\{[\s\S]*?border-radius:\s*50%/);
   assert.match(css, /:is\([^)]*\.credit-fact-card[^)]*\)::before\s*\{[\s\S]*?pointer-events:\s*none/);
-  assert.match(css, /\.legal-card\s*\{/);
+  assert.match(css, /\.legal-doc\s*\{/);
 });
 
 test('project history uses numbered semantic release cards and verified milestone dates', () => {
@@ -138,10 +138,31 @@ test('the public Credits page carries no internal source paths', () => {
 });
 
 test('shared card families receive the same subtle colourful corner treatment', () => {
-  for (const selector of ['.card', '.q-card', '.topic-card', '.source-attribution-card', '.result-row', '.empty-message', '.home-editorial-panel', '.article-card', '.legal-card', '.crisis-line', '.state']) {
+  for (const selector of ['.card', '.q-card', '.topic-card', '.source-attribution-card', '.result-row', '.empty-message', '.home-editorial-panel', '.article-card', '.legal-doc', '.crisis-line', '.state']) {
     assert.ok(css.includes(selector), 'missing site-wide card accent for ' + selector);
   }
   /* Three pastel tiles, rotated, so a grid is never one flat colour. */
   assert.match(css, /:nth-child\(3n\+2\)::before\s*\{[\s\S]{0,160}rgba\(244,151,128/);
   assert.match(css, /:nth-child\(3n\)::before\s*\{[\s\S]{0,160}rgba\(47,190,188/);
+});
+
+test('the legal pages are one card, numbered point by point', () => {
+  /* Terms, Privacy, About and Accessibility are one document each. Splitting
+     them into a card per paragraph chopped a single set of promises into five
+     separate boxes. */
+  assert.ok(app.includes("doc.className = 'legal-doc'"), 'the legal document card is missing');
+  assert.ok(app.includes("list.className = 'legal-points'"), 'the numbered points list is missing');
+  assert.ok(!app.includes("card.className = 'legal-card'"), 'the legal pages are split into a card per paragraph again');
+  assert.ok(app.includes("mark.className = 'legal-point-num'"));
+  assert.ok(app.includes("foot.className = 'legal-doc-foot'"));
+  assert.ok(css.includes('.legal-doc {'));
+  assert.ok(css.includes('.legal-points > li'));
+  assert.ok(css.includes('.legal-doc-foot'));
+});
+
+test('a failed picture shows the brand mark at a readable size, not stretched across the frame', () => {
+  assert.ok(css.includes('img.image-fallback'));
+  assert.ok(css.includes('img[data-fallback-used="true"]'));
+  assert.match(css, /img\.image-fallback[\s\S]{0,200}object-fit:\s*contain/);
+  assert.match(css, /img\.image-fallback[\s\S]{0,200}padding:\s*min\(18%, 80px\)/);
 });

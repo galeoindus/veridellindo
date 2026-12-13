@@ -1,3 +1,12 @@
+## 7.1.9 — 2026-12-13
+
+### Changed
+- **Terms of use, Privacy, About and Accessibility are one card each.** They were split into a card per paragraph, which chopped one document into five boxes. The whole text now reads inside a single card, numbered point by point, with a hairline between the points and the cross-links as a footer row inside the same card.
+- **A failed picture shows the brand mark at a readable size.** When a Wikimedia image did not arrive, the square logo was dropped into a 16:9 frame with `object-fit: cover`, so it stretched across the whole picture area. It now sits centred at a modest size on the frame's own tint.
+
+### Validation
+- Added regressions for the single-card legal document and the fallback mark's sizing; `npm run check` and 529 tests pass.
+
 ## 7.1.8 — 2026-12-13
 
 ### Fixed

@@ -2267,6 +2267,68 @@ html[data-theme="dark"] .article-head {
    ══════════════════════════════════════════════════════════════════════════ */
 
 .legal-layout { max-width: 960px; margin: 0 auto; }
+
+/* One document, one card. The points are numbered inside it and separated by a
+   hairline, so the text reads as one set of promises rather than five cards. */
+.legal-doc {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 6px 26px 0;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background:
+    linear-gradient(150deg, rgba(118,139,250,.06), rgba(71,207,195,.04) 58%, transparent 82%),
+    var(--surface-glass);
+  box-shadow: var(--shadow-sm);
+}
+.legal-doc::before {
+  position: absolute;
+  z-index: -1;
+  content: "";
+  top: -42px;
+  right: -34px;
+  width: 150px;
+  height: 150px;
+  border-radius: 42px;
+  transform: rotate(27deg);
+  background: linear-gradient(145deg, rgba(118,139,250,.20), rgba(71,207,195,.11));
+  box-shadow: inset 3px 3px 10px rgba(255,255,255,.55), inset -5px -7px 15px rgba(82,102,192,.05);
+  pointer-events: none;
+}
+.legal-points { margin: 0; padding: 0; list-style: none; }
+.legal-points > li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 0 16px;
+  align-items: start;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+.legal-points > li > p { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.78; }
+.legal-points > li > p a { color: var(--accent); font-weight: 650; }
+.legal-point-num {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+.legal-doc-foot {
+  margin: 0;
+  padding: 16px 0 18px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.legal-doc-foot a { color: var(--accent); font-weight: 650; }
+
 .legal-stack { display: grid; gap: 14px; margin: 0 0 18px; }
 .legal-card {
   display: grid;
@@ -2299,6 +2361,8 @@ html[data-theme="dark"] .article-head {
 @media (max-width: 620px) {
   .legal-card { grid-template-columns: minmax(0, 1fr); padding: 18px; }
   .legal-card .legal-mark { margin-bottom: 10px; }
+  .legal-doc { padding: 2px 18px 0; border-radius: 20px; }
+  .legal-points > li { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 17px 0; }
   .article-head { padding: 20px 18px; border-radius: 20px; }
 }
 
@@ -2594,4 +2658,31 @@ body > .im-theme-toggle {
 @media (max-width: 600px) {
   .im-preferences-panel { top: auto; right: 10px; bottom: calc(74px + env(safe-area-inset-bottom)); left: 10px; width: auto; }
   .im-pref-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   The branded fallback mark
+   When a Wikimedia image does not arrive, image-fallback.js swaps in the site
+   logo. The picture frame is 16:9 and the logo is square, so `object-fit:
+   cover` stretched the mark across the whole frame. It now sits centred at a
+   readable size on the frame's own tint, which reads as "no picture" rather
+   than as a broken photograph.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+img.image-fallback,
+img[data-fallback-used="true"] {
+  object-fit: contain !important;
+  object-position: center !important;
+  padding: min(18%, 80px);
+  background:
+    linear-gradient(150deg, rgba(118,139,250,.10), rgba(71,207,195,.07) 60%, transparent 88%),
+    var(--surface-2);
+}
+/* The article of the day sets an inline aspect ratio from the real picture it
+   expected; the mark does not need it. */
+img.image-fallback[style*="aspect-ratio"],
+img[data-fallback-used="true"][style*="aspect-ratio"] {
+  aspect-ratio: auto !important;
+  height: 100%;
 }

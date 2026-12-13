@@ -1051,10 +1051,10 @@ function renderLegal(name) {
   const page = LEGAL_PAGES[name] || LEGAL_PAGES.about;
   updateMetadata(page.title, page.body[0]);
 
-  /* The heading used to sit in a card and the promises it makes floated on the
-     bare page underneath it — the hardest text on the site to read. Each
-     paragraph is now a card of its own, numbered, in the same language as the
-     rest of the site. */
+  /* One document, one card. The heading used to sit in a card with the promises
+     floating on the bare page underneath it; splitting them into a card each
+     then chopped one document into five. The whole text now reads inside a
+     single card, numbered point by point, with a hairline between the points. */
   main.innerHTML = '';
   const layout = document.createElement('div');
   layout.className = 'legal-layout';
@@ -1069,35 +1069,35 @@ function renderLegal(name) {
   heading.append(eyebrow, title);
   layout.append(heading);
 
-  const stack = document.createElement('div');
-  stack.className = 'legal-stack';
+  const doc = document.createElement('article');
+  doc.className = 'legal-doc';
+  const list = document.createElement('ol');
+  list.className = 'legal-points';
   page.body.forEach((para, index) => {
-    const card = document.createElement('article');
-    card.className = 'legal-card';
+    const item = document.createElement('li');
     const mark = document.createElement('span');
-    mark.className = 'legal-mark';
+    mark.className = 'legal-point-num';
     mark.setAttribute('aria-hidden', 'true');
     mark.textContent = String(index + 1).padStart(2, '0');
     const p = document.createElement('p');
     p.textContent = para;
-    card.append(mark, p);
-    stack.append(card);
+    item.append(mark, p);
+    list.append(item);
   });
-  layout.append(stack);
+  doc.append(list);
 
-  const note = document.createElement('article');
-  note.className = 'legal-card legal-card-note';
-  const noteBody = document.createElement('p');
+  const foot = document.createElement('p');
+  foot.className = 'legal-doc-foot';
   if (name === 'about') {
-    noteBody.innerHTML = 'Who made it, what it stands on and every licence: <a href="#/credits">Credits &amp; contributors</a>. '
+    foot.innerHTML = 'Who made it, what it stands on and every licence: <a href="#/credits">Credits &amp; contributors</a>. '
       + 'Every source it reads: <a href="#/sources">Sources &amp; attribution</a>.';
   } else if (name === 'terms' || name === 'privacy') {
-    noteBody.innerHTML = 'See also <a href="#/terms">Terms of use</a> and <a href="#/privacy">Privacy</a>, and the licences on <a href="#/sources">Sources &amp; attribution</a>.';
+    foot.innerHTML = 'See also <a href="#/terms">Terms of use</a> and <a href="#/privacy">Privacy</a>, and the licences on <a href="#/sources">Sources &amp; attribution</a>.';
   } else {
-    noteBody.innerHTML = 'Something here still hard to use? <a href="#/feedback">Tell us through the Feedback page</a> and it goes to the top of the queue.';
+    foot.innerHTML = 'Something here still hard to use? <a href="#/feedback">Tell us through the Feedback page</a> and it goes to the top of the queue.';
   }
-  note.append(noteBody);
-  layout.append(note);
+  doc.append(foot);
+  layout.append(doc);
 
   main.append(layout);
 }

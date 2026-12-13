@@ -25,9 +25,25 @@ function walk(dir) {
   return out;
 }
 
+// Parse every first-party JavaScript module, including the .mjs CLI, audit,
+// worker and test files. The original syntax pass only walked assets/js, so a
+// broken maintenance command could be pushed without the fast check noticing.
+function walkAllModules(dir, out = []) {
+  const skip = new Set(['.git', 'node_modules', '.wrangler', 'coverage', 'dist', 'build']);
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.isDirectory()) {
+      if (!skip.has(entry.name)) walkAllModules(join(dir, entry.name), out);
+    } else if (entry.isFile() && /\\.(?:js|mjs)$/.test(entry.name)) {
+      out.push(join(dir, entry.name));
+    }
+  }
+  return out;
+}
+
 const files = walk(join(ROOT, 'assets/js'));
+const syntaxFiles = walkAllModules(ROOT);
 // the service worker is gone; only add it back if it ever returns
-if (existsSync(join(ROOT, 'sw.js'))) files.push(join(ROOT, 'sw.js'));
+if (existsSync(join(ROOT, 'sw.js')) && !files.includes(join(ROOT, 'sw.js'))) files.push(join(ROOT, 'sw.js'));
 
 /** Every .html page in the repository, minus the directories that are not the site. */
 function htmlPages(dir = ROOT) {
@@ -43,7 +59,7 @@ function htmlPages(dir = ROOT) {
 }
 
 // 1. syntax
-for (const file of files) {
+for (const file of syntaxFiles) {
   try {
     execFileSync(process.execPath, ['--check', file], { stdio: 'pipe' });
   } catch (err) {
@@ -253,4 +269,4 @@ if (problems.length) {
   for (const p of problems) console.error('  ' + p);
   process.exit(1);
 }
-console.log(`check: ${files.length} modules parsed, every import resolves, no leftover debug, one version everywhere.`);
+console.log(`check: ${syntaxFiles.length} JavaScript modules parsed; app imports resolve, no leftover debug, one version everywhere.`);

@@ -88,7 +88,7 @@ test('Credits cards use home-style corner colour accents without changing shared
 test('project history uses numbered semantic release cards and verified milestone dates', () => {
   assert.ok(pages.includes("index: '01', version: 'FOUNDATION', date: '20 October 2026'"));
   assert.ok(pages.includes("index: '02', version: 'v3.0.0', date: '23 October 2026'"));
-  assert.ok(pages.includes("index: '03', version: `v\\${SITE.version}`, date: '12 December 2026'"));
+  assert.ok(pages.includes("index: '03', version: `v${SITE.version}`, date: '12 December 2026'"));
   assert.ok(pages.includes("class: 'credit-release-topline'"));
   assert.ok(pages.includes("class: 'credit-release-version'"));
   assert.ok(pages.includes("class: 'credit-release-title'"));

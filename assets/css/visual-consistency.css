@@ -558,19 +558,12 @@ textarea::placeholder {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: -1;
   border-radius: inherit;
   pointer-events: none;
   background:
     radial-gradient(ellipse 132px 104px at 100% 0%, rgba(91, 111, 238, .16), transparent 76%),
     radial-gradient(ellipse 108px 88px at 0% 100%, rgba(20, 183, 190, .11), transparent 76%);
-}
-:is(
-  .card, .q-card, .cat-card, .topic-card, .suggestion-card, .source-card,
-  .result-card, .answer-card, .source-attribution-card, .credit-structure-card
-) > * {
-  position: relative;
-  z-index: 1;
 }
 
 /* The repository map uses the same card grid and colour language as the

@@ -18,8 +18,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const script = process.argv[2];
-if (!script) {
-  console.error('usage: node scripts/run-browser-check.mjs <script.mjs>');
+if (!script || script !== script.split(/[\\/]/).pop() || !/^[a-z0-9-]+\\.mjs$/i.test(script)) {
+  console.error('usage: node scripts/run-browser-check.mjs <check-name.mjs>');
   process.exit(2);
 }
 
@@ -85,6 +85,18 @@ const child = spawn(process.execPath, [join(ROOT, 'scripts', script)], {
   env: { ...process.env, BASE: 'http://127.0.0.1:4173' },
 });
 
-const code = await new Promise((r) => child.on('exit', (c) => r(c ?? 1)));
-server.close();
-process.exit(code);
+const code = await new Promise((resolveCode) => {
+  let settled = false;
+  const finish = (value) => {
+    if (settled) return;
+    settled = true;
+    resolveCode(value);
+  };
+  child.once('error', (error) => {
+    console.error(`Could not start browser check ${script}: ${error.message}`);
+    finish(1);
+  });
+  child.once('exit', (status) => finish(status ?? 1));
+});
+await new Promise((resolveClose) => server.close(() => resolveClose()));
+process.exitCode = code;

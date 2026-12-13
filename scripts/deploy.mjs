@@ -37,22 +37,25 @@ if (!name) {
   process.exit(1);
 }
 
-const run = (args, { allowFail = false } = {}) => {
+const run = (args, { allowAlreadyExists = false } = {}) => {
   try {
-    return execFileSync('npx', ['--yes', 'wrangler', ...args], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    return { output: execFileSync('npx', ['--yes', 'wrangler', ...args], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }), alreadyExists: false };
   } catch (error) {
-    const out = `${error.stdout || ''}${error.stderr || ''}`;
-    if (allowFail) return out;
-    // Say what to do about it. A raw `npm error enoent` tells an operator
-    // nothing, and this is the script people run when a deploy is already
-    // going wrong.
+    const out = `${error.stdout || ''}${error.stderr || ''}`.trim();
+    // Creating a Pages project is idempotent: an existing project is the one
+    // expected success-shaped failure. Every other non-zero exit must stop the
+    // deploy; continuing used to hide auth, account and network errors until
+    // the later upload failed with a misleading message.
+    if (allowAlreadyExists && /already exists/i.test(out)) {
+      return { output: out, alreadyExists: true };
+    }
     if (error.code === 'ENOENT') {
-      console.error('Could not run npx. Install Node 18+ and run `npm install` first.');
-    } else if (/not logged in|authentication|10000/i.test(out)) {
+      console.error('Could not run npx. Install Node.js 22.12+ and run `npm install` first.');
+    } else if (/not logged in|authentication|10000|unauthorized|forbidden/i.test(out)) {
       console.error('Cloudflare rejected the credentials. Run `npx wrangler login`, or set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID for the account that owns this project.');
-      console.error(out.trim().split('\n').slice(-4).join('\n'));
+      console.error(out.split('\n').slice(-4).join('\n'));
     } else {
-      console.error(out.trim());
+      console.error(out || error.message || 'Wrangler command failed.');
     }
     process.exit(1);
   }
@@ -62,11 +65,9 @@ console.log(`Pages project: ${name} · production branch: ${branch}`);
 
 // 1 · the project. A 404 here is expected on a fresh account, and "already
 // exists" is expected on every later run; neither is an error.
-const created = run(['pages', 'project', 'create', name, '--production-branch', branch], { allowFail: true });
-if (/already exists/i.test(created)) console.log(`Project ${name} already exists — reusing it.`);
-else if (/error/i.test(created) && !/created successfully|Successfully created/i.test(created)) {
-  console.log(created.trim().split('\n').slice(-3).join('\n'));
-}
+const created = run(['pages', 'project', 'create', name, '--production-branch', branch], { allowAlreadyExists: true });
+if (created.alreadyExists) console.log(`Project ${name} already exists — reusing it.`);
+else if (created.output.trim()) console.log(created.output.trim());
 
 // 2 · the build stamp, so the deployed HTML and the assets agree.
 execFileSync('node', [join(ROOT, 'scripts', 'stamp-build.mjs')], { cwd: ROOT, stdio: 'inherit' });

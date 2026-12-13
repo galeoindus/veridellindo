@@ -76,8 +76,9 @@ for (const step of STEPS) {
     { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
   );
   const ms = Number(process.hrtime.bigint() - started) / 1e6;
-  const ok = run.status === 0;
-  results.push({ ...step, ok, ms, out: `${run.stdout || ''}${run.stderr || ''}` });
+  const ok = !run.error && run.status === 0;
+  const out = `${run.stdout || ''}${run.stderr || ''}${run.error ? `\n${run.error.message}` : ''}`;
+  results.push({ ...step, ok, ms, out });
 
   const mark = ok ? 'ok  ' : 'FAIL';
   console.log(`  ${mark}  ${step.name.padEnd(8)} ${String(Math.round(ms)).padStart(5)} ms  ${step.what}`);

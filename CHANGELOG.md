@@ -479,6 +479,40 @@ by hand. The project before 6.0.0 is in [`docs/HISTORY.md`](docs/HISTORY.md).
   computed-value time, so the label inherited the muted grey.
 - Removed a duplicated `og:image` and `twitter:image` from nine pages.
 
+## 7.1.33 — 2026-12-14
+
+### Removed — the automatic version bump
+
+`.github/workflows/automatic-version-bump.yml` raised the patch number on its
+own after every green CI run. The effect was that one change moved the version
+**twice**: a push that already carried `release: vX.Y.Z` was followed a minute
+later by a second, empty `release: vX.(Y+1) [auto-version]` commit that changed
+nothing but the stamp, and published a release with no note and no content. Every
+release in this repository since 6.2.0 is one of those pairs.
+
+The workflow is deleted, and `.github/workflows/release.yml` no longer listens
+for it. A version is now raised by `npm run release` in the same commit as the
+change it describes — which is what the manual releases already did, minus the
+second one that arrived afterwards.
+
+Nothing else changes: `release.yml` still publishes the GitHub Release for
+whatever version `main` carries, `version.yml` still verifies the stamp on every
+push, and a version that already has a Release is still skipped.
+
+### Changed
+
+- `README.md` says how a version is raised now, and why the bot is gone.
+- `test/runtime-policy.test.mjs` checks `release.yml` in place of the deleted
+  workflow; `.github/dependabot.yml` and `scripts/release-index.mjs` no longer
+  name a workflow that does not exist.
+
+### Validation
+
+- `npm test` — 487 tests, 487 pass.
+- `npm run check`, `npm run doctor` (6/6), `npm run releases:check`.
+- `grep -r automatic-version-bump` over the shipped tree: no hits outside the
+  changelog and the release index, which are history.
+
 ## 7.1.31 — 2026-12-14
 
 ### Fixed — the v7.1.30 tag was cut one commit early

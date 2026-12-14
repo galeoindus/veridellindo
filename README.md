@@ -438,9 +438,14 @@ git push
 
 The `release` workflow then publishes the GitHub Release for that version, using
 `scripts/changelog-section.mjs` to read the note out of the changelog rather than
-retyping it. It is idempotent — a version that already has a Release is skipped —
-and it also runs after an automatic version bump, because a push made with
-`GITHUB_TOKEN` does not start workflows on its own.
+retyping it. It is idempotent — a version that already has a Release is skipped.
+
+**The version is bumped by the person making the change, never by a bot.** An
+automatic patch bump used to run after every green CI, so a push that already
+carried a release commit got a second, empty one a minute later: the number
+moved twice for one change, and the second move had no note and no content. That
+workflow is gone. `npm run release` in the same commit as the change is the only
+thing that raises the version.
 
 ## Deploying to Cloudflare Pages
 

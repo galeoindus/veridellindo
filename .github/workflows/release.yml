@@ -9,17 +9,17 @@
 #
 # It is idempotent. A version that already has a Release is skipped, so the
 # job is safe to re-run and safe to trigger by hand.
+#
+# There is no automatic version bump any more. It used to run after every green
+# CI and raise the patch number on its own, which meant a push that already
+# carried a release commit got a second, empty one a minute later — the version
+# moved twice for one change, and the second move had no note and no content.
+# A version is now bumped by the person making the change (`npm run release`),
+# in the same commit as the change.
 name: release
 
 on:
   push:
-    branches: [main]
-  workflow_run:
-    # The automatic bump commits with GITHUB_TOKEN, and GitHub does not start
-    # workflows for those pushes — so a `push` trigger alone would never see
-    # the versions the bot publishes.
-    workflows: ["automatic-version-bump"]
-    types: [completed]
     branches: [main]
   workflow_dispatch:
 

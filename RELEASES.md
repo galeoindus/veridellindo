@@ -186,7 +186,7 @@ The full lineage, with what is verifiable from this repository and what is the o
 
 ## How this is published
 
-- A version commit is any commit whose subject starts `release: vX.Y.Z`, including the automatic patch bumps.
+- A version commit is any commit whose subject starts `release: vX.Y.Z`. Versions up to 7.1.32 include automatic patch bumps from a workflow that no longer runs; a version is raised by `npm run release` in the same commit as the change now.
 - A version can also be published without one. Seven were — 6.0.0, 6.1.0, 6.10.54, 6.10.67, 6.11.0, 6.12.0 and 7.1.0 — so the changelog is what says a version exists, and the commit is read from the oldest commit that sets `"version": "<v>"` in `package.json`. Nothing in the table above is typed by hand.
 - Versions in the 6.10, 6.11 and 6.12 patch lines are published as one consolidated Release each, at the top of the line; their rows link to that Release.
 - GitHub Releases are created by `.github/workflows/release.yml` for whatever version `main` carries, using `scripts/changelog-section.mjs` for the note.

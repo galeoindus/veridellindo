@@ -216,7 +216,14 @@ const CONSOLIDATED = new Map([
   ['6.11', 'v6.11.45'],
   ['6.12', 'v6.12.57'],
 ]);
-const releaseUrl = (version) => {
+/* A version whose Release was withdrawn rather than published. 7.1.30 is one:
+ * its tag was cut a commit early, the release was deleted, and the repository's
+ * immutability rule refuses to reuse the tag — so a link to
+ * `/releases/tag/v7.1.30` is a 404. Those rows point at the commit instead,
+ * which is the record that actually exists. */
+const WITHDRAWN = new Set(['7.1.30']);
+const releaseUrl = (version, hash) => {
+  if (WITHDRAWN.has(version)) return `https://github.com/galeoindus/veridellindo/commit/${hash}`;
   const line = version.split('.').slice(0, 2).join('.');
   return `https://github.com/galeoindus/veridellindo/releases/tag/${CONSOLIDATED.get(line) || `v${version}`}`;
 };
@@ -256,7 +263,7 @@ out.push('| Version | Date | Commit | Notes |');
 out.push('|---|---|---|---|');
 for (const v of [...versions].reverse()) {
   const note = summary(v) ? tableCell(summary(v)) : (v.subject.includes('auto-version') ? 'Automatic patch release.' : tableCell(v.subject.replace(/^release:\s*/, '')));
-  out.push(`| [v${v.version}](${releaseUrl(v.version)}) | ${v.date} | \`${v.hash.slice(0, 8)}\` | ${note} |`);
+  out.push(`| [v${v.version}](${releaseUrl(v.version, v.hash)}) | ${v.date} | \`${v.hash.slice(0, 8)}\` | ${note} |`);
 }
 out.push('');
 out.push('## How this is published');

@@ -40,6 +40,10 @@ const waiting = new Map();
 const send = (method, params = {}) => new Promise((res, rej) => {
   const myId = ++id;
   waiting.set(myId, { res, rej });
+  /* axe-core's own source is read from node_modules and evaluated in the
+     browser — that is what this audit is. The socket is Chromium's DevTools
+     endpoint on 127.0.0.1, so no file content leaves this machine. */
+  // codeql[js/file-access-to-http]
   ws.send(JSON.stringify({ id: myId, method, params }));
 });
 ws.on('message', (raw) => {

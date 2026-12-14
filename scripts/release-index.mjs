@@ -135,6 +135,15 @@ if (flag === '--notes') {
   process.exit(0);
 }
 
+/**
+ * A commit subject as a Markdown table cell.
+ *
+ * The backslash is escaped first: escaping only the pipe turns a subject that
+ * already ends in a backslash into `\\|` — an escaped backslash followed by a
+ * real delimiter — which splits the row one column too early.
+ */
+const tableCell = (value) => String(value ?? '').replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
+
 // ---- the index ----------------------------------------------------------
 const byLine = new Map();
 for (const v of [...versions].reverse()) {
@@ -151,7 +160,7 @@ out.push('');
 out.push('| Version | Date | Commit | Notes |');
 out.push('|---|---|---|---|');
 for (const v of [...versions].reverse()) {
-  const note = summary(v) ? summary(v).replace(/\|/g, '\\|') : (v.subject.includes('auto-version') ? 'Automatic patch release.' : v.subject.replace(/^release:\s*/, '').replace(/\|/g, '\\|'));
+  const note = summary(v) ? tableCell(summary(v)) : (v.subject.includes('auto-version') ? 'Automatic patch release.' : tableCell(v.subject.replace(/^release:\s*/, '')));
   out.push(`| [v${v.version}](https://github.com/galeoindus/veridellindo/releases/tag/v${v.version}) | ${v.date} | \`${v.hash.slice(0, 8)}\` | ${note} |`);
 }
 out.push('');

@@ -133,10 +133,27 @@ function stripTags(value) {
   return String(value || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
+/* One pass, one decode.
+ *
+ * Replacing `&amp;` first and then `&lt;` decodes twice: `&amp;lt;` becomes
+ * `&lt;` and then a real `<`, so text that spells an entity out on purpose
+ * turns into markup. A single pass over the original string can only decode
+ * what the source actually wrote. */
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+
 function decodeEntities(value) {
-  return String(value || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Math.min(0x10ffff, Number(n) || 0)));
+  return String(value || '').replace(/&(?:#(\d+)|#x([0-9a-f]+)|([a-z]+));/gi, (match, dec, hex, name) => {
+    if (dec) {
+      const code = Number(dec);
+      return Number.isFinite(code) && code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match;
+    }
+    if (hex) {
+      const code = Number.parseInt(hex, 16);
+      return Number.isFinite(code) && code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match;
+    }
+    const named = ENTITIES[String(name).toLowerCase()];
+    return named === undefined ? match : named;
+  });
 }
 
 function cleanText(value, max = 900) {

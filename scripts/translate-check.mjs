@@ -15,6 +15,16 @@ const BASE = process.env.BASE || 'http://127.0.0.1:4173';
 const PORT = 9227;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/* Anchored at the scheme. The old pattern matched the text anywhere in a URL,
+ * so `https://example.test/?u=https://en.wikipedia.org/w/api.php` read as a
+ * Wikimedia call. The host is followed by `/w/api.php`, so a host that merely
+ * ends in the same name cannot match either. */
+const WIKI_API = /^https:\/\/(?:[a-z0-9-]+\.)*wikipedia\.org\/w\/api\.php/;
+
+/* One line, JSON-escaped: a value from the network cannot write a line of its
+ * own into this report. */
+const oneLine = (value) => JSON.stringify(String(value ?? '')).slice(1, -1).slice(0, 200);
+
 const ARTICLE = `<div class="mw-parser-output">
   <table class="infobox"><tbody>
     <tr><th>Formed</th><td>15 August 1969</td></tr>
@@ -103,8 +113,8 @@ ws.on('message', async (raw) => {
   if (m.id && detached.has(m.id)) {
     const method = detached.get(m.id);
     detached.delete(m.id);
-    if (m.error) console.log('CDP fixture command rejected:', method, m.error.message);
-    else console.log('CDP fixture command acknowledged:', method);
+    if (m.error) console.log('CDP fixture command rejected:', oneLine(method), oneLine(m.error.message));
+    else console.log('CDP fixture command acknowledged:', oneLine(method));
     return;
   }
   if (m.method !== 'Fetch.requestPaused') return;
@@ -130,20 +140,20 @@ ws.on('message', async (raw) => {
      that correctly prefers /api/wiki appeared to have no article at all. */
   if (/\/api\/wiki\?u=/.test(url)) {
     const target = new URL(url).searchParams.get('u') || '';
-    if (/wikipedia\.org\/w\/api\.php/.test(target)) body = JSON.stringify(wikiPayload(target));
+    if (WIKI_API.test(target)) body = JSON.stringify(wikiPayload(target));
   }
-  if (body == null && /wikipedia\.org\/w\/api\.php/.test(url)) body = JSON.stringify(wikiPayload(url));
-  else if (/translate\.googleapis\.com\/translate_a\/t/.test(url)) body = JSON.stringify(translatePayload(url));
-  else if (/translate\.googleapis\.com\/translate_a\/single/.test(url)) {
+  if (body == null && WIKI_API.test(url)) body = JSON.stringify(wikiPayload(url));
+  else if (/^https:\/\/translate\.googleapis\.com\/translate_a\/t/.test(url)) body = JSON.stringify(translatePayload(url));
+  else if (/^https:\/\/translate\.googleapis\.com\/translate_a\/single/.test(url)) {
     const q = new URL(url).searchParams.get('q') || '';
     body = JSON.stringify([[[`HI:${q}`, q, null, null]]]);
-  } else if (/api\.mymemory\.translated\.net\/get/.test(url)) {
+  } else if (/^https:\/\/api\.mymemory\.translated\.net\/get/.test(url)) {
     // The production provider uses MyMemory when Google cannot translate a
     // passage. Keep that fallback deterministic in the browser fixture too.
     const q = new URL(url).searchParams.get('q') || '';
     body = JSON.stringify({ responseData: { translatedText: `HI:${q}` }, responseStatus: 200 });
   }
-  const providerRequest = /translate\.googleapis\.com|api\.mymemory\.translated\.net/.test(url);
+  const providerRequest = /^https:\/\/(?:translate\.googleapis\.com|api\.mymemory\.translated\.net)\//.test(url);
   let responseCode = 200;
   let responseHeaders = [
     { name: 'content-type', value: 'application/json; charset=utf-8' },
@@ -153,7 +163,7 @@ ws.on('message', async (raw) => {
   ];
   if (providerRequest) {
     const parsed = new URL(url);
-    console.log('translation request paused:', request.method, parsed.hostname, parsed.pathname, 'q=', parsed.searchParams.getAll('q').length);
+    console.log('translation request paused:', oneLine(request.method), oneLine(parsed.hostname), oneLine(parsed.pathname), 'q=', parsed.searchParams.getAll('q').length);
     if (request.method === 'OPTIONS') {
       // Explicitly satisfy any browser preflight before the mocked GET.
       body = '';

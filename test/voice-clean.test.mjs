@@ -18,7 +18,7 @@ test('markdown structure is removed, its words are kept', () => {
   assert.ok(!out.includes('**'), 'emphasis survived');
   assert.ok(out.includes('Ashoka ruled most of the subcontinent'), out);
   assert.ok(out.includes('the edicts'), 'link label was dropped');
-  assert.ok(!out.includes('example.org'), 'URL survived');
+  assert.doesNotMatch(out, /https?:\/\//, 'a URL survived');
 });
 
 test('citations are removed without leaving a gap before the full stop', () => {

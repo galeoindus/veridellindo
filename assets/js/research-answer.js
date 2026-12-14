@@ -31,18 +31,35 @@ const clean = (value, max = 4000) => String(value ?? '')
   .trim()
   .slice(0, max);
 
+/** Named entities an article carries. `nbsp` becomes a space, not a marker. */
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+
+/* One pass, one decode: a chain decodes twice, so an article that writes
+ * `&amp;lt;` on purpose would arrive as a real `<`. */
+function decodeEntities(value) {
+  return String(value ?? '').replace(/&(?:#(\d+)|#x([0-9a-f]+)|([a-z]+));/gi, (match, dec, hex, name) => {
+    if (dec) {
+      const code = Number(dec);
+      return code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match;
+    }
+    if (hex) {
+      const code = Number.parseInt(hex, 16);
+      return code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match;
+    }
+    const named = ENTITIES[String(name).toLowerCase()];
+    return named === undefined ? match : named;
+  });
+}
+
 /** Plain text out of a section's HTML. */
 function textOf(html) {
-  return clean(String(html || '')
+  const stripped = String(html || '')
     .replace(/<sup[^>]*>[\s\S]*?<\/sup>/g, ' ')      // citation markers
     .replace(/<style[\s\S]*?<\/style>/g, ' ')
     .replace(/<[^>]+>/g, ' ')
     .replace(/\[ edit \]/g, ' ')
-    .replace(/&#91;\s*\d+\s*&#93;/g, ' ')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'"));
+    .replace(/&#91;\s*\d+\s*&#93;/g, ' ');
+  return clean(decodeEntities(stripped));
 }
 
 /** A single capital letter and a full stop: an initial, never a sentence end. */

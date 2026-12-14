@@ -20,6 +20,9 @@ const BASE = process.env.BASE || 'http://127.0.0.1:4173';
 const PORT = 9223;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/* Anchored: see the note in `translate-check.mjs`. */
+const WIKI_API = /^https:\/\/(?:[a-z0-9-]+\.)*wikipedia\.org\/w\/api\.php/;
+
 /* Two small articles, enough for the splitter, the infobox and the figures. */
 function bodyFor(title) {
   return `<div class="mw-parser-output">
@@ -129,7 +132,7 @@ async function answerIntercepted(msg) {
      * fallback — which is how this job failed on the days the network was
      * slow. One interception, one deterministic answer. */
     const proxied = /\/api\/wiki\?u=/.test(request.url) ? decodeURIComponent(new URL(request.url).searchParams.get('u') || '') : '';
-    if (proxied && /wikipedia\.org\/w\/api\.php/.test(proxied)) {
+    if (proxied && WIKI_API.test(proxied)) {
       const body = JSON.stringify(payloadFor(proxied));
       await send('Fetch.fulfillRequest', {
         requestId,
@@ -142,7 +145,7 @@ async function answerIntercepted(msg) {
       });
       return;
     }
-    if (/wikipedia\.org\/w\/api\.php/.test(request.url)) {
+    if (WIKI_API.test(request.url)) {
       const body = JSON.stringify(payloadFor(request.url));
       await send('Fetch.fulfillRequest', {
         requestId,

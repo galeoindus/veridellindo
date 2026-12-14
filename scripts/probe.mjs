@@ -44,6 +44,10 @@ if (!target) { console.error('no browser'); chrome.kill(); server.close(); proce
 const ws = new WebSocket(target.webSocketDebuggerUrl, { perMessageDeflate: false, maxPayload: 64 * 1024 * 1024 });
 await new Promise((res, rej) => { ws.once('open', res); ws.once('error', rej); });
 let id = 0; const waiting = new Map();
+/* The expression this probe evaluates is read from the file named on the
+   command line and sent to Chromium's DevTools endpoint on 127.0.0.1 — that is
+   what `probe.mjs <url> <w> <h> <expr-file>` is for. */
+// codeql[js/file-access-to-http]
 const send = (method, params = {}) => new Promise((res, rej) => { const i = ++id; waiting.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params })); });
 ws.on('message', (raw) => { const m = JSON.parse(raw.toString()); if (m.id && waiting.has(m.id)) { const w = waiting.get(m.id); waiting.delete(m.id); m.error ? w.rej(new Error(JSON.stringify(m.error))) : w.res(m.result); } });
 await send('Page.enable');

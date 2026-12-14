@@ -135,7 +135,7 @@ test('pictureOfDay keeps the credit, and asks for a readable size', async () => 
     assert.equal(picture.width, 1280);
     // 1280 / (640/427) = 854: the height is derived from the feed's own ratio.
     assert.equal(picture.height, 854);
-    assert.match(picture.fallback, /thumb\.wikimedia\.org/);
+    assert.match(picture.fallback, /^https:\/\/thumb\.wikimedia\.org\//);
   } finally {
     globalThis.fetch = realFetch;
   }

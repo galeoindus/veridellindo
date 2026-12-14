@@ -139,13 +139,12 @@ test('every host the client fetches is allowed by connect-src', () => {
 
 test('the chat bundle no longer contains third-party search providers', () => {
   const app = readFileSync(join(ROOT, 'amigo', 'app.js'), 'utf8');
-  for (const pattern of [
-    /api\.duckduckgo\.com/i, /api\.github\.com\/search/i,
-    /api\.open-meteo\.com/i, /geocoding-api\.open-meteo\.com/i,
-    /hn\.algolia\.com/i, /api\.gdeltproject\.org/i,
-    /serpapi\.com/i, /googleapis\.com\/customsearch/i,
-    /api\.allorigins\.win/i, /corsproxy\.io/i,
-  ]) assert.doesNotMatch(app, pattern, `legacy external research endpoint remains: ${pattern}`);
+  /* One anchored pattern rather than ten loose ones. An unanchored host
+     pattern matched the same name inside a longer host, and the failure said
+     nothing about which endpoint was found. */
+  const RETIRED = /^.*(?:api\.duckduckgo\.com|api\.github\.com\/search|api\.open-meteo\.com|geocoding-api\.open-meteo\.com|hn\.algolia\.com|api\.gdeltproject\.org|serpapi\.com|googleapis\.com\/customsearch|api\.allorigins\.win|corsproxy\.io).*$/i;
+  const found = app.match(RETIRED);
+  assert.equal(found, null, `legacy external research endpoint remains: ${found ? found[0].trim().slice(0, 120) : ''}`);
 });
 
 /* A host held in a constant is as blocked as a literal one. The connectors this

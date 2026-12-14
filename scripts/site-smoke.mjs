@@ -14,6 +14,9 @@ const BASE = process.env.BASE || 'http://127.0.0.1:4173';
 const PORT = Number(process.env.CDP_PORT || 9260);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/* Anchored: see the note in `translate-check.mjs`. */
+const WIKI_API = /^https:\/\/(?:[a-z0-9-]+\.)*wikipedia\.org\/w\/api\.php/;
+
 function articleBody(title) {
   return `<div class="mw-parser-output">
     <table class="infobox"><tbody><tr><th>Formed</th><td>1969</td></tr></tbody></table>
@@ -110,9 +113,9 @@ ws.on('message', async (raw) => {
    * the smoke test measures the page, not the preview's missing Functions. */
   if (/\/api\/wiki\?u=/.test(url)) {
     const target = decodeURIComponent(new URL(url).searchParams.get('u') || '');
-    if (/wikipedia\.org\/w\/api\.php/.test(target)) body = JSON.stringify(payload(target));
+    if (WIKI_API.test(target)) body = JSON.stringify(payload(target));
   }
-  if (/wikipedia\.org\/w\/api\.php/.test(url)) body = JSON.stringify(payload(url));
+  if (WIKI_API.test(url)) body = JSON.stringify(payload(url));
   if (body != null) {
     await send('Fetch.fulfillRequest', {
       requestId,

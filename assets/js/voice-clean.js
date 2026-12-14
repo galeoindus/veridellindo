@@ -72,7 +72,11 @@ export function speakable(value) {
   // HTML that survives a Markdown pass.
   text = text.replace(/<br\s*\/?>/gi, ' ');
   text = text.replace(/<\/?(?:p|div|li|tr|td|th|h[1-6]|span|strong|em)\b[^>]*>/gi, ' ');
-  text = text.replace(/<[^>]+>/g, '');
+  /* One pass is not enough. Removing `<b>` from `<scr<b>ipt>` leaves a real
+     `<script>`, so a single pass can hand back the tag it was asked to remove.
+     Replacing until the string stops changing leaves no tag behind. */
+  let stripped;
+  do { stripped = text; text = text.replace(/<[^>]+>/g, ''); } while (text !== stripped);
 
   return normalise(text);
 }

@@ -22,6 +22,7 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { scriptElements } from './lib/html-text.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SKIP = new Set(['node_modules', '.git', '.wrangler', 'dist', 'build', '.gradle']);
@@ -102,11 +103,12 @@ for (const file of htmlFiles) {
   const dupes = [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
   if (dupes.length) add('html', `${label}: duplicate id(s) ${dupes.slice(0, 5).join(', ')}`);
 
-  for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
-    const attrs = m[1] || '';
+  /* Parsed, not matched: see `lib/html-text.mjs`. */
+  for (const m of scriptElements(html)) {
+    const attrs = m.attrs || '';
     if (/\bsrc\s*=/.test(attrs)) continue;
     if (/application\/ld\+json/i.test(attrs)) continue;
-    if (m[2].trim()) add('html', `${label}: inline script would be blocked by the CSP`);
+    if (m.body.trim()) add('html', `${label}: inline script would be blocked by the CSP`);
   }
 
   for (const m of html.matchAll(/<img\b[^>]*>/gi)) {

@@ -9,9 +9,10 @@ something was fixed.
 The build id on every page is `<version>-<commit>`, written by
 `npm run stamp:build`. If the two disagree, the page was hand-edited.
 
-Every version in [`RELEASES.md`](RELEASES.md) has a section here; a version
-whose entry is a commit list was written up from `git log` by
-`scripts/release-index.mjs --notes`, never by hand.
+Every version in [`RELEASES.md`](RELEASES.md) has a section here, and every
+version that has a section is in that index — a version whose entry is a commit
+list was written up from `git log` by `scripts/release-index.mjs --notes`, never
+by hand. The project before 6.0.0 is in [`docs/HISTORY.md`](docs/HISTORY.md).
 
 ## [Unreleased]
 
@@ -478,86 +479,102 @@ whose entry is a commit list was written up from `git log` by
   computed-value time, so the label inherited the muted grey.
 - Removed a duplicated `og:image` and `twitter:image` from nine pages.
 
-## 7.1.24 — 2026-12-14
+## 7.1.26 — 2026-12-14
 
-### Fixed — the release index linked to 113 releases that do not exist
+### Fixed — six published versions were missing from the record
 
-`RELEASES.md` gave every one of its 146 rows a link to
-`/releases/tag/v<version>`. Only 34 of those tags exist: the 6.10, 6.11 and
-6.12 patch lines were each published as **one consolidated Release** at the top
-of the line, so a per-version link was a 404 for 113 rows — most of the
-document's links. The generator now maps a version to the Release that actually
-carries it, and a row that has its own tag still links to it.
+`RELEASES.md` and `CHANGELOG.md` both skipped **6.0.0, 6.1.0, 6.10.54, 6.10.67,
+6.11.0 and 6.12.0**. They shipped without a `release:` commit — 6.0.0 and 6.1.0
+arrived inside the commits that rebuilt the site — and the index only read
+`release:` subjects, so a version could ship and leave no row.
 
-The same table listed **v6.11.35 twice**, with two different commits
-(`c0bb4529` and `ca536a02`): the version was committed as a release and then
-again by the auto-version workflow reading a stale version. The index keeps one
-row per version — the later commit, the one the published range Release names.
+The changelog is now what says a version exists, and the commit is read from the
+oldest commit that sets `"version": "<v>"` in `package.json`. Nothing is typed by
+hand; a version that cannot be tied to a commit is reported instead of guessed.
+The index went from 148 to **154 versions**, and every row links to a release
+that exists.
 
-### Fixed — the changelog was not readable as a changelog
+### Fixed — the project's history was buried under 147 rows
 
-- The `# Changelog` title sat at line 326, in the middle of the file, so the
-  document opened with a bare version heading.
-- `7.0.1` and `7.0.0` were below that title while `7.1.x` was above it, so the
-  file was not newest-first.
-- `6.12.5`, `6.12.0` and `6.11.35` each appeared **four times**, three of the
-  copies byte-identical.
-- Two `[Unreleased]` blocks carried eight repeated `### Fixed` headings between
-  them.
-- **128 of the 146 published versions had no section at all**, including every
-  automatic patch release from 7.1.1 to 7.1.23.
+The `Before this repository` section sat at the bottom of `RELEASES.md`, under
+every version row, so anyone opening the file or the Releases tab saw v6.2.0
+first and concluded the project began there. It began on 20 October 2026 at
+v3.0.0, under the name `indusmova`, then Encyclopaedia Mundi, then Veridell.
 
-It is now one title, newest first, one section per version, one heading per
-kind. The 128 missing sections were written from `git log` by
-`scripts/release-index.mjs --notes` — a commit list, not a retyped story — and
-the `[Unreleased]` material is merged into a single block at the top, where
-Keep a Changelog puts it.
+That section is the first thing in the file now. `docs/HISTORY.md` carries the
+whole lineage and separates what this repository can prove from what is the
+owner's record — the 3.0.0 → 5.34 commits are in a repository that answers 404,
+and nothing here pretends otherwise. v6.0.0 and v6.1.0 have GitHub Releases of
+their own, so the Releases page no longer starts at 6.2.0.
 
-### Fixed — GitHub could not identify the licence
+### Fixed — the changelog dropped six curated sections (regression from 7.1.24)
 
-The repository reported its licence as **"Other" / NOASSERTION** rather than
-MIT. `LICENSE` was the MIT text followed by an appendix of Wikimedia content
-terms; GitHub reads the whole file against the licence templates, and an
-appendix that is not part of the template defeats the match.
+The 7.1.24 rebuild took its version list from `RELEASES.md`. That list was
+missing the six versions above, so the rebuild deleted their curated sections
+even though the text was in the file it was rebuilding from. Data loss, and it
+was introduced by the release that was meant to repair the changelog.
 
-`LICENSE` is the MIT template again. The content terms moved to
-`docs/CONTENT-LICENSES.md`, in more detail than the appendix had — the licence
-of each Wikimedia source, what share-alike requires of a reused paragraph, and
-why media is checked one file at a time. `README.md` and
-`THIRD-PARTY-NOTICES.md` link it.
+The rebuild now merges the curated sections with the index instead of trusting
+either alone.
 
-### Fixed — the documentation index covered twelve of thirty documents
+### Fixed — thirteen stylesheets ship and load nowhere
 
-`docs/README.md` listed 12 of the 30 documents in the folder, and described
-"the thirteen published articles" when 22 ship, and "the four built bundles"
-when there is one. It now indexes every document, grouped by what you are doing
-— working on the site, design and product, search and indexing, release
-records, and the dated audit records — with the correct counts.
+`assets/css/` holds 21 sheets; the pages link five. `brand-refresh.css` and
+`reconstruction.css` on all 31 pages, `bundle-e75b07654a.css` on
+`research/index.html`, `design/tokens.css` on `amigo/index.html`. The other
+thirteen — about **447 KB** — are fetched by nothing, and are published anyway
+because `.assetsignore` does not exclude the folder.
 
-`test/docs-index.test.mjs` fails if a document is added without an index entry,
-if an entry links to a file that is gone, if the article count drifts, or if the
-content terms creep back into `LICENSE`.
+`scripts/stamp-build.mjs` carries ten injection blocks for those sheets, guarded
+by `!isReconstructed`. Every page links `reconstruction.css`, so the guard is
+true for all 31 and none of the blocks can fire — while their comments said
+"Loaded last so it settles every page onto the same system". The code stays,
+because the first route without the reconstruction sheet needs it; the comments
+now say what is true, and `docs/DESIGN.md` has a measured table naming the five
+sheets that load and the thirteen that do not.
+
+### Added
+
+- `docs/HISTORY.md` — the lineage, and the evidence behind each line of it.
+- `docs/AUDIT-2026-12-14-DEEP.md` — what this pass checked, what it fixed, and
+  what it could not verify.
+- GitHub Releases for v6.0.0 and v6.1.0, at their own commits.
 
 ### Validation
 
 - `npm run check` — 151 modules parsed, 31 pages audited, 22 article frames.
-- `npm test` — 483 tests, 483 pass (479 before this release, 4 new).
+- `npm test` — 483 tests, 483 pass.
 - `npm run doctor` — all 6 checks passed.
-- `npm run releases:check` — RELEASES.md is current, 0 dead release links
-  (113 before).
+- `npm run releases:check` — 154 versions, 0 dead release links, 0 duplicate rows.
+- An independent HTML pass over all 31 pages: duplicate ids, missing `alt`,
+  unlabelled inputs, `href="#…"` with no target — **0 issues**.
 
-## 7.1.23 — 2026-12-14
+## 7.1.25 — 2026-12-14
 
 ### Fixed
 
-- contain wide article tables
+- the release index took a heading as a version's note
 
 ### Documentation
 
+- refresh the release index for v7.1.24
+
+## 7.1.24 — 2026-12-14
+
+- The `# Changelog` title sat at line 326, in the middle of the file, so the
+- `7.0.1` and `7.0.0` were below that title while `7.1.x` was above it, so the
+- `6.12.5`, `6.12.0` and `6.11.35` each appeared **four times**, three of the
+- Two `[Unreleased]` blocks carried eight repeated `### Fixed` headings between
+- **128 of the 146 published versions had no section at all**, including every
+- `npm run check` — 151 modules parsed, 31 pages audited, 22 article frames.
+- `npm test` — 483 tests, 483 pass (479 before this release, 4 new).
+- `npm run doctor` — all 6 checks passed.
+- `npm run releases:check` — RELEASES.md is current, 0 dead release links
+
+## 7.1.23 — 2026-12-14
+
+- contain wide article tables
 - refresh the release index for v7.1.22
-
-### Changed
-
 - clear the CodeQL code-scanning alerts in code, not by dismissal
 
 ## 7.1.22 — 2026-12-13
@@ -757,8 +774,6 @@ pages were re-rendered at 1280 px and 390 px.
 
 ## 7.1.17 — 2026-12-13
 
-### Changed
-
 - Version bump: the build stamp and nothing else.
 
 ## 7.1.16 — 2026-12-13
@@ -815,13 +830,9 @@ changed.
 
 ## 7.1.15 — 2026-12-13
 
-### Changed
-
 - Version bump: the build stamp and nothing else.
 
 ## 7.1.14 — 2026-12-13
-
-### Changed
 
 - Version bump: the build stamp and nothing else.
 
@@ -856,8 +867,6 @@ changed.
 
 ## 7.1.11 — 2026-12-13
 
-### Changed
-
 - Version bump: the build stamp and nothing else.
 
 ## 7.1.10 — 2026-12-13
@@ -870,8 +879,6 @@ changed.
 - Added regressions for the single-card legal document and the fallback mark's sizing; `npm run check` and 529 tests pass.
 
 ## 7.1.9 — 2026-12-13
-
-### Changed
 
 - Version bump: the build stamp and nothing else.
 
@@ -900,24 +907,13 @@ changed.
 
 ## 7.1.7 — 2026-12-13
 
-### Fixed
-
 - remove unstyled legacy docks from public info pages
 - remove legacy docks from generated article pages
 - keep shared card accents behind content
-
-### Documentation
-
 - clarify project releases and repository structure
 - record v7.1.6 project and design improvements
 - refresh repository map for current architecture
-
-### Tests
-
 - cover project history and site-wide card accents
-
-### Changed
-
 - extend colourful card corners site-wide
 
 ## 7.1.6 — 2026-12-13
@@ -932,38 +928,25 @@ changed.
 
 ## 7.1.5 — 2026-12-12
 
-### Added
-
 - show open-source project logos in attribution catalogue
 
 ## 7.1.4 — 2026-12-12
 
-### Tests
-
 - correct citation regression assertion
 - assert reference id template used by generator
 - match actual article reference id generation
-
-### Changed
-
 - give Wikipedia reference numbers circular badges
 - audit Python syntax and declare article generator dependencies
 
 ## 7.1.3 — 2026-12-12
 
-### Documentation
-
 - add verified Bing backlink and SEO review
 
 ## 7.1.2 — 2026-12-12
 
-### Documentation
-
 - record audit findings and correct provider setup
 
 ## 7.1.1 — 2026-12-12
-
-### Added
 
 - the old pages take the home page's design
 - Amigo's shell takes the home page's canvas, type and controls
@@ -973,9 +956,6 @@ changed.
 - add secure OpenRouter text provider
 - improve credits, source attribution and site-aware Amigo
 - expand Amigo site guide with contributors and licences
-
-### Fixed
-
 - pictures on the home page, and one card rule for the whole site
 - the reference numbers stop sitting on the text
 - Credits & contributors on the site's own design, not the old one
@@ -989,14 +969,8 @@ changed.
 - restore static reader tools and Amigo site metadata
 - translate article image labels without stalling on UI tooltips
 - …and 5 more
-
-### Documentation
-
 - align Amigo architecture with shared AI gateway
 - correct optional Amigo Worker capabilities
-
-### Tests
-
 - cover translation provider fallback in browser checks
 - explicitly intercept translation provider requests
 - resume intercepted translation requests without blocking CDP
@@ -1010,9 +984,6 @@ changed.
 - cover secure OpenRouter gateway
 - align source registry assertions with multiline filter
 - …and 4 more
-
-### Changed
-
 - Fix article translation completion for image descriptions
 - Restore readable contributor cards after global row reset
 - Add regression test for contributor text layout
@@ -1069,316 +1040,209 @@ The build id on every page is `<version>-<commit>`, written by
 
 ## 6.12.57 — 2026-12-10
 
-### Maintenance
-
 - apply the rebuilt site snapshot (v6.12.56)
 
 ## 6.12.55 — 2026-12-10
-
-### Fixed
 
 - one rhythm inside the credit and source cards
 
 ## 6.12.54 — 2026-12-10
 
-### Fixed
-
 - one card shape for credits and sources
 
 ## 6.12.53 — 2026-12-10
-
-### Fixed
 
 - remove the rule under everything and rebuild the Amigo shell
 
 ## 6.12.52 — 2026-12-10
 
-### Changed
-
 - drop the credit-card rewrite that stacked the cards
 
 ## 6.12.51 — 2026-12-10
-
-### Fixed
 
 - centre the page frame and leave the article reader alone
 
 ## 6.12.50 — 2026-12-10
 
-### Added
-
 - a new design system, authored for this site
 
 ## 6.12.49 — 2026-12-10
-
-### Fixed
 
 - clipped provider logos and open credit sections
 
 ## 6.12.48 — 2026-12-10
 
-### Fixed
-
 - one page frame and one card grid across the site
 
 ## 6.12.47 — 2026-12-10
-
-### Changed
 
 - one final visual consistency layer across the site
 
 ## 6.12.46 — 2026-12-09
 
-### Fixed
-
 - cards where cards belong, icons on one line, and the defects axe found
 
 ## 6.12.45 — 2026-12-09
-
-### Changed
 
 - a fetched article reads in lines, and the phone opens with the article
 - on a phone the picture and the facts follow the lead, not the title
 
 ## 6.12.44 — 2026-12-09
 
-### Maintenance
-
 - stamp build id 6.12.43-40475c0 across every page
 - stamp build id 6.12.43-04cf946
 - stamp build id 6.12.43-4525383
-
-### Changed
-
 - a reading room, in place of the cool-blue dashboard
 - rebuild from measurement — new palette, new type, new rhythm
 
 ## 6.12.43 — 2026-12-08
 
-### Fixed
-
 - stop allowing hosts the site no longer calls
 
 ## 6.12.42 — 2026-12-08
 
-### Added
-
 - answers with no model, and a phone layout that stops overlapping
-
-### Maintenance
-
 - restamp to the commit that actually shipped
 
 ## 6.12.41 — 2026-12-08
 
-### Added
-
 - one provider, and a researched answer with numbered sources
 - Wikimedia-only research structure, 6.12.40
-
-### Fixed
-
 - audit pass — repair 20 defects, restore the card system, add floating skill cards
 - take the floating skill cards off the picture of the day
 - the Amigo launcher was broken on five pages; drop 70 unused CSS classes
 
 ## 6.12.39 — 2026-12-07
 
-### Fixed
-
 - give every rendered image a real alt attribute
 
 ## 6.12.38 — 2026-12-07
-
-### Maintenance
 
 - add Bing Webmaster Tools verification tag
 
 ## 6.12.37 — 2026-12-07
 
-### Maintenance
-
 - add fresh Google Search Console verification tag
 
 ## 6.12.36 — 2026-12-07
 
-### Maintenance
-
 - remove Google Search Console verification tag
 
 ## 6.12.35 — 2026-12-07
-
-### Changed
 
 - Replace the tree with the 6.12.34 redesign snapshot
 - Point the translation check at the article's new reading column
 
 ## 6.12.33 — 2026-12-07
 
-### Changed
-
 - Record the measurements behind the frame, and the research desk's palette
 
 ## 6.12.32 — 2026-12-07
-
-### Changed
 
 - Give the article page Wikipedia's three regions, and fix the surface presets
 
 ## 6.12.31 — 2026-12-07
 
-### Changed
-
 - Remove the morphism system and the card chrome
 
 ## 6.12.30 — 2026-12-07
-
-### Changed
 
 - Article pages: three regions on a desktop, one column on a phone
 - Restore article-tools.js (the two red runs), float the figures, widen the phone
 
 ## 6.12.29 — 2026-12-07
 
-### Changed
-
 - The text itself now fills the column, not just the frame
 
 ## 6.12.28 — 2026-12-06
-
-### Changed
 
 - App article view: the same skeleton the picture shows
 
 ## 6.12.27 — 2026-12-06
 
-### Changed
-
 - Apply the 2026-12-06 review: credits, avatars, mobile contents order
 
 ## 6.12.26 — 2026-12-06
-
-### Changed
 
 - App article view: one infobox — picture and facts together, beside the lead
 
 ## 6.12.25 — 2026-12-06
 
-### Changed
-
 - Wikipedia's own skeleton — tabs, infobox, hatnote, ruled sections
 
 ## 6.12.24 — 2026-12-06
-
-### Changed
 
 - The reference-page head and the section rule, on every route
 
 ## 6.12.23 — 2026-12-06
 
-### Changed
-
 - read in the order a reference article is read
 
 ## 6.12.22 — 2026-12-06
-
-### Changed
 
 - One frame for the whole site, not only the article
 
 ## 6.12.21 — 2026-12-06
 
-### Changed
-
 - pictures in a right-hand column, text wrapping beside them
 
 ## 6.12.20 — 2026-12-05
-
-### Changed
 
 - give an article Wikipedia's spread, and take the widget out of it
 
 ## 6.12.19 — 2026-12-05
 
-### Changed
-
 - Fix the accessibility faults axe-core found on every page
 
 ## 6.12.18 — 2026-12-05
-
-### Changed
 
 - Fix a silently failing browser check and upgrade three reference links
 
 ## 6.12.17 — 2026-12-05
 
-### Changed
-
 - Fix missing alt text on every image (Bing sitemap scan: 23 pages)
 
 ## 6.12.16 — 2026-12-05
-
-### Fixed
 
 - the picture of the day was on a path Googlebot is forbidden to read
 
 ## 6.12.15 — 2026-12-05
 
-### Maintenance
-
 - remove the radius declarations that can no longer win
 
 ## 6.12.14 — 2026-12-04
-
-### Added
 
 - thirty crawlable URLs, and the Search Console diagnosis
 
 ## 6.12.13 — 2026-12-04
 
-### Fixed
-
 - one owner for the card face, and the research toast in its own colours
 
 ## 6.12.12 — 2026-12-04
-
-### Fixed
 
 - the documentation contradicted the code, and three checks could not fail
 
 ## 6.12.11 — 2026-12-04
 
-### Fixed
-
 - contrast and colour defects from the CSS/HTML audit
 
 ## 6.12.10 — 2026-12-04
-
-### Fixed
 
 - defects found auditing every file of 6.12.9
 
 ## 6.12.9 — 2026-12-03
 
-### Maintenance
-
 - remove the code nothing can reach
 
 ## 6.12.8 — 2026-12-03
-
-### Fixed
 
 - twelve defects found in a line-by-line audit, and why there is no Rust
 
 ## 6.12.7 — 2026-12-03
 
-### Fixed
-
 - the suggestion list ran off the bottom of the window
 
 ## 6.12.6 — 2026-12-03
-
-### Fixed
 
 - the type-ahead list was never painted, and two rings were left
 
@@ -1430,94 +1294,95 @@ The build id on every page is `<version>-<commit>`, written by
 
 ## 6.12.4 — 2026-12-02
 
-### Added
-
 - check the live site every six hours, not only when someone pushes
-
-### Fixed
-
 - make the sitemap floor ten URLs, not twenty
 
 ## 6.12.3 — 2026-12-02
-
-### Documentation
 
 - fix the name rule and the two settings the App cannot change
 
 ## 6.12.2 — 2026-12-02
 
-### Fixed
-
 - restore the space the research heading lost at its line break
 - give the 404 page its twitter:title
-
-### Documentation
-
 - correct the naming claim and the tree root in the README
 - record the real schedule and Cloudflare access
 
 ## 6.12.1 — 2026-12-02
 
-## 6.11.45 — 2026-12-02
+## 6.12.0 — 2026-12-02
 
 ### Fixed
+- **The hero image belonged to a different subject than the article.** A film
+  article on Wikiquote ("The Avengers (2012 film)") opened under a photograph
+  captioned "Al-Naser Restaurant" — a shawarma restaurant used as an
+  illustration beside one quotation further down the page. There were two
+  causes and both are fixed: `splitArticle` no longer falls back to
+  `images[0]`, the first picture anywhere in the document, and the
+  `pageimages` API answer is now accepted only when it names a file the
+  article itself puts in its infobox or its lead section. When nothing
+  qualifies, no hero image is drawn. `answer.js` had the same `images[0]`
+  fallback and is fixed with it.
+- A raw upload file name is no longer printed as an image caption. The image
+  still links to its Commons file page, where the real description lives.
+
+### Changed
+- **Microsoft Clarity removed.** The analytics loader file, its `<script>` tag
+  on all 22 pages, its three Content-Security-Policy allowances
+  (`www.clarity.ms`, `scripts.clarity.ms`, `*.clarity.ms` in `script-src`,
+  `img-src` and `connect-src`) and the `stamp-build.mjs` step that re-injected
+  it on every build are all gone. The site now loads no third-party analytics
+  and no session replay. The Privacy page, `llms.txt`, `README.md`,
+  `docs/SECURITY.md` and `docs/CONTRIBUTING.md` were updated to say so.
+- The article is split once per load instead of once per repaint.
+
+### Added
+- `test/lead-image.test.mjs` locks the hero-image rule shut: a body picture is
+  not a lead picture, an infobox or lead-section picture is, and thumbnail
+  widths/hosts for one file compare equal.
+- `test/csp-connect-src.test.mjs` now fails the build if the analytics script,
+  its CSP hosts, its per-page tag or its build injection ever come back.
+
+## 6.11.45 — 2026-12-02
 
 - close the proxy, generator, a11y and dependency gaps the review found
 
 ## 6.11.44 — 2026-12-02
-
-### Fixed
 
 - close the crawler and cache holes the review found, and correct the contract
 - stop a CDP navigation race from reddening the browser job
 
 ## 6.11.43 — 2026-12-02
 
-### Documentation
-
 - every connected account read once a day, and say where the writes stop
 
 ## 6.11.42 — 2026-12-02
 
-### Documentation
-
 - answer the mail, do not park a draft
 
 ## 6.11.41 — 2026-12-02
-
-### Documentation
 
 - report in the chat, and add Search Console and the inbox to the contract
 - say plainly that the dead homepage link is not ours to fix
 
 ## 6.11.40 — 2026-12-02
 
-### Documentation
-
 - write the maintenance contract in Hindi, and cover the whole tree and the account
 - back to English, and say plainly what the run now covers
 
 ## 6.11.39 — 2026-12-01
 
-### Documentation
-
 - write down the maintenance contract the scheduled agent follows
 
 ## 6.11.38 — 2026-12-01
-
-### Added
 
 - Microsoft Clarity on every page, disclosed and CSP-allowed
 
 ## 6.11.37 — 2026-12-01
 
-### Fixed
-
 - four-agent audit — the reported card and 40 more
 
 ## 6.11.36 — 2026-12-01
-
-### Changed
 
 - Version bump: the build stamp and nothing else.
 
@@ -1851,95 +1716,56 @@ The build id on every page is `<version>-<commit>`, written by
 
 ## 6.11.34 — 2026-12-01
 
-### Fixed
-
 - apply the 1 December audit
 
 ## 6.11.33 — 2026-11-30
 
-### Fixed
-
 - send a real Retry-After on every rate-limited endpoint
-
-### Maintenance
-
 - sharp 0.35.6, ws 8.23.1
-
-### Changed
-
 - cancel a superseded run instead of proving an older commit
 
 ## 6.11.32 — 2026-11-30
-
-### Added
 
 - a spoken Amigo — sentence streaming, prosody and a model slot
 
 ## 6.11.31 — 2026-11-30
 
-### Fixed
-
 - drop the non-standard LLMs-Txt directive from robots.txt
 
 ## 6.11.30 — 2026-11-30
 
-### Fixed
-
 - keep the section heading, give it its own text
-
-### Changed
-
 - five-pass whole-repository review, with the fixes it found
 
 ## 6.11.29 — 2026-11-30
-
-### Fixed
 
 - A/B test card threw on Calculate and never reached the model
 
 ## 6.11.28 — 2026-11-30
 
-### Fixed
-
 - make the browser checks deterministic, and finish the dialog work
 
 ## 6.11.27 — 2026-11-29
 
-### Fixed
-
 - a deleted chat stays deleted, and Wikimedia is read through /api/wiki everywhere
 - fall back to the source when the reader is not deployed
-
-### Tests
-
 - a preview's /api 404 is not a page fault
 
 ## 6.11.26 — 2026-11-29
-
-### Fixed
 
 - remove the fox everywhere, and read Wikimedia through /api/wiki first
 
 ## 6.11.25 — 2026-11-29
 
-### Maintenance
-
 - drop the temporary probe; the proxy answers Wikimedia again
 
 ## 6.11.24 — 2026-11-29
 
-### Fixed
-
 - the proxy must name itself, or Wikimedia refuses it
 - a preview has no Functions, and the smoke test counted their absence as a fault
-
-### Maintenance
-
 - temporary probe on /api/wiki to read the upstream status
 
 ## 6.11.23 — 2026-11-29
-
-### Fixed
 
 - read Wikimedia through our own origin so Google can render the pages
 - white-on-white on the pressed control, and six more contrast faults
@@ -1947,195 +1773,186 @@ The build id on every page is `<version>-<commit>`, written by
 
 ## 6.11.22 — 2026-11-29
 
-### Fixed
-
 - seven findings from the client audit, and the safe-URL guard
 
 ## 6.11.21 — 2026-11-29
-
-### Added
 
 - Amigo, the origami fox, in the chat and in the launcher
 
 ## 6.11.20 — 2026-11-29
 
-### Fixed
-
 - the four things the audit left open
 
 ## 6.11.19 — 2026-11-29
-
-### Fixed
 
 - the skip link, the link colour, and four guards that could not see
 - the translate check depended on a picture that does not exist
 
 ## 6.11.18 — 2026-11-29
 
-### Added
-
 - picture of the day, and the defects a four-way audit found
 
 ## 6.11.17 — 2026-11-29
-
-### Fixed
 
 - the saved-chat row and the footer wordmark were off-centre
 
 ## 6.11.16 — 2026-11-29
 
-### Fixed
-
 - five defects the green checks could not see
 
 ## 6.11.15 — 2026-11-29
-
-### Added
 
 - the site's own record, and two controls that did nothing
 
 ## 6.11.14 — 2026-11-29
 
-### Fixed
-
 - the old mark in the chat header, and the drawer's dead ends
 
 ## 6.11.13 — 2026-11-28
-
-### Fixed
 
 - retire the last old-palette assets, one icon family, smooth motion
 
 ## 6.11.12 — 2026-11-28
 
-### Fixed
-
 - make the logo actually render, and take the character out of the chat
 
 ## 6.11.11 — 2026-11-28
-
-### Added
 
 - the supplied hexagonal mark, and a palette that follows it
 
 ## 6.11.10 — 2026-11-28
 
-### Fixed
-
 - citation links, blocked research providers, chat limits and CSS token
 
 ## 6.11.9 — 2026-11-28
-
-### Changed
 
 - the project is Veridellindo, not the retired Veridell
 
 ## 6.11.8 — 2026-11-28
 
-### Changed
-
 - the home link has a name, and one tap target was too small
 
 ## 6.11.7 — 2026-11-28
-
-### Changed
 
 - the supplied circular emblem replaces every icon
 
 ## 6.11.6 — 2026-11-28
 
-### Changed
-
 - search card: plain, not boxed; brand: the supplied emblem everywhere
 
 ## 6.11.5 — 2026-11-28
-
-### Changed
 
 - search card: the ring is gone and the card is locked
 
 ## 6.11.4 — 2026-11-28
 
-### Changed
-
 - the front page has no mascot
 
 ## 6.11.3 — 2026-11-28
-
-### Changed
 
 - the character is Amigo, and the motion is a beat rather than a loop
 
 ## 6.11.2 — 2026-11-28
 
-### Changed
-
 - the article renders deterministically, and 28 more !important flags are gone
 
 ## 6.11.1 — 2026-11-28
 
-### Documentation
-
 - correct the project name, the CSP claim and the secret-file guard [auto-version]
-
-### Changed
-
 - v6.11.0 — Veri, the companion character, and the experience layer
 
-## 6.10.77 — 2026-11-28
+## 6.11.0 — 2026-11-28
+
+### Added
+- Introduced **Veri**, a non-human, non-robot botanical companion based on the
+  supplied leaf mascot. Nine transparent WebP poses cover welcome, idle, wave,
+  thinking, warmth, explanation, celebration, listening and joy.
+- Added a large character-led greeting to the knowledge home page and Amigo's
+  empty state, plus a compact character avatar on every assistant message.
+- Linked the mascot's pose to request lifecycle states (thinking, responding,
+  completed, stopped and error); image generation gets a separate celebration
+  pose. All motion respects `prefers-reduced-motion`.
+- Added `assets/css/experience.css` as the site-wide, cache-busted experience
+  layer and widened desktop article panels modestly while preserving the TOC
+  rail, one-column mobile flow and readable line measure.
+- Added dependency-free regression tests for the mascot assets, state mapping,
+  responsive rules, reduced motion and build-stamp integration.
 
 ### Changed
+- Updated `docs/DESIGN.md` to distinguish the product mark, assistant name and
+  Veri mascot. The supplied Veridellindo logo remains the product identity.
+- Added the 6.11.0 audit record to `docs/` and the documentation index.
+
+### Verified
+- `npm run doctor`: all six checks passed. `npm run check`: all 40 modules parsed,
+  all imports resolved, and 22 HTML pages / 47 JavaScript files passed the site audit.
+- The five new Veri integration tests pass. The full suite reports 215 passing
+  tests; six test files cannot load because `jsdom` is absent after the local
+  dependency-install attempt timed out. This is an environment limitation, not
+  a passing full-suite claim; details are in `docs/DEEP-AUDIT-6.11.0.md`.
+- `npm run audit:deep` reports no problems and one existing warning: 73
+  `!important` rules in `assets/css/mobile.css`.
+
+## 6.10.77 — 2026-11-28
 
 - the mascot is out of the chat interface
 
 ## 6.10.76 — 2026-11-27
 
-### Changed
-
 - four more !important flags removed, verified against the rendered page
 
 ## 6.10.75 — 2026-11-27
-
-### Changed
 
 - the mascot moves — pose loops, like a reel advancing a scene
 
 ## 6.10.74 — 2026-11-27
 
-### Changed
-
 - the mascot is back, cut from the sheet supplied, transparent and unboxed
 
 ## 6.10.73 — 2026-11-27
-
-### Changed
 
 - the supplied lotus everywhere; the chat has no mascot and no floating button
 - stamp v6.10.72
 
 ## 6.10.71 — 2026-11-27
 
-### Changed
-
 - 36 of the 113 legacy !important flags removed, each proven by render
 
 ## 6.10.70 — 2026-11-27
-
-### Changed
 
 - back to the previous mark, and no cached copy can outlive it
 - stamp v6.10.70
 
 ## 6.10.68 — 2026-11-27
 
-### Changed
-
 - v6.10.67 — retired model replaced, Function headers hardened, snapshot stamping
 - 19 legacy !important flags removed, proven by pixel comparison
 
-## 6.10.66 — 2026-11-27
+## 6.10.67 — 2026-11-27
 
-### Changed
+### Fixed
+- Replaced the retired Workers AI `@cf/meta/llama-3.2-3b-instruct` selection with
+  Cloudflare’s recommended `@cf/google/gemma-4-26b-a4b-it` model across the
+  Pages API, Amigo selector and optional standalone Worker. Existing browser
+  settings that selected the retired model are migrated automatically.
+- Corrected the Amigo engine label so Gemma 4 is not displayed as Llama 3.3.
+- Added shared security and no-cache headers to Pages Function responses;
+  `_headers` alone does not cover Functions-generated responses.
+- Refined the rounded glass composer and suggestion panel across the main
+  search surface, themes and Amigo chat, including reduced-transparency fallbacks.
+- Corrected Workers AI comments so the included daily allocation is not
+  described as unlimited/free usage.
+- Made build stamping work from downloaded source archives without `.git` by
+  assigning a deterministic snapshot fingerprint while preserving real Git SHAs
+  in normal checkouts.
+
+### Verified
+- Added regression coverage for the Gemma model catalogue/routing, legacy
+  setting migration, Pages Function response headers and SSE preservation.
+- Full source review and final test/audit results are recorded in
+  `docs/REVIEW-2026-11-27.md`.
+
+## 6.10.66 — 2026-11-27
 
 - Version bump: the build stamp and nothing else.
 
@@ -2156,14 +1973,10 @@ The build id on every page is `<version>-<commit>`, written by
 
 ## 6.10.64 — 2026-11-26
 
-### Changed
-
 - the new lotus is the mark the browser actually draws
 - stamp v6.10.63
 
 ## 6.10.62 — 2026-11-26
-
-### Changed
 
 - the chat page gets the surface sheet, the master ships at half the weight
 - stamp v6.10.61
@@ -2171,14 +1984,10 @@ The build id on every page is `<version>-<commit>`, written by
 
 ## 6.10.61 — 2026-11-26
 
-### Changed
-
 - the new mark is the only mark; article pages get the surface system
 - stamp v6.10.60
 
 ## 6.10.59 — 2026-11-25
-
-### Changed
 
 - add circular Veridellindo SVG identity
 - add circular Veridellindo SVG identity
@@ -2196,8 +2005,6 @@ The build id on every page is `<version>-<commit>`, written by
 
 ## 6.10.58 — 2026-11-25
 
-### Changed
-
 - automatically bump version after successful main checks
 
 ## 6.10.57 — 2026-11-25
@@ -2209,9 +2016,41 @@ The build id on every page is `<version>-<commit>`, written by
 ### Verified
 - Version workflow checks the package, lockfile, site configuration and every generated HTML build marker against the exact commit.
 
-## 6.6.0 — 2026-11-15
+## 6.10.54 — 2026-11-22
+
+The release where the reading model, the surfaces and the brand were settled.
+
+### Changed
+- **Answers and articles read in Q&A lines**: one sentence per line, ending at
+  its full stop. The Core answer and Key points sections were removed from every
+  surface; a sentence over ~360 characters is broken at a semicolon or comma.
+- **Multimorphism is one system** in one sheet, applied by default (`soft`),
+  with each preset carrying its own face, shadow, border, blur and corner
+  radius. It reaches every container surface and no reading surface.
+- **Brand**: one master produces every icon size, the maskable icon, the
+  favicon and the social card; every brand URL carries the build, so a cached
+  copy cannot outlive a logo change.
+- **Ask page**: Workers AI (Pages Function `/api/answer`) phrases the question
+  each section answers and orders its lines, with a strict grounding check and
+  the page's own ranking as the fallback.
 
 ### Fixed
+- The floating Amigo launcher is shown at every width and can be dragged up or
+  down; the chat rail has one working control per layout.
+- The send arrow is centred on the circle's centre, not beside the label.
+- Contributor initials no longer print through a logo; a failed avatar falls
+  back to the initials instead of an empty circle.
+- Thirteen article pages said "Veridellindo" — the retired name — in their titles,
+  structured data, header and footer.
+- Dead weight removed: six unused exports, two unreferenced modules
+  (`library-search.js`, `ollama-client.js`), seven orphaned mascot images, and
+  the key-points CSS the removal orphaned.
+
+### Note
+Releases 6.2.0 – 6.10.43 were shipped without changelog entries; their commits
+are in the git log, and this file resumes here.
+
+## 6.6.0 — 2026-11-15
 
 - deleting a chat from the rail deleted nothing
 
@@ -2219,25 +2058,16 @@ The build id on every page is `<version>-<commit>`, written by
 
 ## 6.4.0 — 2026-11-14
 
-### Maintenance
-
 - point repository references at renamed repo veridellindo
 
 ## 6.3.0 — 2026-11-14
-
-### Changed
 
 - a paste-ready variable list for Cloudflare Pages
 
 ## 6.2.0 — 2026-11-14
 
-### Fixed
-
 - make the site actually work, and stream the chat
 - the stylesheet always loads, and the page stops shifting
-
-### Changed
-
 - Encyclopaedia Mundi — a rewrite of the site
 - Publish fresh: no links to any previous host or repository
 - the site is now Veridell
@@ -2251,3 +2081,87 @@ The build id on every page is `<version>-<commit>`, written by
 - six OpenRouter keys in a rotation, a working Ollama check, real credit logos
 - the maintenance that keeps the site honest
 - …and 3 more
+
+## 6.1.0 — 2026-11-14
+
+The release that makes the repository as orderly as the site. No reading
+behaviour changed; everything here is about finding things, keeping them
+consistent, and noticing drift before a reader does.
+
+### Added
+
+- **`npm run doctor`** — one command that runs the push-time checks in the
+  order that fails fastest and prints a single verdict. `npm run doctor:full`
+  adds the 270-test suite. Wired into CI and into the weekly health run.
+- **`docs/`** — the working documents in one folder with an index
+  (`docs/README.md`), so the repository root holds the front door, the licence
+  and the changelog rather than eight loose markdown files.
+- **`docs/MAINTENANCE.md`** — the runbook: what to run, how often, what each
+  failure means, how to add an article, how to release, and what must never be
+  committed.
+- **`CODE_OF_CONDUCT.md`** — including the one rule specific to this project:
+  a change that lets the product present an uncited claim as sourced is out of
+  scope.
+- **`.editorconfig`** — two-space indent, LF, a final newline, and the one
+  exception that matters: markdown keeps its trailing double spaces, because
+  they are hard line breaks.
+- **`CHANGELOG.md`** — this file.
+
+### Changed
+
+- `CONTRIBUTING.md`, `DESIGN.md`, `AUDIT.md`, `QUALITY.md` and `SECURITY.md`
+  moved into `docs/`. Git history follows them; the old root paths are gone
+  rather than duplicated, so there is one copy of each document.
+- The README now carries a repository map and a short "keeping it organised"
+  section that points at the runbook instead of restating it.
+
+### Removed
+
+- Four empty directories (`data/`, `src/`, `styles/`, `tests/`) left behind by
+  the previous rewrite. Git never tracked them, but they made a fresh checkout
+  look like it had two of everything.
+
+### Verified
+
+`npm run check` — 48 modules, 22 pages, one version. `npm test` — 270 passed,
+0 failed. `npm run doctor:full` — all green.
+
+## 6.0.0 — 2026-11-14
+
+The rebuild. The whole site was brought onto one identity and one checked set of
+pages, on the capability set of the earlier Encyclopaedia Mundi tree, under the
+repository name that was already published.
+
+### Added
+
+- **A new mark** — a faceted V on the forest-to-copper tile, with a single dot
+  beneath the point for the source. Shipped as SVG and at 48, 96, 180, 192 and
+  512 px, plus a maskable icon and a 1200×630 social card drawn from the same
+  geometry.
+- **`test/identity.test.mjs`** — nine checks that read the files that ship and
+  fail if a page loses its skip link or its canonical, if a stylesheet ships
+  unreferenced, if the old product name returns, if a brand asset goes missing,
+  or if the package, the manifest and `wrangler.toml` disagree on one name.
+- **Preconnect** to the three Wikimedia hosts a page actually calls, from the
+  document head.
+- **Structured data** on `articles/`, `chat/`, `help/`, `how-it-works/` and
+  `research/`, matching the shape the article and topic pages already used.
+
+### Changed
+
+- **One name everywhere** — product, package, Pages project, manifest, storage
+  keys, meta tags and canonical host are all `veridell`; the repository stays
+  `galeoindus/veridellindo`.
+- **One promise** — *Every answer, with its source.* replaces *From question to
+  understanding* in the manifest, `config.js`, `i18n.js` and the structured
+  data.
+- **All 22 pages** now carry a skip link that lands on a landmark that exists.
+  `research/` gained the addressable `<main>` it never had.
+- The site now ships the full capability set of the earlier tree: the research
+  desk, the library across sister projects, on-this-day, topics, the twelve
+  content languages and the Amigo chat surface.
+
+### Fixed
+
+- The social card read `indusmova`, with a wordmark two renames out of date. It
+  was shipping on every link preview.

@@ -1,12 +1,30 @@
 # Releases
 
-Every version this repository has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 148 versions between 2026-11-14 and 2026-12-14. Do not edit by hand; run the script.
+Every version this project has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 154 versions between 2026-11-14 and 2026-12-14. Do not edit by hand; run the script.
+
+## Before this repository — 20 October to 14 November 2026
+
+The project is older than its git history. The releases below happened in a previous repository under an earlier name, and their commits are not in this one — the first commit here says why: *"Built as a separate repository so it can be deployed to a new Cloudflare account without inheriting the old Pages project's GitHub link."*
+
+| Date | Version | What it was |
+|---|---|---|
+| 20 October 2026 | — | Project founded, as `indusmova` |
+| 23 October 2026 | v3.0.0 | First public release |
+| October–November 2026 | 3.1 – 5.28 | The site published as **Encyclopaedia Mundi** |
+| through 14 November 2026 | 5.29 – 5.34 | Last releases of the previous repository |
+| 14 November 2026 | v6.0.0 | This repository begins, as a rewrite of the same site — commit `1bcd3169` |
+
+**Names it has carried.** `indusmova` (the first name, and the name on the social card until 6.12) → **Encyclopaedia Mundi** (the site name through the 5.x line) → `Veridell` (the commit *rename: the site is now Veridell*, 14 November) → **Veridellindo** (the repository was renamed and every reference repointed). The old repository at `galeoindus/indusmova` answers 404 today rather than a redirect, so its commit log cannot be read from here, and no row above claims a commit.
+
+The full lineage, with what is verifiable from this repository and what is the owner's record, is in [`docs/HISTORY.md`](docs/HISTORY.md).
+
+## Every version in this repository — 14 November 2026 onwards
 
 | Version | Date | Commit | Notes |
 |---|---|---|---|
-| [v7.1.25](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.25) | 2026-12-14 | `9c7c8b3a` | Automatic patch release. |
-| [v7.1.24](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.24) | 2026-12-14 | `4f387aaf` | `RELEASES.md` gave every one of its 146 rows a link to `/releases/tag/v<version>`. |
-| [v7.1.23](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.23) | 2026-12-14 | `90ba5b49` | contain wide article tables |
+| [v7.1.25](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.25) | 2026-12-14 | `9c7c8b3a` | the release index took a heading as a version's note |
+| [v7.1.24](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.24) | 2026-12-14 | `4f387aaf` | The `# Changelog` title sat at line 326, in the middle of the file, so the - `7.0.1` and `7.0.0` were below that title while `7.1.x` was above it, so  |
+| [v7.1.23](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.23) | 2026-12-14 | `90ba5b49` | contain wide article tables - refresh the release index for v7.1.22 - clear the CodeQL code-scanning alerts in code, not by dismissal |
 | [v7.1.22](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.22) | 2026-12-13 | `99460798` | The release index started at 6.2.0 on 14 November, which is where this repository starts — not where the project starts. |
 | [v7.1.21](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.21) | 2026-12-13 | `0bf982c5` | The release section covered the last twelve versions. |
 | [v7.1.20](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.20) | 2026-12-13 | `5e9a4c8b` | The repository had published twelve versions and not one GitHub Release. |
@@ -22,14 +40,14 @@ Every version this repository has published, newest first. Generated from `git l
 | [v7.1.10](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.10) | 2026-12-13 | `cea1aba4` | **Terms of use, Privacy, About and Accessibility are one card each.** They were split into a card per paragraph, which chopped one document into five  |
 | [v7.1.9](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.9) | 2026-12-13 | `06456225` | Version bump: the build stamp and nothing else. |
 | [v7.1.8](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.8) | 2026-12-13 | `fd09f4e0` | **The colourful corner accent reaches every card.** The pastel corner tile was declared in `visual-consistency.css`, a sheet no page loads any more, s |
-| [v7.1.7](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.7) | 2026-12-13 | `28037092` | remove unstyled legacy docks from public info pages - remove legacy docks from generated article pages - keep shared card accents behind content |
+| [v7.1.7](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.7) | 2026-12-13 | `28037092` | remove unstyled legacy docks from public info pages - remove legacy docks from generated article pages - keep shared card accents behind content - cla |
 | [v7.1.6](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.6) | 2026-12-13 | `acd80562` | Extended the shared colourful corner accents from the Credits page to the site's reusable card families, including category, topic, answer, result and |
 | [v7.1.5](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.5) | 2026-12-12 | `32414749` | show open-source project logos in attribution catalogue |
-| [v7.1.4](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.4) | 2026-12-12 | `95373e46` | correct citation regression assertion - assert reference id template used by generator - match actual article reference id generation |
+| [v7.1.4](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.4) | 2026-12-12 | `95373e46` | correct citation regression assertion - assert reference id template used by generator - match actual article reference id generation - give Wikipedia |
 | [v7.1.3](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.3) | 2026-12-12 | `b6b5ee96` | add verified Bing backlink and SEO review |
 | [v7.1.2](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.2) | 2026-12-12 | `73ef298b` | record audit findings and correct provider setup |
 | [v7.1.1](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.1) | 2026-12-12 | `a1687a15` | the old pages take the home page's design - Amigo's shell takes the home page's canvas, type and controls - unify page design and restore article hist |
-| [v7.1.0](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.0) | 2026-12-12 | `f1b04c52` | Introduced a Veridellindo-specific blue, violet and teal visual identity with an aurora-gradient discovery hero. |
+| [v7.1.0](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.0) | 2026-12-12 | `d1eb79cc` | Introduced a Veridellindo-specific blue, violet and teal visual identity with an aurora-gradient discovery hero. |
 | [v7.0.1](https://github.com/galeoindus/veridellindo/releases/tag/v7.0.1) | 2026-12-11 | `92163201` | Rebuilt the homepage surface hierarchy around white editorial cards with consistent spacing. |
 | [v7.0.0](https://github.com/galeoindus/veridellindo/releases/tag/v7.0.0) | 2026-12-10 | `7ca2f1d5` | Introduced a paper-and-ink design system with a measured editorial layout, serif article typography and a restrained teal/blue accent. |
 | [v6.12.57](https://github.com/galeoindus/veridellindo/releases/tag/v6.12.57) | 2026-12-10 | `b892fb2b` | apply the rebuilt site snapshot (v6.12.56) |
@@ -44,10 +62,10 @@ Every version this repository has published, newest first. Generated from `git l
 | [v6.12.47](https://github.com/galeoindus/veridellindo/releases/tag/v6.12.57) | 2026-12-10 | `a4432ad2` | one final visual consistency layer across the site |
 | [v6.12.46](https://github.com/galeoindus/veridellindo/releases/tag/v6.12.57) | 2026-12-09 | `e5fb218f` | cards where cards belong, icons on one line, and the defects axe found |
 | [v6.12.45](https://github.com/galeoindus/veridellindo/releases/tag/v6.12.57) | 2026-12-09 | `921ce7d0` | a fetched article reads in lines, and the phone opens with the article - on a phone the picture and the facts follow the lead, not the title |
-| [v6.12.44](https://github.com/galeoindus/veridellindo/releases/tag/v6.12.57) | 2026-12-09 | `e0c8b218` | stamp build id 6.12.43-40475c0 across every page - stamp build id 6.12.43-04cf946 - stamp build id 6.12.43-4525383 |
+| [v6.12.44](https://github.com/galeoindus/veridellindo/releases/tag/v6.12.57) | 2026-12-09 | `e0c8b218` | stamp build id 6.12.43-40475c0 across every page - stamp build id 6.12.43-04cf946 - stamp build id 6.12.43-4525383 - a reading room, in place of the c |
 | [v6.12.43](https://github.com/galeoindus/veridellindo/releases/tag/v6.12.57) | 2026-12-08 | `0bf2f7b6` | stop allowing hosts the site no longer calls |
-| [v6.12.42](https://github.com/galeoindus/veridellindo/releases/tag/v6.12.57) | 2026-12-08 | `d7349729` | answers with no model, and a phone layout that stops overlapping |
-| [v6.12.41](https://github.com/galeoindus/veridellindo/releases/tag/v6.12.57) | 2026-12-08 | `322c5773` | one provider, and a researched answer with numbered sources - Wikimedia-only research structure, 6.12.40 |
+| [v6.12.42](https://github.com/galeoindus/veridellindo/releases/tag/v6.12.57) | 2026-12-08 | `d7349729` | answers with no model, and a phone layout that stops overlapping - restamp to the commit that actually shipped |
+| [v6.12.41](https://github.com/galeoindus/veridellindo/releases/tag/v6.12.57) | 2026-12-08 | `322c5773` | one provider, and a researched answer with numbered sources - Wikimedia-only research structure, 6.12.40 - audit pass — repair 20 defects, restore the |
 | [v6.12.39](https://github.com/galeoindus/veridellindo/releases/tag/v6.12.57) | 2026-12-07 | `f6dac190` | give every rendered image a real alt attribute |
 | [v6.12.38](https://github.com/galeoindus/veridellindo/releases/tag/v6.12.57) | 2026-12-07 | `1d3ccef8` | add Bing Webmaster Tools verification tag |
 | [v6.12.37](https://github.com/galeoindus/veridellindo/releases/tag/v6.12.57) | 2026-12-07 | `91b3badf` | add fresh Google Search Console verification tag |
@@ -82,10 +100,11 @@ Every version this repository has published, newest first. Generated from `git l
 | [v6.12.7](https://github.com/galeoindus/veridellindo/releases/tag/v6.12.57) | 2026-12-03 | `4ad4327e` | the suggestion list ran off the bottom of the window |
 | [v6.12.6](https://github.com/galeoindus/veridellindo/releases/tag/v6.12.57) | 2026-12-03 | `a8448f65` | the type-ahead list was never painted, and two rings were left |
 | [v6.12.5](https://github.com/galeoindus/veridellindo/releases/tag/v6.12.57) | 2026-12-03 | `f4a23a30` | **Clicking the search card painted blue rings around it.** Focusing the field drew a 2px accent-blue outline around the textarea *and* a second accent |
-| [v6.12.4](https://github.com/galeoindus/veridellindo/releases/tag/v6.12.57) | 2026-12-02 | `fbff6abf` | check the live site every six hours, not only when someone pushes |
+| [v6.12.4](https://github.com/galeoindus/veridellindo/releases/tag/v6.12.57) | 2026-12-02 | `fbff6abf` | check the live site every six hours, not only when someone pushes - make the sitemap floor ten URLs, not twenty |
 | [v6.12.3](https://github.com/galeoindus/veridellindo/releases/tag/v6.12.57) | 2026-12-02 | `52cca9c6` | fix the name rule and the two settings the App cannot change |
-| [v6.12.2](https://github.com/galeoindus/veridellindo/releases/tag/v6.12.57) | 2026-12-02 | `5e6e0891` | restore the space the research heading lost at its line break - give the 404 page its twitter:title |
+| [v6.12.2](https://github.com/galeoindus/veridellindo/releases/tag/v6.12.57) | 2026-12-02 | `5e6e0891` | restore the space the research heading lost at its line break - give the 404 page its twitter:title - correct the naming claim and the tree root in th |
 | [v6.12.1](https://github.com/galeoindus/veridellindo/releases/tag/v6.12.57) | 2026-12-02 | `503f8484` | Automatic patch release. |
+| [v6.12.0](https://github.com/galeoindus/veridellindo/releases/tag/v6.12.57) | 2026-12-02 | `3653774d` | **The hero image belonged to a different subject than the article.** A film article on Wikiquote ("The Avengers (2012 film)") opened under a photograp |
 | [v6.11.45](https://github.com/galeoindus/veridellindo/releases/tag/v6.11.45) | 2026-12-02 | `271f2996` | close the proxy, generator, a11y and dependency gaps the review found |
 | [v6.11.44](https://github.com/galeoindus/veridellindo/releases/tag/v6.11.45) | 2026-12-02 | `8d3601d4` | close the crawler and cache holes the review found, and correct the contract - stop a CDP navigation race from reddening the browser job |
 | [v6.11.43](https://github.com/galeoindus/veridellindo/releases/tag/v6.11.45) | 2026-12-02 | `ce1c2c4d` | every connected account read once a day, and say where the writes stop |
@@ -98,16 +117,16 @@ Every version this repository has published, newest first. Generated from `git l
 | [v6.11.36](https://github.com/galeoindus/veridellindo/releases/tag/v6.11.45) | 2026-12-01 | `100c30b9` | Version bump: the build stamp and nothing else. |
 | [v6.11.35](https://github.com/galeoindus/veridellindo/releases/tag/v6.11.45) | 2026-12-01 | `c0bb4529` | Amigo now preserves attached and generated image payloads in IndexedDB instead of silently dropping images above 250 KB. |
 | [v6.11.34](https://github.com/galeoindus/veridellindo/releases/tag/v6.11.45) | 2026-12-01 | `7041a199` | apply the 1 December audit |
-| [v6.11.33](https://github.com/galeoindus/veridellindo/releases/tag/v6.11.45) | 2026-11-30 | `41242bee` | send a real Retry-After on every rate-limited endpoint |
+| [v6.11.33](https://github.com/galeoindus/veridellindo/releases/tag/v6.11.45) | 2026-11-30 | `41242bee` | send a real Retry-After on every rate-limited endpoint - sharp 0.35.6, ws 8.23.1 - cancel a superseded run instead of proving an older commit |
 | [v6.11.32](https://github.com/galeoindus/veridellindo/releases/tag/v6.11.45) | 2026-11-30 | `58ae70e8` | a spoken Amigo — sentence streaming, prosody and a model slot |
 | [v6.11.31](https://github.com/galeoindus/veridellindo/releases/tag/v6.11.45) | 2026-11-30 | `35c81074` | drop the non-standard LLMs-Txt directive from robots.txt |
-| [v6.11.30](https://github.com/galeoindus/veridellindo/releases/tag/v6.11.45) | 2026-11-30 | `100cdf8d` | keep the section heading, give it its own text |
+| [v6.11.30](https://github.com/galeoindus/veridellindo/releases/tag/v6.11.45) | 2026-11-30 | `100cdf8d` | keep the section heading, give it its own text - five-pass whole-repository review, with the fixes it found |
 | [v6.11.29](https://github.com/galeoindus/veridellindo/releases/tag/v6.11.45) | 2026-11-30 | `7ea59c04` | A/B test card threw on Calculate and never reached the model |
 | [v6.11.28](https://github.com/galeoindus/veridellindo/releases/tag/v6.11.45) | 2026-11-30 | `63773da3` | make the browser checks deterministic, and finish the dialog work |
-| [v6.11.27](https://github.com/galeoindus/veridellindo/releases/tag/v6.11.45) | 2026-11-29 | `4cb8c2ec` | a deleted chat stays deleted, and Wikimedia is read through /api/wiki everywhere - fall back to the source when the reader is not deployed |
+| [v6.11.27](https://github.com/galeoindus/veridellindo/releases/tag/v6.11.45) | 2026-11-29 | `4cb8c2ec` | a deleted chat stays deleted, and Wikimedia is read through /api/wiki everywhere - fall back to the source when the reader is not deployed - a preview |
 | [v6.11.26](https://github.com/galeoindus/veridellindo/releases/tag/v6.11.45) | 2026-11-29 | `f420cc2b` | remove the fox everywhere, and read Wikimedia through /api/wiki first |
 | [v6.11.25](https://github.com/galeoindus/veridellindo/releases/tag/v6.11.45) | 2026-11-29 | `6e22c1a9` | drop the temporary probe; the proxy answers Wikimedia again |
-| [v6.11.24](https://github.com/galeoindus/veridellindo/releases/tag/v6.11.45) | 2026-11-29 | `d5dce421` | the proxy must name itself, or Wikimedia refuses it - a preview has no Functions, and the smoke test counted their absence as a fault |
+| [v6.11.24](https://github.com/galeoindus/veridellindo/releases/tag/v6.11.45) | 2026-11-29 | `d5dce421` | the proxy must name itself, or Wikimedia refuses it - a preview has no Functions, and the smoke test counted their absence as a fault - temporary prob |
 | [v6.11.23](https://github.com/galeoindus/veridellindo/releases/tag/v6.11.45) | 2026-11-29 | `b2c0df82` | read Wikimedia through our own origin so Google can render the pages - white-on-white on the pressed control, and six more contrast faults - read the  |
 | [v6.11.22](https://github.com/galeoindus/veridellindo/releases/tag/v6.11.45) | 2026-11-29 | `cbb38518` | seven findings from the client audit, and the safe-URL guard |
 | [v6.11.21](https://github.com/galeoindus/veridellindo/releases/tag/v6.11.45) | 2026-11-29 | `af7e84e4` | Amigo, the origami fox, in the chat and in the launcher |
@@ -130,7 +149,8 @@ Every version this repository has published, newest first. Generated from `git l
 | [v6.11.4](https://github.com/galeoindus/veridellindo/releases/tag/v6.11.45) | 2026-11-28 | `e49e2020` | the front page has no mascot |
 | [v6.11.3](https://github.com/galeoindus/veridellindo/releases/tag/v6.11.45) | 2026-11-28 | `aeb717c8` | the character is Amigo, and the motion is a beat rather than a loop |
 | [v6.11.2](https://github.com/galeoindus/veridellindo/releases/tag/v6.11.45) | 2026-11-28 | `0d64b4d3` | the article renders deterministically, and 28 more !important flags are gone |
-| [v6.11.1](https://github.com/galeoindus/veridellindo/releases/tag/v6.11.45) | 2026-11-28 | `f2f22557` | correct the project name, the CSP claim and the secret-file guard [auto-version] |
+| [v6.11.1](https://github.com/galeoindus/veridellindo/releases/tag/v6.11.45) | 2026-11-28 | `f2f22557` | correct the project name, the CSP claim and the secret-file guard [auto-version] - v6.11.0 — Veri, the companion character, and the experience layer |
+| [v6.11.0](https://github.com/galeoindus/veridellindo/releases/tag/v6.11.45) | 2026-11-28 | `0f6f2831` | Introduced **Veri**, a non-human, non-robot botanical companion based on the supplied leaf mascot. |
 | [v6.10.77](https://github.com/galeoindus/veridellindo/releases/tag/v6.10.77) | 2026-11-28 | `6073aed9` | the mascot is out of the chat interface |
 | [v6.10.76](https://github.com/galeoindus/veridellindo/releases/tag/v6.10.77) | 2026-11-27 | `ad18f785` | four more !important flags removed, verified against the rendered page |
 | [v6.10.75](https://github.com/galeoindus/veridellindo/releases/tag/v6.10.77) | 2026-11-27 | `60a10238` | the mascot moves — pose loops, like a reel advancing a scene |
@@ -139,6 +159,7 @@ Every version this repository has published, newest first. Generated from `git l
 | [v6.10.71](https://github.com/galeoindus/veridellindo/releases/tag/v6.10.77) | 2026-11-27 | `69578740` | 36 of the 113 legacy !important flags removed, each proven by render |
 | [v6.10.70](https://github.com/galeoindus/veridellindo/releases/tag/v6.10.77) | 2026-11-27 | `91793592` | back to the previous mark, and no cached copy can outlive it - stamp v6.10.70 |
 | [v6.10.68](https://github.com/galeoindus/veridellindo/releases/tag/v6.10.77) | 2026-11-27 | `628aacc8` | v6.10.67 — retired model replaced, Function headers hardened, snapshot stamping - 19 legacy !important flags removed, proven by pixel comparison |
+| [v6.10.67](https://github.com/galeoindus/veridellindo/releases/tag/v6.10.77) | 2026-11-27 | `4d5ba2ea` | Replaced the retired Workers AI `@cf/meta/llama-3.2-3b-instruct` selection with Cloudflare’s recommended `@cf/google/gemma-4-26b-a4b-it` model across  |
 | [v6.10.66](https://github.com/galeoindus/veridellindo/releases/tag/v6.10.77) | 2026-11-27 | `43300904` | Version bump: the build stamp and nothing else. |
 | [v6.10.65](https://github.com/galeoindus/veridellindo/releases/tag/v6.10.77) | 2026-11-27 | `3a4efea3` | **`ci` declares its token scope.** The workflow had no `permissions` block, so it ran with whatever the repository default grants. |
 | [v6.10.64](https://github.com/galeoindus/veridellindo/releases/tag/v6.10.77) | 2026-11-26 | `9bd1f310` | the new lotus is the mark the browser actually draws - stamp v6.10.63 |
@@ -147,29 +168,19 @@ Every version this repository has published, newest first. Generated from `git l
 | [v6.10.59](https://github.com/galeoindus/veridellindo/releases/tag/v6.10.77) | 2026-11-25 | `0fde3854` | add circular Veridellindo SVG identity - add circular Veridellindo SVG identity - apply circular gradient logo across site pages - apply circular grad |
 | [v6.10.58](https://github.com/galeoindus/veridellindo/releases/tag/v6.10.77) | 2026-11-25 | `09113f0e` | automatically bump version after successful main checks |
 | [v6.10.57](https://github.com/galeoindus/veridellindo/releases/tag/v6.10.77) | 2026-11-25 | `c94e2aad` | Bump the site version so this maintenance update is visible in the footer and build stamp. |
+| [v6.10.54](https://github.com/galeoindus/veridellindo/releases/tag/v6.10.77) | 2026-11-22 | `558eb09e` | The release where the reading model, the surfaces and the brand were settled. |
 | [v6.6.0](https://github.com/galeoindus/veridellindo/releases/tag/v6.6.0) | 2026-11-15 | `d4945a18` | deleting a chat from the rail deleted nothing |
 | [v6.5.0](https://github.com/galeoindus/veridellindo/releases/tag/v6.5.0) | 2026-11-14 | `ab5ac1b5` | 6.5.0 — Amigo answers every question, and never dead-ends |
 | [v6.4.0](https://github.com/galeoindus/veridellindo/releases/tag/v6.4.0) | 2026-11-14 | `402b709d` | point repository references at renamed repo veridellindo |
 | [v6.3.0](https://github.com/galeoindus/veridellindo/releases/tag/v6.3.0) | 2026-11-14 | `08038e43` | a paste-ready variable list for Cloudflare Pages |
-| [v6.2.0](https://github.com/galeoindus/veridellindo/releases/tag/v6.2.0) | 2026-11-14 | `79dc3a03` | make the site actually work, and stream the chat - the stylesheet always loads, and the page stops shifting |
-
-## Before this repository
-
-The project is older than its git history. These releases happened in a previous repository, and their commits are not in this one — the first commit here says why: *"Built as a separate repository so it can be deployed to a new Cloudflare account without inheriting the old Pages project's GitHub link."*
-
-| Date | Version | What it was |
-|---|---|---|
-| 20 October 2026 | — | Project founded |
-| 23 October 2026 | v3.0.0 | First public release |
-| through 5.34 | 5.29 – 5.34 | The site ran as **Encyclopaedia Mundi** |
-| 14 November 2026 | 6.2.0 | This repository begins, with a rewrite of the same site |
-
-**Names it has carried.** `indusmova` → `Veridell` (the commit *rename: the site is now Veridell*, 14 November) → `Veridellindo` (the repository was renamed and every reference repointed). The old repository at `galeoindus/indusmova` answers 404 today rather than a redirect, so its commit log cannot be read from here.
-
-Every row in the table above this section is read from `git log`; the rows in this section are the project's own record.
+| [v6.2.0](https://github.com/galeoindus/veridellindo/releases/tag/v6.2.0) | 2026-11-14 | `79dc3a03` | make the site actually work, and stream the chat - the stylesheet always loads, and the page stops shifting - Encyclopaedia Mundi — a rewrite of the s |
+| [v6.1.0](https://github.com/galeoindus/veridellindo/releases/tag/v6.1.0) | 2026-11-14 | `50742173` | The release that makes the repository as orderly as the site. |
+| [v6.0.0](https://github.com/galeoindus/veridellindo/releases/tag/v6.0.0) | 2026-11-14 | `1bcd3169` | The rebuild. |
 
 ## How this is published
 
 - A version commit is any commit whose subject starts `release: vX.Y.Z`, including the automatic patch bumps.
+- A version can also be published without one. Seven were — 6.0.0, 6.1.0, 6.10.54, 6.10.67, 6.11.0, 6.12.0 and 7.1.0 — so the changelog is what says a version exists, and the commit is read from the oldest commit that sets `"version": "<v>"` in `package.json`. Nothing in the table above is typed by hand.
+- Versions in the 6.10, 6.11 and 6.12 patch lines are published as one consolidated Release each, at the top of the line; their rows link to that Release.
 - GitHub Releases are created by `.github/workflows/release.yml` for whatever version `main` carries, using `scripts/changelog-section.mjs` for the note.
 - The full commit-by-commit record is `git log`; this file is the readable index over it.

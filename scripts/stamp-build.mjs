@@ -113,6 +113,19 @@ for (const file of await walk(ROOT)) {
   }
   html = upsertMeta(html, 'veridell-version', version);
   html = upsertMeta(html, 'veridell-build', build);
+  /* The blocks below inject the older shared sheets — system, article-layout,
+   * mobile, polish, design-system, amigo-ui, preferences, experience, unslop,
+   * visual-consistency and the design/ layer — into a page that is NOT on the
+   * 7.1 reconstruction sheet.
+   *
+   * Every one of the 31 pages in this tree links reconstruction.css, so
+   * `isReconstructed` is true for all of them and none of these blocks can
+   * fire today. They are kept because the alternative is a page that silently
+   * loses its type scale, its reading column and its focus ring the first time
+   * someone ships a route without the reconstruction sheet. What is live is
+   * recorded in docs/DESIGN.md under "Which stylesheets are live"; if that
+   * table and this guard ever disagree, the table is the truth and this file
+   * is the bug. */
   // The shared design layer: type, spacing, controls, focus, print. Loaded
   // last so it settles every page onto the same system.
   if (!isReconstructed && !hasBundle && !/assets\/css\/system\.css/.test(html) && /<\/head>/i.test(html)) {

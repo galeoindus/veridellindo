@@ -89,6 +89,46 @@ npm run check:browser
 
 The CI workflow is the release gate. The browser matrix must pass at phone, tablet and desktop sizes. A source audit is not a substitute for rendered browser evidence; verify the site in both themes and with keyboard navigation after visual changes.
 
+## Which stylesheets are live
+
+`assets/css/` holds 21 sheets and the site links five of them. This table is
+measured from the pages themselves, not from intent — a sheet in this folder is
+not automatically a sheet the browser fetches.
+
+| Sheet | Linked by |
+|---|---|
+| `brand-refresh.css` | all 31 pages |
+| `reconstruction.css` | all 31 pages — the 7.1 visual reference |
+| `bundle-e75b07654a.css` | `research/index.html` only (built from `research-desk.css` + `research-chat.css`) |
+| `design/tokens.css` | `amigo/index.html` only |
+
+**The other thirteen are not loaded by any page**: `amigo-ui.css`,
+`article-layout.css`, `design-system.css`, `editorial-v7.css`, `experience.css`,
+`mobile.css`, `polish.css`, `preferences.css`, `refine.css`, `styles.css`,
+`system.css`, `unslop.css` and `visual-consistency.css` — about 447 KB in the
+repository, and published at `/assets/css/<name>.css` because `.assetsignore`
+does not exclude the folder.
+
+Two things follow, and both are deliberate rather than an accident nobody
+noticed:
+
+- **`unslop.css` is the next design direction, not the current one.** The
+  `[Unreleased]` section of `CHANGELOG.md` describes it — warm paper `#FAF6EC`,
+  ink `#14120D`, one blue-indigo accent `#1E4FA3`, a nine-step type scale. None
+  of it reaches a reader yet, because no page links the sheet. Until a page
+  does, the palette a reader sees is the one in `reconstruction.css`
+  (`#f4f6fc` page, `#18233a` text), which is what the table above the source
+  list documents.
+- **`scripts/stamp-build.mjs` carries the injection blocks that would give a
+  non-reconstructed page its shared sheets** — system, article-layout, mobile,
+  polish, design-system, amigo-ui, preferences, experience, unslop and
+  visual-consistency. Every page links `reconstruction.css`, so
+  `isReconstructed` is true for all 31 and none of those blocks can fire. They
+  are kept for the first route that ships without the reconstruction sheet.
+
+A sheet that ships but loads nowhere is not a bug by itself. A comment claiming
+it loads everywhere is, and that is what this table replaces.
+
 ## Source files of the shared visual language
 
 - `assets/css/brand-refresh.css` — brand and semantic palette tokens.

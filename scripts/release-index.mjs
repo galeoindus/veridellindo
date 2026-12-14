@@ -42,14 +42,47 @@ log.forEach((entry, index) => {
   if (match) versions.push({ ...entry, version: match[1], index });
 });
 
-/* One version was published without a `release:` subject: 7.1.0 shipped in the
- * commit that stamped the Aurora release. It is recorded here by hand rather
- * than inferred from a pattern that would misfire on other stamp commits. */
-const UNRECORDED = { '7.1.0': 'f1b04c52' };
-for (const [version, hash] of Object.entries(UNRECORDED)) {
+/* A version can be published without a `release:` subject. Seven were: 6.0.0
+ * and 6.1.0 arrived inside the commits that rebuilt the site, 6.10.54, 6.10.67,
+ * 6.11.0, 6.12.0 and 7.1.0 in commits that did other work as well.
+ *
+ * The changelog carries a section for every one of them, so the changelog is
+ * what says the version exists. The commit is then read from git rather than
+ * typed here: the oldest commit that sets `"version": "<v>"` in package.json
+ * is the commit that published it. A version whose changelog section cannot be
+ * tied to a commit is reported instead of guessed.
+ */
+const changelogVersions = new Set();
+{
+  const changelogPath = join(ROOT, 'CHANGELOG.md');
+  if (existsSync(changelogPath)) {
+    for (const line of readFileSync(changelogPath, 'utf8').split('\n')) {
+      const m = /^##\s+\[?v?(\d+\.\d+\.\d+)\]?/.exec(line);
+      if (m) changelogVersions.add(m[1]);
+    }
+  }
+}
+const unplaced = [];
+for (const version of changelogVersions) {
   if (versions.some((v) => v.version === version)) continue;
-  const entry = log.find((e) => e.hash.startsWith(hash));
-  if (entry) versions.push({ ...entry, version, index: log.indexOf(entry) });
+  const found = git('log', '--date=short', '--format=%H%x1f%ad',
+    `-S"version": "${version}"`, '--', 'package.json').split('\n').filter(Boolean).pop();
+  if (!found) { unplaced.push(version); continue; }
+  const [hash, date] = found.split('\x1f');
+  const index = log.findIndex((e) => e.hash === hash);
+  if (index < 0) { unplaced.push(version); continue; }
+  versions.push({ hash, date, subject: `version set without a release commit`, version, index });
+}
+/* The version in package.json is the one being released right now: its
+ * `release:` commit does not exist yet, so it is expected to be unplaced and is
+ * not worth a warning. Anything else is a version that claims to exist and
+ * cannot be found, which is. */
+const current = (() => {
+  try { return JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version; } catch { return ''; }
+})();
+const unresolved = unplaced.filter((v) => v !== current);
+if (unresolved.length) {
+  console.error(`release-index: no commit sets ${unresolved.join(', ')} in package.json`);
 }
 versions.sort((a, b) => a.index - b.index);
 
@@ -191,7 +224,33 @@ const releaseUrl = (version) => {
 const out = [];
 out.push('# Releases');
 out.push('');
-out.push(`Every version this repository has published, newest first. Generated from \`git log\` by \`scripts/release-index.mjs\` — ${versions.length} versions between ${versions[0].date} and ${versions[versions.length - 1].date}. Do not edit by hand; run the script.`);
+out.push(`Every version this project has published, newest first. Generated from \`git log\` by \`scripts/release-index.mjs\` — ${versions.length} versions between ${versions[0].date} and ${versions[versions.length - 1].date}. Do not edit by hand; run the script.`);
+out.push('');
+/* The project is older than this repository, and this section used to sit at
+ * the bottom of the file, under 147 rows — where nobody reads it. Someone who
+ * opens this page or the Releases tab saw v6.2.0 and concluded the project
+ * began there. It began on 20 October 2026, at v3.0.0, in a previous
+ * repository under an earlier name. That is stated first now.
+ *
+ * Nothing here is invented: the dates are the project's own record (the
+ * changelog of the time and the Credits page), and the section says so. */
+out.push('## Before this repository — 20 October to 14 November 2026');
+out.push('');
+out.push('The project is older than its git history. The releases below happened in a previous repository under an earlier name, and their commits are not in this one — the first commit here says why: *"Built as a separate repository so it can be deployed to a new Cloudflare account without inheriting the old Pages project\'s GitHub link."*');
+out.push('');
+out.push('| Date | Version | What it was |');
+out.push('|---|---|---|');
+out.push('| 20 October 2026 | — | Project founded, as `indusmova` |');
+out.push('| 23 October 2026 | v3.0.0 | First public release |');
+out.push('| October–November 2026 | 3.1 – 5.28 | The site published as **Encyclopaedia Mundi** |');
+out.push('| through 14 November 2026 | 5.29 – 5.34 | Last releases of the previous repository |');
+out.push('| 14 November 2026 | v6.0.0 | This repository begins, as a rewrite of the same site — commit `1bcd3169` |');
+out.push('');
+out.push('**Names it has carried.** `indusmova` (the first name, and the name on the social card until 6.12) → **Encyclopaedia Mundi** (the site name through the 5.x line) → `Veridell` (the commit *rename: the site is now Veridell*, 14 November) → **Veridellindo** (the repository was renamed and every reference repointed). The old repository at `galeoindus/indusmova` answers 404 today rather than a redirect, so its commit log cannot be read from here, and no row above claims a commit.');
+out.push('');
+out.push('The full lineage, with what is verifiable from this repository and what is the owner\'s record, is in [`docs/HISTORY.md`](docs/HISTORY.md).');
+out.push('');
+out.push('## Every version in this repository — 14 November 2026 onwards');
 out.push('');
 out.push('| Version | Date | Commit | Notes |');
 out.push('|---|---|---|---|');
@@ -200,31 +259,11 @@ for (const v of [...versions].reverse()) {
   out.push(`| [v${v.version}](${releaseUrl(v.version)}) | ${v.date} | \`${v.hash.slice(0, 8)}\` | ${note} |`);
 }
 out.push('');
-/* The project is older than this repository. These rows cannot be derived from
- * git — the commits live in a previous repository that no longer resolves — so
- * they are stated once here, from the project's own record: the changelog of
- * the time ("The site ran as Encyclopaedia Mundi through 5.29–5.34 before this
- * repository carried it") and the Credits page (founded 20 October 2026, first
- * public release v3.0.0 on 23 October 2026). Nothing below is invented, and
- * nothing here pretends to be a commit. */
-out.push('## Before this repository');
-out.push('');
-out.push('The project is older than its git history. These releases happened in a previous repository, and their commits are not in this one — the first commit here says why: *"Built as a separate repository so it can be deployed to a new Cloudflare account without inheriting the old Pages project\'s GitHub link."*');
-out.push('');
-out.push('| Date | Version | What it was |');
-out.push('|---|---|---|');
-out.push('| 20 October 2026 | — | Project founded |');
-out.push('| 23 October 2026 | v3.0.0 | First public release |');
-out.push('| through 5.34 | 5.29 – 5.34 | The site ran as **Encyclopaedia Mundi** |');
-out.push('| 14 November 2026 | 6.2.0 | This repository begins, with a rewrite of the same site |');
-out.push('');
-out.push('**Names it has carried.** `indusmova` → `Veridell` (the commit *rename: the site is now Veridell*, 14 November) → `Veridellindo` (the repository was renamed and every reference repointed). The old repository at `galeoindus/indusmova` answers 404 today rather than a redirect, so its commit log cannot be read from here.');
-out.push('');
-out.push('Every row in the table above this section is read from `git log`; the rows in this section are the project\'s own record.');
-out.push('');
 out.push('## How this is published');
 out.push('');
 out.push('- A version commit is any commit whose subject starts `release: vX.Y.Z`, including the automatic patch bumps.');
+out.push('- A version can also be published without one. Seven were — 6.0.0, 6.1.0, 6.10.54, 6.10.67, 6.11.0, 6.12.0 and 7.1.0 — so the changelog is what says a version exists, and the commit is read from the oldest commit that sets `"version": "<v>"` in `package.json`. Nothing in the table above is typed by hand.');
+out.push('- Versions in the 6.10, 6.11 and 6.12 patch lines are published as one consolidated Release each, at the top of the line; their rows link to that Release.');
 out.push('- GitHub Releases are created by `.github/workflows/release.yml` for whatever version `main` carries, using `scripts/changelog-section.mjs` for the note.');
 out.push('- The full commit-by-commit record is `git log`; this file is the readable index over it.');
 out.push('');

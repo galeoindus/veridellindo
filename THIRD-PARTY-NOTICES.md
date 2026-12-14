@@ -46,3 +46,9 @@ in `docs/`:
 Wikipedia article text is CC BY-SA 4.0. Wikidata is CC0 1.0. Wikimedia Commons
 files carry their own licence, shown with each image. Provider marks are shown
 for identification only and remain the property of their owners.
+
+The full content terms — including what share-alike means for a reused
+paragraph and how media is checked file by file — are in
+[`docs/CONTENT-LICENSES.md`](docs/CONTENT-LICENSES.md). They are kept out of
+`LICENSE` so that file stays the exact MIT text, which is what GitHub reads to
+identify the repository's licence.

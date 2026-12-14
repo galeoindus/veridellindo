@@ -1,3 +1,565 @@
+# Changelog
+
+Every release that changed the shipped site, newest first. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
+[semantic versioning](https://semver.org/): a major version means the reading
+model or the identity changed, a minor means a surface was added, a patch means
+something was fixed.
+
+The build id on every page is `<version>-<commit>`, written by
+`npm run stamp:build`. If the two disagree, the page was hand-edited.
+
+Every version in [`RELEASES.md`](RELEASES.md) has a section here; a version
+whose entry is a commit list was written up from `git log` by
+`scripts/release-index.mjs --notes`, never by hand.
+
+## [Unreleased]
+
+### Added
+
+- **The design was rebuilt from three studies, not from taste.** The previous
+  pass had a direction but it was one opinion, and it left the site flat: bands
+  with no card, a 40-character reading column on the article page, and a page
+  sheet that ran full width with 400px of empty card beside every paragraph.
+  This pass starts from measurement. Six published design systems (IBM Carbon,
+  Atlassian, GOV.UK, Material 3, Radix Colors, Open Props) were read at the
+  source for the colour ramp; Wikipedia's Vector 2022, Stripe Docs and MDN were
+  measured live at four viewports for the layout; and four design skills were
+  installed under `.agents/skills/` for the craft rules. `assets/css/unslop.css`
+  now carries a measured palette (warm paper `#FAF6EC`, ink `#14120D`, one
+  blue-indigo accent `#1E4FA3`, every text role ≥ 4.5:1 on both the page and the
+  card), a nine-step type scale (prose 17/27 at 66ch, interface 15/22), the
+  8/16/24/32/48/64/96 spacing steps, and a card system with a real hierarchy.
+- **The article page reads at 66 characters again.** Its columns were
+  208 / 433 / 252 at 1440 — a 40-character line, because the fact box floated
+  inside a prose box that was itself capped at the reading measure. The contents
+  rail and the tools rail now give that width back (`--article-rail`,
+  `--wiki-tools`), and the tools rail stands down below 1600px.
+- **The page sheet hugs its text.** `/help/`, `/how-it-works/`, `/topics/` and
+  `/questions/` ran a full-width card with the prose pinned to the left edge.
+  It is now the reading measure plus its padding, centred, with the page head on
+  the same measure so the two do not start at different left edges. The width
+  needed an `!important` to beat one in `app.css`; that is noted where it sits.
+- **Four design skills, vendored with their licences:** `heydamir/unslop`
+  (CC BY 4.0), `jakob-meyer/unaverage` (Apache-2.0), `plugin87/ux-ui-agent-skills`
+  (MIT, six skills and four rule files), `oil-oil/oil-ui` (MIT). Text only — no
+  images, no build scripts, no browser automation. `.agents/skills/INSTALL.md`
+  records what each one contributes and what was deliberately left out.
+- `docs/DESIGN.md` now carries the measured ramp, the type and spacing scales
+  and the rules the direction sets, so a later change cannot undo it by accident.
+- **`/api/research`: the question is understood and searched before it is
+  answered.** Every message now goes through a search layer that does what a
+  search-grounded assistant does, on the server where there is no CORS: it
+  classifies the question (definition, comparison, how-to, news, task), fans it
+  out into two to four short queries — the question itself, each side of a
+  comparison, the named entities, and a news query when the question is
+  time-sensitive — optionally asks a small Workers AI planner for the subtopics
+  and validates its reply, then searches Wikipedia in the reader's language and
+  in English, Wikidata, the DuckDuckGo instant answer and GDELT news
+  concurrently. Results are de-duplicated by URL, scored by how much of the
+  question each one covers, capped at eight and numbered. A slow or broken
+  upstream contributes nothing; it never fails the question.
+- **Numbered citations, a source card and follow-ups under every researched
+  answer.** The reply is written from the numbered evidence and cites it as
+  `[1]`, `[2]`; those markers render as small chips that open the numbered
+  source list and highlight the row they came from. Three follow-up questions
+  follow the answer, and the whole set survives a reload because it is stored
+  with the message.
+- **Research is on by default.** `deepSearch` used to be an off-by-default
+  toggle, so a reader had to know it existed before an answer could cite
+  anything. It now defaults to on, keeps its switch (relabelled "Research the
+  web before answering"), and the older in-browser connectors still run as the
+  fallback if `/api/research` cannot be reached.
+- **The reference frame: a navigation column, the contents, the tools.** The
+  article page had a contents rail and a tools panel but no site navigation, so
+  it began at the window edge and did not read like a reference page. At 1280 px
+  and wider it is now three regions — a 152 px pinned navigation column, the
+  contents rail at 208 px beside the text, and the 216 px tools column — with
+  the title, the tabs and the related links set flush with the text rather than
+  with the window. The tools column folds between 1280 and 1440 px, where it
+  would cost the article its measure. Below 1280 px the page is the one column
+  it was.
+- **Search in the article header,** which is what a reference site's header is
+  for. The form submits into the hash router (`#/search?q=…`) rather than
+  reloading the page with a query the app ignores.
+- **An Appearance group in the tools column** — one theme switch and one entry
+  to the display settings, alongside the page tools that were already there.
+- **`scripts/wiki-frame.mjs`** applies the frame to the whole article library
+  and is idempotent (`--check` reports instead of writing), and
+  **`test/wiki-frame.test.mjs`** fails if a page, a bundle or a preset drifts
+  back. `npm run check` now includes the frame check.
+- **IndexNow.** A key file at the site root and `scripts/indexnow.mjs`, run by
+  the `indexnow` workflow after a push to main, tell Bing (and every other
+  IndexNow engine) which URLs changed. Importing the property from Search
+  Console covers ownership and the sitemap, but not IndexNow.
+
+### Changed
+
+- **A new design system, authored for this site.** `assets/css/design/` holds
+  three files and nothing else decides the look: `tokens.css` (the palette, the
+  type pairing, one 4px spacing ladder, card/control/tile radii, three shadows,
+  the content width and the reading measure), `base.css` (one reset, one type
+  scale, one link treatment, one focus ring, one section-heading pattern) and
+  `components.css` (header, navigation, buttons, chips, cards, grids, lists,
+  forms, the article reader and the footer). `scripts/stamp-build.mjs` links
+  the three after every legacy sheet, so one authority decides what a card,
+  a control and a heading are on all 31 pages.
+  The legacy sheets resolve their own variable names — `--bg`, `--surface`,
+  `--text`, `--accent`, `--border`, `--im-*`, `--clay-*`, `--glass-*` — from
+  the new tokens, so the palette, the radii and the shadows change everywhere
+  without editing twenty-three files. Clay, glass and neumorphic relief are
+  neutralised rather than removed, so a tile cannot draw a shadow the design
+  does not have.
+  The palette is new: warm bone paper, near-black ink, one deep pine accent and
+  a terracotta second, with a dark theme built from the same names. The display
+  face is a book serif resolved from the reader's own system, so no webfont
+  request delays the first paint.
+  Card geometry is now one rule for every card family: a hairline edge, a 12px
+  corner, 20px of inner air, no shadow at rest and no translation on hover. A
+  card inside a grid keeps its box — the legacy rule that turned any credit
+  list into hairlines no longer reaches a grid.
+  `THIRD-PARTY-NOTICES.md` records the development-only packages and the
+  projects read for reference, with their licences.
+- **One final visual layer for the whole site.** `assets/css/visual-consistency.css`
+  is linked after the shared overrides on every entry point by
+  `scripts/stamp-build.mjs`, and carries the same build id as the rest of the
+  site. It owns cross-page card geometry (radius, border, surface, restrained
+  elevation), a hover treatment that changes the edge and shadow instead of
+  translating the card, the frame around the existing hexagonal brand mark so
+  its white facets stay legible on light and dark surfaces, logo sizing in the
+  main site, standalone article headers, the Research Desk and the Amigo chat
+  header, one optical box for icon-only controls, smaller-screen corner sizing
+  and reduced-motion behaviour. Presentation only: no route, section, feature,
+  content, interaction id or behaviour changed, and the supplied logo artwork
+  is untouched. `test/visual-consistency.test.mjs` covers the injection order,
+  the shared card rules and the logo frame. The 31 HTML entry points, the four
+  stylesheet bundles, `assets/version.json`, `assets/js/config.js` and
+  `sitemap.xml` were regenerated by the existing build scripts.
+- **A fetched article is read in the site's own architecture.** The live reader
+  rendered an article as prose while every other surface — the answer view, the
+  published article pages, the translated reader — read in lines. The owner
+  asked for one shape: a fetched article now splits each section into sentence
+  lines under its numbered heading, through the same `paragraphsToPoints`
+  splitter the published pages already ran, so a sentence keeps its own links
+  and citation markers and there is one citation handling on the site, not two.
+  Pictures, tables, the fact box and the references are left as they are; a
+  picture is not a sentence.
+- **The phone article no longer opens with chrome.** Seven stacked lines of
+  metadata, five action buttons in three rows, eight language buttons and an
+  open contents rail of 47 links sat between the title and the first sentence —
+  about 1,600px, so a reader never saw the article. Now: the metadata is one
+  line, the actions are one row that scrolls sideways, the language bar and the
+  contents rail fold on a narrow screen, the fact box folds under the picture,
+  and the lead picture is capped at 200px. The first sentences are on the first
+  screen.
+- The "Ranked by relevance · N of M sentences matched" line is back, as one
+  quiet note above the sections. It was removed for being a claim about the
+  page rather than the article; the owner reads it as the reason the order can
+  be trusted, which is a fair reading, so it returns at caption size.
+- **The chat has no character.** The botanical companion is gone: nine pose
+  assets deleted, the per-message avatar and its mood map removed, the welcome
+  illustration dropped and the welcome rebuilt as one column. The assistant is
+  identified by its name and signature line; the waiting state is three dots,
+  which report progress rather than a personality. The welcome copy no longer
+  promises a companion.
+- **The chat's action icons come from one set.** Listen, stop, copy, thumbs and
+  download carried their own inline `<svg>` strings and had drifted — the
+  download arrow at stroke 2, the stop square with a square corner, everything
+  else at 1.75 and round. `svgIcon()` is the only way to draw one now, and the
+  three remaining 2px strokes in the page markup were normalised.
+- `docs/DESIGN.md` records that a mascot must not come back.
+- **The supplied hexagonal mark is the logo, everywhere.** `logo-master.png` is
+  now the supplied artwork, cut from its white field and carried on a
+  transparent one; every icon, app icon, maskable icon, favicon, tab SVG and
+  social card is generated from it by `npm run brand-assets`. The old
+  `veridellindo-round.svg` — a hand-embedded blue circle with a lotus, a star
+  and an open book — is produced from the master too, so the icon in the tab is
+  the same drawing as the mark beside it. It also stopped shipping 312 KB of
+  base64 and references the raster instead.
+- **The palette follows the mark.** Indigo `#4338ca`, blue `#2f4bd8` and
+  `#1a63d8` replace the orange–coral–magenta–violet identity; cyan `#12aec8`
+  and teal are the secondary family. Cool white `#f5f8fd` and deep navy
+  `#070d1a` replace the lilac and plum fields, and the design-system tokens,
+  the research desk, the chat surfaces and the generated social card were
+  retuned with them.
+- **Pink is gone from every gradient**, including the launcher, primary buttons,
+  the send button, the download button and the microphone's recording state,
+  which is a true red now rather than a crimson-pink.
+- Gradient stops that carry white text end at `#1a63d8`: the previous cyan end
+  measured 2.2:1 against white.
+- The default accent family is labelled **Indigo** instead of **Forest** — it
+  has been blue since the mark changed. The stored value stays `forest`, so no
+  reader's saved choice is reset.
+- `docs/DESIGN.md` and the README describe the new mark and palette.
+
+### Removed
+
+- **The site has a design direction: the reading room.** The interface was a
+  cool-blue dashboard: gradient text in the headline, two radial washes and a
+  masked grid behind every page, nine uppercase wide-tracked labels, teal
+  competing with indigo as a second accent, and every band on the home page
+  wrapped in its own rounded card, so three columns of equal cards left nothing
+  to lead. `assets/css/unslop.css` is the new sheet and it is loaded last on
+  every page, unlayered, so it settles the ramp, the type and the surfaces over
+  the legacy sheets without a single `!important` on a layout rule. Light is
+  warm paper, dark is ink, the accent is the brand's indigo used once or twice
+  per screen, headings are the existing serif at weight 500, and meta lines —
+  source credits, view counts, the clock — are set in mono so a fact reads as a
+  fact. The method is unslop by Damir Sokolovsky, CC BY 4.0, vendored under
+  `.agents/skills/unslop/` with its credit intact; `docs/DESIGN.md` records the
+  direction next to the tokens it overrides.
+- **The decoration that was pretending to be information.** The trend rail drew
+  a sparkline on every row from one of four fixed polylines, so every fifth row
+  repeated the first and the shape described nothing; `trendRow` is rank, name
+  and views now. The rail's "Today's wisdom" card quoted the opening line of the
+  same article the "Article of the day" section shows a few hundred pixels to
+  the left, so the rail starts with what is actually new. The "Article of the
+  day" badge inside the "Article of the day" section said the same words twice.
+  The research desk painted four icon families (violet, saffron, cyan, green)
+  on tiles that all meant "a suggestion".
+- **The twelve-key second provider is gone.** `functions/api/chat.js` read
+  `OPENROUTER_API_KEY_1..12` (plus the unnumbered legacy name), rotated them per
+  request, parked the ones that answered 429 or 401, and fell back to a free-model
+  list when Workers AI failed. The site now has one provider and one binding:
+  Cloudflare Workers AI. The key reader, the rotation cursor, the cooldown map,
+  the free-model list and the fallback branch were deleted, along with the
+  `openRouter` field on the health route, the two OpenRouter entries in the
+  Settings model picker, the key names in `.env.example`, `.dev.vars.example` and
+  `cloudflare.env.example`, the `openrouter.ai` entry in `_headers`, and the
+  optional Worker's copy of the same fallback. The site audit now fails if an
+  example env file names a provider key at all, which is the opposite of the rule
+  it enforced before — the check and the code cannot drift apart again.
+- **The fox.** Amigo's origami character is gone from every page, the chat
+  header, the sidebar rows, the welcome, the waiting bubble, the error line and
+  the signature on each reply. The nine pose PNGs, `assets/js/mascot.js` and the
+  tests that pinned the artwork were deleted with it, and a test now fails if a
+  page, a stylesheet or the chat loads it again. The site's own hexagon marks
+  the assistant instead, at 22px in a launcher and 26px in the chat header.
+
+### Fixed
+
+- **The card rhythm was uneven and the label sat at the wrong edge.** Measured
+  on a 390px screen: the role chip was pushed to the card's right edge above the
+  name, so it read as a stray badge; the gap under the name was 27px while the
+  gap above the licence was 12px; and the text column began a few pixels below
+  the tile's top edge. The chip hugs the same left edge as the name, the column
+  has one 6px rhythm (4px on a phone), the licence and the link have their own
+  measured margins, and the text starts level with the tile.
+- **The marks on Credits & sources sat at a different height on every card.**
+  The mark shared one flex row with the role chip, so a chip that wrapped on a
+  long label pushed that card's mark down while its neighbours stayed up; the
+  cards also had no shared column, so the text started wherever the mark ended.
+  The mark is a direct child of the card now and the text is one column beside
+  it: a 48px square tile on the left (40px on a phone), the chip, the name, the
+  description, the licence and the link stacked in one column, on one left edge,
+  in every card on both pages.
+- **A rule was drawn under everything.** Links were underlined site-wide and
+  section headings carried a hairline, so every name, list row and footer link
+  had a line beneath it. Links are the accent colour now and draw nothing; only
+  a link inside a sentence keeps an underline, and hover adds one everywhere
+  else. Headings and the credit licence line draw no rule either.
+- **Amigo said its name twice and leaned left.** Measured at 1440: the rail held
+  0-286 and the conversation ran to 1440, so the chat sat off centre; the
+  wordmark appeared in the rail and again in the header beside a menu button;
+  five icon buttons crowded the right edge; the build line was pinned against
+  the composer. The shell is one centred 1280px object, the wordmark appears
+  once per viewport (rail on desktop, header on mobile), the header is one row
+  of 40px controls, and the transcript, composer and build line share the same
+  900px axis.
+- **The new frame leaned left and the article reader was redrawn.** The
+  composition filled the window with the rails pinned to its edges, so the
+  reading column sat off centre on a wide screen. The whole frame is one
+  centred column now, and the hero, the composer and the card grids sit
+  centred inside it. The article reader is excluded from the design layer
+  entirely: its spread, its type, its heading rules and its links are the ones
+  it had before.
+- **The answer-depth label collided with its first chip.** The label is on the
+  chips' centre line with a gap of its own.
+- **Every provider logo on Sources & attribution lost an edge.** The image was
+  drawn at the size of its tile and then clipped by the tile's own 5px
+  padding, so the Cloudflare cloud, the Commons mark and the Translate glyph
+  were cut. The image is inset by the padding and contained now, and the whole
+  logo shows.
+- **The credits page was open text with lines under it.** `experience.css`
+  turns any credit list into hairlines, which is right for a citation list and
+  wrong for a grid of people and projects: the maker, the four people cards and
+  the project stack lost their boxes. Inside a grid a card is a card again, and
+  the row treatment stays for rows.
+- **The research page sat 8px inside every other page, and 12px off the right
+  edge of a phone.** It was the one route whose reset never reached `<body>`,
+  so the browser's own margin stayed; the main column then added 10px of side
+  padding to a `width: 100%` content box. The page frame is reset once for the
+  whole site and the column is border-box, so the heading, the scroll area and
+  the composer line up with the rails above and below them.
+- **A row of credit cards showed its licence lines at three different heights,
+  and one role chip wrapped to two lines.** The card is a column now with its
+  footer pushed to the bottom, so a row of cards lines up; the chip keeps one
+  line and the row wraps instead of the label.
+- **The credits group heading and its description floated apart.** They were
+  one `space-between` row, so the description sat in the middle of the page
+  with an empty column beside it. It is a caption under its heading, flush
+  with the cards it introduces.
+- **One of four people cards had no avatar tile.** Three carried a picture or
+  a mark and the fourth carried two bare letters, so the avatar column read as
+  a gap. Every avatar is framed the same way.
+- **Five quick links in a two-column phone grid left the fifth alone in a
+  row.** The last card takes the row.
+- **A placeholder that did not fit stopped mid-word.** It is cut with an
+  ellipsis, which is what "Ask a question to explore t" was.
+- **Credit cards moved on hover.** They translated 2-3px like the rest of the
+  card system used to; they now change their edge and shadow and stay put.
+- **The credits page had no cards.** `experience.css` turns a source list, a
+  credit list and a contents rail into rows — a hairline, no box — with
+  `!important`. That is right for a list and wrong for the credits page, where
+  the same class sits inside a three-column grid: the box was removed and the
+  page became three columns of loose text with a line under them. A card in a
+  grid is a card again; the row treatment stays for rows.
+- **Every category icon had a grey square behind it.** The tiles were
+  neumorphic — a clay face, a 14px radius, two inset shadows and a drop shadow.
+  Clearing the background left the shadows, so a square floated behind each
+  glyph. The shadow is cleared too, and every icon now sits in one fixed box on
+  one centre line, at one size per role.
+- **A loading spinner drew across half the page.** The rule that sizes an icon
+  to fill its tile caught `.state .ic` as well, and its 34px spinner was
+  stretched to the whole card. The spinner is excluded by name.
+- **Two contrast and 118 link failures, from axe.** The version stamp on the
+  chat page was drawn at 72% opacity, which turned a 5.6:1 grey into 3.12:1;
+  links inside sentences were distinguished by colour alone on ten pages and
+  are underlined now. axe reports no serious or critical violation on the site.
+- **A bare "Search:" link on the empty Ask page.** It pointed at a search for
+  no question. It only renders when there is a question to search for, and the
+  hero's trust line no longer stacks above the page's own label.
+- **The credits page's labels were pills.** "AN INDEPENDENT KNOWLEDGE PROJECT"
+  sat in a rounded grey bar that wrapped onto two lines and hung over the card
+  edge on a phone; the maker's 150px portrait pushed the name a screen down. The
+  labels are captions, the maker is a byline, and the identity banner is a card
+  instead of a two-stop radial wash.
+- **Eight topic cards in two columns on a 390px phone** are 170px wide, which
+  wraps "Science & Technology" and clips "Computer Science". One column below
+  620px, for topics, categories and question cards.
+- **Every image on the site now has a real alt text.** Bing Webmaster Tools
+  reported "Alt attribute for images is missing" on all twenty-three article
+  pages. Nothing was actually missing an attribute: the shared header logo, the
+  Amigo launcher, every related-topic card and a number of Wikipedia figures
+  shipped `alt=""`, which the scanner treats as missing. 166 images across 31
+  pages were given a description: the site name for the brand mark, "Amigo, the
+  assistant" for the launcher, the topic name for a card, and the caption, the
+  table caption, the section heading or the file name for a figure.
+- **The generator can no longer write an empty alt.** `scripts/gen_articles.py`
+  treated `alt=""` as "already has alt" and skipped it, and its own templates
+  hard-coded `alt=""` on the brand mark and the card thumbnails. Empty is now
+  handled as missing, the templates emit real text, and a caption is only
+  borrowed by a picture that has no other picture, table or heading between them.
+- **`scripts/stamp-build.mjs` and `amigo/app.js` had the same empty alt** on the
+  injected launcher and the chat-list mark; both now carry a description.
+- **`scripts/health-check.mjs` now fails on `alt=""`,** not only on a missing
+  attribute, so the defect cannot come back unnoticed.
+- **Two of the four surface presets still painted the retired palette.** Dark
+  clay used `#1d1730` and dark glass `rgba(25,20,34,.72)` — hue 248–254° against
+  the 221° navy page — so a reader who chose either got violet cards on a blue
+  site. Light clay used `#fdfbf7`, hue 40° on the same blue page. All four
+  presets now take their face from the theme's own `--surface` and `--im-glass`,
+  which is what soft and balanced already did.
+- **The article panel was carrying the container treatment.** `.panel` is in the
+  multimorphism list, and on an article page it is the surface every paragraph
+  sits on, so the glass preset put a blurred translucent sheet behind 900 px of
+  prose. The panel keeps its face and its corner and loses the blur, and under
+  glass it takes the opaque theme surface instead.
+- **`prefers-reduced-transparency` did not reach the glass preset.** The block
+  set `--surface-face` on `:root`, which the preset's own
+  `:root[data-surface-style="glass"]` outranked, so a reader who asked the system
+  for less transparency kept a 16 px blur. The block now overrides the preset.
+- **`bundle-972da44e4d.css` is gone.** Nine of the twenty-two article pages
+  loaded it while the other thirteen loaded `bundle-a03b30fb2c.css`, and those
+  nine then loaded `refine.css`, `brand-refresh.css` and `experience.css` again
+  as separate sheets — two cascades for one page family, and 422 KB of duplicate
+  stylesheet. Every article page now loads the one bundle, and the repo's own
+  "no stylesheet ships that no page asks for" test is what found it.
+- **The "Quick facts" box no longer repeats the infobox on a wide screen.**
+  Thirteen pages carried both, with the same rows in each; the second copy cost
+  the reading column about 300 px. It stands down at 1200 px and above, where
+  the infobox is beside the text, and stays as the lead-in below that.
+- **The browser checks were the CI failures.** Three of the five "Run failed"
+  emails were `ci / browser`, and two of those were the sweep counting a 404
+  from a preview that has no Functions. The deeper cause was that every browser
+  check still waited on a live Wikimedia read: `back-nav-check` and
+  `site-smoke` intercepted `wikipedia.org` but not `/api/wiki`, which is where
+  the client now reads from first, so each run depended on a 404, a fallback and
+  the network. Both now answer `/api/wiki` from the same canned payloads the
+  checks already carry, which is what makes them deterministic again.
+- **The settings dialog was not a dialog.** It declares `aria-modal="true"` but
+  opened without moving focus, let Tab walk out into the page behind it, and
+  ignored Escape. Focus now enters the dialog, Tab cycles inside it, Escape
+  closes it and focus returns to the button that opened it.
+- **A finished answer was never announced.** The conversation log is
+  `aria-live="off"` so half-written answers are not read out, which left a
+  screen-reader user with no word that the reply had arrived. The status region
+  says "Amigo has answered" when the request completes.
+- **The Android keyboard covered the composer.** The viewport meta now declares
+  `interactive-widget=resizes-content`, so the shell shrinks instead of hiding
+  the input behind the keyboard.
+- **A deleted chat came back after a reload.** History is written to IndexedDB
+  and mirrored into localStorage, and deleting only cleared the mirror — the
+  database still held the conversation and `migrateHistory` read it straight
+  back. Deleting now removes both stores and the auto-title key, and asks about
+  the chat by its own title instead of the skill's name.
+- **A saved chat was not repainted on reload.** The pane was drawn from the
+  empty localStorage mirror before the database answered, so a reader saw the
+  welcome screen with their chat sitting in the drawer. The refresh repaints the
+  conversation once the real history is in.
+- **Every delete button was blank.** `svgIcon('trash')` and `svgIcon('image')`
+  named glyphs the icon table did not have, so both drew an empty `<svg>`.
+- **Every drawer row painted a 192px logo.** A stray unterminated selector
+  (`.searching .searching`) swallowed the rule that sizes the row mark.
+- **The main app still called Wikipedia first.** `assets/js/wiki-proxy.js` was
+  source-first, so the CORS errors and the robots.txt refusals survived on the
+  reading pages even after the chat was fixed. It now reads through `/api/wiki`
+  first and only tries the source if the reader fails; a 429 from the reader is
+  passed through as the answer.
+- **Ten sitemap image entries and every article figure pointed at
+  `thumb.wikimedia.org`**, a host Wikimedia does not serve. They point at
+  `upload.wikimedia.org`.
+- **Article pages carried no breadcrumb data** and their `Article` node had no
+  `mainEntityOfPage` and no publisher logo. Both are there now, matching the
+  breadcrumb the page already showed.
+- `_headers` still advertised the deleted `/assets/mascot/*` cache block,
+  `llms.txt` still described the old direct-to-Wikimedia route, and the help and
+  how-it-works descriptions still said "veridell".
+- **A wall of CORS errors in the console, and a wall of "Googlebot blocked by
+  robots.txt" in Search.** Every Wikimedia read went to `en.wikipedia.org` from
+  the page first and only fell back to `/api/wiki` when the browser refused it,
+  so the refusal was what the console and URL Inspection recorded. The read now
+  goes to `/api/wiki` first — same origin, no preflight, no robots.txt refusal —
+  and the source itself is only tried if our own reader fails.
+- **Deleting a chat lived two taps away.** Every row in the saved-chats drawer
+  now carries its own delete button, beside the chat it deletes, with the
+  settings list still there for anyone who looks for it there.
+- **The logo showed as an empty box.** Every header `<img>` offered
+  `veridellindo-round.svg` as its only `1x` srcset candidate, and that wrapper
+  referenced an external PNG. An SVG loaded through `<img>` runs in secure
+  static mode, where the browser refuses to fetch anything external, so the
+  mark rendered as nothing. Both SVG wrappers embed their pixels again, and the
+  header now offers a real raster ladder (`logo-96/192/384.png` at 1x/2x/3x).
+- **Nothing versioned the brand URLs.** `_headers` gives
+  `/assets/img/brand/*` a one-day cache and the filenames never change, so a
+  browser that had seen the previous mark kept it. `stamp:build` now stamps
+  `?v=<build>` onto every brand URL in every page, which is what makes a logo
+  replacement visible on the next load.
+- **The structured-data logo declared 512×512 but pointed at a 256px SVG.** It
+  points at `logo-512.png`, which is the size it claims.
+- `stampBrandUrls` first shipped with its regex in a module-level `const` above
+  the loops that call it, so the temporal dead zone threw and silently skipped
+  every page. The regex is built inside the function now.
+- **A citation marker no longer leaves the article.** Every `<sup>` marker is
+  `<a href="#ref-3">`, and the hash router treated any fragment as a route, so
+  pressing `[1]` replaced the article with the not-found view. In-page anchors
+  are now scrolled to (and focused) instead of routed, and a fragment with no
+  matching element is swallowed rather than parsed as an address.
+- **Amigo's live research reached none of its providers.** The
+  `Content-Security-Policy` in `_headers` had no `connect-src` entry for
+  DuckDuckGo, the GitHub search API, Open-Meteo (weather and geocoding) or HN
+  Algolia, so the browser blocked every one of those lookups. All five are
+  allowed now, and `test/csp-connect-src.test.mjs` fails if a provider is added
+  to the client without being added to the policy.
+- **The 429 from `/api/chat` advertised no wait.** `json(body, status, extra)`
+  took only two arguments, so the `Retry-After` the caller passed was dropped.
+- **The OpenRouter key rotation advanced more than once per request.** The only
+  accessor had the rotation as a side effect and was called for the
+  `hasOpenRouter` check, again inside `runOpenRouter`, and once per GET health
+  check. `listOpenRouterKeys()` is the pure read; `openRouterKeys()` rotates.
+- **`X-Forwarded-For` was used whole as the rate-limit bucket**, so a client
+  could send its own chain and get a fresh allowance per request. The first
+  entry is the caller.
+- **A non-list in local storage crashed the views.** `getBookmarks()` and
+  `getHistory()` returned whatever JSON was stored; an object made `.some`
+  throw inside `isBookmarked`. Both now return a list or nothing.
+- **The active bottom-nav tab lost its colour.** `mobile.css` used
+  `var(--accent-ink)`, a token no theme defines, with no fallback — invalid at
+  computed-value time, so the label inherited the muted grey.
+- Removed a duplicated `og:image` and `twitter:image` from nine pages.
+
+## 7.1.24 — 2026-12-14
+
+### Fixed — the release index linked to 113 releases that do not exist
+
+`RELEASES.md` gave every one of its 146 rows a link to
+`/releases/tag/v<version>`. Only 34 of those tags exist: the 6.10, 6.11 and
+6.12 patch lines were each published as **one consolidated Release** at the top
+of the line, so a per-version link was a 404 for 113 rows — most of the
+document's links. The generator now maps a version to the Release that actually
+carries it, and a row that has its own tag still links to it.
+
+The same table listed **v6.11.35 twice**, with two different commits
+(`c0bb4529` and `ca536a02`): the version was committed as a release and then
+again by the auto-version workflow reading a stale version. The index keeps one
+row per version — the later commit, the one the published range Release names.
+
+### Fixed — the changelog was not readable as a changelog
+
+- The `# Changelog` title sat at line 326, in the middle of the file, so the
+  document opened with a bare version heading.
+- `7.0.1` and `7.0.0` were below that title while `7.1.x` was above it, so the
+  file was not newest-first.
+- `6.12.5`, `6.12.0` and `6.11.35` each appeared **four times**, three of the
+  copies byte-identical.
+- Two `[Unreleased]` blocks carried eight repeated `### Fixed` headings between
+  them.
+- **128 of the 146 published versions had no section at all**, including every
+  automatic patch release from 7.1.1 to 7.1.23.
+
+It is now one title, newest first, one section per version, one heading per
+kind. The 128 missing sections were written from `git log` by
+`scripts/release-index.mjs --notes` — a commit list, not a retyped story — and
+the `[Unreleased]` material is merged into a single block at the top, where
+Keep a Changelog puts it.
+
+### Fixed — GitHub could not identify the licence
+
+The repository reported its licence as **"Other" / NOASSERTION** rather than
+MIT. `LICENSE` was the MIT text followed by an appendix of Wikimedia content
+terms; GitHub reads the whole file against the licence templates, and an
+appendix that is not part of the template defeats the match.
+
+`LICENSE` is the MIT template again. The content terms moved to
+`docs/CONTENT-LICENSES.md`, in more detail than the appendix had — the licence
+of each Wikimedia source, what share-alike requires of a reused paragraph, and
+why media is checked one file at a time. `README.md` and
+`THIRD-PARTY-NOTICES.md` link it.
+
+### Fixed — the documentation index covered twelve of thirty documents
+
+`docs/README.md` listed 12 of the 30 documents in the folder, and described
+"the thirteen published articles" when 22 ship, and "the four built bundles"
+when there is one. It now indexes every document, grouped by what you are doing
+— working on the site, design and product, search and indexing, release
+records, and the dated audit records — with the correct counts.
+
+`test/docs-index.test.mjs` fails if a document is added without an index entry,
+if an entry links to a file that is gone, if the article count drifts, or if the
+content terms creep back into `LICENSE`.
+
+### Validation
+
+- `npm run check` — 151 modules parsed, 31 pages audited, 22 article frames.
+- `npm test` — 483 tests, 483 pass (479 before this release, 4 new).
+- `npm run doctor` — all 6 checks passed.
+- `npm run releases:check` — RELEASES.md is current, 0 dead release links
+  (113 before).
+
+## 7.1.23 — 2026-12-14
+
+### Fixed
+
+- contain wide article tables
+
+### Documentation
+
+- refresh the release index for v7.1.22
+
+### Changed
+
+- clear the CodeQL code-scanning alerts in code, not by dismissal
+
 ## 7.1.22 — 2026-12-13
 
 The release index started at 6.2.0 on 14 November, which is where this
@@ -193,6 +755,12 @@ shrink to 34px) so the row never overflows: checked at 1440, 1280, 1024, 768 and
 critical violations) pass; the home, article, credits, topics and ISRO table
 pages were re-rendered at 1280 px and 390 px.
 
+## 7.1.17 — 2026-12-13
+
+### Changed
+
+- Version bump: the build stamp and nothing else.
+
 ## 7.1.16 — 2026-12-13
 
 A four-part deep audit — JavaScript, HTML/metadata, CSS, and build/deploy — run
@@ -245,6 +813,18 @@ changed.
 - About 400 lines of CSS keyed to classes no page emits any more (`.static-article-layout`, `.has-wiki-sidebar`, `.topbar`, `.site-foot`, `.credit-stat`, `.related-grid`) are dead but harmless.
 - `data tables in article prose carry no `<th scope>`; adding it correctly needs row-vs-column detection in the generator.
 
+## 7.1.15 — 2026-12-13
+
+### Changed
+
+- Version bump: the build stamp and nothing else.
+
+## 7.1.14 — 2026-12-13
+
+### Changed
+
+- Version bump: the build stamp and nothing else.
+
 ## 7.1.13 — 2026-12-13
 
 ### Fixed
@@ -274,6 +854,12 @@ changed.
 ### Validation
 - `npm run check` passes, 523 tests pass, and every page was re-rendered at 1280 px and 390 px.
 
+## 7.1.11 — 2026-12-13
+
+### Changed
+
+- Version bump: the build stamp and nothing else.
+
 ## 7.1.10 — 2026-12-13
 
 ### Changed
@@ -282,6 +868,12 @@ changed.
 
 ### Validation
 - Added regressions for the single-card legal document and the fallback mark's sizing; `npm run check` and 529 tests pass.
+
+## 7.1.9 — 2026-12-13
+
+### Changed
+
+- Version bump: the build stamp and nothing else.
 
 ## 7.1.8 — 2026-12-13
 
@@ -306,6 +898,28 @@ changed.
 - `npm run check` passes; `node --test` passes 527 tests, including rewritten credits-layout regressions that assert the new release panel, the single source of release dates, the absence of internal paths and the shared card accent.
 - `wiki-frame.mjs --check` no longer requires a retired bundle to exist.
 
+## 7.1.7 — 2026-12-13
+
+### Fixed
+
+- remove unstyled legacy docks from public info pages
+- remove legacy docks from generated article pages
+- keep shared card accents behind content
+
+### Documentation
+
+- clarify project releases and repository structure
+- record v7.1.6 project and design improvements
+- refresh repository map for current architecture
+
+### Tests
+
+- cover project history and site-wide card accents
+
+### Changed
+
+- extend colourful card corners site-wide
+
 ## 7.1.6 — 2026-12-13
 
 ### Changed
@@ -316,14 +930,117 @@ changed.
 ### Validation
 - Added regression coverage for the current release milestone, repository map and shared card accent selectors.
 
-## 7.1.0 — Aurora Editorial visual release
+## 7.1.5 — 2026-12-12
+
+### Added
+
+- show open-source project logos in attribution catalogue
+
+## 7.1.4 — 2026-12-12
+
+### Tests
+
+- correct citation regression assertion
+- assert reference id template used by generator
+- match actual article reference id generation
+
+### Changed
+
+- give Wikipedia reference numbers circular badges
+- audit Python syntax and declare article generator dependencies
+
+## 7.1.3 — 2026-12-12
+
+### Documentation
+
+- add verified Bing backlink and SEO review
+
+## 7.1.2 — 2026-12-12
+
+### Documentation
+
+- record audit findings and correct provider setup
+
+## 7.1.1 — 2026-12-12
+
+### Added
+
+- the old pages take the home page's design
+- Amigo's shell takes the home page's canvas, type and controls
+- unify page design and restore article history
+- restore full-article translation in the reader
+- unify the editorial experience across Veridellindo
+- add secure OpenRouter text provider
+- improve credits, source attribution and site-aware Amigo
+- expand Amigo site guide with contributors and licences
+
+### Fixed
+
+- pictures on the home page, and one card rule for the whole site
+- the reference numbers stop sitting on the text
+- Credits & contributors on the site's own design, not the old one
+- Credits gets the layout its renderer needs, and Retry re-runs the search
+- the article search works, and Amigo's composer is the home search box
+- the reference numbers are numbers again, not zeroes
+- align mobile layout and restore homepage semantic shell
+- clarify decorative images and remove stale probe script
+- expose homepage theme toggle to shared controls
+- surface translation setup and provider errors
+- restore static reader tools and Amigo site metadata
+- translate article image labels without stalling on UI tooltips
+- …and 5 more
+
+### Documentation
+
+- align Amigo architecture with shared AI gateway
+- correct optional Amigo Worker capabilities
+
+### Tests
+
+- cover translation provider fallback in browser checks
+- explicitly intercept translation provider requests
+- resume intercepted translation requests without blocking CDP
+- verify browser translation responses are acknowledged
+- handle translation CORS preflight requests
+- align article library checks and complete favicon set
+- align CI with generated research bundle and stable browser fixtures
+- match generated stylesheet bundle links correctly
+- stub translation responses before browser network dispatch
+- keep translation browser fixture focused on article text and structure
+- cover secure OpenRouter gateway
+- align source registry assertions with multiline filter
+- …and 4 more
+
+### Changed
+
+- Fix article translation completion for image descriptions
+- Restore readable contributor cards after global row reset
+- Add regression test for contributor text layout
+- Correct whitespace preservation in article translation
+- Fix reference navigation, image fallbacks and editorial card layout
+- Keep article fragment navigation and daily image proportions
+- Use Veridellindo branding for unavailable images
+- Add searchable subject filters to the generated article library
+- Make library card generation deterministic and syntax-safe
+- Correct generated library card line endings
+- Add client-side Article Library search and filters
+- Refresh Article Library layout and responsive filters
+- …and 19 more
+
+## 7.1.0 — 2026-12-12
 
 - Introduced a Veridellindo-specific blue, violet and teal visual identity with an aurora-gradient discovery hero.
 - Reworked the glass masthead, tactile search controls, colourful subject tiles, article header, contents rail, infoboxes, figures and references.
 - Applied responsive layouts for desktop, tablet and mobile while preserving the continuous, uncapped article document flow.
 - Kept Google Search Console and Bing Webmaster verification meta tags unchanged, along with Wikimedia API/Cloudflare Functions and Amigo.
 
-# Changelog
+## 7.0.1 — 2026-12-11
+
+- Rebuilt the homepage surface hierarchy around white editorial cards with consistent spacing. Question, category, trending and how-it-works items now have individual card boundaries.
+- Gave Sources & attribution its own page layout and centered provider marks in fixed, contained logo wells.
+- Reworked Credits & contributors cards into a consistent vertical layout: centered marks/avatars, aligned type, matching card heights and predictable spacing.
+- Added explicit separation between the final contributor card (Dependabot) and the attribution note below it; removed the cramped divider relationship.
+- Preserved Google Search Console and Bing Webmaster Tools verification metadata.
 
 ## 7.0.0 — 2026-12-10
 
@@ -341,7 +1058,6 @@ changed.
 - New v7 regression tests: 7/7 passed.
 - 416/425 full-suite tests passed; nine browser-DOM test files could not load because `jsdom` is incomplete in the supplied environment. `npm run check` passed. The deep audit reports no blocking problems and three CSS-maintenance warnings. Headless browser visual verification was not available; see `docs/RELEASE-7.0.0.md`.
 
-
 Every release that changed the shipped site. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [semantic versioning](https://semver.org/): a major version means the reading
@@ -351,28 +1067,468 @@ something was fixed.
 The build id on every page is `<version>-<commit>`, written by
 `npm run stamp:build`. If the two disagree, the page was hand-edited.
 
-## [Unreleased]
+## 6.12.57 — 2026-12-10
+
+### Maintenance
+
+- apply the rebuilt site snapshot (v6.12.56)
+
+## 6.12.55 — 2026-12-10
 
 ### Fixed
-- **The card rhythm was uneven and the label sat at the wrong edge.** Measured
-  on a 390px screen: the role chip was pushed to the card's right edge above the
-  name, so it read as a stray badge; the gap under the name was 27px while the
-  gap above the licence was 12px; and the text column began a few pixels below
-  the tile's top edge. The chip hugs the same left edge as the name, the column
-  has one 6px rhythm (4px on a phone), the licence and the link have their own
-  measured margins, and the text starts level with the tile.
 
+- one rhythm inside the credit and source cards
+
+## 6.12.54 — 2026-12-10
 
 ### Fixed
-- **The marks on Credits & sources sat at a different height on every card.**
-  The mark shared one flex row with the role chip, so a chip that wrapped on a
-  long label pushed that card's mark down while its neighbours stayed up; the
-  cards also had no shared column, so the text started wherever the mark ended.
-  The mark is a direct child of the card now and the text is one column beside
-  it: a 48px square tile on the left (40px on a phone), the chip, the name, the
-  description, the licence and the link stacked in one column, on one left edge,
-  in every card on both pages.
 
+- one card shape for credits and sources
+
+## 6.12.53 — 2026-12-10
+
+### Fixed
+
+- remove the rule under everything and rebuild the Amigo shell
+
+## 6.12.52 — 2026-12-10
+
+### Changed
+
+- drop the credit-card rewrite that stacked the cards
+
+## 6.12.51 — 2026-12-10
+
+### Fixed
+
+- centre the page frame and leave the article reader alone
+
+## 6.12.50 — 2026-12-10
+
+### Added
+
+- a new design system, authored for this site
+
+## 6.12.49 — 2026-12-10
+
+### Fixed
+
+- clipped provider logos and open credit sections
+
+## 6.12.48 — 2026-12-10
+
+### Fixed
+
+- one page frame and one card grid across the site
+
+## 6.12.47 — 2026-12-10
+
+### Changed
+
+- one final visual consistency layer across the site
+
+## 6.12.46 — 2026-12-09
+
+### Fixed
+
+- cards where cards belong, icons on one line, and the defects axe found
+
+## 6.12.45 — 2026-12-09
+
+### Changed
+
+- a fetched article reads in lines, and the phone opens with the article
+- on a phone the picture and the facts follow the lead, not the title
+
+## 6.12.44 — 2026-12-09
+
+### Maintenance
+
+- stamp build id 6.12.43-40475c0 across every page
+- stamp build id 6.12.43-04cf946
+- stamp build id 6.12.43-4525383
+
+### Changed
+
+- a reading room, in place of the cool-blue dashboard
+- rebuild from measurement — new palette, new type, new rhythm
+
+## 6.12.43 — 2026-12-08
+
+### Fixed
+
+- stop allowing hosts the site no longer calls
+
+## 6.12.42 — 2026-12-08
+
+### Added
+
+- answers with no model, and a phone layout that stops overlapping
+
+### Maintenance
+
+- restamp to the commit that actually shipped
+
+## 6.12.41 — 2026-12-08
+
+### Added
+
+- one provider, and a researched answer with numbered sources
+- Wikimedia-only research structure, 6.12.40
+
+### Fixed
+
+- audit pass — repair 20 defects, restore the card system, add floating skill cards
+- take the floating skill cards off the picture of the day
+- the Amigo launcher was broken on five pages; drop 70 unused CSS classes
+
+## 6.12.39 — 2026-12-07
+
+### Fixed
+
+- give every rendered image a real alt attribute
+
+## 6.12.38 — 2026-12-07
+
+### Maintenance
+
+- add Bing Webmaster Tools verification tag
+
+## 6.12.37 — 2026-12-07
+
+### Maintenance
+
+- add fresh Google Search Console verification tag
+
+## 6.12.36 — 2026-12-07
+
+### Maintenance
+
+- remove Google Search Console verification tag
+
+## 6.12.35 — 2026-12-07
+
+### Changed
+
+- Replace the tree with the 6.12.34 redesign snapshot
+- Point the translation check at the article's new reading column
+
+## 6.12.33 — 2026-12-07
+
+### Changed
+
+- Record the measurements behind the frame, and the research desk's palette
+
+## 6.12.32 — 2026-12-07
+
+### Changed
+
+- Give the article page Wikipedia's three regions, and fix the surface presets
+
+## 6.12.31 — 2026-12-07
+
+### Changed
+
+- Remove the morphism system and the card chrome
+
+## 6.12.30 — 2026-12-07
+
+### Changed
+
+- Article pages: three regions on a desktop, one column on a phone
+- Restore article-tools.js (the two red runs), float the figures, widen the phone
+
+## 6.12.29 — 2026-12-07
+
+### Changed
+
+- The text itself now fills the column, not just the frame
+
+## 6.12.28 — 2026-12-06
+
+### Changed
+
+- App article view: the same skeleton the picture shows
+
+## 6.12.27 — 2026-12-06
+
+### Changed
+
+- Apply the 2026-12-06 review: credits, avatars, mobile contents order
+
+## 6.12.26 — 2026-12-06
+
+### Changed
+
+- App article view: one infobox — picture and facts together, beside the lead
+
+## 6.12.25 — 2026-12-06
+
+### Changed
+
+- Wikipedia's own skeleton — tabs, infobox, hatnote, ruled sections
+
+## 6.12.24 — 2026-12-06
+
+### Changed
+
+- The reference-page head and the section rule, on every route
+
+## 6.12.23 — 2026-12-06
+
+### Changed
+
+- read in the order a reference article is read
+
+## 6.12.22 — 2026-12-06
+
+### Changed
+
+- One frame for the whole site, not only the article
+
+## 6.12.21 — 2026-12-06
+
+### Changed
+
+- pictures in a right-hand column, text wrapping beside them
+
+## 6.12.20 — 2026-12-05
+
+### Changed
+
+- give an article Wikipedia's spread, and take the widget out of it
+
+## 6.12.19 — 2026-12-05
+
+### Changed
+
+- Fix the accessibility faults axe-core found on every page
+
+## 6.12.18 — 2026-12-05
+
+### Changed
+
+- Fix a silently failing browser check and upgrade three reference links
+
+## 6.12.17 — 2026-12-05
+
+### Changed
+
+- Fix missing alt text on every image (Bing sitemap scan: 23 pages)
+
+## 6.12.16 — 2026-12-05
+
+### Fixed
+
+- the picture of the day was on a path Googlebot is forbidden to read
+
+## 6.12.15 — 2026-12-05
+
+### Maintenance
+
+- remove the radius declarations that can no longer win
+
+## 6.12.14 — 2026-12-04
+
+### Added
+
+- thirty crawlable URLs, and the Search Console diagnosis
+
+## 6.12.13 — 2026-12-04
+
+### Fixed
+
+- one owner for the card face, and the research toast in its own colours
+
+## 6.12.12 — 2026-12-04
+
+### Fixed
+
+- the documentation contradicted the code, and three checks could not fail
+
+## 6.12.11 — 2026-12-04
+
+### Fixed
+
+- contrast and colour defects from the CSS/HTML audit
+
+## 6.12.10 — 2026-12-04
+
+### Fixed
+
+- defects found auditing every file of 6.12.9
+
+## 6.12.9 — 2026-12-03
+
+### Maintenance
+
+- remove the code nothing can reach
+
+## 6.12.8 — 2026-12-03
+
+### Fixed
+
+- twelve defects found in a line-by-line audit, and why there is no Rust
+
+## 6.12.7 — 2026-12-03
+
+### Fixed
+
+- the suggestion list ran off the bottom of the window
+
+## 6.12.6 — 2026-12-03
+
+### Fixed
+
+- the type-ahead list was never painted, and two rings were left
+
+## 6.12.5 — 2026-12-03
+
+### Fixed
+- **Clicking the search card painted blue rings around it.** Focusing the field
+  drew a 2px accent-blue outline around the textarea *and* a second accent-blue
+  outline around the whole card, plus a focus halo whose shadow spread outward
+  from the middle of the box. Three separate rules produced them: the field
+  outline in `experience.css`, the card outline on `:has(:focus-visible)` in
+  `mobile.css`, and `box-shadow: 0 0 0 3px` focus halos on the card and the
+  field. The card is now a plain surface — one solid fill, one hairline border,
+  one static shadow — and focus moves only that hairline, to a neutral ink tone
+  rather than accent blue. Nothing grows, glows or animates on click.
+- **The suggestion panel grew out of the field's centre.** `.suggest` ran a
+  `growFromOrigin` scale animation, so the list appeared to expand from the
+  middle of the search box. It now appears at full size, on a solid surface
+  with a hairline border and no accent tint.
+- **Blue flashed on every control that was clicked.** The global `:focus-visible`
+  ring was accent blue. It is ink now, so a pointer click no longer draws a
+  coloured line across the page; keyboard readers still get a visible ring.
+- **The selected Ask/Find pill was unreadable in the dark theme.** The label was
+  `#eef2fb` on a near-white fill — about 1.05:1. A selected control now names
+  its ink and its fill together from the same tokens.
+- **The type-ahead list was never actually painted.** `.glass` carried
+  `contain: layout style paint`, and the search form is a `.glass` element, so
+  paint containment clipped the suggestion panel to the card's own box. The
+  list was laid out, sized, reported as `display: block; opacity: 1` — and drawn
+  nowhere; `document.elementFromPoint` over its area returned the chip row
+  underneath. `contain` is now `layout style`, and the card rises above the
+  chips, clock and depth row while its list is open.
+- **The research page still rang on click.** Its composer sits inside
+  `.rc-composer-dock`, whose own `:focus-within` rule (an id and three classes,
+  so it outranked the earlier fix) drew a teal `0 0 0 3px` halo, and the library
+  filter drew a navy one. Both are neutral hairlines now.
+
+### Changed
+- Two older `.searchbar .mode-btn` rules that tinted the selected pill accent
+  blue over copper text were dead — every composer is inside `.composer`, which
+  the later neutral rule covers — and they contradicted it. Removed, with the
+  now-unused `--vd-ring` token.
+
+### Added
+- `test/reader-feedback-improvements.test.mjs` now fails if a ring, halo or
+  outline comes back around the search card, if the field draws an outline, if
+  the suggestion panel animates again, if `contain: paint` comes back on
+  `.glass`, or if the open card stops rising above the controls under it.
+
+## 6.12.4 — 2026-12-02
+
+### Added
+
+- check the live site every six hours, not only when someone pushes
+
+### Fixed
+
+- make the sitemap floor ten URLs, not twenty
+
+## 6.12.3 — 2026-12-02
+
+### Documentation
+
+- fix the name rule and the two settings the App cannot change
+
+## 6.12.2 — 2026-12-02
+
+### Fixed
+
+- restore the space the research heading lost at its line break
+- give the 404 page its twitter:title
+
+### Documentation
+
+- correct the naming claim and the tree root in the README
+- record the real schedule and Cloudflare access
+
+## 6.12.1 — 2026-12-02
+
+## 6.11.45 — 2026-12-02
+
+### Fixed
+
+- close the proxy, generator, a11y and dependency gaps the review found
+
+## 6.11.44 — 2026-12-02
+
+### Fixed
+
+- close the crawler and cache holes the review found, and correct the contract
+- stop a CDP navigation race from reddening the browser job
+
+## 6.11.43 — 2026-12-02
+
+### Documentation
+
+- every connected account read once a day, and say where the writes stop
+
+## 6.11.42 — 2026-12-02
+
+### Documentation
+
+- answer the mail, do not park a draft
+
+## 6.11.41 — 2026-12-02
+
+### Documentation
+
+- report in the chat, and add Search Console and the inbox to the contract
+- say plainly that the dead homepage link is not ours to fix
+
+## 6.11.40 — 2026-12-02
+
+### Documentation
+
+- write the maintenance contract in Hindi, and cover the whole tree and the account
+- back to English, and say plainly what the run now covers
+
+## 6.11.39 — 2026-12-01
+
+### Documentation
+
+- write down the maintenance contract the scheduled agent follows
+
+## 6.11.38 — 2026-12-01
+
+### Added
+
+- Microsoft Clarity on every page, disclosed and CSP-allowed
+
+## 6.11.37 — 2026-12-01
+
+### Fixed
+
+- four-agent audit — the reported card and 40 more
+
+## 6.11.36 — 2026-12-01
+
+### Changed
+
+- Version bump: the build stamp and nothing else.
+
+## 6.11.35 — 2026-12-01
+
+### Fixed
+- Amigo now preserves attached and generated image payloads in IndexedDB instead of silently dropping images above 250 KB. IndexedDB writes are serialized and awaited; localStorage is a text-only fallback with an explicit warning when media cannot be retained.
+- Chat sends and history mutations wait for IndexedDB hydration, preventing an early send from overwriting older saved conversations. Legacy history is removed only after a successful full-fidelity migration.
+- The Pages chat endpoint now accepts image-bearing requests under an 8 MiB body ceiling, validates base64 image URLs, and enforces four images / 5 MiB of combined image context. The client sends newest images first and keeps older images in the transcript without resending them indefinitely.
+- The standalone Amigo Worker now prunes/evicts individual caller records rather than clearing every caller's rate-limit history when its map grows.
+- Added regression tests for image persistence/fallback, history hydration and awaited writes, larger chat image payloads, image bounds, and Worker throttle-map eviction.
 
 ### Fixed
 - **A rule was drawn under everything.** Links were underlined site-wide and
@@ -389,7 +1545,6 @@ The build id on every page is `<version>-<commit>`, written by
   of 40px controls, and the transcript, composer and build line share the same
   900px axis.
 
-
 ### Fixed
 - **The new frame leaned left and the article reader was redrawn.** The
   composition filled the window with the rails pinned to its edges, so the
@@ -427,7 +1582,6 @@ The build id on every page is `<version>-<commit>`, written by
   list into hairlines no longer reaches a grid.
   `THIRD-PARTY-NOTICES.md` records the development-only packages and the
   projects read for reference, with their licences.
-
 
 ### Changed
 - **One final visual layer for the whole site.** `assets/css/visual-consistency.css`
@@ -695,1511 +1849,297 @@ The build id on every page is `<version>-<commit>`, written by
   **`test/wiki-frame.test.mjs`** fails if a page, a bundle or a preset drifts
   back. `npm run check` now includes the frame check.
 
-## [6.12.5] - 2026-12-03
+## 6.11.34 — 2026-12-01
 
 ### Fixed
-- **Clicking the search card painted blue rings around it.** Focusing the field
-  drew a 2px accent-blue outline around the textarea *and* a second accent-blue
-  outline around the whole card, plus a focus halo whose shadow spread outward
-  from the middle of the box. Three separate rules produced them: the field
-  outline in `experience.css`, the card outline on `:has(:focus-visible)` in
-  `mobile.css`, and `box-shadow: 0 0 0 3px` focus halos on the card and the
-  field. The card is now a plain surface — one solid fill, one hairline border,
-  one static shadow — and focus moves only that hairline, to a neutral ink tone
-  rather than accent blue. Nothing grows, glows or animates on click.
-- **The suggestion panel grew out of the field's centre.** `.suggest` ran a
-  `growFromOrigin` scale animation, so the list appeared to expand from the
-  middle of the search box. It now appears at full size, on a solid surface
-  with a hairline border and no accent tint.
-- **Blue flashed on every control that was clicked.** The global `:focus-visible`
-  ring was accent blue. It is ink now, so a pointer click no longer draws a
-  coloured line across the page; keyboard readers still get a visible ring.
-- **The selected Ask/Find pill was unreadable in the dark theme.** The label was
-  `#eef2fb` on a near-white fill — about 1.05:1. A selected control now names
-  its ink and its fill together from the same tokens.
-- **The type-ahead list was never actually painted.** `.glass` carried
-  `contain: layout style paint`, and the search form is a `.glass` element, so
-  paint containment clipped the suggestion panel to the card's own box. The
-  list was laid out, sized, reported as `display: block; opacity: 1` — and drawn
-  nowhere; `document.elementFromPoint` over its area returned the chip row
-  underneath. `contain` is now `layout style`, and the card rises above the
-  chips, clock and depth row while its list is open.
-- **The research page still rang on click.** Its composer sits inside
-  `.rc-composer-dock`, whose own `:focus-within` rule (an id and three classes,
-  so it outranked the earlier fix) drew a teal `0 0 0 3px` halo, and the library
-  filter drew a navy one. Both are neutral hairlines now.
+
+- apply the 1 December audit
+
+## 6.11.33 — 2026-11-30
+
+### Fixed
+
+- send a real Retry-After on every rate-limited endpoint
+
+### Maintenance
+
+- sharp 0.35.6, ws 8.23.1
 
 ### Changed
-- Two older `.searchbar .mode-btn` rules that tinted the selected pill accent
-  blue over copper text were dead — every composer is inside `.composer`, which
-  the later neutral rule covers — and they contradicted it. Removed, with the
-  now-unused `--vd-ring` token.
+
+- cancel a superseded run instead of proving an older commit
+
+## 6.11.32 — 2026-11-30
 
 ### Added
-- `test/reader-feedback-improvements.test.mjs` now fails if a ring, halo or
-  outline comes back around the search card, if the field draws an outline, if
-  the suggestion panel animates again, if `contain: paint` comes back on
-  `.glass`, or if the open card stops rising above the controls under it.
 
-## [6.12.0] - 2026-12-02
+- a spoken Amigo — sentence streaming, prosody and a model slot
+
+## 6.11.31 — 2026-11-30
 
 ### Fixed
-- **The hero image belonged to a different subject than the article.** A film
-  article on Wikiquote ("The Avengers (2012 film)") opened under a photograph
-  captioned "Al-Naser Restaurant" — a shawarma restaurant used as an
-  illustration beside one quotation further down the page. There were two
-  causes and both are fixed: `splitArticle` no longer falls back to
-  `images[0]`, the first picture anywhere in the document, and the
-  `pageimages` API answer is now accepted only when it names a file the
-  article itself puts in its infobox or its lead section. When nothing
-  qualifies, no hero image is drawn. `answer.js` had the same `images[0]`
-  fallback and is fixed with it.
-- A raw upload file name is no longer printed as an image caption. The image
-  still links to its Commons file page, where the real description lives.
+
+- drop the non-standard LLMs-Txt directive from robots.txt
+
+## 6.11.30 — 2026-11-30
+
+### Fixed
+
+- keep the section heading, give it its own text
 
 ### Changed
-- **Microsoft Clarity removed.** The analytics loader file, its `<script>` tag
-  on all 22 pages, its three Content-Security-Policy allowances
-  (`www.clarity.ms`, `scripts.clarity.ms`, `*.clarity.ms` in `script-src`,
-  `img-src` and `connect-src`) and the `stamp-build.mjs` step that re-injected
-  it on every build are all gone. The site now loads no third-party analytics
-  and no session replay. The Privacy page, `llms.txt`, `README.md`,
-  `docs/SECURITY.md` and `docs/CONTRIBUTING.md` were updated to say so.
-- The article is split once per load instead of once per repaint.
+
+- five-pass whole-repository review, with the fixes it found
+
+## 6.11.29 — 2026-11-30
+
+### Fixed
+
+- A/B test card threw on Calculate and never reached the model
+
+## 6.11.28 — 2026-11-30
+
+### Fixed
+
+- make the browser checks deterministic, and finish the dialog work
+
+## 6.11.27 — 2026-11-29
+
+### Fixed
+
+- a deleted chat stays deleted, and Wikimedia is read through /api/wiki everywhere
+- fall back to the source when the reader is not deployed
+
+### Tests
+
+- a preview's /api 404 is not a page fault
+
+## 6.11.26 — 2026-11-29
+
+### Fixed
+
+- remove the fox everywhere, and read Wikimedia through /api/wiki first
+
+## 6.11.25 — 2026-11-29
+
+### Maintenance
+
+- drop the temporary probe; the proxy answers Wikimedia again
+
+## 6.11.24 — 2026-11-29
+
+### Fixed
+
+- the proxy must name itself, or Wikimedia refuses it
+- a preview has no Functions, and the smoke test counted their absence as a fault
+
+### Maintenance
+
+- temporary probe on /api/wiki to read the upstream status
+
+## 6.11.23 — 2026-11-29
+
+### Fixed
+
+- read Wikimedia through our own origin so Google can render the pages
+- white-on-white on the pressed control, and six more contrast faults
+- read the source first, use /api/wiki only when it refuses the client
+
+## 6.11.22 — 2026-11-29
+
+### Fixed
+
+- seven findings from the client audit, and the safe-URL guard
+
+## 6.11.21 — 2026-11-29
 
 ### Added
-- `test/lead-image.test.mjs` locks the hero-image rule shut: a body picture is
-  not a lead picture, an infobox or lead-section picture is, and thumbnail
-  widths/hosts for one file compare equal.
-- `test/csp-connect-src.test.mjs` now fails the build if the analytics script,
-  its CSP hosts, its per-page tag or its build injection ever come back.
 
-## [6.11.35] - 2026-12-01
+- Amigo, the origami fox, in the chat and in the launcher
+
+## 6.11.20 — 2026-11-29
 
 ### Fixed
-- Amigo now preserves attached and generated image payloads in IndexedDB instead of silently dropping images above 250 KB. IndexedDB writes are serialized and awaited; localStorage is a text-only fallback with an explicit warning when media cannot be retained.
-- Chat sends and history mutations wait for IndexedDB hydration, preventing an early send from overwriting older saved conversations. Legacy history is removed only after a successful full-fidelity migration.
-- The Pages chat endpoint now accepts image-bearing requests under an 8 MiB body ceiling, validates base64 image URLs, and enforces four images / 5 MiB of combined image context. The client sends newest images first and keeps older images in the transcript without resending them indefinitely.
-- The standalone Amigo Worker now prunes/evicts individual caller records rather than clearing every caller's rate-limit history when its map grows.
-- Added regression tests for image persistence/fallback, history hydration and awaited writes, larger chat image payloads, image bounds, and Worker throttle-map eviction.
 
+- the four things the audit left open
+
+## 6.11.19 — 2026-11-29
 
 ### Fixed
-- **The new frame leaned left and the article reader was redrawn.** The
-  composition filled the window with the rails pinned to its edges, so the
-  reading column sat off centre on a wide screen. The whole frame is one
-  centred column now, and the hero, the composer and the card grids sit
-  centred inside it. The article reader is excluded from the design layer
-  entirely: its spread, its type, its heading rules and its links are the ones
-  it had before.
-- **The answer-depth label collided with its first chip.** The label is on the
-  chips' centre line with a gap of its own.
+
+- the skip link, the link colour, and four guards that could not see
+- the translate check depended on a picture that does not exist
+
+## 6.11.18 — 2026-11-29
+
+### Added
+
+- picture of the day, and the defects a four-way audit found
+
+## 6.11.17 — 2026-11-29
+
+### Fixed
+
+- the saved-chat row and the footer wordmark were off-centre
+
+## 6.11.16 — 2026-11-29
+
+### Fixed
+
+- five defects the green checks could not see
+
+## 6.11.15 — 2026-11-29
+
+### Added
+
+- the site's own record, and two controls that did nothing
+
+## 6.11.14 — 2026-11-29
+
+### Fixed
+
+- the old mark in the chat header, and the drawer's dead ends
+
+## 6.11.13 — 2026-11-28
+
+### Fixed
+
+- retire the last old-palette assets, one icon family, smooth motion
+
+## 6.11.12 — 2026-11-28
+
+### Fixed
+
+- make the logo actually render, and take the character out of the chat
+
+## 6.11.11 — 2026-11-28
+
+### Added
+
+- the supplied hexagonal mark, and a palette that follows it
+
+## 6.11.10 — 2026-11-28
+
+### Fixed
+
+- citation links, blocked research providers, chat limits and CSS token
+
+## 6.11.9 — 2026-11-28
 
 ### Changed
-- **A new design system, authored for this site.** `assets/css/design/` holds
-  three files and nothing else decides the look: `tokens.css` (the palette, the
-  type pairing, one 4px spacing ladder, card/control/tile radii, three shadows,
-  the content width and the reading measure), `base.css` (one reset, one type
-  scale, one link treatment, one focus ring, one section-heading pattern) and
-  `components.css` (header, navigation, buttons, chips, cards, grids, lists,
-  forms, the article reader and the footer). `scripts/stamp-build.mjs` links
-  the three after every legacy sheet, so one authority decides what a card,
-  a control and a heading are on all 31 pages.
-  The legacy sheets resolve their own variable names — `--bg`, `--surface`,
-  `--text`, `--accent`, `--border`, `--im-*`, `--clay-*`, `--glass-*` — from
-  the new tokens, so the palette, the radii and the shadows change everywhere
-  without editing twenty-three files. Clay, glass and neumorphic relief are
-  neutralised rather than removed, so a tile cannot draw a shadow the design
-  does not have.
-  The palette is new: warm bone paper, near-black ink, one deep pine accent and
-  a terracotta second, with a dark theme built from the same names. The display
-  face is a book serif resolved from the reader's own system, so no webfont
-  request delays the first paint.
-  Card geometry is now one rule for every card family: a hairline edge, a 12px
-  corner, 20px of inner air, no shadow at rest and no translation on hover. A
-  card inside a grid keeps its box — the legacy rule that turned any credit
-  list into hairlines no longer reaches a grid.
-  `THIRD-PARTY-NOTICES.md` records the development-only packages and the
-  projects read for reference, with their licences.
 
+- the project is Veridellindo, not the retired Veridell
+
+## 6.11.8 — 2026-11-28
 
 ### Changed
-- **One final visual layer for the whole site.** `assets/css/visual-consistency.css`
-  is linked after the shared overrides on every entry point by
-  `scripts/stamp-build.mjs`, and carries the same build id as the rest of the
-  site. It owns cross-page card geometry (radius, border, surface, restrained
-  elevation), a hover treatment that changes the edge and shadow instead of
-  translating the card, the frame around the existing hexagonal brand mark so
-  its white facets stay legible on light and dark surfaces, logo sizing in the
-  main site, standalone article headers, the Research Desk and the Amigo chat
-  header, one optical box for icon-only controls, smaller-screen corner sizing
-  and reduced-motion behaviour. Presentation only: no route, section, feature,
-  content, interaction id or behaviour changed, and the supplied logo artwork
-  is untouched. `test/visual-consistency.test.mjs` covers the injection order,
-  the shared card rules and the logo frame. The 31 HTML entry points, the four
-  stylesheet bundles, `assets/version.json`, `assets/js/config.js` and
-  `sitemap.xml` were regenerated by the existing build scripts.
 
-### Fixed
-- **Every provider logo on Sources & attribution lost an edge.** The image was
-  drawn at the size of its tile and then clipped by the tile's own 5px
-  padding, so the Cloudflare cloud, the Commons mark and the Translate glyph
-  were cut. The image is inset by the padding and contained now, and the whole
-  logo shows.
-- **The credits page was open text with lines under it.** `experience.css`
-  turns any credit list into hairlines, which is right for a citation list and
-  wrong for a grid of people and projects: the maker, the four people cards and
-  the project stack lost their boxes. Inside a grid a card is a card again, and
-  the row treatment stays for rows.
-- **The research page sat 8px inside every other page, and 12px off the right
-  edge of a phone.** It was the one route whose reset never reached `<body>`,
-  so the browser's own margin stayed; the main column then added 10px of side
-  padding to a `width: 100%` content box. The page frame is reset once for the
-  whole site and the column is border-box, so the heading, the scroll area and
-  the composer line up with the rails above and below them.
-- **A row of credit cards showed its licence lines at three different heights,
-  and one role chip wrapped to two lines.** The card is a column now with its
-  footer pushed to the bottom, so a row of cards lines up; the chip keeps one
-  line and the row wraps instead of the label.
-- **The credits group heading and its description floated apart.** They were
-  one `space-between` row, so the description sat in the middle of the page
-  with an empty column beside it. It is a caption under its heading, flush
-  with the cards it introduces.
-- **One of four people cards had no avatar tile.** Three carried a picture or
-  a mark and the fourth carried two bare letters, so the avatar column read as
-  a gap. Every avatar is framed the same way.
-- **Five quick links in a two-column phone grid left the fifth alone in a
-  row.** The last card takes the row.
-- **A placeholder that did not fit stopped mid-word.** It is cut with an
-  ellipsis, which is what "Ask a question to explore t" was.
-- **Credit cards moved on hover.** They translated 2-3px like the rest of the
-  card system used to; they now change their edge and shadow and stay put.
-- **The credits page had no cards.** `experience.css` turns a source list, a
-  credit list and a contents rail into rows — a hairline, no box — with
-  `!important`. That is right for a list and wrong for the credits page, where
-  the same class sits inside a three-column grid: the box was removed and the
-  page became three columns of loose text with a line under them. A card in a
-  grid is a card again; the row treatment stays for rows.
-- **Every category icon had a grey square behind it.** The tiles were
-  neumorphic — a clay face, a 14px radius, two inset shadows and a drop shadow.
-  Clearing the background left the shadows, so a square floated behind each
-  glyph. The shadow is cleared too, and every icon now sits in one fixed box on
-  one centre line, at one size per role.
-- **A loading spinner drew across half the page.** The rule that sizes an icon
-  to fill its tile caught `.state .ic` as well, and its 34px spinner was
-  stretched to the whole card. The spinner is excluded by name.
-- **Two contrast and 118 link failures, from axe.** The version stamp on the
-  chat page was drawn at 72% opacity, which turned a 5.6:1 grey into 3.12:1;
-  links inside sentences were distinguished by colour alone on ten pages and
-  are underlined now. axe reports no serious or critical violation on the site.
-- **A bare "Search:" link on the empty Ask page.** It pointed at a search for
-  no question. It only renders when there is a question to search for, and the
-  hero's trust line no longer stacks above the page's own label.
-- **The credits page's labels were pills.** "AN INDEPENDENT KNOWLEDGE PROJECT"
-  sat in a rounded grey bar that wrapped onto two lines and hung over the card
-  edge on a phone; the maker's 150px portrait pushed the name a screen down. The
-  labels are captions, the maker is a byline, and the identity banner is a card
-  instead of a two-stop radial wash.
-- **Eight topic cards in two columns on a 390px phone** are 170px wide, which
-  wraps "Science & Technology" and clips "Computer Science". One column below
-  620px, for topics, categories and question cards.
+- the home link has a name, and one tap target was too small
+
+## 6.11.7 — 2026-11-28
 
 ### Changed
-- **A fetched article is read in the site's own architecture.** The live reader
-  rendered an article as prose while every other surface — the answer view, the
-  published article pages, the translated reader — read in lines. The owner
-  asked for one shape: a fetched article now splits each section into sentence
-  lines under its numbered heading, through the same `paragraphsToPoints`
-  splitter the published pages already ran, so a sentence keeps its own links
-  and citation markers and there is one citation handling on the site, not two.
-  Pictures, tables, the fact box and the references are left as they are; a
-  picture is not a sentence.
-- **The phone article no longer opens with chrome.** Seven stacked lines of
-  metadata, five action buttons in three rows, eight language buttons and an
-  open contents rail of 47 links sat between the title and the first sentence —
-  about 1,600px, so a reader never saw the article. Now: the metadata is one
-  line, the actions are one row that scrolls sideways, the language bar and the
-  contents rail fold on a narrow screen, the fact box folds under the picture,
-  and the lead picture is capped at 200px. The first sentences are on the first
-  screen.
-- The "Ranked by relevance · N of M sentences matched" line is back, as one
-  quiet note above the sections. It was removed for being a claim about the
-  page rather than the article; the owner reads it as the reason the order can
-  be trusted, which is a fair reading, so it returns at caption size.
 
-### Added
-- **The design was rebuilt from three studies, not from taste.** The previous
-  pass had a direction but it was one opinion, and it left the site flat: bands
-  with no card, a 40-character reading column on the article page, and a page
-  sheet that ran full width with 400px of empty card beside every paragraph.
-  This pass starts from measurement. Six published design systems (IBM Carbon,
-  Atlassian, GOV.UK, Material 3, Radix Colors, Open Props) were read at the
-  source for the colour ramp; Wikipedia's Vector 2022, Stripe Docs and MDN were
-  measured live at four viewports for the layout; and four design skills were
-  installed under `.agents/skills/` for the craft rules. `assets/css/unslop.css`
-  now carries a measured palette (warm paper `#FAF6EC`, ink `#14120D`, one
-  blue-indigo accent `#1E4FA3`, every text role ≥ 4.5:1 on both the page and the
-  card), a nine-step type scale (prose 17/27 at 66ch, interface 15/22), the
-  8/16/24/32/48/64/96 spacing steps, and a card system with a real hierarchy.
-- **The article page reads at 66 characters again.** Its columns were
-  208 / 433 / 252 at 1440 — a 40-character line, because the fact box floated
-  inside a prose box that was itself capped at the reading measure. The contents
-  rail and the tools rail now give that width back (`--article-rail`,
-  `--wiki-tools`), and the tools rail stands down below 1600px.
-- **The page sheet hugs its text.** `/help/`, `/how-it-works/`, `/topics/` and
-  `/questions/` ran a full-width card with the prose pinned to the left edge.
-  It is now the reading measure plus its padding, centred, with the page head on
-  the same measure so the two do not start at different left edges. The width
-  needed an `!important` to beat one in `app.css`; that is noted where it sits.
+- the supplied circular emblem replaces every icon
 
-### Added
-- **Four design skills, vendored with their licences:** `heydamir/unslop`
-  (CC BY 4.0), `jakob-meyer/unaverage` (Apache-2.0), `plugin87/ux-ui-agent-skills`
-  (MIT, six skills and four rule files), `oil-oil/oil-ui` (MIT). Text only — no
-  images, no build scripts, no browser automation. `.agents/skills/INSTALL.md`
-  records what each one contributes and what was deliberately left out.
-- `docs/DESIGN.md` now carries the measured ramp, the type and spacing scales
-  and the rules the direction sets, so a later change cannot undo it by accident.
-
-### Removed
-- **The site has a design direction: the reading room.** The interface was a
-  cool-blue dashboard: gradient text in the headline, two radial washes and a
-  masked grid behind every page, nine uppercase wide-tracked labels, teal
-  competing with indigo as a second accent, and every band on the home page
-  wrapped in its own rounded card, so three columns of equal cards left nothing
-  to lead. `assets/css/unslop.css` is the new sheet and it is loaded last on
-  every page, unlayered, so it settles the ramp, the type and the surfaces over
-  the legacy sheets without a single `!important` on a layout rule. Light is
-  warm paper, dark is ink, the accent is the brand's indigo used once or twice
-  per screen, headings are the existing serif at weight 500, and meta lines —
-  source credits, view counts, the clock — are set in mono so a fact reads as a
-  fact. The method is unslop by Damir Sokolovsky, CC BY 4.0, vendored under
-  `.agents/skills/unslop/` with its credit intact; `docs/DESIGN.md` records the
-  direction next to the tokens it overrides.
-
-### Removed
-- **The decoration that was pretending to be information.** The trend rail drew
-  a sparkline on every row from one of four fixed polylines, so every fifth row
-  repeated the first and the shape described nothing; `trendRow` is rank, name
-  and views now. The rail's "Today's wisdom" card quoted the opening line of the
-  same article the "Article of the day" section shows a few hundred pixels to
-  the left, so the rail starts with what is actually new. The "Article of the
-  day" badge inside the "Article of the day" section said the same words twice.
-  The research desk painted four icon families (violet, saffron, cyan, green)
-  on tiles that all meant "a suggestion".
-- **The twelve-key second provider is gone.** `functions/api/chat.js` read
-  `OPENROUTER_API_KEY_1..12` (plus the unnumbered legacy name), rotated them per
-  request, parked the ones that answered 429 or 401, and fell back to a free-model
-  list when Workers AI failed. The site now has one provider and one binding:
-  Cloudflare Workers AI. The key reader, the rotation cursor, the cooldown map,
-  the free-model list and the fallback branch were deleted, along with the
-  `openRouter` field on the health route, the two OpenRouter entries in the
-  Settings model picker, the key names in `.env.example`, `.dev.vars.example` and
-  `cloudflare.env.example`, the `openrouter.ai` entry in `_headers`, and the
-  optional Worker's copy of the same fallback. The site audit now fails if an
-  example env file names a provider key at all, which is the opposite of the rule
-  it enforced before — the check and the code cannot drift apart again.
-
-### Added
-- **`/api/research`: the question is understood and searched before it is
-  answered.** Every message now goes through a search layer that does what a
-  search-grounded assistant does, on the server where there is no CORS: it
-  classifies the question (definition, comparison, how-to, news, task), fans it
-  out into two to four short queries — the question itself, each side of a
-  comparison, the named entities, and a news query when the question is
-  time-sensitive — optionally asks a small Workers AI planner for the subtopics
-  and validates its reply, then searches Wikipedia in the reader's language and
-  in English, Wikidata, the DuckDuckGo instant answer and GDELT news
-  concurrently. Results are de-duplicated by URL, scored by how much of the
-  question each one covers, capped at eight and numbered. A slow or broken
-  upstream contributes nothing; it never fails the question.
-- **Numbered citations, a source card and follow-ups under every researched
-  answer.** The reply is written from the numbered evidence and cites it as
-  `[1]`, `[2]`; those markers render as small chips that open the numbered
-  source list and highlight the row they came from. Three follow-up questions
-  follow the answer, and the whole set survives a reload because it is stored
-  with the message.
-- **Research is on by default.** `deepSearch` used to be an off-by-default
-  toggle, so a reader had to know it existed before an answer could cite
-  anything. It now defaults to on, keeps its switch (relabelled "Research the
-  web before answering"), and the older in-browser connectors still run as the
-  fallback if `/api/research` cannot be reached.
-
-### Fixed
-- **Every image on the site now has a real alt text.** Bing Webmaster Tools
-  reported "Alt attribute for images is missing" on all twenty-three article
-  pages. Nothing was actually missing an attribute: the shared header logo, the
-  Amigo launcher, every related-topic card and a number of Wikipedia figures
-  shipped `alt=""`, which the scanner treats as missing. 166 images across 31
-  pages were given a description: the site name for the brand mark, "Amigo, the
-  assistant" for the launcher, the topic name for a card, and the caption, the
-  table caption, the section heading or the file name for a figure.
-- **The generator can no longer write an empty alt.** `scripts/gen_articles.py`
-  treated `alt=""` as "already has alt" and skipped it, and its own templates
-  hard-coded `alt=""` on the brand mark and the card thumbnails. Empty is now
-  handled as missing, the templates emit real text, and a caption is only
-  borrowed by a picture that has no other picture, table or heading between them.
-- **`scripts/stamp-build.mjs` and `amigo/app.js` had the same empty alt** on the
-  injected launcher and the chat-list mark; both now carry a description.
-- **`scripts/health-check.mjs` now fails on `alt=""`,** not only on a missing
-  attribute, so the defect cannot come back unnoticed.
-- **Two of the four surface presets still painted the retired palette.** Dark
-  clay used `#1d1730` and dark glass `rgba(25,20,34,.72)` — hue 248–254° against
-  the 221° navy page — so a reader who chose either got violet cards on a blue
-  site. Light clay used `#fdfbf7`, hue 40° on the same blue page. All four
-  presets now take their face from the theme's own `--surface` and `--im-glass`,
-  which is what soft and balanced already did.
-- **The article panel was carrying the container treatment.** `.panel` is in the
-  multimorphism list, and on an article page it is the surface every paragraph
-  sits on, so the glass preset put a blurred translucent sheet behind 900 px of
-  prose. The panel keeps its face and its corner and loses the blur, and under
-  glass it takes the opaque theme surface instead.
-- **`prefers-reduced-transparency` did not reach the glass preset.** The block
-  set `--surface-face` on `:root`, which the preset's own
-  `:root[data-surface-style="glass"]` outranked, so a reader who asked the system
-  for less transparency kept a 16 px blur. The block now overrides the preset.
-- **`bundle-972da44e4d.css` is gone.** Nine of the twenty-two article pages
-  loaded it while the other thirteen loaded `bundle-a03b30fb2c.css`, and those
-  nine then loaded `refine.css`, `brand-refresh.css` and `experience.css` again
-  as separate sheets — two cascades for one page family, and 422 KB of duplicate
-  stylesheet. Every article page now loads the one bundle, and the repo's own
-  "no stylesheet ships that no page asks for" test is what found it.
-- **The "Quick facts" box no longer repeats the infobox on a wide screen.**
-  Thirteen pages carried both, with the same rows in each; the second copy cost
-  the reading column about 300 px. It stands down at 1200 px and above, where
-  the infobox is beside the text, and stays as the lead-in below that.
-
-### Added
-- **The reference frame: a navigation column, the contents, the tools.** The
-  article page had a contents rail and a tools panel but no site navigation, so
-  it began at the window edge and did not read like a reference page. At 1280 px
-  and wider it is now three regions — a 152 px pinned navigation column, the
-  contents rail at 208 px beside the text, and the 216 px tools column — with
-  the title, the tabs and the related links set flush with the text rather than
-  with the window. The tools column folds between 1280 and 1440 px, where it
-  would cost the article its measure. Below 1280 px the page is the one column
-  it was.
-- **Search in the article header,** which is what a reference site's header is
-  for. The form submits into the hash router (`#/search?q=…`) rather than
-  reloading the page with a query the app ignores.
-- **An Appearance group in the tools column** — one theme switch and one entry
-  to the display settings, alongside the page tools that were already there.
-- **`scripts/wiki-frame.mjs`** applies the frame to the whole article library
-  and is idempotent (`--check` reports instead of writing), and
-  **`test/wiki-frame.test.mjs`** fails if a page, a bundle or a preset drifts
-  back. `npm run check` now includes the frame check.
-
-## [6.12.5] - 2026-12-03
-
-### Fixed
-- **Clicking the search card painted blue rings around it.** Focusing the field
-  drew a 2px accent-blue outline around the textarea *and* a second accent-blue
-  outline around the whole card, plus a focus halo whose shadow spread outward
-  from the middle of the box. Three separate rules produced them: the field
-  outline in `experience.css`, the card outline on `:has(:focus-visible)` in
-  `mobile.css`, and `box-shadow: 0 0 0 3px` focus halos on the card and the
-  field. The card is now a plain surface — one solid fill, one hairline border,
-  one static shadow — and focus moves only that hairline, to a neutral ink tone
-  rather than accent blue. Nothing grows, glows or animates on click.
-- **The suggestion panel grew out of the field's centre.** `.suggest` ran a
-  `growFromOrigin` scale animation, so the list appeared to expand from the
-  middle of the search box. It now appears at full size, on a solid surface
-  with a hairline border and no accent tint.
-- **Blue flashed on every control that was clicked.** The global `:focus-visible`
-  ring was accent blue. It is ink now, so a pointer click no longer draws a
-  coloured line across the page; keyboard readers still get a visible ring.
-- **The selected Ask/Find pill was unreadable in the dark theme.** The label was
-  `#eef2fb` on a near-white fill — about 1.05:1. A selected control now names
-  its ink and its fill together from the same tokens.
-- **The type-ahead list was never actually painted.** `.glass` carried
-  `contain: layout style paint`, and the search form is a `.glass` element, so
-  paint containment clipped the suggestion panel to the card's own box. The
-  list was laid out, sized, reported as `display: block; opacity: 1` — and drawn
-  nowhere; `document.elementFromPoint` over its area returned the chip row
-  underneath. `contain` is now `layout style`, and the card rises above the
-  chips, clock and depth row while its list is open.
-- **The research page still rang on click.** Its composer sits inside
-  `.rc-composer-dock`, whose own `:focus-within` rule (an id and three classes,
-  so it outranked the earlier fix) drew a teal `0 0 0 3px` halo, and the library
-  filter drew a navy one. Both are neutral hairlines now.
+## 6.11.6 — 2026-11-28
 
 ### Changed
-- Two older `.searchbar .mode-btn` rules that tinted the selected pill accent
-  blue over copper text were dead — every composer is inside `.composer`, which
-  the later neutral rule covers — and they contradicted it. Removed, with the
-  now-unused `--vd-ring` token.
 
-### Added
-- `test/reader-feedback-improvements.test.mjs` now fails if a ring, halo or
-  outline comes back around the search card, if the field draws an outline, if
-  the suggestion panel animates again, if `contain: paint` comes back on
-  `.glass`, or if the open card stops rising above the controls under it.
+- search card: plain, not boxed; brand: the supplied emblem everywhere
 
-## [6.12.0] - 2026-12-02
-
-### Fixed
-- **The hero image belonged to a different subject than the article.** A film
-  article on Wikiquote ("The Avengers (2012 film)") opened under a photograph
-  captioned "Al-Naser Restaurant" — a shawarma restaurant used as an
-  illustration beside one quotation further down the page. There were two
-  causes and both are fixed: `splitArticle` no longer falls back to
-  `images[0]`, the first picture anywhere in the document, and the
-  `pageimages` API answer is now accepted only when it names a file the
-  article itself puts in its infobox or its lead section. When nothing
-  qualifies, no hero image is drawn. `answer.js` had the same `images[0]`
-  fallback and is fixed with it.
-- A raw upload file name is no longer printed as an image caption. The image
-  still links to its Commons file page, where the real description lives.
+## 6.11.5 — 2026-11-28
 
 ### Changed
-- **Microsoft Clarity removed.** The analytics loader file, its `<script>` tag
-  on all 22 pages, its three Content-Security-Policy allowances
-  (`www.clarity.ms`, `scripts.clarity.ms`, `*.clarity.ms` in `script-src`,
-  `img-src` and `connect-src`) and the `stamp-build.mjs` step that re-injected
-  it on every build are all gone. The site now loads no third-party analytics
-  and no session replay. The Privacy page, `llms.txt`, `README.md`,
-  `docs/SECURITY.md` and `docs/CONTRIBUTING.md` were updated to say so.
-- The article is split once per load instead of once per repaint.
 
-### Added
-- `test/lead-image.test.mjs` locks the hero-image rule shut: a body picture is
-  not a lead picture, an infobox or lead-section picture is, and thumbnail
-  widths/hosts for one file compare equal.
-- `test/csp-connect-src.test.mjs` now fails the build if the analytics script,
-  its CSP hosts, its per-page tag or its build injection ever come back.
+- search card: the ring is gone and the card is locked
 
-## [6.11.35] - 2026-12-01
-
-### Fixed
-- Amigo now preserves attached and generated image payloads in IndexedDB instead of silently dropping images above 250 KB. IndexedDB writes are serialized and awaited; localStorage is a text-only fallback with an explicit warning when media cannot be retained.
-- Chat sends and history mutations wait for IndexedDB hydration, preventing an early send from overwriting older saved conversations. Legacy history is removed only after a successful full-fidelity migration.
-- The Pages chat endpoint now accepts image-bearing requests under an 8 MiB body ceiling, validates base64 image URLs, and enforces four images / 5 MiB of combined image context. The client sends newest images first and keeps older images in the transcript without resending them indefinitely.
-- The standalone Amigo Worker now prunes/evicts individual caller records rather than clearing every caller's rate-limit history when its map grows.
-- Added regression tests for image persistence/fallback, history hydration and awaited writes, larger chat image payloads, image bounds, and Worker throttle-map eviction.
-
-
-### Fixed
-- **A rule was drawn under everything.** Links were underlined site-wide and
-  section headings carried a hairline, so every name, list row and footer link
-  had a line beneath it. Links are the accent colour now and draw nothing; only
-  a link inside a sentence keeps an underline, and hover adds one everywhere
-  else. Headings and the credit licence line draw no rule either.
-- **Amigo said its name twice and leaned left.** Measured at 1440: the rail held
-  0-286 and the conversation ran to 1440, so the chat sat off centre; the
-  wordmark appeared in the rail and again in the header beside a menu button;
-  five icon buttons crowded the right edge; the build line was pinned against
-  the composer. The shell is one centred 1280px object, the wordmark appears
-  once per viewport (rail on desktop, header on mobile), the header is one row
-  of 40px controls, and the transcript, composer and build line share the same
-  900px axis.
-
-
-### Fixed
-- **The new frame leaned left and the article reader was redrawn.** The
-  composition filled the window with the rails pinned to its edges, so the
-  reading column sat off centre on a wide screen. The whole frame is one
-  centred column now, and the hero, the composer and the card grids sit
-  centred inside it. The article reader is excluded from the design layer
-  entirely: its spread, its type, its heading rules and its links are the ones
-  it had before.
-- **The answer-depth label collided with its first chip.** The label is on the
-  chips' centre line with a gap of its own.
+## 6.11.4 — 2026-11-28
 
 ### Changed
-- **A new design system, authored for this site.** `assets/css/design/` holds
-  three files and nothing else decides the look: `tokens.css` (the palette, the
-  type pairing, one 4px spacing ladder, card/control/tile radii, three shadows,
-  the content width and the reading measure), `base.css` (one reset, one type
-  scale, one link treatment, one focus ring, one section-heading pattern) and
-  `components.css` (header, navigation, buttons, chips, cards, grids, lists,
-  forms, the article reader and the footer). `scripts/stamp-build.mjs` links
-  the three after every legacy sheet, so one authority decides what a card,
-  a control and a heading are on all 31 pages.
-  The legacy sheets resolve their own variable names — `--bg`, `--surface`,
-  `--text`, `--accent`, `--border`, `--im-*`, `--clay-*`, `--glass-*` — from
-  the new tokens, so the palette, the radii and the shadows change everywhere
-  without editing twenty-three files. Clay, glass and neumorphic relief are
-  neutralised rather than removed, so a tile cannot draw a shadow the design
-  does not have.
-  The palette is new: warm bone paper, near-black ink, one deep pine accent and
-  a terracotta second, with a dark theme built from the same names. The display
-  face is a book serif resolved from the reader's own system, so no webfont
-  request delays the first paint.
-  Card geometry is now one rule for every card family: a hairline edge, a 12px
-  corner, 20px of inner air, no shadow at rest and no translation on hover. A
-  card inside a grid keeps its box — the legacy rule that turned any credit
-  list into hairlines no longer reaches a grid.
-  `THIRD-PARTY-NOTICES.md` records the development-only packages and the
-  projects read for reference, with their licences.
 
+- the front page has no mascot
+
+## 6.11.3 — 2026-11-28
 
 ### Changed
-- **One final visual layer for the whole site.** `assets/css/visual-consistency.css`
-  is linked after the shared overrides on every entry point by
-  `scripts/stamp-build.mjs`, and carries the same build id as the rest of the
-  site. It owns cross-page card geometry (radius, border, surface, restrained
-  elevation), a hover treatment that changes the edge and shadow instead of
-  translating the card, the frame around the existing hexagonal brand mark so
-  its white facets stay legible on light and dark surfaces, logo sizing in the
-  main site, standalone article headers, the Research Desk and the Amigo chat
-  header, one optical box for icon-only controls, smaller-screen corner sizing
-  and reduced-motion behaviour. Presentation only: no route, section, feature,
-  content, interaction id or behaviour changed, and the supplied logo artwork
-  is untouched. `test/visual-consistency.test.mjs` covers the injection order,
-  the shared card rules and the logo frame. The 31 HTML entry points, the four
-  stylesheet bundles, `assets/version.json`, `assets/js/config.js` and
-  `sitemap.xml` were regenerated by the existing build scripts.
 
-### Fixed
-- **Every provider logo on Sources & attribution lost an edge.** The image was
-  drawn at the size of its tile and then clipped by the tile's own 5px
-  padding, so the Cloudflare cloud, the Commons mark and the Translate glyph
-  were cut. The image is inset by the padding and contained now, and the whole
-  logo shows.
-- **The credits page was open text with lines under it.** `experience.css`
-  turns any credit list into hairlines, which is right for a citation list and
-  wrong for a grid of people and projects: the maker, the four people cards and
-  the project stack lost their boxes. Inside a grid a card is a card again, and
-  the row treatment stays for rows.
-- **The research page sat 8px inside every other page, and 12px off the right
-  edge of a phone.** It was the one route whose reset never reached `<body>`,
-  so the browser's own margin stayed; the main column then added 10px of side
-  padding to a `width: 100%` content box. The page frame is reset once for the
-  whole site and the column is border-box, so the heading, the scroll area and
-  the composer line up with the rails above and below them.
-- **A row of credit cards showed its licence lines at three different heights,
-  and one role chip wrapped to two lines.** The card is a column now with its
-  footer pushed to the bottom, so a row of cards lines up; the chip keeps one
-  line and the row wraps instead of the label.
-- **The credits group heading and its description floated apart.** They were
-  one `space-between` row, so the description sat in the middle of the page
-  with an empty column beside it. It is a caption under its heading, flush
-  with the cards it introduces.
-- **One of four people cards had no avatar tile.** Three carried a picture or
-  a mark and the fourth carried two bare letters, so the avatar column read as
-  a gap. Every avatar is framed the same way.
-- **Five quick links in a two-column phone grid left the fifth alone in a
-  row.** The last card takes the row.
-- **A placeholder that did not fit stopped mid-word.** It is cut with an
-  ellipsis, which is what "Ask a question to explore t" was.
-- **Credit cards moved on hover.** They translated 2-3px like the rest of the
-  card system used to; they now change their edge and shadow and stay put.
-- **The credits page had no cards.** `experience.css` turns a source list, a
-  credit list and a contents rail into rows — a hairline, no box — with
-  `!important`. That is right for a list and wrong for the credits page, where
-  the same class sits inside a three-column grid: the box was removed and the
-  page became three columns of loose text with a line under them. A card in a
-  grid is a card again; the row treatment stays for rows.
-- **Every category icon had a grey square behind it.** The tiles were
-  neumorphic — a clay face, a 14px radius, two inset shadows and a drop shadow.
-  Clearing the background left the shadows, so a square floated behind each
-  glyph. The shadow is cleared too, and every icon now sits in one fixed box on
-  one centre line, at one size per role.
-- **A loading spinner drew across half the page.** The rule that sizes an icon
-  to fill its tile caught `.state .ic` as well, and its 34px spinner was
-  stretched to the whole card. The spinner is excluded by name.
-- **Two contrast and 118 link failures, from axe.** The version stamp on the
-  chat page was drawn at 72% opacity, which turned a 5.6:1 grey into 3.12:1;
-  links inside sentences were distinguished by colour alone on ten pages and
-  are underlined now. axe reports no serious or critical violation on the site.
-- **A bare "Search:" link on the empty Ask page.** It pointed at a search for
-  no question. It only renders when there is a question to search for, and the
-  hero's trust line no longer stacks above the page's own label.
-- **The credits page's labels were pills.** "AN INDEPENDENT KNOWLEDGE PROJECT"
-  sat in a rounded grey bar that wrapped onto two lines and hung over the card
-  edge on a phone; the maker's 150px portrait pushed the name a screen down. The
-  labels are captions, the maker is a byline, and the identity banner is a card
-  instead of a two-stop radial wash.
-- **Eight topic cards in two columns on a 390px phone** are 170px wide, which
-  wraps "Science & Technology" and clips "Computer Science". One column below
-  620px, for topics, categories and question cards.
+- the character is Amigo, and the motion is a beat rather than a loop
+
+## 6.11.2 — 2026-11-28
 
 ### Changed
-- **A fetched article is read in the site's own architecture.** The live reader
-  rendered an article as prose while every other surface — the answer view, the
-  published article pages, the translated reader — read in lines. The owner
-  asked for one shape: a fetched article now splits each section into sentence
-  lines under its numbered heading, through the same `paragraphsToPoints`
-  splitter the published pages already ran, so a sentence keeps its own links
-  and citation markers and there is one citation handling on the site, not two.
-  Pictures, tables, the fact box and the references are left as they are; a
-  picture is not a sentence.
-- **The phone article no longer opens with chrome.** Seven stacked lines of
-  metadata, five action buttons in three rows, eight language buttons and an
-  open contents rail of 47 links sat between the title and the first sentence —
-  about 1,600px, so a reader never saw the article. Now: the metadata is one
-  line, the actions are one row that scrolls sideways, the language bar and the
-  contents rail fold on a narrow screen, the fact box folds under the picture,
-  and the lead picture is capped at 200px. The first sentences are on the first
-  screen.
-- The "Ranked by relevance · N of M sentences matched" line is back, as one
-  quiet note above the sections. It was removed for being a claim about the
-  page rather than the article; the owner reads it as the reason the order can
-  be trusted, which is a fair reading, so it returns at caption size.
 
-### Added
-- **The design was rebuilt from three studies, not from taste.** The previous
-  pass had a direction but it was one opinion, and it left the site flat: bands
-  with no card, a 40-character reading column on the article page, and a page
-  sheet that ran full width with 400px of empty card beside every paragraph.
-  This pass starts from measurement. Six published design systems (IBM Carbon,
-  Atlassian, GOV.UK, Material 3, Radix Colors, Open Props) were read at the
-  source for the colour ramp; Wikipedia's Vector 2022, Stripe Docs and MDN were
-  measured live at four viewports for the layout; and four design skills were
-  installed under `.agents/skills/` for the craft rules. `assets/css/unslop.css`
-  now carries a measured palette (warm paper `#FAF6EC`, ink `#14120D`, one
-  blue-indigo accent `#1E4FA3`, every text role ≥ 4.5:1 on both the page and the
-  card), a nine-step type scale (prose 17/27 at 66ch, interface 15/22), the
-  8/16/24/32/48/64/96 spacing steps, and a card system with a real hierarchy.
-- **The article page reads at 66 characters again.** Its columns were
-  208 / 433 / 252 at 1440 — a 40-character line, because the fact box floated
-  inside a prose box that was itself capped at the reading measure. The contents
-  rail and the tools rail now give that width back (`--article-rail`,
-  `--wiki-tools`), and the tools rail stands down below 1600px.
-- **The page sheet hugs its text.** `/help/`, `/how-it-works/`, `/topics/` and
-  `/questions/` ran a full-width card with the prose pinned to the left edge.
-  It is now the reading measure plus its padding, centred, with the page head on
-  the same measure so the two do not start at different left edges. The width
-  needed an `!important` to beat one in `app.css`; that is noted where it sits.
+- the article renders deterministically, and 28 more !important flags are gone
 
-### Added
-- **Four design skills, vendored with their licences:** `heydamir/unslop`
-  (CC BY 4.0), `jakob-meyer/unaverage` (Apache-2.0), `plugin87/ux-ui-agent-skills`
-  (MIT, six skills and four rule files), `oil-oil/oil-ui` (MIT). Text only — no
-  images, no build scripts, no browser automation. `.agents/skills/INSTALL.md`
-  records what each one contributes and what was deliberately left out.
-- `docs/DESIGN.md` now carries the measured ramp, the type and spacing scales
-  and the rules the direction sets, so a later change cannot undo it by accident.
+## 6.11.1 — 2026-11-28
 
-### Removed
-- **The site has a design direction: the reading room.** The interface was a
-  cool-blue dashboard: gradient text in the headline, two radial washes and a
-  masked grid behind every page, nine uppercase wide-tracked labels, teal
-  competing with indigo as a second accent, and every band on the home page
-  wrapped in its own rounded card, so three columns of equal cards left nothing
-  to lead. `assets/css/unslop.css` is the new sheet and it is loaded last on
-  every page, unlayered, so it settles the ramp, the type and the surfaces over
-  the legacy sheets without a single `!important` on a layout rule. Light is
-  warm paper, dark is ink, the accent is the brand's indigo used once or twice
-  per screen, headings are the existing serif at weight 500, and meta lines —
-  source credits, view counts, the clock — are set in mono so a fact reads as a
-  fact. The method is unslop by Damir Sokolovsky, CC BY 4.0, vendored under
-  `.agents/skills/unslop/` with its credit intact; `docs/DESIGN.md` records the
-  direction next to the tokens it overrides.
+### Documentation
 
-### Removed
-- **The decoration that was pretending to be information.** The trend rail drew
-  a sparkline on every row from one of four fixed polylines, so every fifth row
-  repeated the first and the shape described nothing; `trendRow` is rank, name
-  and views now. The rail's "Today's wisdom" card quoted the opening line of the
-  same article the "Article of the day" section shows a few hundred pixels to
-  the left, so the rail starts with what is actually new. The "Article of the
-  day" badge inside the "Article of the day" section said the same words twice.
-  The research desk painted four icon families (violet, saffron, cyan, green)
-  on tiles that all meant "a suggestion".
-- **The twelve-key second provider is gone.** `functions/api/chat.js` read
-  `OPENROUTER_API_KEY_1..12` (plus the unnumbered legacy name), rotated them per
-  request, parked the ones that answered 429 or 401, and fell back to a free-model
-  list when Workers AI failed. The site now has one provider and one binding:
-  Cloudflare Workers AI. The key reader, the rotation cursor, the cooldown map,
-  the free-model list and the fallback branch were deleted, along with the
-  `openRouter` field on the health route, the two OpenRouter entries in the
-  Settings model picker, the key names in `.env.example`, `.dev.vars.example` and
-  `cloudflare.env.example`, the `openrouter.ai` entry in `_headers`, and the
-  optional Worker's copy of the same fallback. The site audit now fails if an
-  example env file names a provider key at all, which is the opposite of the rule
-  it enforced before — the check and the code cannot drift apart again.
-
-### Added
-- **`/api/research`: the question is understood and searched before it is
-  answered.** Every message now goes through a search layer that does what a
-  search-grounded assistant does, on the server where there is no CORS: it
-  classifies the question (definition, comparison, how-to, news, task), fans it
-  out into two to four short queries — the question itself, each side of a
-  comparison, the named entities, and a news query when the question is
-  time-sensitive — optionally asks a small Workers AI planner for the subtopics
-  and validates its reply, then searches Wikipedia in the reader's language and
-  in English, Wikidata, the DuckDuckGo instant answer and GDELT news
-  concurrently. Results are de-duplicated by URL, scored by how much of the
-  question each one covers, capped at eight and numbered. A slow or broken
-  upstream contributes nothing; it never fails the question.
-- **Numbered citations, a source card and follow-ups under every researched
-  answer.** The reply is written from the numbered evidence and cites it as
-  `[1]`, `[2]`; those markers render as small chips that open the numbered
-  source list and highlight the row they came from. Three follow-up questions
-  follow the answer, and the whole set survives a reload because it is stored
-  with the message.
-- **Research is on by default.** `deepSearch` used to be an off-by-default
-  toggle, so a reader had to know it existed before an answer could cite
-  anything. It now defaults to on, keeps its switch (relabelled "Research the
-  web before answering"), and the older in-browser connectors still run as the
-  fallback if `/api/research` cannot be reached.
-
-### Fixed
-- **Every image on the site now has a real alt text.** Bing Webmaster Tools
-  reported "Alt attribute for images is missing" on all twenty-three article
-  pages. Nothing was actually missing an attribute: the shared header logo, the
-  Amigo launcher, every related-topic card and a number of Wikipedia figures
-  shipped `alt=""`, which the scanner treats as missing. 166 images across 31
-  pages were given a description: the site name for the brand mark, "Amigo, the
-  assistant" for the launcher, the topic name for a card, and the caption, the
-  table caption, the section heading or the file name for a figure.
-- **The generator can no longer write an empty alt.** `scripts/gen_articles.py`
-  treated `alt=""` as "already has alt" and skipped it, and its own templates
-  hard-coded `alt=""` on the brand mark and the card thumbnails. Empty is now
-  handled as missing, the templates emit real text, and a caption is only
-  borrowed by a picture that has no other picture, table or heading between them.
-- **`scripts/stamp-build.mjs` and `amigo/app.js` had the same empty alt** on the
-  injected launcher and the chat-list mark; both now carry a description.
-- **`scripts/health-check.mjs` now fails on `alt=""`,** not only on a missing
-  attribute, so the defect cannot come back unnoticed.
-- **Two of the four surface presets still painted the retired palette.** Dark
-  clay used `#1d1730` and dark glass `rgba(25,20,34,.72)` — hue 248–254° against
-  the 221° navy page — so a reader who chose either got violet cards on a blue
-  site. Light clay used `#fdfbf7`, hue 40° on the same blue page. All four
-  presets now take their face from the theme's own `--surface` and `--im-glass`,
-  which is what soft and balanced already did.
-- **The article panel was carrying the container treatment.** `.panel` is in the
-  multimorphism list, and on an article page it is the surface every paragraph
-  sits on, so the glass preset put a blurred translucent sheet behind 900 px of
-  prose. The panel keeps its face and its corner and loses the blur, and under
-  glass it takes the opaque theme surface instead.
-- **`prefers-reduced-transparency` did not reach the glass preset.** The block
-  set `--surface-face` on `:root`, which the preset's own
-  `:root[data-surface-style="glass"]` outranked, so a reader who asked the system
-  for less transparency kept a 16 px blur. The block now overrides the preset.
-- **`bundle-972da44e4d.css` is gone.** Nine of the twenty-two article pages
-  loaded it while the other thirteen loaded `bundle-a03b30fb2c.css`, and those
-  nine then loaded `refine.css`, `brand-refresh.css` and `experience.css` again
-  as separate sheets — two cascades for one page family, and 422 KB of duplicate
-  stylesheet. Every article page now loads the one bundle, and the repo's own
-  "no stylesheet ships that no page asks for" test is what found it.
-- **The "Quick facts" box no longer repeats the infobox on a wide screen.**
-  Thirteen pages carried both, with the same rows in each; the second copy cost
-  the reading column about 300 px. It stands down at 1200 px and above, where
-  the infobox is beside the text, and stays as the lead-in below that.
-
-### Added
-- **The reference frame: a navigation column, the contents, the tools.** The
-  article page had a contents rail and a tools panel but no site navigation, so
-  it began at the window edge and did not read like a reference page. At 1280 px
-  and wider it is now three regions — a 152 px pinned navigation column, the
-  contents rail at 208 px beside the text, and the 216 px tools column — with
-  the title, the tabs and the related links set flush with the text rather than
-  with the window. The tools column folds between 1280 and 1440 px, where it
-  would cost the article its measure. Below 1280 px the page is the one column
-  it was.
-- **Search in the article header,** which is what a reference site's header is
-  for. The form submits into the hash router (`#/search?q=…`) rather than
-  reloading the page with a query the app ignores.
-- **An Appearance group in the tools column** — one theme switch and one entry
-  to the display settings, alongside the page tools that were already there.
-- **`scripts/wiki-frame.mjs`** applies the frame to the whole article library
-  and is idempotent (`--check` reports instead of writing), and
-  **`test/wiki-frame.test.mjs`** fails if a page, a bundle or a preset drifts
-  back. `npm run check` now includes the frame check.
-
-## [6.12.5] - 2026-12-03
-
-### Fixed
-- **Clicking the search card painted blue rings around it.** Focusing the field
-  drew a 2px accent-blue outline around the textarea *and* a second accent-blue
-  outline around the whole card, plus a focus halo whose shadow spread outward
-  from the middle of the box. Three separate rules produced them: the field
-  outline in `experience.css`, the card outline on `:has(:focus-visible)` in
-  `mobile.css`, and `box-shadow: 0 0 0 3px` focus halos on the card and the
-  field. The card is now a plain surface — one solid fill, one hairline border,
-  one static shadow — and focus moves only that hairline, to a neutral ink tone
-  rather than accent blue. Nothing grows, glows or animates on click.
-- **The suggestion panel grew out of the field's centre.** `.suggest` ran a
-  `growFromOrigin` scale animation, so the list appeared to expand from the
-  middle of the search box. It now appears at full size, on a solid surface
-  with a hairline border and no accent tint.
-- **Blue flashed on every control that was clicked.** The global `:focus-visible`
-  ring was accent blue. It is ink now, so a pointer click no longer draws a
-  coloured line across the page; keyboard readers still get a visible ring.
-- **The selected Ask/Find pill was unreadable in the dark theme.** The label was
-  `#eef2fb` on a near-white fill — about 1.05:1. A selected control now names
-  its ink and its fill together from the same tokens.
-- **The type-ahead list was never actually painted.** `.glass` carried
-  `contain: layout style paint`, and the search form is a `.glass` element, so
-  paint containment clipped the suggestion panel to the card's own box. The
-  list was laid out, sized, reported as `display: block; opacity: 1` — and drawn
-  nowhere; `document.elementFromPoint` over its area returned the chip row
-  underneath. `contain` is now `layout style`, and the card rises above the
-  chips, clock and depth row while its list is open.
-- **The research page still rang on click.** Its composer sits inside
-  `.rc-composer-dock`, whose own `:focus-within` rule (an id and three classes,
-  so it outranked the earlier fix) drew a teal `0 0 0 3px` halo, and the library
-  filter drew a navy one. Both are neutral hairlines now.
+- correct the project name, the CSP claim and the secret-file guard [auto-version]
 
 ### Changed
-- Two older `.searchbar .mode-btn` rules that tinted the selected pill accent
-  blue over copper text were dead — every composer is inside `.composer`, which
-  the later neutral rule covers — and they contradicted it. Removed, with the
-  now-unused `--vd-ring` token.
 
-### Added
-- `test/reader-feedback-improvements.test.mjs` now fails if a ring, halo or
-  outline comes back around the search card, if the field draws an outline, if
-  the suggestion panel animates again, if `contain: paint` comes back on
-  `.glass`, or if the open card stops rising above the controls under it.
+- v6.11.0 — Veri, the companion character, and the experience layer
 
-## [6.12.0] - 2026-12-02
-
-### Fixed
-- **The hero image belonged to a different subject than the article.** A film
-  article on Wikiquote ("The Avengers (2012 film)") opened under a photograph
-  captioned "Al-Naser Restaurant" — a shawarma restaurant used as an
-  illustration beside one quotation further down the page. There were two
-  causes and both are fixed: `splitArticle` no longer falls back to
-  `images[0]`, the first picture anywhere in the document, and the
-  `pageimages` API answer is now accepted only when it names a file the
-  article itself puts in its infobox or its lead section. When nothing
-  qualifies, no hero image is drawn. `answer.js` had the same `images[0]`
-  fallback and is fixed with it.
-- A raw upload file name is no longer printed as an image caption. The image
-  still links to its Commons file page, where the real description lives.
+## 6.10.77 — 2026-11-28
 
 ### Changed
-- **Microsoft Clarity removed.** The analytics loader file, its `<script>` tag
-  on all 22 pages, its three Content-Security-Policy allowances
-  (`www.clarity.ms`, `scripts.clarity.ms`, `*.clarity.ms` in `script-src`,
-  `img-src` and `connect-src`) and the `stamp-build.mjs` step that re-injected
-  it on every build are all gone. The site now loads no third-party analytics
-  and no session replay. The Privacy page, `llms.txt`, `README.md`,
-  `docs/SECURITY.md` and `docs/CONTRIBUTING.md` were updated to say so.
-- The article is split once per load instead of once per repaint.
 
-### Added
-- `test/lead-image.test.mjs` locks the hero-image rule shut: a body picture is
-  not a lead picture, an infobox or lead-section picture is, and thumbnail
-  widths/hosts for one file compare equal.
-- `test/csp-connect-src.test.mjs` now fails the build if the analytics script,
-  its CSP hosts, its per-page tag or its build injection ever come back.
+- the mascot is out of the chat interface
 
-## [6.11.35] - 2026-12-01
-
-### Fixed
-- Amigo now preserves attached and generated image payloads in IndexedDB instead of silently dropping images above 250 KB. IndexedDB writes are serialized and awaited; localStorage is a text-only fallback with an explicit warning when media cannot be retained.
-- Chat sends and history mutations wait for IndexedDB hydration, preventing an early send from overwriting older saved conversations. Legacy history is removed only after a successful full-fidelity migration.
-- The Pages chat endpoint now accepts image-bearing requests under an 8 MiB body ceiling, validates base64 image URLs, and enforces four images / 5 MiB of combined image context. The client sends newest images first and keeps older images in the transcript without resending them indefinitely.
-- The standalone Amigo Worker now prunes/evicts individual caller records rather than clearing every caller's rate-limit history when its map grows.
-- Added regression tests for image persistence/fallback, history hydration and awaited writes, larger chat image payloads, image bounds, and Worker throttle-map eviction.
-
-
-### Fixed
-- **The new frame leaned left and the article reader was redrawn.** The
-  composition filled the window with the rails pinned to its edges, so the
-  reading column sat off centre on a wide screen. The whole frame is one
-  centred column now, and the hero, the composer and the card grids sit
-  centred inside it. The article reader is excluded from the design layer
-  entirely: its spread, its type, its heading rules and its links are the ones
-  it had before.
-- **The answer-depth label collided with its first chip.** The label is on the
-  chips' centre line with a gap of its own.
+## 6.10.76 — 2026-11-27
 
 ### Changed
-- **A new design system, authored for this site.** `assets/css/design/` holds
-  three files and nothing else decides the look: `tokens.css` (the palette, the
-  type pairing, one 4px spacing ladder, card/control/tile radii, three shadows,
-  the content width and the reading measure), `base.css` (one reset, one type
-  scale, one link treatment, one focus ring, one section-heading pattern) and
-  `components.css` (header, navigation, buttons, chips, cards, grids, lists,
-  forms, the article reader and the footer). `scripts/stamp-build.mjs` links
-  the three after every legacy sheet, so one authority decides what a card,
-  a control and a heading are on all 31 pages.
-  The legacy sheets resolve their own variable names — `--bg`, `--surface`,
-  `--text`, `--accent`, `--border`, `--im-*`, `--clay-*`, `--glass-*` — from
-  the new tokens, so the palette, the radii and the shadows change everywhere
-  without editing twenty-three files. Clay, glass and neumorphic relief are
-  neutralised rather than removed, so a tile cannot draw a shadow the design
-  does not have.
-  The palette is new: warm bone paper, near-black ink, one deep pine accent and
-  a terracotta second, with a dark theme built from the same names. The display
-  face is a book serif resolved from the reader's own system, so no webfont
-  request delays the first paint.
-  Card geometry is now one rule for every card family: a hairline edge, a 12px
-  corner, 20px of inner air, no shadow at rest and no translation on hover. A
-  card inside a grid keeps its box — the legacy rule that turned any credit
-  list into hairlines no longer reaches a grid.
-  `THIRD-PARTY-NOTICES.md` records the development-only packages and the
-  projects read for reference, with their licences.
 
+- four more !important flags removed, verified against the rendered page
+
+## 6.10.75 — 2026-11-27
 
 ### Changed
-- **One final visual layer for the whole site.** `assets/css/visual-consistency.css`
-  is linked after the shared overrides on every entry point by
-  `scripts/stamp-build.mjs`, and carries the same build id as the rest of the
-  site. It owns cross-page card geometry (radius, border, surface, restrained
-  elevation), a hover treatment that changes the edge and shadow instead of
-  translating the card, the frame around the existing hexagonal brand mark so
-  its white facets stay legible on light and dark surfaces, logo sizing in the
-  main site, standalone article headers, the Research Desk and the Amigo chat
-  header, one optical box for icon-only controls, smaller-screen corner sizing
-  and reduced-motion behaviour. Presentation only: no route, section, feature,
-  content, interaction id or behaviour changed, and the supplied logo artwork
-  is untouched. `test/visual-consistency.test.mjs` covers the injection order,
-  the shared card rules and the logo frame. The 31 HTML entry points, the four
-  stylesheet bundles, `assets/version.json`, `assets/js/config.js` and
-  `sitemap.xml` were regenerated by the existing build scripts.
 
-### Fixed
-- **Every provider logo on Sources & attribution lost an edge.** The image was
-  drawn at the size of its tile and then clipped by the tile's own 5px
-  padding, so the Cloudflare cloud, the Commons mark and the Translate glyph
-  were cut. The image is inset by the padding and contained now, and the whole
-  logo shows.
-- **The credits page was open text with lines under it.** `experience.css`
-  turns any credit list into hairlines, which is right for a citation list and
-  wrong for a grid of people and projects: the maker, the four people cards and
-  the project stack lost their boxes. Inside a grid a card is a card again, and
-  the row treatment stays for rows.
-- **The research page sat 8px inside every other page, and 12px off the right
-  edge of a phone.** It was the one route whose reset never reached `<body>`,
-  so the browser's own margin stayed; the main column then added 10px of side
-  padding to a `width: 100%` content box. The page frame is reset once for the
-  whole site and the column is border-box, so the heading, the scroll area and
-  the composer line up with the rails above and below them.
-- **A row of credit cards showed its licence lines at three different heights,
-  and one role chip wrapped to two lines.** The card is a column now with its
-  footer pushed to the bottom, so a row of cards lines up; the chip keeps one
-  line and the row wraps instead of the label.
-- **The credits group heading and its description floated apart.** They were
-  one `space-between` row, so the description sat in the middle of the page
-  with an empty column beside it. It is a caption under its heading, flush
-  with the cards it introduces.
-- **One of four people cards had no avatar tile.** Three carried a picture or
-  a mark and the fourth carried two bare letters, so the avatar column read as
-  a gap. Every avatar is framed the same way.
-- **Five quick links in a two-column phone grid left the fifth alone in a
-  row.** The last card takes the row.
-- **A placeholder that did not fit stopped mid-word.** It is cut with an
-  ellipsis, which is what "Ask a question to explore t" was.
-- **Credit cards moved on hover.** They translated 2-3px like the rest of the
-  card system used to; they now change their edge and shadow and stay put.
-- **The credits page had no cards.** `experience.css` turns a source list, a
-  credit list and a contents rail into rows — a hairline, no box — with
-  `!important`. That is right for a list and wrong for the credits page, where
-  the same class sits inside a three-column grid: the box was removed and the
-  page became three columns of loose text with a line under them. A card in a
-  grid is a card again; the row treatment stays for rows.
-- **Every category icon had a grey square behind it.** The tiles were
-  neumorphic — a clay face, a 14px radius, two inset shadows and a drop shadow.
-  Clearing the background left the shadows, so a square floated behind each
-  glyph. The shadow is cleared too, and every icon now sits in one fixed box on
-  one centre line, at one size per role.
-- **A loading spinner drew across half the page.** The rule that sizes an icon
-  to fill its tile caught `.state .ic` as well, and its 34px spinner was
-  stretched to the whole card. The spinner is excluded by name.
-- **Two contrast and 118 link failures, from axe.** The version stamp on the
-  chat page was drawn at 72% opacity, which turned a 5.6:1 grey into 3.12:1;
-  links inside sentences were distinguished by colour alone on ten pages and
-  are underlined now. axe reports no serious or critical violation on the site.
-- **A bare "Search:" link on the empty Ask page.** It pointed at a search for
-  no question. It only renders when there is a question to search for, and the
-  hero's trust line no longer stacks above the page's own label.
-- **The credits page's labels were pills.** "AN INDEPENDENT KNOWLEDGE PROJECT"
-  sat in a rounded grey bar that wrapped onto two lines and hung over the card
-  edge on a phone; the maker's 150px portrait pushed the name a screen down. The
-  labels are captions, the maker is a byline, and the identity banner is a card
-  instead of a two-stop radial wash.
-- **Eight topic cards in two columns on a 390px phone** are 170px wide, which
-  wraps "Science & Technology" and clips "Computer Science". One column below
-  620px, for topics, categories and question cards.
+- the mascot moves — pose loops, like a reel advancing a scene
+
+## 6.10.74 — 2026-11-27
 
 ### Changed
-- **A fetched article is read in the site's own architecture.** The live reader
-  rendered an article as prose while every other surface — the answer view, the
-  published article pages, the translated reader — read in lines. The owner
-  asked for one shape: a fetched article now splits each section into sentence
-  lines under its numbered heading, through the same `paragraphsToPoints`
-  splitter the published pages already ran, so a sentence keeps its own links
-  and citation markers and there is one citation handling on the site, not two.
-  Pictures, tables, the fact box and the references are left as they are; a
-  picture is not a sentence.
-- **The phone article no longer opens with chrome.** Seven stacked lines of
-  metadata, five action buttons in three rows, eight language buttons and an
-  open contents rail of 47 links sat between the title and the first sentence —
-  about 1,600px, so a reader never saw the article. Now: the metadata is one
-  line, the actions are one row that scrolls sideways, the language bar and the
-  contents rail fold on a narrow screen, the fact box folds under the picture,
-  and the lead picture is capped at 200px. The first sentences are on the first
-  screen.
-- The "Ranked by relevance · N of M sentences matched" line is back, as one
-  quiet note above the sections. It was removed for being a claim about the
-  page rather than the article; the owner reads it as the reason the order can
-  be trusted, which is a fair reading, so it returns at caption size.
 
-### Added
-- **The design was rebuilt from three studies, not from taste.** The previous
-  pass had a direction but it was one opinion, and it left the site flat: bands
-  with no card, a 40-character reading column on the article page, and a page
-  sheet that ran full width with 400px of empty card beside every paragraph.
-  This pass starts from measurement. Six published design systems (IBM Carbon,
-  Atlassian, GOV.UK, Material 3, Radix Colors, Open Props) were read at the
-  source for the colour ramp; Wikipedia's Vector 2022, Stripe Docs and MDN were
-  measured live at four viewports for the layout; and four design skills were
-  installed under `.agents/skills/` for the craft rules. `assets/css/unslop.css`
-  now carries a measured palette (warm paper `#FAF6EC`, ink `#14120D`, one
-  blue-indigo accent `#1E4FA3`, every text role ≥ 4.5:1 on both the page and the
-  card), a nine-step type scale (prose 17/27 at 66ch, interface 15/22), the
-  8/16/24/32/48/64/96 spacing steps, and a card system with a real hierarchy.
-- **The article page reads at 66 characters again.** Its columns were
-  208 / 433 / 252 at 1440 — a 40-character line, because the fact box floated
-  inside a prose box that was itself capped at the reading measure. The contents
-  rail and the tools rail now give that width back (`--article-rail`,
-  `--wiki-tools`), and the tools rail stands down below 1600px.
-- **The page sheet hugs its text.** `/help/`, `/how-it-works/`, `/topics/` and
-  `/questions/` ran a full-width card with the prose pinned to the left edge.
-  It is now the reading measure plus its padding, centred, with the page head on
-  the same measure so the two do not start at different left edges. The width
-  needed an `!important` to beat one in `app.css`; that is noted where it sits.
+- the mascot is back, cut from the sheet supplied, transparent and unboxed
 
-### Added
-- **Four design skills, vendored with their licences:** `heydamir/unslop`
-  (CC BY 4.0), `jakob-meyer/unaverage` (Apache-2.0), `plugin87/ux-ui-agent-skills`
-  (MIT, six skills and four rule files), `oil-oil/oil-ui` (MIT). Text only — no
-  images, no build scripts, no browser automation. `.agents/skills/INSTALL.md`
-  records what each one contributes and what was deliberately left out.
-- `docs/DESIGN.md` now carries the measured ramp, the type and spacing scales
-  and the rules the direction sets, so a later change cannot undo it by accident.
-
-### Removed
-- **The site has a design direction: the reading room.** The interface was a
-  cool-blue dashboard: gradient text in the headline, two radial washes and a
-  masked grid behind every page, nine uppercase wide-tracked labels, teal
-  competing with indigo as a second accent, and every band on the home page
-  wrapped in its own rounded card, so three columns of equal cards left nothing
-  to lead. `assets/css/unslop.css` is the new sheet and it is loaded last on
-  every page, unlayered, so it settles the ramp, the type and the surfaces over
-  the legacy sheets without a single `!important` on a layout rule. Light is
-  warm paper, dark is ink, the accent is the brand's indigo used once or twice
-  per screen, headings are the existing serif at weight 500, and meta lines —
-  source credits, view counts, the clock — are set in mono so a fact reads as a
-  fact. The method is unslop by Damir Sokolovsky, CC BY 4.0, vendored under
-  `.agents/skills/unslop/` with its credit intact; `docs/DESIGN.md` records the
-  direction next to the tokens it overrides.
-
-### Removed
-- **The decoration that was pretending to be information.** The trend rail drew
-  a sparkline on every row from one of four fixed polylines, so every fifth row
-  repeated the first and the shape described nothing; `trendRow` is rank, name
-  and views now. The rail's "Today's wisdom" card quoted the opening line of the
-  same article the "Article of the day" section shows a few hundred pixels to
-  the left, so the rail starts with what is actually new. The "Article of the
-  day" badge inside the "Article of the day" section said the same words twice.
-  The research desk painted four icon families (violet, saffron, cyan, green)
-  on tiles that all meant "a suggestion".
-- **The twelve-key second provider is gone.** `functions/api/chat.js` read
-  `OPENROUTER_API_KEY_1..12` (plus the unnumbered legacy name), rotated them per
-  request, parked the ones that answered 429 or 401, and fell back to a free-model
-  list when Workers AI failed. The site now has one provider and one binding:
-  Cloudflare Workers AI. The key reader, the rotation cursor, the cooldown map,
-  the free-model list and the fallback branch were deleted, along with the
-  `openRouter` field on the health route, the two OpenRouter entries in the
-  Settings model picker, the key names in `.env.example`, `.dev.vars.example` and
-  `cloudflare.env.example`, the `openrouter.ai` entry in `_headers`, and the
-  optional Worker's copy of the same fallback. The site audit now fails if an
-  example env file names a provider key at all, which is the opposite of the rule
-  it enforced before — the check and the code cannot drift apart again.
-
-### Added
-- **`/api/research`: the question is understood and searched before it is
-  answered.** Every message now goes through a search layer that does what a
-  search-grounded assistant does, on the server where there is no CORS: it
-  classifies the question (definition, comparison, how-to, news, task), fans it
-  out into two to four short queries — the question itself, each side of a
-  comparison, the named entities, and a news query when the question is
-  time-sensitive — optionally asks a small Workers AI planner for the subtopics
-  and validates its reply, then searches Wikipedia in the reader's language and
-  in English, Wikidata, the DuckDuckGo instant answer and GDELT news
-  concurrently. Results are de-duplicated by URL, scored by how much of the
-  question each one covers, capped at eight and numbered. A slow or broken
-  upstream contributes nothing; it never fails the question.
-- **Numbered citations, a source card and follow-ups under every researched
-  answer.** The reply is written from the numbered evidence and cites it as
-  `[1]`, `[2]`; those markers render as small chips that open the numbered
-  source list and highlight the row they came from. Three follow-up questions
-  follow the answer, and the whole set survives a reload because it is stored
-  with the message.
-- **Research is on by default.** `deepSearch` used to be an off-by-default
-  toggle, so a reader had to know it existed before an answer could cite
-  anything. It now defaults to on, keeps its switch (relabelled "Research the
-  web before answering"), and the older in-browser connectors still run as the
-  fallback if `/api/research` cannot be reached.
-
-### Fixed
-- **Every image on the site now has a real alt text.** Bing Webmaster Tools
-  reported "Alt attribute for images is missing" on all twenty-three article
-  pages. Nothing was actually missing an attribute: the shared header logo, the
-  Amigo launcher, every related-topic card and a number of Wikipedia figures
-  shipped `alt=""`, which the scanner treats as missing. 166 images across 31
-  pages were given a description: the site name for the brand mark, "Amigo, the
-  assistant" for the launcher, the topic name for a card, and the caption, the
-  table caption, the section heading or the file name for a figure.
-- **The generator can no longer write an empty alt.** `scripts/gen_articles.py`
-  treated `alt=""` as "already has alt" and skipped it, and its own templates
-  hard-coded `alt=""` on the brand mark and the card thumbnails. Empty is now
-  handled as missing, the templates emit real text, and a caption is only
-  borrowed by a picture that has no other picture, table or heading between them.
-- **`scripts/stamp-build.mjs` and `amigo/app.js` had the same empty alt** on the
-  injected launcher and the chat-list mark; both now carry a description.
-- **`scripts/health-check.mjs` now fails on `alt=""`,** not only on a missing
-  attribute, so the defect cannot come back unnoticed.
-- **Two of the four surface presets still painted the retired palette.** Dark
-  clay used `#1d1730` and dark glass `rgba(25,20,34,.72)` — hue 248–254° against
-  the 221° navy page — so a reader who chose either got violet cards on a blue
-  site. Light clay used `#fdfbf7`, hue 40° on the same blue page. All four
-  presets now take their face from the theme's own `--surface` and `--im-glass`,
-  which is what soft and balanced already did.
-- **The article panel was carrying the container treatment.** `.panel` is in the
-  multimorphism list, and on an article page it is the surface every paragraph
-  sits on, so the glass preset put a blurred translucent sheet behind 900 px of
-  prose. The panel keeps its face and its corner and loses the blur, and under
-  glass it takes the opaque theme surface instead.
-- **`prefers-reduced-transparency` did not reach the glass preset.** The block
-  set `--surface-face` on `:root`, which the preset's own
-  `:root[data-surface-style="glass"]` outranked, so a reader who asked the system
-  for less transparency kept a 16 px blur. The block now overrides the preset.
-- **`bundle-972da44e4d.css` is gone.** Nine of the twenty-two article pages
-  loaded it while the other thirteen loaded `bundle-a03b30fb2c.css`, and those
-  nine then loaded `refine.css`, `brand-refresh.css` and `experience.css` again
-  as separate sheets — two cascades for one page family, and 422 KB of duplicate
-  stylesheet. Every article page now loads the one bundle, and the repo's own
-  "no stylesheet ships that no page asks for" test is what found it.
-- **The "Quick facts" box no longer repeats the infobox on a wide screen.**
-  Thirteen pages carried both, with the same rows in each; the second copy cost
-  the reading column about 300 px. It stands down at 1200 px and above, where
-  the infobox is beside the text, and stays as the lead-in below that.
-
-### Added
-- **The reference frame: a navigation column, the contents, the tools.** The
-  article page had a contents rail and a tools panel but no site navigation, so
-  it began at the window edge and did not read like a reference page. At 1280 px
-  and wider it is now three regions — a 152 px pinned navigation column, the
-  contents rail at 208 px beside the text, and the 216 px tools column — with
-  the title, the tabs and the related links set flush with the text rather than
-  with the window. The tools column folds between 1280 and 1440 px, where it
-  would cost the article its measure. Below 1280 px the page is the one column
-  it was.
-- **Search in the article header,** which is what a reference site's header is
-  for. The form submits into the hash router (`#/search?q=…`) rather than
-  reloading the page with a query the app ignores.
-- **An Appearance group in the tools column** — one theme switch and one entry
-  to the display settings, alongside the page tools that were already there.
-- **`scripts/wiki-frame.mjs`** applies the frame to the whole article library
-  and is idempotent (`--check` reports instead of writing), and
-  **`test/wiki-frame.test.mjs`** fails if a page, a bundle or a preset drifts
-  back. `npm run check` now includes the frame check.
-
-## [6.12.5] - 2026-12-03
-
-### Fixed
-- **Clicking the search card painted blue rings around it.** Focusing the field
-  drew a 2px accent-blue outline around the textarea *and* a second accent-blue
-  outline around the whole card, plus a focus halo whose shadow spread outward
-  from the middle of the box. Three separate rules produced them: the field
-  outline in `experience.css`, the card outline on `:has(:focus-visible)` in
-  `mobile.css`, and `box-shadow: 0 0 0 3px` focus halos on the card and the
-  field. The card is now a plain surface — one solid fill, one hairline border,
-  one static shadow — and focus moves only that hairline, to a neutral ink tone
-  rather than accent blue. Nothing grows, glows or animates on click.
-- **The suggestion panel grew out of the field's centre.** `.suggest` ran a
-  `growFromOrigin` scale animation, so the list appeared to expand from the
-  middle of the search box. It now appears at full size, on a solid surface
-  with a hairline border and no accent tint.
-- **Blue flashed on every control that was clicked.** The global `:focus-visible`
-  ring was accent blue. It is ink now, so a pointer click no longer draws a
-  coloured line across the page; keyboard readers still get a visible ring.
-- **The selected Ask/Find pill was unreadable in the dark theme.** The label was
-  `#eef2fb` on a near-white fill — about 1.05:1. A selected control now names
-  its ink and its fill together from the same tokens.
-- **The type-ahead list was never actually painted.** `.glass` carried
-  `contain: layout style paint`, and the search form is a `.glass` element, so
-  paint containment clipped the suggestion panel to the card's own box. The
-  list was laid out, sized, reported as `display: block; opacity: 1` — and drawn
-  nowhere; `document.elementFromPoint` over its area returned the chip row
-  underneath. `contain` is now `layout style`, and the card rises above the
-  chips, clock and depth row while its list is open.
-- **The research page still rang on click.** Its composer sits inside
-  `.rc-composer-dock`, whose own `:focus-within` rule (an id and three classes,
-  so it outranked the earlier fix) drew a teal `0 0 0 3px` halo, and the library
-  filter drew a navy one. Both are neutral hairlines now.
+## 6.10.73 — 2026-11-27
 
 ### Changed
-- Two older `.searchbar .mode-btn` rules that tinted the selected pill accent
-  blue over copper text were dead — every composer is inside `.composer`, which
-  the later neutral rule covers — and they contradicted it. Removed, with the
-  now-unused `--vd-ring` token.
 
-### Added
-- `test/reader-feedback-improvements.test.mjs` now fails if a ring, halo or
-  outline comes back around the search card, if the field draws an outline, if
-  the suggestion panel animates again, if `contain: paint` comes back on
-  `.glass`, or if the open card stops rising above the controls under it.
+- the supplied lotus everywhere; the chat has no mascot and no floating button
+- stamp v6.10.72
 
-## [6.12.0] - 2026-12-02
-
-### Fixed
-- **The hero image belonged to a different subject than the article.** A film
-  article on Wikiquote ("The Avengers (2012 film)") opened under a photograph
-  captioned "Al-Naser Restaurant" — a shawarma restaurant used as an
-  illustration beside one quotation further down the page. There were two
-  causes and both are fixed: `splitArticle` no longer falls back to
-  `images[0]`, the first picture anywhere in the document, and the
-  `pageimages` API answer is now accepted only when it names a file the
-  article itself puts in its infobox or its lead section. When nothing
-  qualifies, no hero image is drawn. `answer.js` had the same `images[0]`
-  fallback and is fixed with it.
-- A raw upload file name is no longer printed as an image caption. The image
-  still links to its Commons file page, where the real description lives.
+## 6.10.71 — 2026-11-27
 
 ### Changed
-- **Microsoft Clarity removed.** The analytics loader file, its `<script>` tag
-  on all 22 pages, its three Content-Security-Policy allowances
-  (`www.clarity.ms`, `scripts.clarity.ms`, `*.clarity.ms` in `script-src`,
-  `img-src` and `connect-src`) and the `stamp-build.mjs` step that re-injected
-  it on every build are all gone. The site now loads no third-party analytics
-  and no session replay. The Privacy page, `llms.txt`, `README.md`,
-  `docs/SECURITY.md` and `docs/CONTRIBUTING.md` were updated to say so.
-- The article is split once per load instead of once per repaint.
 
-### Added
-- `test/lead-image.test.mjs` locks the hero-image rule shut: a body picture is
-  not a lead picture, an infobox or lead-section picture is, and thumbnail
-  widths/hosts for one file compare equal.
-- `test/csp-connect-src.test.mjs` now fails the build if the analytics script,
-  its CSP hosts, its per-page tag or its build injection ever come back.
+- 36 of the 113 legacy !important flags removed, each proven by render
 
-## [6.11.35] - 2026-12-01
-
-### Fixed
-- Amigo now preserves attached and generated image payloads in IndexedDB instead of silently dropping images above 250 KB. IndexedDB writes are serialized and awaited; localStorage is a text-only fallback with an explicit warning when media cannot be retained.
-- Chat sends and history mutations wait for IndexedDB hydration, preventing an early send from overwriting older saved conversations. Legacy history is removed only after a successful full-fidelity migration.
-- The Pages chat endpoint now accepts image-bearing requests under an 8 MiB body ceiling, validates base64 image URLs, and enforces four images / 5 MiB of combined image context. The client sends newest images first and keeps older images in the transcript without resending them indefinitely.
-- The standalone Amigo Worker now prunes/evicts individual caller records rather than clearing every caller's rate-limit history when its map grows.
-- Added regression tests for image persistence/fallback, history hydration and awaited writes, larger chat image payloads, image bounds, and Worker throttle-map eviction.
-
-## [Unreleased]
-
-### Fixed
-- **The browser checks were the CI failures.** Three of the five "Run failed"
-  emails were `ci / browser`, and two of those were the sweep counting a 404
-  from a preview that has no Functions. The deeper cause was that every browser
-  check still waited on a live Wikimedia read: `back-nav-check` and
-  `site-smoke` intercepted `wikipedia.org` but not `/api/wiki`, which is where
-  the client now reads from first, so each run depended on a 404, a fallback and
-  the network. Both now answer `/api/wiki` from the same canned payloads the
-  checks already carry, which is what makes them deterministic again.
-- **The settings dialog was not a dialog.** It declares `aria-modal="true"` but
-  opened without moving focus, let Tab walk out into the page behind it, and
-  ignored Escape. Focus now enters the dialog, Tab cycles inside it, Escape
-  closes it and focus returns to the button that opened it.
-- **A finished answer was never announced.** The conversation log is
-  `aria-live="off"` so half-written answers are not read out, which left a
-  screen-reader user with no word that the reply had arrived. The status region
-  says "Amigo has answered" when the request completes.
-- **The Android keyboard covered the composer.** The viewport meta now declares
-  `interactive-widget=resizes-content`, so the shell shrinks instead of hiding
-  the input behind the keyboard.
-
-### Added
-- **IndexNow.** A key file at the site root and `scripts/indexnow.mjs`, run by
-  the `indexnow` workflow after a push to main, tell Bing (and every other
-  IndexNow engine) which URLs changed. Importing the property from Search
-  Console covers ownership and the sitemap, but not IndexNow.
-
-### Fixed
-- **A deleted chat came back after a reload.** History is written to IndexedDB
-  and mirrored into localStorage, and deleting only cleared the mirror — the
-  database still held the conversation and `migrateHistory` read it straight
-  back. Deleting now removes both stores and the auto-title key, and asks about
-  the chat by its own title instead of the skill's name.
-- **A saved chat was not repainted on reload.** The pane was drawn from the
-  empty localStorage mirror before the database answered, so a reader saw the
-  welcome screen with their chat sitting in the drawer. The refresh repaints the
-  conversation once the real history is in.
-- **Every delete button was blank.** `svgIcon('trash')` and `svgIcon('image')`
-  named glyphs the icon table did not have, so both drew an empty `<svg>`.
-- **Every drawer row painted a 192px logo.** A stray unterminated selector
-  (`.searching .searching`) swallowed the rule that sizes the row mark.
-- **The main app still called Wikipedia first.** `assets/js/wiki-proxy.js` was
-  source-first, so the CORS errors and the robots.txt refusals survived on the
-  reading pages even after the chat was fixed. It now reads through `/api/wiki`
-  first and only tries the source if the reader fails; a 429 from the reader is
-  passed through as the answer.
-- **Ten sitemap image entries and every article figure pointed at
-  `thumb.wikimedia.org`**, a host Wikimedia does not serve. They point at
-  `upload.wikimedia.org`.
-- **Article pages carried no breadcrumb data** and their `Article` node had no
-  `mainEntityOfPage` and no publisher logo. Both are there now, matching the
-  breadcrumb the page already showed.
-- `_headers` still advertised the deleted `/assets/mascot/*` cache block,
-  `llms.txt` still described the old direct-to-Wikimedia route, and the help and
-  how-it-works descriptions still said "veridell".
-
-### Removed
-- **The fox.** Amigo's origami character is gone from every page, the chat
-  header, the sidebar rows, the welcome, the waiting bubble, the error line and
-  the signature on each reply. The nine pose PNGs, `assets/js/mascot.js` and the
-  tests that pinned the artwork were deleted with it, and a test now fails if a
-  page, a stylesheet or the chat loads it again. The site's own hexagon marks
-  the assistant instead, at 22px in a launcher and 26px in the chat header.
-
-### Fixed
-- **A wall of CORS errors in the console, and a wall of "Googlebot blocked by
-  robots.txt" in Search.** Every Wikimedia read went to `en.wikipedia.org` from
-  the page first and only fell back to `/api/wiki` when the browser refused it,
-  so the refusal was what the console and URL Inspection recorded. The read now
-  goes to `/api/wiki` first — same origin, no preflight, no robots.txt refusal —
-  and the source itself is only tried if our own reader fails.
-- **Deleting a chat lived two taps away.** Every row in the saved-chats drawer
-  now carries its own delete button, beside the chat it deletes, with the
-  settings list still there for anyone who looks for it there.
-- **The logo showed as an empty box.** Every header `<img>` offered
-  `veridellindo-round.svg` as its only `1x` srcset candidate, and that wrapper
-  referenced an external PNG. An SVG loaded through `<img>` runs in secure
-  static mode, where the browser refuses to fetch anything external, so the
-  mark rendered as nothing. Both SVG wrappers embed their pixels again, and the
-  header now offers a real raster ladder (`logo-96/192/384.png` at 1x/2x/3x).
-- **Nothing versioned the brand URLs.** `_headers` gives
-  `/assets/img/brand/*` a one-day cache and the filenames never change, so a
-  browser that had seen the previous mark kept it. `stamp:build` now stamps
-  `?v=<build>` onto every brand URL in every page, which is what makes a logo
-  replacement visible on the next load.
-- **The structured-data logo declared 512×512 but pointed at a 256px SVG.** It
-  points at `logo-512.png`, which is the size it claims.
-- `stampBrandUrls` first shipped with its regex in a module-level `const` above
-  the loops that call it, so the temporal dead zone threw and silently skipped
-  every page. The regex is built inside the function now.
+## 6.10.70 — 2026-11-27
 
 ### Changed
-- **The chat has no character.** The botanical companion is gone: nine pose
-  assets deleted, the per-message avatar and its mood map removed, the welcome
-  illustration dropped and the welcome rebuilt as one column. The assistant is
-  identified by its name and signature line; the waiting state is three dots,
-  which report progress rather than a personality. The welcome copy no longer
-  promises a companion.
-- **The chat's action icons come from one set.** Listen, stop, copy, thumbs and
-  download carried their own inline `<svg>` strings and had drifted — the
-  download arrow at stroke 2, the stop square with a square corner, everything
-  else at 1.75 and round. `svgIcon()` is the only way to draw one now, and the
-  three remaining 2px strokes in the page markup were normalised.
-- `docs/DESIGN.md` records that a mascot must not come back.
 
+- back to the previous mark, and no cached copy can outlive it
+- stamp v6.10.70
+
+## 6.10.68 — 2026-11-27
 
 ### Changed
-- **The supplied hexagonal mark is the logo, everywhere.** `logo-master.png` is
-  now the supplied artwork, cut from its white field and carried on a
-  transparent one; every icon, app icon, maskable icon, favicon, tab SVG and
-  social card is generated from it by `npm run brand-assets`. The old
-  `veridellindo-round.svg` — a hand-embedded blue circle with a lotus, a star
-  and an open book — is produced from the master too, so the icon in the tab is
-  the same drawing as the mark beside it. It also stopped shipping 312 KB of
-  base64 and references the raster instead.
-- **The palette follows the mark.** Indigo `#4338ca`, blue `#2f4bd8` and
-  `#1a63d8` replace the orange–coral–magenta–violet identity; cyan `#12aec8`
-  and teal are the secondary family. Cool white `#f5f8fd` and deep navy
-  `#070d1a` replace the lilac and plum fields, and the design-system tokens,
-  the research desk, the chat surfaces and the generated social card were
-  retuned with them.
-- **Pink is gone from every gradient**, including the launcher, primary buttons,
-  the send button, the download button and the microphone's recording state,
-  which is a true red now rather than a crimson-pink.
-- Gradient stops that carry white text end at `#1a63d8`: the previous cyan end
-  measured 2.2:1 against white.
-- The default accent family is labelled **Indigo** instead of **Forest** — it
-  has been blue since the mark changed. The stored value stays `forest`, so no
-  reader's saved choice is reset.
-- `docs/DESIGN.md` and the README describe the new mark and palette.
 
-### Fixed
-- **A citation marker no longer leaves the article.** Every `<sup>` marker is
-  `<a href="#ref-3">`, and the hash router treated any fragment as a route, so
-  pressing `[1]` replaced the article with the not-found view. In-page anchors
-  are now scrolled to (and focused) instead of routed, and a fragment with no
-  matching element is swallowed rather than parsed as an address.
-- **Amigo's live research reached none of its providers.** The
-  `Content-Security-Policy` in `_headers` had no `connect-src` entry for
-  DuckDuckGo, the GitHub search API, Open-Meteo (weather and geocoding) or HN
-  Algolia, so the browser blocked every one of those lookups. All five are
-  allowed now, and `test/csp-connect-src.test.mjs` fails if a provider is added
-  to the client without being added to the policy.
-- **The 429 from `/api/chat` advertised no wait.** `json(body, status, extra)`
-  took only two arguments, so the `Retry-After` the caller passed was dropped.
-- **The OpenRouter key rotation advanced more than once per request.** The only
-  accessor had the rotation as a side effect and was called for the
-  `hasOpenRouter` check, again inside `runOpenRouter`, and once per GET health
-  check. `listOpenRouterKeys()` is the pure read; `openRouterKeys()` rotates.
-- **`X-Forwarded-For` was used whole as the rate-limit bucket**, so a client
-  could send its own chain and get a fresh allowance per request. The first
-  entry is the caller.
-- **A non-list in local storage crashed the views.** `getBookmarks()` and
-  `getHistory()` returned whatever JSON was stored; an object made `.some`
-  throw inside `isBookmarked`. Both now return a list or nothing.
-- **The active bottom-nav tab lost its colour.** `mobile.css` used
-  `var(--accent-ink)`, a token no theme defines, with no fallback — invalid at
-  computed-value time, so the label inherited the muted grey.
-- Removed a duplicated `og:image` and `twitter:image` from nine pages.
+- v6.10.67 — retired model replaced, Function headers hardened, snapshot stamping
+- 19 legacy !important flags removed, proven by pixel comparison
 
-## [6.11.0] — 28 November 2026
-
-### Added
-- Introduced **Veri**, a non-human, non-robot botanical companion based on the
-  supplied leaf mascot. Nine transparent WebP poses cover welcome, idle, wave,
-  thinking, warmth, explanation, celebration, listening and joy.
-- Added a large character-led greeting to the knowledge home page and Amigo's
-  empty state, plus a compact character avatar on every assistant message.
-- Linked the mascot's pose to request lifecycle states (thinking, responding,
-  completed, stopped and error); image generation gets a separate celebration
-  pose. All motion respects `prefers-reduced-motion`.
-- Added `assets/css/experience.css` as the site-wide, cache-busted experience
-  layer and widened desktop article panels modestly while preserving the TOC
-  rail, one-column mobile flow and readable line measure.
-- Added dependency-free regression tests for the mascot assets, state mapping,
-  responsive rules, reduced motion and build-stamp integration.
+## 6.10.66 — 2026-11-27
 
 ### Changed
-- Updated `docs/DESIGN.md` to distinguish the product mark, assistant name and
-  Veri mascot. The supplied Veridellindo logo remains the product identity.
-- Added the 6.11.0 audit record to `docs/` and the documentation index.
 
-### Verified
-- `npm run doctor`: all six checks passed. `npm run check`: all 40 modules parsed,
-  all imports resolved, and 22 HTML pages / 47 JavaScript files passed the site audit.
-- The five new Veri integration tests pass. The full suite reports 215 passing
-  tests; six test files cannot load because `jsdom` is absent after the local
-  dependency-install attempt timed out. This is an environment limitation, not
-  a passing full-suite claim; details are in `docs/DEEP-AUDIT-6.11.0.md`.
-- `npm run audit:deep` reports no problems and one existing warning: 73
-  `!important` rules in `assets/css/mobile.css`.
+- Version bump: the build stamp and nothing else.
 
-## [6.10.67] — 27 November 2026
-
-### Fixed
-- Replaced the retired Workers AI `@cf/meta/llama-3.2-3b-instruct` selection with
-  Cloudflare’s recommended `@cf/google/gemma-4-26b-a4b-it` model across the
-  Pages API, Amigo selector and optional standalone Worker. Existing browser
-  settings that selected the retired model are migrated automatically.
-- Corrected the Amigo engine label so Gemma 4 is not displayed as Llama 3.3.
-- Added shared security and no-cache headers to Pages Function responses;
-  `_headers` alone does not cover Functions-generated responses.
-- Refined the rounded glass composer and suggestion panel across the main
-  search surface, themes and Amigo chat, including reduced-transparency fallbacks.
-- Corrected Workers AI comments so the included daily allocation is not
-  described as unlimited/free usage.
-- Made build stamping work from downloaded source archives without `.git` by
-  assigning a deterministic snapshot fingerprint while preserving real Git SHAs
-  in normal checkouts.
-
-### Verified
-- Added regression coverage for the Gemma model catalogue/routing, legacy
-  setting migration, Pages Function response headers and SSE preservation.
-- Full source review and final test/audit results are recorded in
-  `docs/REVIEW-2026-11-27.md`.
-
-## [6.10.65] — 27 November 2026
+## 6.10.65 — 2026-11-27
 
 ### Security
 - **`ci` declares its token scope.** The workflow had no `permissions` block, so
@@ -2214,7 +2154,53 @@ The build id on every page is `<version>-<commit>`, written by
   and a per-job timeout; each file was parsed as YAML after the edit.
 - `npm run verify` passes (234 tests) on the stamped tree.
 
-## [6.10.57] — 25 November 2026
+## 6.10.64 — 2026-11-26
+
+### Changed
+
+- the new lotus is the mark the browser actually draws
+- stamp v6.10.63
+
+## 6.10.62 — 2026-11-26
+
+### Changed
+
+- the chat page gets the surface sheet, the master ships at half the weight
+- stamp v6.10.61
+- stamp v6.10.61
+
+## 6.10.61 — 2026-11-26
+
+### Changed
+
+- the new mark is the only mark; article pages get the surface system
+- stamp v6.10.60
+
+## 6.10.59 — 2026-11-25
+
+### Changed
+
+- add circular Veridellindo SVG identity
+- add circular Veridellindo SVG identity
+- apply circular gradient logo across site pages
+- apply circular gradient logo across site pages
+- apply circular gradient logo across site pages
+- apply circular gradient logo across site pages
+- apply circular gradient logo across site pages
+- apply circular gradient logo across article pages
+- apply circular gradient logo across article pages
+- apply circular gradient logo across article pages
+- apply circular gradient logo across article pages
+- apply circular gradient logo across article pages
+- …and 98 more
+
+## 6.10.58 — 2026-11-25
+
+### Changed
+
+- automatically bump version after successful main checks
+
+## 6.10.57 — 2026-11-25
 
 ### Changed
 - Bump the site version so this maintenance update is visible in the footer and build stamp.
@@ -2223,137 +2209,45 @@ The build id on every page is `<version>-<commit>`, written by
 ### Verified
 - Version workflow checks the package, lockfile, site configuration and every generated HTML build marker against the exact commit.
 
-## [6.10.54] — 22 November 2026
-
-The release where the reading model, the surfaces and the brand were settled.
-
-### Changed
-- **Answers and articles read in Q&A lines**: one sentence per line, ending at
-  its full stop. The Core answer and Key points sections were removed from every
-  surface; a sentence over ~360 characters is broken at a semicolon or comma.
-- **Multimorphism is one system** in one sheet, applied by default (`soft`),
-  with each preset carrying its own face, shadow, border, blur and corner
-  radius. It reaches every container surface and no reading surface.
-- **Brand**: one master produces every icon size, the maskable icon, the
-  favicon and the social card; every brand URL carries the build, so a cached
-  copy cannot outlive a logo change.
-- **Ask page**: Workers AI (Pages Function `/api/answer`) phrases the question
-  each section answers and orders its lines, with a strict grounding check and
-  the page's own ranking as the fallback.
-
-### Fixed
-- The floating Amigo launcher is shown at every width and can be dragged up or
-  down; the chat rail has one working control per layout.
-- The send arrow is centred on the circle's centre, not beside the label.
-- Contributor initials no longer print through a logo; a failed avatar falls
-  back to the initials instead of an empty circle.
-- Thirteen article pages said "Veridellindo" — the retired name — in their titles,
-  structured data, header and footer.
-- Dead weight removed: six unused exports, two unreferenced modules
-  (`library-search.js`, `ollama-client.js`), seven orphaned mascot images, and
-  the key-points CSS the removal orphaned.
-
-### Note
-Releases 6.2.0 – 6.10.43 were shipped without changelog entries; their commits
-are in the git log, and this file resumes here.
-
-## [6.1.0] — 14 November 2026
-
-The release that makes the repository as orderly as the site. No reading
-behaviour changed; everything here is about finding things, keeping them
-consistent, and noticing drift before a reader does.
-
-### Added
-
-- **`npm run doctor`** — one command that runs the push-time checks in the
-  order that fails fastest and prints a single verdict. `npm run doctor:full`
-  adds the 270-test suite. Wired into CI and into the weekly health run.
-- **`docs/`** — the working documents in one folder with an index
-  (`docs/README.md`), so the repository root holds the front door, the licence
-  and the changelog rather than eight loose markdown files.
-- **`docs/MAINTENANCE.md`** — the runbook: what to run, how often, what each
-  failure means, how to add an article, how to release, and what must never be
-  committed.
-- **`CODE_OF_CONDUCT.md`** — including the one rule specific to this project:
-  a change that lets the product present an uncited claim as sourced is out of
-  scope.
-- **`.editorconfig`** — two-space indent, LF, a final newline, and the one
-  exception that matters: markdown keeps its trailing double spaces, because
-  they are hard line breaks.
-- **`CHANGELOG.md`** — this file.
-
-### Changed
-
-- `CONTRIBUTING.md`, `DESIGN.md`, `AUDIT.md`, `QUALITY.md` and `SECURITY.md`
-  moved into `docs/`. Git history follows them; the old root paths are gone
-  rather than duplicated, so there is one copy of each document.
-- The README now carries a repository map and a short "keeping it organised"
-  section that points at the runbook instead of restating it.
-
-### Removed
-
-- Four empty directories (`data/`, `src/`, `styles/`, `tests/`) left behind by
-  the previous rewrite. Git never tracked them, but they made a fresh checkout
-  look like it had two of everything.
-
-### Verified
-
-`npm run check` — 48 modules, 22 pages, one version. `npm test` — 270 passed,
-0 failed. `npm run doctor:full` — all green.
-
-## [6.0.0] — 14 November 2026
-
-The rebuild. The whole site was brought onto one identity and one checked set of
-pages, on the capability set of the earlier Encyclopaedia Mundi tree, under the
-repository name that was already published.
-
-### Added
-
-- **A new mark** — a faceted V on the forest-to-copper tile, with a single dot
-  beneath the point for the source. Shipped as SVG and at 48, 96, 180, 192 and
-  512 px, plus a maskable icon and a 1200×630 social card drawn from the same
-  geometry.
-- **`test/identity.test.mjs`** — nine checks that read the files that ship and
-  fail if a page loses its skip link or its canonical, if a stylesheet ships
-  unreferenced, if the old product name returns, if a brand asset goes missing,
-  or if the package, the manifest and `wrangler.toml` disagree on one name.
-- **Preconnect** to the three Wikimedia hosts a page actually calls, from the
-  document head.
-- **Structured data** on `articles/`, `chat/`, `help/`, `how-it-works/` and
-  `research/`, matching the shape the article and topic pages already used.
-
-### Changed
-
-- **One name everywhere** — product, package, Pages project, manifest, storage
-  keys, meta tags and canonical host are all `veridell`; the repository stays
-  `galeoindus/veridellindo`.
-- **One promise** — *Every answer, with its source.* replaces *From question to
-  understanding* in the manifest, `config.js`, `i18n.js` and the structured
-  data.
-- **All 22 pages** now carry a skip link that lands on a landmark that exists.
-  `research/` gained the addressable `<main>` it never had.
-- The site now ships the full capability set of the earlier tree: the research
-  desk, the library across sister projects, on-this-day, topics, the twelve
-  content languages and the Amigo chat surface.
+## 6.6.0 — 2026-11-15
 
 ### Fixed
 
-- The social card read `indusmova`, with a wordmark two renames out of date. It
-  was shipping on every link preview.
+- deleting a chat from the rail deleted nothing
 
-## Earlier
+## 6.5.0 — 2026-11-14
 
-The site ran as Encyclopaedia Mundi through 5.29–5.34 before this repository
-carried it. Those releases added the AI Mode chat surface, question-aware model
-routing, the site guide that answers questions about the product itself from the
-product's own facts, and free-only OpenRouter routing. Their detail lives in
-`docs/AUDIT.md`, which is append-only.
+## 6.4.0 — 2026-11-14
 
+### Maintenance
 
-## 7.0.1 — Home cards and contribution layout
+- point repository references at renamed repo veridellindo
 
-- Rebuilt the homepage surface hierarchy around white editorial cards with consistent spacing. Question, category, trending and how-it-works items now have individual card boundaries.
-- Gave Sources & attribution its own page layout and centered provider marks in fixed, contained logo wells.
-- Reworked Credits & contributors cards into a consistent vertical layout: centered marks/avatars, aligned type, matching card heights and predictable spacing.
-- Added explicit separation between the final contributor card (Dependabot) and the attribution note below it; removed the cramped divider relationship.
-- Preserved Google Search Console and Bing Webmaster Tools verification metadata.
+## 6.3.0 — 2026-11-14
+
+### Changed
+
+- a paste-ready variable list for Cloudflare Pages
+
+## 6.2.0 — 2026-11-14
+
+### Fixed
+
+- make the site actually work, and stream the chat
+- the stylesheet always loads, and the page stops shifting
+
+### Changed
+
+- Encyclopaedia Mundi — a rewrite of the site
+- Publish fresh: no links to any previous host or repository
+- the site is now Veridell
+- install dependencies before verifying
+- front page: article of the day, picture of the day, most read — with pictures
+- front page: only a picture-led article of the day
+- fix the dead controls, add dictation, attachments and a credits page
+- every Wikimedia service on the article page, and the article in other languages
+- one card system, three materials, and pictures that sit right
+- the day's article has its picture, a new mark, a mascot and a translator
+- six OpenRouter keys in a rotation, a working Ollama check, real credit logos
+- the maintenance that keeps the site honest
+- …and 3 more

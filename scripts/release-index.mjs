@@ -53,6 +53,17 @@ for (const [version, hash] of Object.entries(UNRECORDED)) {
 }
 versions.sort((a, b) => a.index - b.index);
 
+/* One row per version. 6.11.35 was committed twice — once as the release that
+ * carried the work, once again by the auto-version workflow reading a stale
+ * version — so the index printed the same version twice with two different
+ * commits. The later commit is the one the published range release names, so
+ * that is the row that stays. */
+const seenVersion = new Set();
+for (let i = versions.length - 1; i >= 0; i -= 1) {
+  if (seenVersion.has(versions[i].version)) versions.splice(i, 1);
+  else seenVersion.add(versions[i].version);
+}
+
 const changelog = existsSync(join(ROOT, 'CHANGELOG.md')) ? readFileSync(join(ROOT, 'CHANGELOG.md'), 'utf8') : '';
 const sections = new Map();
 for (const block of changelog.split(/^##\s+/m).slice(1)) {
@@ -152,6 +163,19 @@ for (const v of [...versions].reverse()) {
   byLine.get(line).push(v);
 }
 
+/* Versions that were published as one consolidated GitHub Release rather than
+ * one release each. The tag exists once, at the top of the line, so linking a
+ * per-version tag would give the reader a 404 — 113 rows did exactly that. */
+const CONSOLIDATED = new Map([
+  ['6.10', 'v6.10.77'],
+  ['6.11', 'v6.11.45'],
+  ['6.12', 'v6.12.57'],
+]);
+const releaseUrl = (version) => {
+  const line = version.split('.').slice(0, 2).join('.');
+  return `https://github.com/galeoindus/veridellindo/releases/tag/${CONSOLIDATED.get(line) || `v${version}`}`;
+};
+
 const out = [];
 out.push('# Releases');
 out.push('');
@@ -161,7 +185,7 @@ out.push('| Version | Date | Commit | Notes |');
 out.push('|---|---|---|---|');
 for (const v of [...versions].reverse()) {
   const note = summary(v) ? tableCell(summary(v)) : (v.subject.includes('auto-version') ? 'Automatic patch release.' : tableCell(v.subject.replace(/^release:\s*/, '')));
-  out.push(`| [v${v.version}](https://github.com/galeoindus/veridellindo/releases/tag/v${v.version}) | ${v.date} | \`${v.hash.slice(0, 8)}\` | ${note} |`);
+  out.push(`| [v${v.version}](${releaseUrl(v.version)}) | ${v.date} | \`${v.hash.slice(0, 8)}\` | ${note} |`);
 }
 out.push('');
 /* The project is older than this repository. These rows cannot be derived from

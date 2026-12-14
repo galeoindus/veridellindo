@@ -493,6 +493,9 @@ No accounts, no cookies, no tracking of readers. No analytics or session-replay 
 - **Wikipedia article text** — CC BY-SA 4.0.
 - **Wikidata data** — CC0 1.0.
 - **Wikimedia Commons files** — their own licences, shown with each image.
+- **The full content terms** — [`docs/CONTENT-LICENSES.md`](docs/CONTENT-LICENSES.md),
+  kept out of `LICENSE` so that file stays the MIT template and GitHub can
+  identify the licence.
 
 Veridellindo is an independent reader and is **not affiliated with or endorsed by the Wikimedia Foundation**.
 

@@ -1,3 +1,25 @@
+# Repository audit — 14 December 2026 (v7.1.24)
+
+The shipped site was checked and passed; what was broken was the record of it.
+Five defects, all in the repository's own paperwork, none in a page a reader
+loads.
+
+| # | Finding | Fix | Held by |
+|---|---|---|---|
+| F-01 | `RELEASES.md` linked 113 of its 146 rows to `/releases/tag/v<version>`, and only 34 of those tags exist — the 6.10, 6.11 and 6.12 patch lines were each published as one consolidated Release | `scripts/release-index.mjs` maps a version to the Release that carries it; a version with its own tag still links to it | `npm run releases:check` |
+| F-02 | The same table listed v6.11.35 twice, against two different commits, because the version was committed as a release and again by the auto-version workflow | One row per version; the later commit stays, which is the one the published range Release names | `npm run releases:check` |
+| F-03 | `CHANGELOG.md` had its title at line 326, `7.0.0`/`7.0.1` below it and `7.1.x` above, three sections repeated four times each, and **no section at all for 128 of 146 versions** | Rebuilt: one title, newest first, one section per version, one heading per kind; the missing sections written from `git log` by `release-index.mjs --notes` | reviewed by hand; `changelog-section.mjs` still reads every section |
+| F-04 | GitHub reported the licence as "Other" / NOASSERTION, because `LICENSE` carried an appendix of Wikimedia content terms after the MIT text | `LICENSE` is the MIT template again; the content terms moved to `docs/CONTENT-LICENSES.md` | `test/docs-index.test.mjs` |
+| F-05 | `docs/README.md` indexed 12 of 30 documents and still said "the thirteen published articles" and "the four built bundles" | Complete index in five groups; counts corrected to 22 articles and one bundle | `test/docs-index.test.mjs` |
+
+Scope and limits, stated plainly: `npm run check`, `npm test` (483/483) and
+`npm run doctor` (6/6) pass on this tree. The browser suites were **not** run
+here — no Chrome in the environment — so this release carries no new evidence
+about layout, translation or navigation. It did not need to: no page,
+stylesheet or browser module changed.
+
+---
+
 # Corrective release audit — 1 December 2026 (v6.11.35)
 
 The uploaded source archive was reviewed across pages, shared modules, CSS layers, Amigo chat persistence, the Pages API, the standalone Worker, tests, scripts and deployment configuration. The principal defects were image payloads being discarded above 250,000 characters, a race between IndexedDB hydration and new chat actions, unawaited/out-of-order history writes, a 256 KiB chat endpoint cap that contradicted the 8 MiB file picker, and a Worker limiter that cleared every caller entry at once. These are corrected and regression-tested in this release.

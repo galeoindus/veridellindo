@@ -1,6 +1,34 @@
 # Quality report — release verification history
 
-## Current verification — 12 December 2026 — Veridellindo 7.1.1
+## Current verification — 14 December 2026 — Veridellindo 7.1.24
+
+| Check | Command / evidence | Status |
+|---|---|---|
+| Project health | `npm run doctor` | **pass** — all 6 checks passed (modules, pages, deep consistency, code scan, health and drift) |
+| Module/import/site check | `npm run check` | **pass** — 151 modules parsed; every import resolves; 55 JavaScript files and 31 HTML pages checked; local asset paths/build IDs consistent; 22 article frames |
+| Full test suite | `npm test` | **pass** — 483 passed, 0 failed |
+| Release index | `npm run releases:check` | **pass** — RELEASES.md current, 146 versions, 0 dead release links |
+| Dependency installation | `npm ci` | **pass** — 0 npm audit vulnerabilities |
+| Browser layout | `npm run check:layout` | **not run** — no Chrome in this environment |
+| Site-wide browser sweep | `npm run check:site` | **not run** — no Chrome in this environment |
+| Browser regression | `npm run check:browser` | **not run** — no Chrome in this environment |
+| Lighthouse / Core Web Vitals | — | **not run** |
+| Real-device Android / iOS | — | **not run** |
+
+Environment: Node.js 20.20.2, npm 10.8.2. This release changes no page, no
+stylesheet and no module the browser runs: it repairs the release index, the
+changelog, the licence file and the documentation index, and adds one test file
+(`test/docs-index.test.mjs`). The build stamp moved to `7.1.24` because every
+release does; that is the only change to the shipped tree.
+
+What this table does **not** prove: the browser suites were not run here, so
+nothing in this release is evidence about layout, translation or navigation in
+a real browser. They were unchanged by this work, and the previous run against
+them still stands for the code they cover.
+
+---
+
+## Previous verification — 12 December 2026 — Veridellindo 7.1.1
 
 | Check | Command / evidence | Status |
 |---|---|---|

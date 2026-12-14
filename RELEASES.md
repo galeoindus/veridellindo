@@ -1,6 +1,6 @@
 # Releases
 
-Every version this project has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 159 versions between 2026-11-14 and 2026-12-14. Do not edit by hand; run the script.
+Every version this project has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 160 versions between 2026-11-14 and 2026-12-14. Do not edit by hand; run the script.
 
 ## Before this repository — 20 October to 14 November 2026
 
@@ -22,6 +22,7 @@ The full lineage, with what is verifiable from this repository and what is the o
 
 | Version | Date | Commit | Notes |
 |---|---|---|---|
+| [v7.1.31](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.31) | 2026-12-14 | `0e0e3a36` | The v7.1.30 GitHub Release was created against `main` a moment before its own commit landed, so its tag points at `e3b6b75b` — the release-index refre |
 | [v7.1.30](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.30) | 2026-12-14 | `e9f8b3d0` | 7.1.29 replaced `engines.node` with `^20.19.0 \|\| ^22.13.0 \|\| >=24.0.0` and said `npm ci --engine-strict` "failed on a machine that runs every check". |
 | [v7.1.29](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.29) | 2026-12-14 | `5922b5fd` | `axe` reported `image-redundant-alt` on 21 nodes across `/articles/Ashoka/`, `/articles/Chess/` and `/articles/Cricket/`: Wikipedia writes `<img alt=" |
 | [v7.1.28](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.28) | 2026-12-14 | `b0b6acc9` | The identity is now the lotus flame inside a ring, taken from the ten colourways supplied for it. |

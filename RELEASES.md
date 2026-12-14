@@ -1,6 +1,6 @@
 # Releases
 
-Every version this project has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 157 versions between 2026-11-14 and 2026-12-14. Do not edit by hand; run the script.
+Every version this project has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 158 versions between 2026-11-14 and 2026-12-14. Do not edit by hand; run the script.
 
 ## Before this repository — 20 October to 14 November 2026
 
@@ -22,6 +22,7 @@ The full lineage, with what is verifiable from this repository and what is the o
 
 | Version | Date | Commit | Notes |
 |---|---|---|---|
+| [v7.1.29](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.29) | 2026-12-14 | `5922b5fd` | `axe` reported `image-redundant-alt` on 21 nodes across `/articles/Ashoka/`, `/articles/Chess/` and `/articles/Cricket/`: Wikipedia writes `<img alt=" |
 | [v7.1.28](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.28) | 2026-12-14 | `b0b6acc9` | The identity is now the lotus flame inside a ring, taken from the ten colourways supplied for it. |
 | [v7.1.27](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.27) | 2026-12-14 | `1111c8eb` | Automatic patch release. |
 | [v7.1.26](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.26) | 2026-12-14 | `93f47c07` | `RELEASES.md` and `CHANGELOG.md` both skipped **6.0.0, 6.1.0, 6.10.54, 6.10.67, 6.11.0 and 6.12.0**. |

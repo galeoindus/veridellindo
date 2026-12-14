@@ -392,7 +392,9 @@ because `npx` downloads Wrangler.
 
 ### Requirements
 
-- **Node.js 22.12 or newer** for `npm ci`, `npm test` and the scripts
+- **Node.js 20.19 or newer** for `npm ci`, `npm test` and the scripts
+  (20.19+, 22.13+ or 24+ — `jsdom`, the DOM test harness, supports those three
+  lines and no others)
   (`package.json` declares this in `engines`); **22.19 or newer** for Wrangler.
 - **Python 3** for `python3 -m http.server` and for the article tooling
   (`pip install -r requirements.txt` installs Beautiful Soup and lxml, which

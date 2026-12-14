@@ -214,6 +214,121 @@ def build_main(source: str) -> str | None:
     )
 
 
+
+# Three markups carry the same caption three different ways: `<figure>` with a
+# `<figcaption>`, the older `<div class="thumb">` with a `thumbcaption`, and a
+# gallery's `<div class="gallerytext">`. All three repeat the image's alt.
+CAPTION_RE = re.compile(
+    r'<(?:figcaption|div)\b[^>]*class="[^"]*(?:figcaption|thumbcaption|gallerytext)[^"]*"[^>]*>(.*?)</(?:figcaption|div)>',
+    re.I | re.S,
+)
+IMG_RE = re.compile(r"<img\b[^>]*>", re.I | re.S)
+# The source uses both quote styles: `alt="…"` and, where the text
+# itself contains a double quote, `alt='…'`.
+ALT_RE = re.compile(r"\salt=([\"\'])(.*?)\1", re.I | re.S)
+
+
+def _same_words(text: str) -> str:
+    """A caption and an alt as comparable text.
+
+    Stripping a tag leaves a space behind, so "the Jardin du Luxembourg, Paris"
+    becomes "the Jardin du Luxembourg , Paris" and no longer equals the alt.
+    Whitespace before punctuation is closed up before the comparison; nothing
+    else is changed, because anything else could make two different sentences
+    look the same.
+    """
+    collapsed = " ".join(plain(text).split()).casefold()
+    # A removed tag leaves a space on both sides of it, so `the "Lion Capital`
+    # becomes `the " Lion Capital`. Quotes bind to their content the way
+    # punctuation does, so the gap is closed on both sides of them.
+    collapsed = re.sub(r"\s+([,.;:!?)\]\"'\u201d\u2019])", r"\1", collapsed)
+    return re.sub(r"([\"'\u201c\u2018])\s+", r"\1", collapsed)
+
+
+def _dedupe_pass(source: str) -> str:
+    """Empty the alt of an image whose caption already says the same thing.
+
+    Wikipedia writes `<img alt="Examples of castling">` inside a figure whose
+    caption reads "Examples of castling", and the same pairing in the older
+    `<div class="thumb">` markup with a `thumbcaption`. A screen reader
+    announces the picture twice; axe reports it as `image-redundant-alt` — 21
+    nodes over three published articles.
+
+    The rule does not try to parse the container, because both markups nest
+    differently and a regex over nested divs is a bug waiting to happen. It
+    works backwards from each caption instead: the nearest image above it whose
+    alt is exactly the caption's text is the one the caption describes. A
+    caption whose text differs from every alt above it changes nothing.
+    """
+    edits: list[tuple[int, int]] = []
+    for caption in CAPTION_RE.finditer(source):
+        said = _same_words(caption.group(1))
+        if not said:
+            continue
+        # Look back only as far as the previous caption: anything older belongs
+        # to a different picture.
+        floor = 0
+        for earlier in CAPTION_RE.finditer(source, 0, caption.start()):
+            floor = earlier.end()
+        window = source[floor:caption.start()]
+        for image in reversed(list(IMG_RE.finditer(window))):
+            alt = ALT_RE.search(image.group(0))
+            if not alt:
+                continue
+            if _same_words(html.unescape(alt.group(2))) != said:
+                continue
+            start = floor + image.start() + alt.start()
+            edits.append((start, floor + image.start() + alt.end()))
+            break
+
+    for start, end in sorted(edits, reverse=True):
+        # The project's health check requires an empty alt to say out loud that
+        # the picture is decorative, so the marker travels with it. The caption
+        # beside the image is what a screen reader announces.
+        source = source[:start] + ' alt="" aria-hidden="true"' + source[end:]
+    return source
+
+
+def dedupe_alt(source: str) -> str:
+    """Run the pass until it stops changing the page.
+
+    One pass empties the nearest matching image for each caption. A gallery can
+    put two images with the same alt above one caption, so a single pass leaves
+    work behind — and a rule that is not idempotent makes `--check` fail on the
+    file it just wrote. The loop is bounded; four passes is more than the
+    deepest gallery in this tree needs.
+    """
+    for _ in range(4):
+        updated = _dedupe_pass(source)
+        if updated == source:
+            break
+        source = updated
+    return _mark_decorative(source)
+
+
+IMG_TAG_RE = re.compile(r"<img\b[^>]*>", re.I)
+
+
+def _mark_decorative(source: str) -> str:
+    """Say out loud that an image with no alt is decorative.
+
+    The project's health check fails an `<img alt="">` that does not carry
+    `aria-hidden="true"` — an empty alt is a claim about the picture, and the
+    claim has to be explicit. This also repairs pages that were deduplicated
+    before the marker existed, so the rule is idempotent in both directions.
+    """
+
+    def fix(image):
+        tag = image.group(0)
+        if "aria-hidden" in tag.lower():
+            return tag
+        if 'alt=""' not in tag and "alt=''" not in tag:
+            return tag
+        return tag.replace('alt=""', 'alt="" aria-hidden="true"', 1)
+
+    return IMG_TAG_RE.sub(fix, source)
+
+
 def pages() -> list[Path]:
     return sorted(p for p in ARTICLES.glob("*/index.html") if p.parent.name != "articles")
 
@@ -235,6 +350,9 @@ def main() -> int:
         # The retired frame's behaviour script (header search, appearance group,
         # navigation column) has nothing left to drive on these pages.
         updated = re.sub(r'\s*<script[^>]*src="/assets/js/wiki-tools\.js[^"]*"[^>]*>\s*</script>', "", updated)
+        # A figure whose caption repeats its alt is announced twice by a screen
+        # reader; the picture is decorative there and its alt belongs empty.
+        updated = dedupe_alt(updated)
         if updated == source:
             continue
         changed += 1

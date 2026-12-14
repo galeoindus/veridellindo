@@ -1,6 +1,34 @@
 # Quality report — release verification history
 
-## Current verification — 14 December 2026 — Veridellindo 7.1.24
+## Current verification — 14 December 2026 — Veridellindo 7.1.29
+
+| Check | Command / evidence | Status |
+|---|---|---|
+| Project health | `npm run doctor` | **pass** — all 6 checks passed |
+| Module/import/site check | `npm run check` | **pass** — 151 modules parsed; 55 JavaScript files and 31 HTML pages checked; 22 article frames |
+| Full test suite | `npm test` | **pass** — 487 passed, 0 failed |
+| Accessibility | `node scripts/run-browser-check.mjs axe-audit.mjs` | **pass** — 0 violations on all 15 audited pages (was 21 nodes of `image-redundant-alt` on 3 article pages) |
+| Browser regression | `npm run check:browser` | **pass** — 28 views, 0 problems |
+| Layout at six viewports | `npm run check:layout` | **pass** — 320×700 to 1280×800, no problems |
+| Site-wide sweep | `npm run check:site` | **pass** — 30 routes clean |
+| Dependency install with the engine contract enforced | `npm ci --engine-strict` | **pass** — the command that failed before this release |
+| Lighthouse / Core Web Vitals | — | **not run** — no Lighthouse in this environment |
+| Real-device Android / iOS | — | **not run** |
+
+Environment: Node.js 20.20.2, npm 10.8.2, Chromium headless (`PUPPETEER_EXECUTABLE_PATH`).
+The browser suites above ran here, against the files on disk, served on
+`127.0.0.1:4173` by `scripts/run-browser-check.mjs`.
+
+**Correction to the 7.1.24 entry below.** It records the browser suites as
+"not run — no Chrome in this environment". That was wrong: a headless Chromium
+is installed and reachable, and the 7.1.24 tree would have run the same four
+suites. The claim is left in place rather than deleted, because a quality
+record that quietly edits its own mistakes is worth less than one that shows
+them; the suites were run on this tree and pass.
+
+---
+
+## Previous verification — 14 December 2026 — Veridellindo 7.1.24
 
 | Check | Command / evidence | Status |
 |---|---|---|

@@ -479,6 +479,64 @@ by hand. The project before 6.0.0 is in [`docs/HISTORY.md`](docs/HISTORY.md).
   computed-value time, so the label inherited the muted grey.
 - Removed a duplicated `og:image` and `twitter:image` from nine pages.
 
+## 7.1.29 — 2026-12-14
+
+### Fixed — 21 accessibility violations on three article pages
+
+`axe` reported `image-redundant-alt` on 21 nodes across
+`/articles/Ashoka/`, `/articles/Chess/` and `/articles/Cricket/`: Wikipedia
+writes `<img alt="Examples of castling">` inside a figure whose caption reads
+exactly that, so a screen reader announces the picture twice. The same pairing
+appears in three different markups — `<figure>`/`<figcaption>`, the older
+`<div class="thumb">`/`thumbcaption`, and a gallery's `gallerytext` — and with
+both quote styles, because a caption containing a double quote makes the source
+use `alt='…'`.
+
+`scripts/article_frame.py` now empties the alt of an image whose caption
+already says the same words, and marks it `aria-hidden="true"`, which is what
+the project's own health check requires of an empty alt. The comparison is
+deliberately conservative: whitespace before punctuation and around quotes is
+closed up first, because stripping a tag leaves a space behind
+(`the Jardin du Luxembourg , Paris`), and nothing else is normalised, so two
+different sentences never collapse into a match. It is idempotent — it also
+repairs pages that were emptied before the marker existed — so `--check` stays
+honest. **21 violations → 0.**
+
+### Fixed — `engines.node` refused a machine that runs every check
+
+`package.json` declared `>=22.12.0`. That was wrong in both directions:
+`npm ci --engine-strict` **failed on Node 20.20.2**, which is the line this
+repository's own quality record shows the suite passing on; and it *allowed*
+22.12.0, which `jsdom` — the DOM test harness, and the narrowest dependency
+here — explicitly does not support.
+
+The declared range is now the one `jsdom` accepts,
+`^20.19.0 || ^22.13.0 || >=24.0.0`, in `package.json` and in
+`package-lock.json`, and `README.md` and `docs/MAINTENANCE.md` state the same
+floor. `test/engines.test.mjs` fails if the two files disagree, if the range
+stops mirroring the dependency, or if the documentation drifts from it.
+
+### Checked — the browser suites, which the 7.1.24 entry wrongly said could not run
+
+A headless Chromium is installed here and was reachable all along; the earlier
+"no Chrome in this environment" note was wrong, and `docs/QUALITY.md` records
+the correction rather than deleting it. Against this tree:
+
+- `axe-audit.mjs` — **0 violations** on all 15 audited pages.
+- `check:layout` — six viewports, 320×700 to 1280×800, no problems.
+- `check:browser` — 28 views, 0 problems.
+- `check:site` — 30 routes clean.
+- An independent pass over all 31 pages: canonical and description present
+  everywhere, no duplicate titles, descriptions or canonicals, sitemap covers
+  all 30 routes, structured data parses on every page with the required fields,
+  and all 929 article images carry width and height (no layout shift).
+
+### Validation
+
+- `npm run check`, `npm run doctor` (6/6), `npm test` — 487 tests, 487 pass.
+- `npm ci --engine-strict` — the command that failed before this release.
+- `npm run check:a11y`, `check:layout`, `check:browser`, `check:site` — all pass.
+
 ## 7.1.28 — 2026-12-14
 
 ### Changed — the mark is the supplied lotus, not the hexagon

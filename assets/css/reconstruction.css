@@ -271,6 +271,7 @@ html[data-theme="dark"] .article-header { background:linear-gradient(112deg,rgba
 
 /* Crawlable/static article pages share the same reading language. */
 body.page-article { background:var(--page); color:var(--text); }
+body.page-article .article-page { overflow-x:clip; }
 body.page-article .topbar,body.page-article .site-header { background:var(--surface-glass); border-bottom:1px solid var(--line); backdrop-filter:blur(22px); }
 body.page-article main.wrap,body.page-article #main.wrap { display:block; width:min(100% - 52px,var(--frame)); max-width:var(--frame); margin:30px auto 75px; padding:0; }
 

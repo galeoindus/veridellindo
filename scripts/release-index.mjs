@@ -84,10 +84,22 @@ const GROUP = [
 
 function summary(version) {
   const section = sections.get(version.version);
-  if (section) {
-    const first = section.split(/\n\s*\n/)[0].replace(/^###.*$/m, '').replace(/^-\s*/gm, '').trim();
-    // A markdown table cell is one line: collapse the paragraph.
-    if (first) return first.replace(/\s+/g, ' ').split(/(?<=\.)\s/)[0].slice(0, 150);
+  if (!section) return '';
+  /* A section that opens with `### Fixed` used to yield an empty summary,
+   * because the first block was the heading itself and stripping it left
+   * nothing — so the row fell back to the raw commit subject and the whole
+   * column read "v7.1.24" or "Automatic patch release." Take the first block
+   * that actually carries a sentence. */
+  for (const block of section.split(/\n\s*\n/)) {
+    const text = block
+      .split('\n')
+      .filter((line) => !/^\s*#{1,6}\s/.test(line))
+      .join(' ')
+      .replace(/^[-*]\s*/gm, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!text) continue;
+    return text.split(/(?<=\.)\s/)[0].slice(0, 150);
   }
   return '';
 }

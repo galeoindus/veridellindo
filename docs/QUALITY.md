@@ -1,17 +1,18 @@
 # Quality report — release verification history
 
-## Current verification — 14 December 2026 — Veridellindo 7.1.29
+## Current verification — 14 December 2026 — Veridellindo 7.1.30
 
 | Check | Command / evidence | Status |
 |---|---|---|
 | Project health | `npm run doctor` | **pass** — all 6 checks passed |
 | Module/import/site check | `npm run check` | **pass** — 151 modules parsed; 55 JavaScript files and 31 HTML pages checked; 22 article frames |
 | Full test suite | `npm test` | **pass** — 487 passed, 0 failed |
+| Engine contract | `test/engines.test.mjs`, `test/runtime-policy.test.mjs` | **pass** — the declared range is derived from `jsdom` and drops its end-of-life Node 20 line |
 | Accessibility | `node scripts/run-browser-check.mjs axe-audit.mjs` | **pass** — 0 violations on all 15 audited pages (was 21 nodes of `image-redundant-alt` on 3 article pages) |
 | Browser regression | `npm run check:browser` | **pass** — 28 views, 0 problems |
 | Layout at six viewports | `npm run check:layout` | **pass** — 320×700 to 1280×800, no problems |
 | Site-wide sweep | `npm run check:site` | **pass** — 30 routes clean |
-| Dependency install with the engine contract enforced | `npm ci --engine-strict` | **pass** — the command that failed before this release |
+| Dependency install with the engine contract enforced | `npm ci --engine-strict` | **not applicable here** — this sandbox runs Node 20.20.2, which the contract now refuses on purpose (Node 20 is end-of-life). The contract itself is checked by `test/engines.test.mjs` |
 | Lighthouse / Core Web Vitals | — | **not run** — no Lighthouse in this environment |
 | Real-device Android / iOS | — | **not run** |
 

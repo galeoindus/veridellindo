@@ -7,7 +7,7 @@ const read = (path) => readFile(new URL('../' + path, import.meta.url), 'utf8');
 test('the project and GitHub Actions stay on maintained Node.js releases', async () => {
   const pkg = JSON.parse(await read('package.json'));
   const lock = JSON.parse(await read('package-lock.json'));
-  assert.equal(pkg.engines.node, '>=22.12.0');
+  assert.equal(pkg.engines.node, '^22.13.0 || >=24.0.0');
   assert.equal(lock.packages[''].engines.node, pkg.engines.node);
 
   const workflows = await readdir(new URL('../.github/workflows/', import.meta.url));

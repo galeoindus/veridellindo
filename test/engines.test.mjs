@@ -44,13 +44,23 @@ test('package.json and package-lock.json declare the same Node range', () => {
   assert.equal(locked, declared, 'package-lock.json disagrees with package.json about Node');
 });
 
-test('the declared Node range is the one the strictest dependency supports', () => {
+test('the declared Node range is the dependency\'s range without its EOL line', () => {
   const range = enginesOf(FLOOR_SETTER);
   if (!range) return; // not installed: nothing to compare against
+  /* The policy is "maintained Node lines only" (see runtime-policy.test.mjs),
+   * and jsdom's range still carries a Node 20 line. Dropping that line is the
+   * whole rule, so the expected value is derived rather than typed: when jsdom
+   * moves, this test asks the question again instead of passing quietly. */
+  const maintained = range
+    .split('||')
+    .map((part) => part.trim())
+    .filter((part) => !/\^20\./.test(part))
+    .join(' || ');
   assert.equal(
-    pkg.engines.node, range,
-    `${FLOOR_SETTER} accepts ${range}, the project declares ${pkg.engines.node} — `
-    + 're-read the floor and update package.json, package-lock.json, README.md and docs/MAINTENANCE.md together',
+    pkg.engines.node, maintained,
+    `${FLOOR_SETTER} accepts ${range}; without its end-of-life Node 20 line that is `
+    + `"${maintained}", and the project declares "${pkg.engines.node}" — update `
+    + 'package.json, package-lock.json, README.md and docs/MAINTENANCE.md together',
   );
 });
 
@@ -58,9 +68,11 @@ test('the documented floor matches the declared one', () => {
   const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
   const declared = pkg.engines.node;
   // The three lines the range covers, as a reader would write them.
-  if (declared.includes('20.19')) {
-    assert.match(readme, /Node\.js 20\.19 or newer/, 'README does not state the Node floor the package declares');
+  const floor = declared.match(/(\d+)\.(\d+)/);
+  if (floor) {
+    const stated = new RegExp(`Node\\.js ${floor[1]}\\.${floor[2]} or newer`);
+    assert.match(readme, stated, 'README does not state the Node floor the package declares');
   }
   const maintenance = readFileSync(join(ROOT, 'docs/MAINTENANCE.md'), 'utf8');
-  assert.match(maintenance, /20\.19/, 'docs/MAINTENANCE.md does not state the Node floor');
+  assert.match(maintenance, /22\.13/, 'docs/MAINTENANCE.md does not state the Node floor');
 });

@@ -479,6 +479,37 @@ by hand. The project before 6.0.0 is in [`docs/HISTORY.md`](docs/HISTORY.md).
   computed-value time, so the label inherited the muted grey.
 - Removed a duplicated `og:image` and `twitter:image` from nine pages.
 
+## 7.1.30 — 2026-12-14
+
+### Fixed — the engine range from 7.1.29 was wrong, and so was the sentence about it
+
+7.1.29 replaced `engines.node` with `^20.19.0 || ^22.13.0 || >=24.0.0` and said
+`npm ci --engine-strict` "failed on a machine that runs every check". Both were
+wrong.
+
+- **The range reached onto an end-of-life runtime.** Node 20 is EOL, no workflow
+  installs it, and `test/runtime-policy.test.mjs` exists to keep it out. Adding
+  it back to `engines` invited readers onto a runtime the project does not
+  support. The range is `^22.13.0 || >=24.0.0` — `jsdom`'s range without its
+  Node 20 line.
+- **The sentence described the wrong failure.** `npm ci --engine-strict` still
+  fails on this sandbox's Node 20.20.2, and it *should*: that is the policy
+  working, not a bug. The defect was narrower and real — the old `>=22.12.0`
+  allowed 22.12.0, which `jsdom` rejects.
+
+`test/engines.test.mjs` now derives the expected range from `jsdom` instead of
+typing it, and `test/runtime-policy.test.mjs` agrees with it. The 7.1.29 section
+above was rewritten in place, because it was published minutes earlier and a
+release note that describes a change wrongly is worse than no note; the
+published v7.1.29 Release carries the same correction.
+
+### Validation
+
+- `npm test` — 487 tests, 487 pass.
+- `npm run check`, `npm run doctor` (6/6), `npm run releases:check`.
+- `node -p "require('./package.json').engines.node"` → `^22.13.0 || >=24.0.0`,
+  and the same string in `package-lock.json`.
+
 ## 7.1.29 — 2026-12-14
 
 ### Fixed — 21 accessibility violations on three article pages
@@ -502,19 +533,18 @@ different sentences never collapse into a match. It is idempotent — it also
 repairs pages that were emptied before the marker existed — so `--check` stays
 honest. **21 violations → 0.**
 
-### Fixed — `engines.node` refused a machine that runs every check
+### Fixed — `engines.node` allowed a Node line the test harness rejects
 
-`package.json` declared `>=22.12.0`. That was wrong in both directions:
-`npm ci --engine-strict` **failed on Node 20.20.2**, which is the line this
-repository's own quality record shows the suite passing on; and it *allowed*
-22.12.0, which `jsdom` — the DOM test harness, and the narrowest dependency
-here — explicitly does not support.
+`package.json` declared `>=22.12.0`. `jsdom` — the DOM test harness, and the
+narrowest dependency here — supports `^20.19.0 || ^22.13.0 || >=24.0.0`, so the
+project allowed **22.12.0, which a dependency the suite runs on does not
+support**, and refused the 20.19 line that jsdom still accepts.
 
-The declared range is now the one `jsdom` accepts,
-`^20.19.0 || ^22.13.0 || >=24.0.0`, in `package.json` and in
-`package-lock.json`, and `README.md` and `docs/MAINTENANCE.md` state the same
-floor. `test/engines.test.mjs` fails if the two files disagree, if the range
-stops mirroring the dependency, or if the documentation drifts from it.
+The declared range is now `^22.13.0 || >=24.0.0` — jsdom's range with its Node
+20 line removed, because Node 20 is end-of-life and no workflow installs it.
+`test/engines.test.mjs` derives that expectation from jsdom instead of typing
+it, so the question is asked again when jsdom moves; `test/runtime-policy.test.mjs`
+keeps its literal in step.
 
 ### Checked — the browser suites, which the 7.1.24 entry wrongly said could not run
 

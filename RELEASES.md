@@ -1,9 +1,10 @@
 # Releases
 
-Every version this repository has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 146 versions between 2026-11-14 and 2026-12-13. Do not edit by hand; run the script.
+Every version this repository has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 147 versions between 2026-11-14 and 2026-12-14. Do not edit by hand; run the script.
 
 | Version | Date | Commit | Notes |
 |---|---|---|---|
+| [v7.1.23](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.23) | 2026-12-14 | `90ba5b49` | Automatic patch release. |
 | [v7.1.22](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.22) | 2026-12-13 | `99460798` | The release index started at 6.2.0 on 14 November, which is where this repository starts — not where the project starts. |
 | [v7.1.21](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.21) | 2026-12-13 | `0bf982c5` | The release section covered the last twelve versions. |
 | [v7.1.20](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.20) | 2026-12-13 | `5e9a4c8b` | The repository had published twelve versions and not one GitHub Release. |

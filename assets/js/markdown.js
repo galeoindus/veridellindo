@@ -106,9 +106,20 @@ function block(node, depth = 0) {
   }
 }
 
+/**
+ * A table cell, escaped for a Markdown table.
+ *
+ * The backslash goes first. Escaping only the pipe turns a cell that already
+ * ends in a backslash into `\\|` — an escaped backslash followed by a real
+ * delimiter — which splits the row one column too early.
+ */
+function escapeCell(text) {
+  return text.replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\n/g, ' ');
+}
+
 function table(node) {
   const rows = [...node.querySelectorAll('tr')].map((tr) =>
-    [...tr.children].map((cell) => inline(cell).trim().replace(/\|/g, '\\|').replace(/\n/g, ' ')));
+    [...tr.children].map((cell) => escapeCell(inline(cell).trim())));
   if (!rows.length) return '';
   const width = Math.max(...rows.map((r) => r.length));
   const pad = (r) => [...r, ...Array(width - r.length).fill('')];

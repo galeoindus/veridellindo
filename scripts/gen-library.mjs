@@ -17,17 +17,15 @@
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { htmlToText } from './lib/html-text.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 
-const text = (html) => String(html)
-  .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-  .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-  .replace(/<[^>]+>/g, ' ')
-  .replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/&#39;/g, "'").replace(/&quot;/g, '"')
-  .replace(/\s+/g, ' ')
-  .trim();
+/* The reader lives in `lib/html-text.mjs`. A regular expression cannot tell a
+   `>` inside an attribute value from the end of a tag, and it read the
+   contents of `<style>` as if they were a section of the article. */
+const text = (html) => htmlToText(html).replace(/\s+/g, ' ').trim();
 
 const articles = readdirSync(join(ROOT, 'articles'), { withFileTypes: true })
   .filter((entry) => entry.isDirectory())

@@ -46,7 +46,11 @@ test('script-src allows no inline, no eval, and no wildcard origin', () => {
   assert.doesNotMatch(script, /'unsafe-inline'/, 'an inline script allowance defeats the policy');
   assert.doesNotMatch(script, /'unsafe-eval'/, 'eval must not be allowed');
   assert.doesNotMatch(script, /(^|\s)\*(\s|$)/, 'a wildcard origin in script-src');
-  assert.doesNotMatch(script, /https:\/\/(?!cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|static\.cloudflareinsights\.com)[a-z0-9.-]+/i,
+  /* Hosts compared whole. The negative lookahead this replaced tested a
+     prefix, so `https://cdn.jsdelivr.net.evil.test` passed it. */
+  const KNOWN_CDNS = new Set(['cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'static.cloudflareinsights.com']);
+  const scriptHosts = [...script.matchAll(/https:\/\/([a-z0-9.-]+)/gi)].map((match) => match[1].toLowerCase());
+  assert.deepEqual(scriptHosts.filter((host) => !KNOWN_CDNS.has(host)), [],
     'script-src names a host that is not a known CDN');
 });
 

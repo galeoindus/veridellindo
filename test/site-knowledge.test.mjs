@@ -47,7 +47,7 @@ test('maker, launch date, price model and source-code facts are answerable', () 
   const en = site.answer('Who developed this site?');
   assert.equal(en?.id, 'maker');
   assert.match(en.text, /Bhola Kumar/);
-  assert.match(en.text, /github\.com\/galeoindus/);
+  assert.match(en.text, /^[^\n]*https:\/\/github\.com\/galeoindus/);
   assert.match(site.answer('यह साइट किसने बनाई?')?.text || '', /भोला कुमार/);
   assert.equal(site.answer('When was this website launched?')?.id, 'started');
   assert.match(site.answer('When was this website launched?').text, /20 October 2026/);

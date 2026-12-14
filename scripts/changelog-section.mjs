@@ -25,8 +25,13 @@ const version = String(process.argv[2] || pkg.version).replace(/^v/, '');
 const changelog = readFileSync(join(ROOT, 'CHANGELOG.md'), 'utf8');
 const lines = changelog.split('\n');
 
+/* Every metacharacter, not just the dot. The version is an argument, so
+ * `7.1.19(` or `7.1.19|.*` would otherwise change the pattern instead of
+ * failing to match it. */
+const escapeRegExp = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 /* A heading is either "## 7.1.19 — 2026-12-13" or "## [7.1.19] - 2026-12-13". */
-const heading = new RegExp(`^##\\s+\\[?v?${version.replace(/\./g, '\\.')}\\]?(?:\\s|$)`);
+const heading = new RegExp(`^##\\s+\\[?v?${escapeRegExp(version)}\\]?(?:\\s|$)`);
 const start = lines.findIndex((line) => heading.test(line));
 if (start < 0) {
   console.error(`changelog-section: no section for ${version}`);

@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { scriptElements } from './lib/html-text.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const pkg = JSON.parse(await readFile(join(ROOT, 'package.json'), 'utf8'));
@@ -65,10 +66,13 @@ for (const file of htmlFiles) {
   else if (!buildPattern.test(build)) errors.push(`Wrong build id in ${label}: ${build} (package ${VERSION})`);
   if (!/assets\/js\/build-watch\.js/.test(html)) errors.push(`Missing live build watcher: ${label}`);
   if (/assets\/js\/article-points\.js/.test(html) && !files.some((item) => item === join(ROOT, 'assets/js/article-points.js'))) errors.push(`Article enhancement script is missing: ${label}`);
-  for (const inline of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
-    const attrs = inline[1] || '';
-    if (/\bsrc\s*=/.test(attrs) || /type\s*=\"application\/ld\+json\"/i.test(attrs)) continue;
-    if (inline[2].trim()) errors.push(`Inline executable script is blocked by the site's CSP: ${label}`);
+  /* `scriptElements()` parses; the regex this replaced could not tell a
+     `<script>` written inside a comment from a real element, and stopped at a
+     `>` inside an attribute value. */
+  for (const inline of scriptElements(html)) {
+    const attrs = inline.attrs || '';
+    if (/\bsrc\s*=/.test(attrs) || /type\s*=\s*["']application\/ld\+json["']/i.test(attrs)) continue;
+    if (inline.body.trim()) errors.push(`Inline executable script is blocked by the site's CSP: ${label}`);
   }
 
   /* Every asset reference, in every shape the pages use one.

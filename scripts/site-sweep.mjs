@@ -17,6 +17,11 @@ const BASE = process.argv[2] || 'http://127.0.0.1:4173';
 const PORT = 9371;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/* One line, JSON-escaped. `problems` carries text read out of the page — a
+ * duplicate id, a title — and a value with a newline in it would otherwise
+ * write a line of its own into the report. */
+const oneLine = (value) => JSON.stringify(String(value ?? '')).slice(1, -1).slice(0, 300);
+
 /* routes from the tree, not from a remembered list */
 function routes() {
   const found = ['/'];
@@ -153,7 +158,7 @@ for (const route of list) {
   if (!info.title) problems.push('no title');
 
   if (problems.length) failures += 1;
-  console.log(`${problems.length ? 'FAIL' : 'ok  '} ${route.padEnd(24)} ${problems.join('; ') || ''}`);
+  console.log(`${problems.length ? 'FAIL' : 'ok  '} ${route.padEnd(24)} ${oneLine(problems.join('; '))}`);
 }
 
 ws.close();

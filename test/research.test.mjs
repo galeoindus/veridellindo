@@ -127,7 +127,9 @@ function stubFetch(calls) {
   return async (raw) => {
     const url = new URL(String(raw));
     calls.push(url);
-    if (url.hostname.endsWith('wikipedia.org') && url.searchParams.get('list') === 'search') {
+    /* The leading dot is the check: `wikipedia.org` alone also matches
+       `evilwikipedia.org`. */
+    if (url.hostname.endsWith('.wikipedia.org') && url.searchParams.get('list') === 'search') {
       const lang = url.hostname.split('.')[0];
       return fakeJSON({ query: { search: [{
         pageid: lang === 'en' ? 123 : 456,
@@ -136,7 +138,7 @@ function stubFetch(calls) {
         timestamp: '2026-10-03T12:00:00Z',
       }] } });
     }
-    if (url.hostname.endsWith('wikipedia.org') && url.searchParams.get('prop') === 'extracts|info') {
+    if (url.hostname.endsWith('.wikipedia.org') && url.searchParams.get('prop') === 'extracts|info') {
       const title = url.searchParams.get('titles') || 'Ashoka';
       return fakeJSON({ query: { pages: [{
         pageid: 123, title, extract: 'Ashoka was the third Mauryan emperor, who ruled from about 268 to 232 BCE.',
@@ -233,8 +235,10 @@ test('Hindi questions query both Hindi and English Wikipedia editions', async ()
     const response = await post({ question: 'अशोक कौन थे?', lang: 'hi' });
     assert.equal(response.status, 200);
     const urls = calls.map((url) => url.hostname);
-    assert.ok(urls.includes('hi.wikipedia.org'));
-    assert.ok(urls.includes('en.wikipedia.org'));
+    /* Compared whole. `includes` on a list of hosts asks whether any host
+       *contains* the string, which a longer host also satisfies. */
+    assert.ok(urls.some((host) => host === 'hi.wikipedia.org'));
+    assert.ok(urls.some((host) => host === 'en.wikipedia.org'));
     const body = await response.json();
     assert.equal(body.lang, 'hi');
   } finally {

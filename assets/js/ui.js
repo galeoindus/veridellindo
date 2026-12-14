@@ -33,18 +33,34 @@ export function el(tag, attrs = {}, children = []) {
   return node;
 }
 
+/** Named entities the interface meets. `nbsp` becomes a space, not a marker. */
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+
+/**
+ * Decode HTML entities in one pass.
+ *
+ * Decoding `&amp;` and then `&lt;` decodes twice: a source that writes
+ * `&amp;lt;` — the text `&lt;`, on purpose — comes out as a real `<`. One pass
+ * over the original string decodes only what the source actually wrote.
+ */
+export function decodeEntities(value) {
+  return String(value ?? '').replace(/&(?:#(\d+)|#x([0-9a-f]+)|([a-z]+));/gi, (match, dec, hex, name) => {
+    if (dec) {
+      const code = Number(dec);
+      return code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match;
+    }
+    if (hex) {
+      const code = Number.parseInt(hex, 16);
+      return code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match;
+    }
+    const named = ENTITIES[String(name).toLowerCase()];
+    return named === undefined ? match : named;
+  });
+}
+
 /** Strip any HTML tags from a string and collapse whitespace. */
 export function stripTags(value) {
-  return String(value ?? '')
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/\s+/g, ' ')
-    .trim();
+  return decodeEntities(String(value ?? '').replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
 }
 
 /** Truncate on a word boundary and add an ellipsis. */

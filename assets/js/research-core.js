@@ -16,18 +16,24 @@ export function cleanText(value, max = 3000) {
     .slice(0, max);
 }
 
+/* Named entities a Wikimedia extract carries. */
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+
+/* One pass, one decode: a chain decodes twice, so `&amp;lt;` — an article that
+ * is spelling out `&lt;` — would arrive as a real `<`. */
 function decodeEntities(text) {
-  return String(text)
-    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
-    .replace(/&#(\d+);/g, (_match, number) => {
-      const code = Number(number);
-      return Number.isFinite(code) && code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '';
-    })
-    .replace(/&#x([\da-f]+);/gi, (_match, hex) => {
+  return String(text).replace(/&(?:#(\d+)|#x([0-9a-f]+)|([a-z]+));/gi, (match, dec, hex, name) => {
+    if (dec) {
+      const code = Number(dec);
+      return Number.isFinite(code) && code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match;
+    }
+    if (hex) {
       const code = Number.parseInt(hex, 16);
-      return Number.isFinite(code) && code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '';
-    });
+      return Number.isFinite(code) && code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match;
+    }
+    const named = ENTITIES[String(name).toLowerCase()];
+    return named === undefined ? match : named;
+  });
 }
 
 export function stripMarkup(text) {

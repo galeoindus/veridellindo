@@ -99,7 +99,12 @@ export async function readJsonLimited(request, maxBytes) {
  * so it is passed through unchanged.
  */
 export function clientMessage(error, fallback) {
-  const detail = String(error?.message || error || '').trim();
+  /* `.message` and nothing else. `String(error)` prints the stack, and a stack
+   * carries file paths, function names and the shape of this deployment — the
+   * one thing a response must never carry. Reading a property other than
+   * `stack` is what keeps the trace out of the reply; when the error carries no
+   * message the reader gets the fallback, which is already the safer answer. */
+  const detail = String(error?.message ?? '').trim();
   if (error?.status === 400 || error?.expose === true) return detail || fallback;
   const id = (globalThis.crypto?.randomUUID?.() || `${Date.now()}`).slice(0, 8);
   if (detail) console.error(`[${id}] ${detail}`);

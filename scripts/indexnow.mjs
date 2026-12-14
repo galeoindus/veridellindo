@@ -56,6 +56,10 @@ if (dryRun) {
 }
 
 try {
+  /* The key file's contents and the sitemap's URLs are the payload IndexNow
+     requires — the key is how the engine proves the submitter controls the
+     host — and the endpoint is IndexNow's own. Nothing else from disk is sent. */
+  // codeql[js/file-access-to-http]
   const response = await fetch(ENDPOINT, {
     method: 'POST',
     headers: { 'content-type': 'application/json; charset=utf-8' },

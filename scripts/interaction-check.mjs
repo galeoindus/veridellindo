@@ -28,6 +28,9 @@ const BASE = process.env.BASE || 'http://127.0.0.1:4173';
 const PORT = Number(process.env.CDP_PORT || 9250);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/* Anchored: see the note in `translate-check.mjs`. */
+const WIKI_API = /^https:\/\/(?:[a-z0-9-]+\.)*wikipedia\.org\/w\/api\.php/;
+
 function articleBody(title) {
   return `<div class="mw-parser-output">
     <p><b>${title}</b> is a test subject with a lead paragraph long enough to be split into points by the builder here.</p>
@@ -135,7 +138,7 @@ ws.on('message', async (raw) => {
     const target = decodeURIComponent(new URL(url).searchParams.get('u') || '');
     body = JSON.stringify(wikiPayload(target));
   }
-  else if (/wikipedia\.org\/w\/api\.php/.test(url)) body = JSON.stringify(wikiPayload(url));
+  else if (WIKI_API.test(url)) body = JSON.stringify(wikiPayload(url));
   else if (/\/api\/chat/.test(url)) body = JSON.stringify(CHAT);
   /* /api/ask never existed — the answer client posts to /api/answer, and that
      Function returns the section ordering, not a written answer. Answering with

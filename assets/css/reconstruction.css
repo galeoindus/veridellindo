@@ -96,7 +96,11 @@ img { max-width: 100%; }
 .header-inner { width:min(100% - 52px,var(--frame)); height:100%; margin:auto; display:flex; align-items:center; gap:clamp(18px,3vw,44px); }
 .brand { display:inline-flex; align-items:center; gap:11px; color:var(--text); font-size:21px; font-weight:780; letter-spacing:-.65px; white-space:nowrap; }
 .brand:hover { color:var(--text); text-decoration:none; }
-.brand-mark { display:inline-flex; flex:0 0 auto; align-items:center; justify-content:center; width:44px; height:44px; border-radius:15px; background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(225,235,255,.78)); box-shadow:5px 6px 14px rgba(52,74,147,.13),-4px -4px 12px rgba(255,255,255,.9); }
+/* The mark carries its own colour and its own transparency, so it needs no
+   plate: the tinted tile and the neumorphic shadow that used to sit behind the
+   old mark only washed the gradient out. The 44px box stays — it is the touch
+   target and the line the wordmark aligns to — with nothing painted in it. */
+.brand-mark { display:inline-flex; flex:0 0 auto; align-items:center; justify-content:center; width:44px; height:44px; border-radius:0; background:none; box-shadow:none; }
 .brand img { display:block; width:37px; height:37px; object-fit:contain; }
 .brand > span:last-child { display:flex; flex-direction:column; line-height:1.05; }
 .brand > span:last-child small { margin-top:5px; color:var(--faint); font-size:10px; font-weight:550; letter-spacing:.015em; }

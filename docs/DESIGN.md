@@ -8,7 +8,11 @@ Assistant: Amigo
 
 Veridellindo makes reliable knowledge easier to discover and read. Its homepage is the visual reference for the product: calm, open, modern and welcoming, with an indigo-led identity, clear typography, generous spacing and source-first content. The interface should feel polished without becoming loud or decorative.
 
-The supplied Veridellindo mark remains the single brand identity. Amigo is a first-party workspace within the library, not a separate product brand. It uses the same palette, typography, surfaces and interaction language.
+The supplied Veridellindo lotus mark remains the single brand identity. It is a
+lotus flame inside a ring: violet and blue at the head, cyan through the body,
+teal at the base, with a single dot at the centre for the source. The white
+gaps between the petals are transparent, so the mark sits on any surface
+without a plate behind it. Amigo is a first-party workspace within the library, not a separate product brand. It uses the same palette, typography, surfaces and interaction language.
 
 ## Design principles
 

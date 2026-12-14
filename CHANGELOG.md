@@ -479,6 +479,71 @@ by hand. The project before 6.0.0 is in [`docs/HISTORY.md`](docs/HISTORY.md).
   computed-value time, so the label inherited the muted grey.
 - Removed a duplicated `og:image` and `twitter:image` from nine pages.
 
+## 7.1.28 — 2026-12-14
+
+### Changed — the mark is the supplied lotus, not the hexagon
+
+The identity is now the lotus flame inside a ring, taken from the ten colourways
+supplied for it. Every surface that carried the hexagonal emblem carries this
+one: the 48, 96, 180, 192, 384 and 512px marks, the four favicon sizes, the
+`favicon.ico` at the repository root and at `/assets/favicon.ico`, both
+self-contained SVG wrappers, the maskable app icon and the social card.
+
+**The colour is chosen, not inherited.** The ten supplied files are red,
+orange-pink, gold, two teals, a muted navy, and the violet/blue family. The site
+is indigo-blue-cyan-teal, so the master blends the three that belong to it —
+violet `#7C3AED` at the head, the site accent `#315ED8` through the body, cyan
+`#22B8E6`, teal `#14B8A6` at the base — and leaves the warm ones out. A red or
+gold mark would fight every surface the site has.
+
+**The white field is gone, and the edge with it.** The supplied files are JPEGs
+on white, so a naive cut-out keeps the antialiased pixels, and those are a blend
+of ink and white — the pale fringe that makes a mark look torn out. The new
+`scripts/build-brand-master.py` builds the alpha from *how far from white* each
+pixel is, then **replaces the colour entirely** with a generated gradient: the
+shape comes from the mask and the colour from the gradient, so no sampled white
+can survive. A median pass removes the specks JPEG ringing leaves in the field,
+the mark is cropped to its own ink and re-centred with a 4% margin, and the
+master is resampled to 1024px so the curve is smooth rather than stepped at 48.
+
+**The maskable icon had a blue mark on a blue field.** The old generator took
+the mark's average colour as the icon's field, which worked for a multi-colour
+hexagon and fails for a blue mark. It is a fixed navy `#0B1220` now — the same
+field the social card uses, so the icon and the card read as one identity.
+
+**The plate behind the header mark is gone.** The mark used to sit on a tinted
+tile with a neumorphic shadow, because the old artwork had white facets that
+needed a background to show against. This mark carries its own colour and its
+own transparency, so the tile only washed it out. The 44px box stays — it is the
+touch target and the line the wordmark aligns to — with nothing painted in it.
+
+### Added
+
+- `scripts/build-brand-master.py` — the only producer of `logo-master.png`, so
+  the mark is reproducible from the supplied artwork instead of being an export
+  nobody can re-derive.
+- A check in `test/identity.test.mjs` that reads the master's pixels: the four
+  corners must be transparent, no opaque near-white pixel may exist anywhere in
+  the mark, and the ink must be centred within 1% of the square. That is the
+  white field, the fringe and the off-centre mark, held as facts rather than
+  looked at once.
+
+### Changed — every description of the mark
+
+`README.md`, `docs/DESIGN.md`, `assets/css/brand-refresh.css`,
+`assets/css/visual-consistency.css`, `amigo/app.css`, `amigo/app.js` and
+`amigo/redesign.css` described a hexagonal emblem with white facets. They
+describe the lotus now. The dated audit and review records in `docs/` are
+history and were not rewritten.
+
+### Validation
+
+- `npm run check` — 151 modules parsed, 31 pages audited, 22 article frames.
+- `npm test` — 484 tests, 484 pass (483 before this release, 1 new).
+- The master was inspected on white, on navy and at 16, 48 and 96px before it
+  was accepted: no fringe on either surface, and the 16px tab icon reads as a
+  gradient disc with the flame silhouette rather than as noise.
+
 ## 7.1.26 — 2026-12-14
 
 ### Fixed — six published versions were missing from the record

@@ -13,8 +13,9 @@
   --vl-icon-size: 18px;
 }
 
-/* The supplied hexagonal mark stays untouched. A consistent, softly tinted
-   tile gives its white facets contrast on both light and dark surfaces. */
+/* The mark keeps its own colours. A consistent, softly tinted tile behind it
+   is what gives the violet-to-teal gradient something to sit against on both
+   light and dark surfaces. */
 .brand-mark {
   display: grid;
   place-items: center;

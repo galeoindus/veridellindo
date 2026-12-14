@@ -3273,8 +3273,8 @@ $("#btnTest").addEventListener("click", async () => {
   syncLiveBtn();
   renderAttBar();
   sideListRender();
-  /* The header mark is the site's own hexagon, at a small size — the character
-     that used to sit here is gone. */
+  /* The header mark is the site's own lotus mark, at a small size — the
+     character that used to sit here is gone. */
   renderAll();
   updateEngineStatus();
   inputEl.focus();

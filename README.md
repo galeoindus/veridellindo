@@ -35,9 +35,9 @@ The older `veridell.pages.dev` host resolves to nothing and is named nowhere in
 the shipped tree — `998a7ff` moved every canonical, sitemap and robots entry off
 it.
 
-**A unified mark.** The supplied Veridellindo hexagonal logo — indigo and blue
-into cyan and teal — appears throughout the site and Amigo, including
-browser/app icons and the social card.
+**A unified mark.** The supplied Veridellindo lotus mark — a violet and blue
+head through cyan to a teal base, with one dot at the centre — appears
+throughout the site and Amigo, including browser/app icons and the social card.
 The original transparent artwork is kept as the master; responsive PNG sizes and
 a maskable app icon are generated from it.
 

@@ -61,9 +61,14 @@ for (const size of [48, 96, 180, 192, 384, 512]) {
   if ([48, 96, 192, 512].includes(size)) await writeFile(join(BRAND, `favicon-mark-${size}.png`), png);
 }
 
-/* --- the maskable icon: the mark inside its 80% safe zone ----------------- */
+/* --- the maskable icon: the mark inside its 80% safe zone -----------------
+   The field is a fixed navy, not the mark's average colour. Averaging a blue
+   mark gives a blue field and the mark disappears into it, which is what the
+   previous icon did. The social card's field is the same navy, so the icon and
+   the card read as one identity. */
+const ICON_FIELD = { r: 11, g: 18, b: 32 };
 const maskable = await sharp({
-  create: { width: 512, height: 512, channels: 4, background: { ...field, alpha: 1 } },
+  create: { width: 512, height: 512, channels: 4, background: { ...ICON_FIELD, alpha: 1 } },
 })
   .composite([{ input: await mark(384), gravity: 'centre' }])
   .png({ compressionLevel: 9 })
@@ -95,8 +100,9 @@ icoSizes.forEach((size, i) => {
 });
 const ico = Buffer.concat([header, ...payloads]);
 await writeFile(join(ROOT, 'favicon.ico'), ico);
-// The old lotus mark was still sitting at /assets/favicon.ico; keep that path
-// serving the current mark so no bookmarked tab icon shows the retired logo.
+// /assets/favicon.ico used to hold a copy of a retired mark; keep that path
+// serving the current one so no bookmarked tab icon shows a logo the site no
+// longer uses.
 await writeFile(join(ROOT, 'assets', 'favicon.ico'), ico);
 
 /* --- the two SVG wrappers ------------------------------------------------
@@ -113,7 +119,7 @@ const embed = async (size) => (await mark(size)).toString('base64');
 await writeFile(join(BRAND, 'veridellindo-round.svg'), [
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">',
   '<title id="title">Veridellindo</title>',
-  '<desc id="desc">A hexagonal emblem built from interlocking cubes in indigo, royal blue, cyan and teal.</desc>',
+  '<desc id="desc">A lotus flame inside a ring, in a violet-to-teal gradient: a violet head, a blue body, a cyan lower petal and a teal base, with a single dot at the centre for the source.</desc>',
   `<image href="data:image/png;base64,${await embed(256)}" width="256" height="256" preserveAspectRatio="xMidYMid meet"/>`,
   '</svg>',
   '',

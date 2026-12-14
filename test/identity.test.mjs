@@ -185,3 +185,55 @@ test('the promise line is the same everywhere it is written', () => {
   assert.ok(home.includes(promise), 'the home page does not carry the promise');
   assert.ok(config.includes(promise), 'config.js does not carry the promise');
 });
+
+/* The mark ships with a transparent field, and that is the whole point of it:
+   it has to sit on a white page, a dark page and a navy app icon without a
+   plate behind it. Three things can go wrong with a cut-out, and all three did
+   at some point in this tree's history — a white rectangle left around the
+   artwork, a pale fringe on the antialiased edge, and a mark that is not
+   centred in its own square. Each is checked here against the pixels. */
+test('the brand mark has no white field, no fringe and sits centred', async () => {
+  const { default: sharp } = await import('sharp');
+  const file = join(ROOT, 'assets/img/brand/logo-master.png');
+  const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { width, height, channels } = info;
+  const at = (x, y) => {
+    const i = (y * width + x) * channels;
+    return { r: data[i], g: data[i + 1], b: data[i + 2], a: data[i + 3] };
+  };
+
+  // 1. The corners are the field that used to be there. They must be gone.
+  for (const [x, y] of [[0, 0], [width - 1, 0], [0, height - 1], [width - 1, height - 1]]) {
+    assert.ok(at(x, y).a < 8, `corner ${x},${y} is not transparent (alpha ${at(x, y).a})`);
+  }
+
+  // 2. No opaque near-white pixel anywhere: that is a leftover plate or a
+  //    fringe, and it is exactly what made the old exports look cut out.
+  let white = 0;
+  let opaque = 0;
+  for (let y = 0; y < height; y += 2) {
+    for (let x = 0; x < width; x += 2) {
+      const p = at(x, y);
+      if (p.a < 200) continue;
+      opaque += 1;
+      if (p.r > 240 && p.g > 240 && p.b > 240) white += 1;
+    }
+  }
+  assert.ok(opaque > 1000, 'the mark is missing from its own master');
+  assert.equal(white, 0, `${white} opaque near-white pixels are still in the mark`);
+
+  // 3. Centred: the ink's own bounding box is within 1% of the square's centre.
+  let minX = width, maxX = -1, minY = height, maxY = -1;
+  for (let y = 0; y < height; y += 2) {
+    for (let x = 0; x < width; x += 2) {
+      if (at(x, y).a < 20) continue;
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+    }
+  }
+  const tolerance = width * 0.01;
+  assert.ok(Math.abs((minX + maxX) / 2 - width / 2) < tolerance, 'the mark sits off centre horizontally');
+  assert.ok(Math.abs((minY + maxY) / 2 - height / 2) < tolerance, 'the mark sits off centre vertically');
+});

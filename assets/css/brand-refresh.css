@@ -1,5 +1,5 @@
-/* Veridellindo's identity, taken from the supplied hexagonal mark: indigo and
-   royal blue on the left, cyan and teal on the right, on a cool white field.
+/* Veridellindo's identity, taken from the supplied lotus mark: violet and blue
+   at the head, cyan through the body, teal at the base, on a cool white field.
    Shared semantic tokens refresh the site surfaces without changing page layout
    or the user's light/dark, accent, reading-width and surface preferences. */
 :root {
@@ -132,8 +132,9 @@ html[data-theme="dark"][data-accent="amber"] { --im-accent: #ffb979; --im-accent
    The brand mark, at the sizes the site actually uses
    ══════════════════════════════════════════════════════════════════════════
    The origami fox is gone, from every page and from every chat state. What
-   marks the assistant now is the site's own hexagon — and it is deliberately
-   small: 22px in a launcher, 26px in the chat header, 18px in a list row. It
+   marks the assistant now is the site's own lotus mark — and it is
+   deliberately small: 22px in a launcher, 26px in the chat header, 18px in a
+   list row. It
    is an identifier, not an illustration, so nothing here is drawn larger than
    a text line would be. */
 
@@ -147,7 +148,7 @@ html[data-theme="dark"][data-accent="amber"] { --im-accent: #ffb979; --im-accent
   background: rgba(255, 255, 255, .16);
 }
 
-/* The chat header: the hexagon, 26px, no disc behind it. */
+/* The chat header: the lotus mark, 26px, no disc behind it. */
 .brand .star .brand-mark {
   display: block;
   width: 26px;

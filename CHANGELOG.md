@@ -479,6 +479,26 @@ by hand. The project before 6.0.0 is in [`docs/HISTORY.md`](docs/HISTORY.md).
   computed-value time, so the label inherited the muted grey.
 - Removed a duplicated `og:image` and `twitter:image` from nine pages.
 
+## 7.1.31 — 2026-12-14
+
+### Fixed — the v7.1.30 tag was cut one commit early
+
+The v7.1.30 GitHub Release was created against `main` a moment before its own
+commit landed, so its tag points at `e3b6b75b` — the release-index refresh for
+7.1.29 — and carries none of the engine correction that version is named for.
+The tag cannot be moved: the repository's rules make releases immutable, and a
+forced tag push is declined.
+
+This release carries the same correction at the commit that actually contains
+it. Nothing else changed. The v7.1.30 notes were corrected in place, and its
+body now says which commit its tag landed on.
+
+### Validation
+
+- `npm test` — 487 tests, 487 pass.
+- `npm run check`, `npm run doctor` (6/6), `npm run releases:check`.
+- `node -p "require('./package.json').engines.node"` → `^22.13.0 || >=24.0.0`.
+
 ## 7.1.30 — 2026-12-14
 
 ### Fixed — the engine range from 7.1.29 was wrong, and so was the sentence about it

@@ -1,6 +1,6 @@
 # Releases
 
-Every version this project has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 154 versions between 2026-11-14 and 2026-12-14. Do not edit by hand; run the script.
+Every version this project has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 155 versions between 2026-11-14 and 2026-12-14. Do not edit by hand; run the script.
 
 ## Before this repository — 20 October to 14 November 2026
 
@@ -22,6 +22,7 @@ The full lineage, with what is verifiable from this repository and what is the o
 
 | Version | Date | Commit | Notes |
 |---|---|---|---|
+| [v7.1.26](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.26) | 2026-12-14 | `93f47c07` | `RELEASES.md` and `CHANGELOG.md` both skipped **6.0.0, 6.1.0, 6.10.54, 6.10.67, 6.11.0 and 6.12.0**. |
 | [v7.1.25](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.25) | 2026-12-14 | `9c7c8b3a` | the release index took a heading as a version's note |
 | [v7.1.24](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.24) | 2026-12-14 | `4f387aaf` | The `# Changelog` title sat at line 326, in the middle of the file, so the - `7.0.1` and `7.0.0` were below that title while `7.1.x` was above it, so  |
 | [v7.1.23](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.23) | 2026-12-14 | `90ba5b49` | contain wide article tables - refresh the release index for v7.1.22 - clear the CodeQL code-scanning alerts in code, not by dismissal |

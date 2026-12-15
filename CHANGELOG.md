@@ -18,6 +18,22 @@ by hand. The project before 6.0.0 is in [`docs/HISTORY.md`](docs/HISTORY.md).
 
 ### Added
 
+- **The mark is the bee now, and it has two masters.** The honeybee inside its
+  open hexagonal frame replaces the lotus across every surface: header, footer,
+  launcher, browser and app icons, the maskable icon and the social card. The
+  supplied artwork was a flat JPG, so it was traced to 49 vector polygons and
+  recoloured — three stock yellows became one honey ramp (`#FFC53D` to
+  `#7A5410`), four blacks became a warm ink ramp, and the frame's banded fills
+  became one continuous gradient. `logo-master-dark.png` is the same drawing
+  with those darks lifted to cream, because on the dark page the ink half of the
+  frame and the bee's stripes sat at the same value as the surface and vanished;
+  `brand-refresh.css` swaps the two on `html[data-theme="dark"]`, on the
+  launcher's indigo pill and on the maskable icon's navy field. Both masters go
+  through `npm run brand-assets`, which now also emits `logo-dark-96/192/384.png`.
+- **The tab icon follows the system theme.** `veridellindo-round.svg` embeds
+  both masters and picks between them with `prefers-color-scheme`, so a dark
+  browser tab no longer draws an ink bee on an ink field.
+
 - **The design was rebuilt from three studies, not from taste.** The previous
   pass had a direction but it was one opinion, and it left the site flat: bands
   with no card, a 40-character reading column on the article page, and a page

@@ -8,11 +8,24 @@ Assistant: Amigo
 
 Veridellindo makes reliable knowledge easier to discover and read. Its homepage is the visual reference for the product: calm, open, modern and welcoming, with an indigo-led identity, clear typography, generous spacing and source-first content. The interface should feel polished without becoming loud or decorative.
 
-The supplied Veridellindo lotus mark remains the single brand identity. It is a
-lotus flame inside a ring: violet and blue at the head, cyan through the body,
-teal at the base, with a single dot at the centre for the source. The white
-gaps between the petals are transparent, so the mark sits on any surface
-without a plate behind it. Amigo is a first-party workspace within the library, not a separate product brand. It uses the same palette, typography, surfaces and interaction language.
+The Veridellindo mark is the supplied honeybee inside an open hexagonal frame,
+drawn as flat low-poly facets in honey and ink: amber `#FFC53D` through
+`#7A5410`, with `#1C1608` for the darks. The frame is the hive cell and the
+open corner is where the reader's question enters; the gaps between the facets
+are transparent, so the mark sits on any surface without a plate behind it.
+
+The mark ships as **two masters**, and this is a rule, not a preference:
+
+- `logo-master.png` — honey and ink, for light surfaces.
+- `logo-master-dark.png` — the same drawing with its darks lifted to cream
+  (`#F6E4BC`, `#EFD9A9`, `#E8CE96`), for the dark theme, the launcher's indigo
+  pill and the maskable icon's navy field. On those surfaces the ink darks sit
+  at the same value as the surface and the mark collapses into an amber outline.
+
+`brand-refresh.css` swaps the two with a `content: image-set(...)` rule keyed to
+`html[data-theme="dark"]`, with a `prefers-color-scheme` fallback for the frame
+before the theme controller runs. Honey is the one accent the mark owns; do not
+reuse it for buttons, links or status. Amigo is a first-party workspace within the library, not a separate product brand. It uses the same palette, typography, surfaces and interaction language.
 
 ## Design principles
 

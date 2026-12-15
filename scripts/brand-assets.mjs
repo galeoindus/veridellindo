@@ -22,8 +22,14 @@ import sharp from 'sharp';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const BRAND = join(ROOT, 'assets/img/brand');
 const masterPath = process.argv[2] ? resolve(process.argv[2]) : join(BRAND, 'logo-master.png');
+/* The second master is the same drawing with its darks swapped for cream, for
+   surfaces the ink darks would sink into: the dark theme, the maskable icon's
+   navy field and the social card. It is never derived from the light master —
+   the swap is a design decision, not a filter. */
+const darkMasterPath = process.argv[3] ? resolve(process.argv[3]) : join(BRAND, 'logo-master-dark.png');
 
 const master = await readFile(masterPath);
+const darkMaster = await readFile(darkMasterPath);
 const meta = await sharp(master).metadata();
 if (meta.width !== meta.height) throw new Error(`master must be square, got ${meta.width}x${meta.height}`);
 if (!meta.hasAlpha) throw new Error('master must have an alpha channel');
@@ -31,6 +37,14 @@ if (!meta.hasAlpha) throw new Error('master must have an alpha channel');
 /** The mark at one size, trimmed to its own ink so no export keeps stray margin. */
 async function mark(size) {
   return sharp(master)
+    .resize(size, size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .png({ compressionLevel: 9 })
+    .toBuffer();
+}
+
+/** The same size from the cream-dark master, for dark surfaces. */
+async function markDark(size) {
+  return sharp(darkMaster)
     .resize(size, size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
     .png({ compressionLevel: 9 })
     .toBuffer();
@@ -61,6 +75,14 @@ for (const size of [48, 96, 180, 192, 384, 512]) {
   if ([48, 96, 192, 512].includes(size)) await writeFile(join(BRAND, `favicon-mark-${size}.png`), png);
 }
 
+/* --- the cream-dark ladder, for dark surfaces ----------------------------
+   brand-refresh.css swaps the header mark and the launcher to these when the
+   page is dark. Without them the ink half of the frame and the bee's stripes
+   disappear into #111827. */
+for (const size of [96, 192, 384]) {
+  await writeFile(join(BRAND, `logo-dark-${size}.png`), await markDark(size));
+}
+
 /* --- the maskable icon: the mark inside its 80% safe zone -----------------
    The field is a fixed navy, not the mark's average colour. Averaging a blue
    mark gives a blue field and the mark disappears into it, which is what the
@@ -70,7 +92,7 @@ const ICON_FIELD = { r: 11, g: 18, b: 32 };
 const maskable = await sharp({
   create: { width: 512, height: 512, channels: 4, background: { ...ICON_FIELD, alpha: 1 } },
 })
-  .composite([{ input: await mark(384), gravity: 'centre' }])
+  .composite([{ input: await markDark(384), gravity: 'centre' }])
   .png({ compressionLevel: 9 })
   .toBuffer();
 await writeFile(join(BRAND, 'logo-maskable-512.png'), maskable);
@@ -119,8 +141,10 @@ const embed = async (size) => (await mark(size)).toString('base64');
 await writeFile(join(BRAND, 'veridellindo-round.svg'), [
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">',
   '<title id="title">Veridellindo</title>',
-  '<desc id="desc">A lotus flame inside a ring, in a violet-to-teal gradient: a violet head, a blue body, a cyan lower petal and a teal base, with a single dot at the centre for the source.</desc>',
-  `<image href="data:image/png;base64,${await embed(256)}" width="256" height="256" preserveAspectRatio="xMidYMid meet"/>`,
+  '<desc id="desc">A low-poly bee inside an open hexagonal frame, in honey and ink, with a cream-darks version for dark tabs.</desc>',
+  '<style>#dark{display:none}@media (prefers-color-scheme: dark){#light{display:none}#dark{display:inline}}</style>',
+  `<image id="light" href="data:image/png;base64,${await embed(256)}" width="256" height="256" preserveAspectRatio="xMidYMid meet"/>`,
+  `<image id="dark" href="data:image/png;base64,${(await markDark(256)).toString('base64')}" width="256" height="256" preserveAspectRatio="xMidYMid meet"/>`,
   '</svg>',
   '',
 ].join('\n'));
@@ -155,7 +179,7 @@ const card = await sharp({
       </svg>`),
       top: 0, left: 0,
     },
-    { input: await mark(300), top: 165, left: 96 },
+    { input: await markDark(300), top: 165, left: 96 },
     {
       input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300">
         <text x="0" y="96" font-family="DejaVu Serif, Georgia, serif" font-size="76" font-weight="700" fill="#ffffff">Veridellindo</text>

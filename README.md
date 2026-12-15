@@ -35,11 +35,13 @@ The older `veridell.pages.dev` host resolves to nothing and is named nowhere in
 the shipped tree — `998a7ff` moved every canonical, sitemap and robots entry off
 it.
 
-**A unified mark.** The supplied Veridellindo lotus mark — a violet and blue
-head through cyan to a teal base, with one dot at the centre — appears
-throughout the site and Amigo, including browser/app icons and the social card.
-The original transparent artwork is kept as the master; responsive PNG sizes and
-a maskable app icon are generated from it.
+**A unified mark.** The Veridellindo mark is the supplied honeybee inside an
+open hexagonal frame, in honey and ink — a low-poly drawing traced to vector,
+not a bitmap. It appears throughout the site and Amigo, including browser and
+app icons and the social card. Two masters are kept: `logo-master.png` for light
+surfaces and `logo-master-dark.png`, the same drawing with its darks lifted to
+cream, for the dark theme, the maskable icon and the launcher. Every other size
+is generated from those two by `npm run brand-assets`.
 
 **Every page checked, not just the home page.** All 22 HTML entry points now
 carry a skip link that lands on a real landmark, a canonical address, and

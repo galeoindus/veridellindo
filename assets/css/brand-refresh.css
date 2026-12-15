@@ -128,6 +128,38 @@ html[data-theme="dark"][data-accent="amber"] { --im-accent: #ffb979; --im-accent
 .brand-mark { overflow: hidden; }
 .brand-mark img { object-fit: contain; }
 
+/* ── the mark on a dark surface ────────────────────────────────────────────
+   The bee's hexagonal frame and its stripes are ink. On the dark page
+   (#111827), on the indigo launcher and on the navy maskable plate those darks
+   sit at the same value as the surface behind them, so the mark collapses into
+   a floating amber outline. `logo-master-dark.png` is the same drawing with
+   exactly those darks lifted to cream — a separate master, not a filter — and
+   it is swapped in wherever the surface is dark.
+   `content` replaces an <img>'s whole source, `srcset` included, so one rule
+   covers the 1x/2x/3x ladder without editing thirty pages of markup. */
+html[data-theme="dark"] .brand-mark img,
+html[data-theme="dark"] img.brand-mark,
+html[data-theme="dark"] .footer-brand img,
+.launcher-mark,
+img.launcher-mark {
+  content: image-set(url("/assets/img/brand/logo-dark-96.png") 1x,
+                     url("/assets/img/brand/logo-dark-192.png") 2x,
+                     url("/assets/img/brand/logo-dark-384.png") 3x);
+}
+
+/* The theme controller sets `data-theme` after the document parses, so for one
+   frame a dark-preferring reader has no attribute to match. Follow the system
+   until it does — but never overrule an explicit light choice. */
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .brand-mark img,
+  html:not([data-theme="light"]) img.brand-mark,
+  html:not([data-theme="light"]) .footer-brand img {
+    content: image-set(url("/assets/img/brand/logo-dark-96.png") 1x,
+                       url("/assets/img/brand/logo-dark-192.png") 2x,
+                       url("/assets/img/brand/logo-dark-384.png") 3x);
+  }
+}
+
 /* ══════════════════════════════════════════════════════════════════════════
    The brand mark, at the sizes the site actually uses
    ══════════════════════════════════════════════════════════════════════════

@@ -479,6 +479,63 @@ by hand. The project before 6.0.0 is in [`docs/HISTORY.md`](docs/HISTORY.md).
   computed-value time, so the label inherited the muted grey.
 - Removed a duplicated `og:image` and `twitter:image` from nine pages.
 
+## 7.1.34 — 2026-12-15
+
+### Removed — thirteen stylesheets that no page loaded (about 470 KB)
+
+`assets/css/` carried twenty-one sheets. Five were fetched: `brand-refresh.css`
+and `reconstruction.css` on all 31 pages, the research bundle on one page, the
+design tokens on Amigo. The other thirteen — `amigo-ui`, `article-layout`,
+`design-system`, `editorial-v7`, `experience`, `mobile`, `polish`,
+`preferences`, `refine`, `styles`, `system`, `unslop`, `visual-consistency` —
+were loaded by nothing and shipped to the CDN anyway.
+
+They are gone, and so is everything that existed only to hold them up:
+
+- **The build code that injected them.** `scripts/stamp-build.mjs` carried ten
+  blocks, each guarded by `!isReconstructed`. Every page links
+  `reconstruction.css`, so not one block could fire — dead code guarding dead
+  files. What remains is the one sheet a page can genuinely lack, the design
+  tokens.
+- **Seventeen tests.** `css-ownership.test.mjs` and `visual-consistency.test.mjs`
+  were entirely about sheets that no longer exist; the other five lost the
+  assertions that read a deleted file and kept the ones that read a live one.
+  `css-ownership.test.mjs` was already testing a retired component: it required
+  `.searchbar` in `mobile.css`, and the live search field is `.search-box` in
+  `reconstruction.css`.
+- `docs/DESIGN.md`'s measured table now names eight sheets, not twenty-one.
+
+`unslop.css` was the next design direction and was never wired to a page. If
+that direction returns it comes back as a linked sheet with its rules under
+test, not as 61 KB sitting on disk.
+
+### Removed — 1.4 MB of vendored agent skills
+
+`.agents/` held two third-party skill packages (81 files) that no build step,
+test or page read. They were excluded from the deploy, so they were repository
+weight only.
+
+### Removed — three stale handover notes and one unused image
+
+`DEPLOY-RECONSTRUCTION-HI.md`, `QA-REPORT-HI-7.1.0.md` and
+`RECONSTRUCTION-NOTES.md` described the 7.1.0 handover, were referenced by
+nothing, and duplicated what `docs/AURORA-EDITORIAL-DESIGN-v7.1.0.md`,
+`docs/QUALITY.md` and `docs/DESIGN.md` already record — while being 33 releases
+out of date. `assets/img/partners/sarvam-wordmark-white.svg` was referenced by
+no page.
+
+The repository goes from **432 tracked files and 12 MB to 333 files and 9.3 MB**.
+
+### Validation
+
+- `npm run check`, `npm run doctor` (6/6) — pass.
+- `npm test` — 469 tests, 469 pass. The count fell from 486 because the
+  seventeen assertions that only read a deleted stylesheet went with it; no
+  test covering a live file was removed.
+- `npm run check:browser` — 28 views, 0 problems; `axe-audit.mjs` — 0
+  violations on all 15 audited pages. The site renders identically, which is
+  what deleting files nobody loaded should do.
+
 ## 7.1.33 — 2026-12-14
 
 ### Removed — the automatic version bump

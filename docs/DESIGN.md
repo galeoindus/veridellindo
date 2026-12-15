@@ -95,9 +95,8 @@ The CI workflow is the release gate. The browser matrix must pass at phone, tabl
 
 ## Which stylesheets are live
 
-`assets/css/` holds 21 sheets and the site links five of them. This table is
-measured from the pages themselves, not from intent — a sheet in this folder is
-not automatically a sheet the browser fetches.
+`assets/css/` holds eight sheets and the site links five of them. This table is
+measured from the pages themselves, not from intent.
 
 | Sheet | Linked by |
 |---|---|
@@ -106,32 +105,21 @@ not automatically a sheet the browser fetches.
 | `bundle-e75b07654a.css` | `research/index.html` only (built from `research-desk.css` + `research-chat.css`) |
 | `design/tokens.css` | `amigo/index.html` only |
 
-**The other thirteen are not loaded by any page**: `amigo-ui.css`,
-`article-layout.css`, `design-system.css`, `editorial-v7.css`, `experience.css`,
-`mobile.css`, `polish.css`, `preferences.css`, `refine.css`, `styles.css`,
-`system.css`, `unslop.css` and `visual-consistency.css` — about 447 KB in the
-repository, and published at `/assets/css/<name>.css` because `.assetsignore`
-does not exclude the folder.
+The other three — `research-desk.css`, `research-chat.css` and
+`design/tokens.css` — are the sources of those two built files rather than
+sheets a page asks for by name.
 
-Two things follow, and both are deliberate rather than an accident nobody
-noticed:
-
-- **`unslop.css` is the next design direction, not the current one.** The
-  `[Unreleased]` section of `CHANGELOG.md` describes it — warm paper `#FAF6EC`,
-  ink `#14120D`, one blue-indigo accent `#1E4FA3`, a nine-step type scale. None
-  of it reaches a reader yet, because no page links the sheet. Until a page
-  does, the palette a reader sees is the one in `reconstruction.css`
-  (`#f4f6fc` page, `#18233a` text), which is what the table above the source
-  list documents.
-- **`scripts/stamp-build.mjs` carries the injection blocks that would give a
-  non-reconstructed page its shared sheets** — system, article-layout, mobile,
-  polish, design-system, amigo-ui, preferences, experience, unslop and
-  visual-consistency. Every page links `reconstruction.css`, so
-  `isReconstructed` is true for all 31 and none of those blocks can fire. They
-  are kept for the first route that ships without the reconstruction sheet.
+**Thirteen sheets used to sit here loaded by nothing**: `amigo-ui`,
+`article-layout`, `design-system`, `editorial-v7`, `experience`, `mobile`,
+`polish`, `preferences`, `refine`, `styles`, `system`, `unslop` and
+`visual-consistency` — about 470 KB that no page fetched. They were removed in
+7.1.34, together with the build code that would have injected them and the
+seventeen tests that held their rules. `unslop.css` was the next design
+direction, and it was never wired to a page; if that direction returns it comes
+back as a linked sheet with its rules under test, not as a file on disk.
 
 A sheet that ships but loads nowhere is not a bug by itself. A comment claiming
-it loads everywhere is, and that is what this table replaces.
+it loads everywhere is, and this table is what replaced those comments.
 
 ## Source files of the shared visual language
 

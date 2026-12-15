@@ -113,81 +113,21 @@ for (const file of await walk(ROOT)) {
   }
   html = upsertMeta(html, 'veridell-version', version);
   html = upsertMeta(html, 'veridell-build', build);
-  /* The blocks below inject the older shared sheets — system, article-layout,
-   * mobile, polish, design-system, amigo-ui, preferences, experience, unslop,
-   * visual-consistency and the design/ layer — into a page that is NOT on the
-   * 7.1 reconstruction sheet.
+  /* Stylesheet injection.
    *
-   * Every one of the 31 pages in this tree links reconstruction.css, so
-   * `isReconstructed` is true for all of them and none of these blocks can
-   * fire today. They are kept because the alternative is a page that silently
-   * loses its type scale, its reading column and its focus ring the first time
-   * someone ships a route without the reconstruction sheet. What is live is
-   * recorded in docs/DESIGN.md under "Which stylesheets are live"; if that
-   * table and this guard ever disagree, the table is the truth and this file
-   * is the bug. */
-  // The shared design layer: type, spacing, controls, focus, print. Loaded
-  // last so it settles every page onto the same system.
-  if (!isReconstructed && !hasBundle && !/assets\/css\/system\.css/.test(html) && /<\/head>/i.test(html)) {
-    html = html.replace(/<\/head>/i, `  <link rel="stylesheet" href="/assets/css/system.css?v=${build}">\n</head>`);
-  }
-  // The reading column and the phone sheet. Both load after everything else
-  // because they are corrections to the layout rather than part of the paint,
-  // and both are added here so a page created later gets them without anyone
-  // having to remember.
-  for (const sheet of ['article-layout.css', 'mobile.css', 'polish.css']) {
-    if (isReconstructed || hasBundle) break;
-    if (new RegExp(`assets/css/${sheet.replace('.', '\\.')}`).test(html)) continue;
-    if (!/<\/head>/i.test(html)) continue;
-    html = html.replace(/<\/head>/i, `  <link rel="stylesheet" href="/assets/css/${sheet}?v=${build}">\n</head>`);
-  }
-  // The global design system is the final visual authority on every page: it
-  // owns the semantic tokens the older sheets read from.
-  if (!isReconstructed && !hasBundle && !/assets\/css\/design-system\.css/.test(html) && /<\/head>/i.test(html)) {
-    html = html.replace(/<\/head>/i, `  <link rel="stylesheet" href="/assets/css/design-system.css?v=${build}">\n</head>`);
-  }
-  // Amigo's shared refinement layer follows the design tokens on every route.
-  if (!isReconstructed && !hasBundle && !/assets\/css\/amigo-ui\.css/.test(html) && /<\/head>/i.test(html)) {
-    html = html.replace(/<\/head>/i, `  <link rel="stylesheet" href="/assets/css/amigo-ui.css?v=${build}">\n</head>`);
-  }
-  // Cross-route reading width, text scale and safe morphic surface presets.
-  if (!isReconstructed && !hasBundle && !/assets\/css\/preferences\.css/.test(html) && /<\/head>/i.test(html)) {
-    html = html.replace(/<\/head>/i, `  <link rel="stylesheet" href="/assets/css/preferences.css?v=${build}">\n</head>`);
-  }
-  // The shared experience layer stays outside existing bundles so it can be
-  // updated without reordering the legacy cascade; it covers the Veri mascot
-  // and responsive article reading width on every page.
-  if (!isReconstructed && !/assets\/css\/experience\.css/.test(html) && /<\/head>/i.test(html)) {
-    html = html.replace(/<\/head>/i, `  <link rel="stylesheet" href="/assets/css/experience.css?v=${build}">\n</head>`);
-  }
-  // The design direction: the reading-room sheet. It is the last stylesheet on
-  // every page, unlayered, so it settles the ramp, the type and the surfaces
-  // over every legacy sheet without a single !important. Kept out of the
-  // bundle for the same reason the brand sheet is: it is the override layer,
-  // and a page that lost its link would lose the direction.
-  if (!isReconstructed && !/assets\/css\/unslop\.css/.test(html) && /<\/head>/i.test(html)) {
-    html = html.replace(/<\/head>/i, `  <link rel="stylesheet" href="/assets/css/unslop.css?v=${build}">\n</head>`);
-  }
-  // The last shared visual layer owns cross-page card geometry, brand-mark
-  // framing and icon alignment. It deliberately remains outside bundles so
-  // the final cascade is identical on bundled and standalone pages.
-  if (!isReconstructed && !/assets\/css\/visual-consistency\.css/.test(html) && /<\/head>/i.test(html)) {
-    html = html.replace(/<\/head>/i, `  <link rel="stylesheet" href="/assets/css/visual-consistency.css?v=${build}">\n</head>`);
-  }
-  // The design system: tokens, base and components, authored for this site.
-  // Loaded last so one authority decides the palette, the type and the card
-  // geometry on every page, bundled or standalone.
-  for (const sheet of ['design/tokens.css', 'design/base.css', 'design/components.css']) {
-    const href = `/assets/css/${sheet}`;
-    if (!isReconstructed && !html.includes(href) && /<\/head>/i.test(html)) {
-      html = html.replace(/<\/head>/i, `  <link rel="stylesheet" href="${href}?v=${build}">\n</head>`);
-    }
-  }
-  // Version 7's editorial layer is the final visual authority. It stays
-  // outside bundles so each route (including Amigo and static articles) gets
-  // the same final cascade after legacy CSS and the shared design tokens.
-  if (!isReconstructed && !/assets\/css\/editorial-v7\.css/.test(html) && /<\/head>/i.test(html)) {
-    html = html.replace(/<\/head>/i, `  <link rel="stylesheet" href="/assets/css/editorial-v7.css?v=${build}">\n</head>`);
+   * This used to carry a block per legacy sheet — system, article-layout,
+   * mobile, polish, design-system, amigo-ui, preferences, experience, unslop,
+   * visual-consistency, editorial-v7 — each guarded by `!isReconstructed`.
+   * Every page links reconstruction.css, so not one of them could fire; and the
+   * sheets themselves were loaded by no page either, which made the guard and
+   * the files dead weight together. Both are gone in 7.1.34.
+   *
+   * What remains is the one sheet a page can genuinely be missing: the design
+   * tokens, which Amigo carries and the other routes inherit through
+   * reconstruction.css.
+   */
+  if (!isReconstructed && !html.includes('/assets/css/design/tokens.css') && /<\/head>/i.test(html)) {
+    html = html.replace(/<\/head>/i, `  <link rel="stylesheet" href="/assets/css/design/tokens.css?v=${build}">\n</head>`);
   }
   // One theme controller for the whole site, including static articles and
   // utility pages, so a reader's choice follows them across every route.

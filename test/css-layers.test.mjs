@@ -57,16 +57,3 @@ test('every generated bundle carries the same prelude and named layers', () => {
     assert.match(css, /@layer (base|components|layout|pages|responsive|utilities) \{/, `${name} has no layered sheets`);
   }
 });
-
-test('the z-index scale is declared once as tokens', () => {
-  const css = read('assets/css/design-system.css');
-  for (const token of ['--z-scrim', '--z-drawer', '--z-modal', '--z-popover', '--z-bottom-nav', '--z-skip-link']) {
-    assert.ok(css.includes(token), `${token} is not declared`);
-  }
-});
-
-test('mobile bottom space follows the structure, not every route', () => {
-  const css = read('assets/css/mobile.css');
-  assert.ok(css.includes('body.has-bottom-nav'), 'the reserved space is not scoped');
-  assert.ok(css.includes('body.amigo-chat { padding-bottom: 0; }'), 'the chat page still pays the reserve');
-});

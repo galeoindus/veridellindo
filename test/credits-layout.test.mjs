@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const pages = read('assets/js/views/pages.js');
 const css = read('assets/css/reconstruction.css');
-const visualCss = read('assets/css/visual-consistency.css');
+
 const app = read('assets/js/reconstruction/app.js');
 
 test('logo load listeners are registered before src and cached success is detected', () => {
@@ -51,7 +51,6 @@ test('site credits identify OpenRouter separately from Workers AI', () => {
   assert.match(pages, /name: 'lxml'/);
 });
 
-
 test('every Credits & Contributors technology item has a real logo or upstream project avatar', () => {
   const start = pages.indexOf('const CREDIT_GROUPS = [');
   const end = pages.indexOf('];', start);
@@ -83,8 +82,6 @@ test('the running version leads, with the first release and licence beside it', 
   assert.ok(css.includes('.credits-page .credit-fact-card'));
   assert.ok(css.includes('.credits-page .credit-release-card'));
 });
-
-
 
 test('every card on the site carries the same corner colour accent', () => {
   /* The accent has to live in the sheet every page loads. It used to live in
@@ -124,7 +121,6 @@ test('Pages Function document CSP stays byte-for-byte aligned with the static _h
   assert.ok(declared);
   assert.equal(functionPolicy, declared);
 });
-
 
 test('the public Credits page carries no internal source paths', () => {
   /* It used to print a "Project structure" map of the repository — assets/js/,

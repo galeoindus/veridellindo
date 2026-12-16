@@ -96,6 +96,30 @@ img { max-width: 100%; }
 .header-inner { width:min(100% - 52px,var(--frame)); height:100%; margin:auto; display:flex; align-items:center; gap:clamp(18px,3vw,44px); }
 .brand { display:inline-flex; align-items:center; gap:11px; color:var(--text); font-size:21px; font-weight:780; letter-spacing:-.65px; white-space:nowrap; }
 .brand:hover { color:var(--text); text-decoration:none; }
+/* The home page's crawlable article index. It is static markup, not something
+   the app renders, because its job is to be followed by a crawler that does not
+   run JavaScript — and it doubles as the no-JS way to reach the library. */
+.home-articles { width: calc(100% - 34px); max-width: 1240px; margin: 40px auto 8px; }
+.home-articles h2 { font-size: clamp(15px, 1.6vw, 18px); margin: 0 0 12px; color: var(--text); }
+.home-articles ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 6px 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home-articles a {
+  display: inline-block;
+  padding: 4px 0;
+  color: var(--link);
+  font-size: 13.5px;
+  text-decoration: underline;
+  text-decoration-color: rgba(49, 94, 216, .3);
+  text-underline-offset: 3px;
+}
+.home-articles a:hover { text-decoration-color: currentColor; }
+
 /* The mark carries its own colour and its own transparency, so it needs no
    plate: the tinted tile and the neumorphic shadow that used to sit behind the
    old mark only washed the gradient out. The 44px box stays — it is the touch

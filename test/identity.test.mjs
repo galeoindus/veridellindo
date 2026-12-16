@@ -237,3 +237,20 @@ test('the brand mark has no white field, no fringe and sits centred', async () =
   assert.ok(Math.abs((minX + maxX) / 2 - width / 2) < tolerance, 'the mark sits off centre horizontally');
   assert.ok(Math.abs((minY + maxY) / 2 - height / 2) < tolerance, 'the mark sits off centre vertically');
 });
+
+/* The home page is the one URL Google has indexed. Until 7.1.37 it carried no
+ * crawlable link to any article — the articles' real addresses are
+ * `/articles/<Title>/`, and the only link to them was from `/articles/`, which
+ * is itself only in the footer. Search Console reported every article as
+ * "URL is unknown to Google". This holds the fix: the home page links every
+ * published article, by its real path, in static markup a crawler can follow
+ * without running JavaScript. */
+test('the home page links every published article by its crawlable path', () => {
+  const home = readFileSync(join(ROOT, 'index.html'), 'utf8');
+  const dirs = readdirSync(join(ROOT, 'articles'))
+    .filter((name) => statSync(join(ROOT, 'articles', name)).isDirectory());
+  const missing = dirs.filter((dir) => !home.includes(`href="/articles/${dir}/"`));
+  assert.deepEqual(missing, [], `the home page does not link: ${missing.join(', ')}`);
+  assert.ok(home.includes('<!-- home-articles:start -->'),
+    'the generated article block is gone — run npm run home-links');
+});

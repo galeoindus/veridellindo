@@ -479,6 +479,38 @@ by hand. The project before 6.0.0 is in [`docs/HISTORY.md`](docs/HISTORY.md).
   computed-value time, so the label inherited the muted grey.
 - Removed a duplicated `og:image` and `twitter:image` from nine pages.
 
+## 7.1.37 — 2026-12-16
+
+### Fixed — Google had one page of this site, and no way to find the other thirty
+
+Search Console, read directly: the homepage is **submitted and indexed**, last
+crawled 7 December. Every other URL — all 22 articles, Amigo, the research desk
+— came back **"URL is unknown to Google"**. The sitemap had been submitted and
+never downloaded.
+
+The cause was in the markup, not in the index. Articles have two addresses:
+`/#/article/Chess` is a hash route inside the app and is not a page to a
+crawler; `/articles/Chess/` is the real one. The home page carried **zero**
+links to any `/articles/<Title>/` path, and the only page that linked them was
+`/articles/`, which is itself only reachable from the footer. The one URL Google
+knows was a dead end.
+
+`scripts/home-links.mjs` now writes a `<nav>` of all 22 articles, by their real
+paths, into the home page — after `</main>`, because the app re-renders `<main>`
+on load and would replace anything static inside it. It is generated from the
+articles that exist, so it cannot drift, and `test/identity.test.mjs` fails if
+the block disappears or if an article is missing from it.
+
+The sitemap was resubmitted to Search Console as part of this release.
+
+### Validation
+
+- `npm test` — 470 tests, 470 pass. `npm run check`, `npm run doctor` (6/6).
+- 62 page-loads — 31 pages in light and dark — through axe-core plus overflow
+  and hidden-element checks: 0 problems.
+- Search Console: homepage `PASS / Submitted and indexed`, canonical matches,
+  robots allowed, fetch successful.
+
 ## 7.1.36 — 2026-12-16
 
 ### Changed — the mark is the supplied knot

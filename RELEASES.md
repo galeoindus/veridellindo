@@ -1,6 +1,6 @@
 # Releases
 
-Every version this project has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 163 versions between 2026-11-14 and 2026-12-15. Do not edit by hand; run the script.
+Every version this project has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 164 versions between 2026-11-14 and 2026-12-16. Do not edit by hand; run the script.
 
 ## Before this repository — 20 October to 14 November 2026
 
@@ -22,6 +22,7 @@ The full lineage, with what is verifiable from this repository and what is the o
 
 | Version | Date | Commit | Notes |
 |---|---|---|---|
+| [v7.1.35](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.35) | 2026-12-16 | `a57dbdab` | `#stop` carries `hidden` in the markup and is only revealed while a reply is streaming. |
 | [v7.1.34](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.34) | 2026-12-15 | `e9bac9fd` | `assets/css/` carried twenty-one sheets. |
 | [v7.1.33](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.33) | 2026-12-14 | `d155cbbe` | `.github/workflows/automatic-version-bump.yml` raised the patch number on its own after every green CI run. |
 | [v7.1.32](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.32) | 2026-12-14 | `863440aa` | Automatic patch release. |

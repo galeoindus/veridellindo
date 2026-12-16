@@ -479,6 +479,46 @@ by hand. The project before 6.0.0 is in [`docs/HISTORY.md`](docs/HISTORY.md).
   computed-value time, so the label inherited the muted grey.
 - Removed a duplicated `og:image` and `twitter:image` from nine pages.
 
+## 7.1.36 — 2026-12-16
+
+### Changed — the mark is the supplied knot
+
+The identity is now the interlocking knot: two crossed loops in blue and teal,
+drawn so the rings pass over and under each other. Every surface that carried
+the previous mark carries this one — six logo sizes, four favicon sizes,
+`favicon.ico` at the root and at `/assets`, both self-contained SVG wrappers,
+the maskable app icon and the social card.
+
+**It is tuned for contrast, not just for looks.** As supplied, the artwork runs
+from a pale cyan to a deep blue: the pale end vanishes on a white page, the deep
+end on a near-black one. `scripts/build-brand-master.py` maps the palette into a
+luminance band of 0.083–0.25, which clears the 3:1 non-text threshold on the
+page, on pure white, and — lifted by one CSS filter that follows the site's own
+theme toggle, not the operating system's — on the dark page. Measured on the
+shipped asset: **3.04:1 light, 3.28:1 on white, 3.94:1 dark.**
+
+The social card was rebuilt for the same reason: its field was derived from the
+mark's own average colour, which for a blue mark is blue, and the artwork sank
+into it. The field is a navy ramp and the mark is lifted on the card.
+
+### Added — the project's history is on the front page now
+
+The repository read as if the project began at v6.0.0. `HISTORY.md` has moved to
+the repository root, so it appears in the file list rather than inside `docs/`,
+and `README.md` opens with a four-row table: founded 20 October 2026, v3.0.0 on
+23 October, the 3.1–5.34 era, and v6.0.0 on 14 November when this repository
+began. `llms.txt` carries the same lineage for AI crawlers, and `RELEASES.md`
+already opens with it.
+
+Nothing is invented: the 3.0.0 → 5.34 commits are in a previous repository that
+answers 404, and every row says so.
+
+### Validation
+
+- `npm test` — 469 tests, 469 pass. `npm run check`, `npm run doctor` (6/6).
+- 62 page-loads — all 31 pages in light and dark — audited with axe-core
+  (WCAG 2.0/2.1 A and AA) plus overflow and hidden-element checks: **0 problems.**
+
 ## 7.1.35 — 2026-12-16
 
 ### Fixed — the Stop button was on screen before anything was sent

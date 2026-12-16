@@ -255,7 +255,7 @@ out.push('| 14 November 2026 | v6.0.0 | This repository begins, as a rewrite of 
 out.push('');
 out.push('**Names it has carried.** `indusmova` (the first name, and the name on the social card until 6.12) → **Encyclopaedia Mundi** (the site name through the 5.x line) → `Veridell` (the commit *rename: the site is now Veridell*, 14 November) → **Veridellindo** (the repository was renamed and every reference repointed). The old repository at `galeoindus/indusmova` answers 404 today rather than a redirect, so its commit log cannot be read from here, and no row above claims a commit.');
 out.push('');
-out.push('The full lineage, with what is verifiable from this repository and what is the owner\'s record, is in [`docs/HISTORY.md`](docs/HISTORY.md).');
+out.push('The full lineage, with what is verifiable from this repository and what is the owner\'s record, is in [`HISTORY.md`](HISTORY.md).');
 out.push('');
 out.push('## Every version in this repository — 14 November 2026 onwards');
 out.push('');

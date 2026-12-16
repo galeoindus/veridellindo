@@ -16,7 +16,7 @@ The project is older than its git history. The releases below happened in a prev
 
 **Names it has carried.** `indusmova` (the first name, and the name on the social card until 6.12) → **Encyclopaedia Mundi** (the site name through the 5.x line) → `Veridell` (the commit *rename: the site is now Veridell*, 14 November) → **Veridellindo** (the repository was renamed and every reference repointed). The old repository at `galeoindus/indusmova` answers 404 today rather than a redirect, so its commit log cannot be read from here, and no row above claims a commit.
 
-The full lineage, with what is verifiable from this repository and what is the owner's record, is in [`docs/HISTORY.md`](docs/HISTORY.md).
+The full lineage, with what is verifiable from this repository and what is the owner's record, is in [`HISTORY.md`](HISTORY.md).
 
 ## Every version in this repository — 14 November 2026 onwards
 

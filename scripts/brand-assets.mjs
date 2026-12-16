@@ -119,7 +119,7 @@ const embed = async (size) => (await mark(size)).toString('base64');
 await writeFile(join(BRAND, 'veridellindo-round.svg'), [
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">',
   '<title id="title">Veridellindo</title>',
-  '<desc id="desc">A lotus flame inside a ring, in a violet-to-teal gradient: a violet head, a blue body, a cyan lower petal and a teal base, with a single dot at the centre for the source.</desc>',
+  '<desc id="desc">An interlocking knot drawn as two crossed loops in blue and teal, on a transparent field: the rings pass over and under each other, and the crossing is the point — two sources meeting in one answer.</desc>',
   `<image href="data:image/png;base64,${await embed(256)}" width="256" height="256" preserveAspectRatio="xMidYMid meet"/>`,
   '</svg>',
   '',
@@ -145,9 +145,9 @@ const card = await sharp({
       input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
         <defs>
           <radialGradient id="g" cx="18%" cy="16%" r="82%">
-            <stop offset="0%" stop-color="${hex(field)}" stop-opacity="0.95"/>
-            <stop offset="52%" stop-color="#2f6bf0" stop-opacity="0.55"/>
-            <stop offset="100%" stop-color="#12aec8" stop-opacity="0.18"/>
+            <stop offset="0%" stop-color="#123a6b" stop-opacity="0.95"/>
+            <stop offset="52%" stop-color="#0d2748" stop-opacity="0.8"/>
+            <stop offset="100%" stop-color="#07182e" stop-opacity="0.9"/>
           </radialGradient>
         </defs>
         <rect width="${W}" height="${H}" fill="#070d1a"/>
@@ -155,7 +155,10 @@ const card = await sharp({
       </svg>`),
       top: 0, left: 0,
     },
-    { input: await mark(300), top: 165, left: 96 },
+    /* The mark is lifted on the card for the same reason the dark theme lifts
+       it: its palette is tuned for a white page, and on this navy field the
+       unlifted artwork sinks into the background. */
+    { input: await sharp(await mark(300)).modulate({ brightness: 1.75, saturation: 1.05 }).png().toBuffer(), top: 165, left: 96 },
     {
       input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300">
         <text x="0" y="96" font-family="DejaVu Serif, Georgia, serif" font-size="76" font-weight="700" fill="#ffffff">Veridellindo</text>

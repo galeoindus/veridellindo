@@ -102,6 +102,18 @@ img { max-width: 100%; }
    target and the line the wordmark aligns to — with nothing painted in it. */
 .brand-mark { display:inline-flex; flex:0 0 auto; align-items:center; justify-content:center; width:44px; height:44px; border-radius:0; background:none; box-shadow:none; }
 .brand img { display:block; width:37px; height:37px; object-fit:contain; }
+
+/* The knot's palette is tuned for a white page: its darkest band is 0.083
+   luminance, which is 3.1:1 on white and only 2.5:1 on #070d1a. Lifting it in
+   the dark theme is one rule that follows the site's own theme toggle — a
+   second image file would have to be swapped by a media query, and that
+   follows the operating system, not the toggle the reader used. */
+[data-theme="dark"] .brand img,
+body.dark .brand img,
+[data-theme="dark"] .brand-mark img,
+body.dark .brand-mark img {
+  filter: brightness(1.9) saturate(1.06);
+}
 .brand > span:last-child { display:flex; flex-direction:column; line-height:1.05; }
 .brand > span:last-child small { margin-top:5px; color:var(--faint); font-size:10px; font-weight:550; letter-spacing:.015em; }
 .primary-nav { display:flex; align-items:center; gap:clamp(15px,2.2vw,30px); margin-left:auto; }

@@ -4,6 +4,15 @@
 > research tools and a separate conversational assistant named Amigo. Reader
 > pages are based on public Wikimedia material; Amigo replies may be AI-generated.
 
+**Project history.** The project was founded on 20 October 2026 and first
+published as v3.0.0 on 23 October 2026, under an earlier name that has since
+been retired. This repository begins at v6.0.0 (14 November 2026) as a rewrite
+of the same site; versions before that live in a previous repository whose
+commits are not readable here. The current identity is the Veridellindo knot —
+two interlocking blue-and-teal loops. The repository's `HISTORY.md` carries the
+full lineage, with the names it has carried, and `RELEASES.md` indexes every
+version since v6.0.0.
+
 The Wikimedia reader and article views present source material from public
 Wikimedia projects. Amigo is a separate conversational assistant available at
 /amigo/ and uses this site's same-origin /api/chat endpoint. Amigo responses may

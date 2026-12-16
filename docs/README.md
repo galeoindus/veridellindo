@@ -36,7 +36,6 @@ kept in one folder so the repository root stays readable.
 
 | Document | Read it when |
 |---|---|
-| [HISTORY.md](HISTORY.md) | You need the project's full lineage — the names it has carried and the 3.0.0 → 5.34 era before this repository. |
 | [RELEASE-7.0.0.md](RELEASE-7.0.0.md) | You want the 7.0.0 release and audit record — the paper-and-ink rebuild. |
 | [DEEP-AUDIT-6.11.0.md](DEEP-AUDIT-6.11.0.md) | Full file/folder audit, Veri mascot implementation, responsive article work and verification record for 6.11.0. |
 | [AUDIT.md](AUDIT.md) | You want the history of what was found and fixed, release by release. |

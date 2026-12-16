@@ -18,6 +18,22 @@ audit that release was measured against.
 
 ---
 
+## Project history — this repository is not where the project starts
+
+| When | Version | What it was |
+|---|---|---|
+| 20 October 2026 | — | Project founded, as `indusmova` |
+| 23 October 2026 | **v3.0.0** | First public release |
+| October–November 2026 | 3.1 – 5.34 | The site ran as **Encyclopaedia Mundi** |
+| 14 November 2026 | **v6.0.0** | This repository begins, as a rewrite of the same site |
+
+The 3.0.0 → 5.34 line lives in a previous repository that answers 404 today, so
+its commits are not in this one and no row here claims a hash. What is written
+down is what the project recorded at the time. The full account — what is
+verifiable from this repository and what is the owner's record — is in
+[`HISTORY.md`](HISTORY.md), and every version since v6.0.0 is indexed in
+[`RELEASES.md`](RELEASES.md).
+
 ## What this release changes
 
 The 7.1.6 release line continues the site's source-first reading model on one
@@ -35,9 +51,12 @@ The older `veridell.pages.dev` host resolves to nothing and is named nowhere in
 the shipped tree — `998a7ff` moved every canonical, sitemap and robots entry off
 it.
 
-**A unified mark.** The supplied Veridellindo lotus mark — a violet and blue
-head through cyan to a teal base, with one dot at the centre — appears
-throughout the site and Amigo, including browser/app icons and the social card.
+**A unified mark.** The supplied Veridellindo knot — two interlocking loops in
+blue and teal, the crossing being the point — appears throughout the site and
+Amigo, including browser/app icons and the social card. Its palette is tuned so
+that every band of it clears 3:1 against the white page, against pure white and
+against the dark page: the dark theme lifts the same artwork with one filter
+rather than shipping a second file.
 The original transparent artwork is kept as the master; responsive PNG sizes and
 a maskable app icon are generated from it.
 

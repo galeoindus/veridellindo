@@ -16,6 +16,11 @@
 }
 body.dark {
   color-scheme: dark;
+  /* The accent is a link colour and a label colour, and #2f4bd8 on a #111a2e
+     card is 2.58:1 — a serious WCAG AA failure that axe found on the chat
+     label. This is the same hue, lightened until it clears the bar at 6.18:1,
+     so the dark theme keeps the identity and stops being unreadable. */
+  --amigo-accent: #8fa3ff;
   --amigo-page: #070d1a;
   --amigo-panel: rgba(12,20,38,.93);
   --amigo-card: #111a2e;

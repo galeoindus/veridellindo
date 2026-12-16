@@ -479,6 +479,63 @@ by hand. The project before 6.0.0 is in [`docs/HISTORY.md`](docs/HISTORY.md).
   computed-value time, so the label inherited the muted grey.
 - Removed a duplicated `og:image` and `twitter:image` from nine pages.
 
+## 7.1.35 — 2026-12-16
+
+### Fixed — the Stop button was on screen before anything was sent
+
+`#stop` carries `hidden` in the markup and is only revealed while a reply is
+streaming. It was visible from the first paint, because `.toolbtn { display:
+grid }` is an author rule and `[hidden] { display: none }` is only a
+user-agent one — the class won. A single `[hidden] { display: none !important }`
+in `reconstruction.css` makes the attribute mean what it says for every element
+on the site, not just this button. Measured in the browser: `hidden=true,
+display=none` at load, `display=grid` while a reply streams, `none` again after.
+
+### Fixed — the send arrow sat 7.5px right of centre
+
+`.composer #send` carried `padding: 0 20px` — padding for a button with a word
+in it. Inside a 44px box that left a 4px content area, the 19px arrow overflowed
+it, and the arrow's centre landed 7.5px right of the button's. It is a square
+46px box with `place-items: center` and no horizontal padding now; the measured
+offset is **0.00px** in both themes.
+
+### Fixed — the dark theme's accent failed WCAG AA
+
+`--amigo-accent` stayed `#2f4bd8` in the dark theme, on a `#111a2e` card: 2.58:1.
+axe reported it as a serious `color-contrast` violation on the chat label, and
+the same token colours links and small labels across the chat surface. The dark
+theme now carries `#8fa3ff`, the same hue lightened to 6.18:1.
+
+### Fixed — links that were distinguishable only by colour
+
+axe's `link-in-text-block` failed on 223 links in the periodic table, and on
+links in image captions: the underline rule was scoped to `.wiki-prose`, and the
+published article pages carry their body in `.article-page`. Every link inside
+an article is underlined now, at full colour rather than the 24%-opacity
+underline axe rightly treats as colour-only; the toolbar, tabs, contents rail and
+source pill are excluded because they are buttons, not links in a sentence.
+
+### Fixed — fifteen malformed definition lists
+
+Wikipedia writes chemical equations as `<dl><dd>CO2 + 2H2A …</dd></dl>` — a
+definition list used as an indent, with no term. axe reports each as a serious
+`definition-list` violation across three articles. `scripts/article_frame.py`
+converts a `<dl>` that has no `<dt>` into a div (content untouched, existing
+indent styling applies) and leaves a real definition list alone.
+
+### Checked — every page, in both themes
+
+62 page-loads — all 31 pages in light and in dark — were audited with axe-core
+(WCAG 2.0/2.1 A and AA) and measured for horizontal overflow and for `hidden`
+elements that still paint. **0 problems.** The chat flow was driven end to end
+against a mocked stream: the send button disables, the Stop button appears,
+aborts, and disappears when the answer lands.
+
+### Validation
+
+- `npm run check`, `npm run doctor` (6/6), `npm test` — 469 tests, 469 pass.
+- axe across 62 page-loads in two themes — 0 violations.
+
 ## 7.1.34 — 2026-12-15
 
 ### Removed — thirteen stylesheets that no page loaded (about 470 KB)

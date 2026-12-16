@@ -303,10 +303,36 @@ def dedupe_alt(source: str) -> str:
         if updated == source:
             break
         source = updated
-    return _mark_decorative(source)
+    return _mark_decorative(fix_definition_lists(source))
 
 
 IMG_TAG_RE = re.compile(r"<img\b[^>]*>", re.I)
+
+
+DL_RE = re.compile(r"<dl\b[^>]*>(.*?)</dl>", re.I | re.S)
+
+
+def fix_definition_lists(source: str) -> str:
+    """Turn a `<dl>` that is only an indent into a `<div>`.
+
+    Wikipedia writes its chemical equations as `<dl><dd>CO2 + 2H2A …</dd></dl>`
+    — a definition list used as a way to indent a line, with no `<dt>` at all.
+    A `<dl>` with no term is not a definition list, and axe reports it as a
+    serious `definition-list` violation: three articles carried fifteen of
+    them. The content is unchanged; the wrapper becomes a div that the existing
+    indent styling already covers, and a real definition list (one with a
+    `<dt>`) is left exactly as it is.
+    """
+
+    def fix(block):
+        body = block.group(1)
+        if re.search(r"<dt\b", body, re.I):
+            return block.group(0)
+        body = re.sub(r"<dd\b[^>]*>", '<div class="wp-indent">', body, flags=re.I)
+        body = re.sub(r"</dd\s*>", "</div>", body, flags=re.I)
+        return f'<div class="wp-indent-group">{body}</div>'
+
+    return DL_RE.sub(fix, source)
 
 
 def _mark_decorative(source: str) -> str:

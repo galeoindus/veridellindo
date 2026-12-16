@@ -234,7 +234,33 @@ html[data-theme="dark"] .article-header { background:linear-gradient(112deg,rgba
 .wiki-prose li { margin:5px 0; padding-left:3px; }
 .wiki-prose li::marker { color:var(--accent-2); }
 .wiki-prose blockquote { margin:20px 0; padding:16px 20px; border-left:4px solid var(--accent-2); border-radius:0 14px 14px 0; color:var(--muted); background:linear-gradient(90deg,var(--accent-soft),transparent); }
-.wiki-prose a { text-decoration:underline; text-decoration-color:rgba(49,94,216,.24); text-underline-offset:3px; }
+/* A link inside a block of text has to be distinguishable without colour
+   alone (WCAG 1.4.1). The prose rule did that; the links inside the article's
+   tables did not, and axe found 223 of them on the periodic table page — a
+   link in a table cell sits in a text block exactly like one in a paragraph. */
+/* The underline is the *whole* non-colour cue, so it has to be visible. It was
+   drawn at 24% opacity, which axe reads — correctly — as colour-only: 223
+   links in the periodic table failed 1.4.1 with an underline nobody can see.
+   At full colour the cue is real; the offset keeps it clear of the descenders. */
+/* Every link that sits inside a sentence is underlined, wherever the sentence
+   is. The rule above covered `.wiki-prose` and its tables; the published
+   article pages carry their body in `.article-page`, so 223 links in the
+   periodic table's prose were colour-only and axe was right to fail them.
+   Nav, toolbar, chips and cards are excluded by scope — this is prose only,
+   which is what the design note "a link inside a sentence keeps an underline"
+   always meant. */
+.wiki-prose a,
+.article-page a { text-decoration:underline; text-decoration-color:currentColor; text-decoration-thickness:1px; text-underline-offset:3px; }
+
+/* …except the article's own chrome, which is a button or a rail, not a link in
+   a sentence. */
+.article-page .article-toolbar a,
+.article-page .article-tabs a,
+.article-page .toc-list a,
+.article-page .toc-rail a,
+.article-page nav a,
+.article-page .article-source a,
+.article-page .reference-back a { text-decoration:none; }
 .wiki-prose a:hover { text-decoration-color:currentColor; }
 .wiki-prose sup { font-size:.72em; line-height:0; }
 .wiki-prose .cite,.wiki-prose .note-ref { white-space:nowrap; }
@@ -786,8 +812,17 @@ body.amigo-chat .composer textarea:focus-visible,
 }
 body.amigo-chat .composer #send,
 .composer #send {
+  /* An icon button, not a labelled one. It carried `padding: 0 20px`, which is
+     padding for a button with a word in it: inside a 44px box it left a 4px
+     content area, the 19px arrow overflowed it, and the arrow sat 7.5px right
+     of centre. The box is square and the grid centres the icon in it. */
+  width: 46px;
+  min-width: 46px;
+  height: 46px;
   min-height: 46px;
-  padding: 0 20px;
+  padding: 0;
+  display: grid;
+  place-items: center;
   border: 0 !important;
   border-radius: 15px !important;
   color: #fff !important;
@@ -806,6 +841,15 @@ body.amigo-chat .composer .toolbtn,
   background: linear-gradient(145deg, var(--surface), var(--surface-soft)) !important;
   color: var(--muted);
 }
+/* `hidden` must win.
+ *
+ * `.toolbtn { display: grid }` is a class rule, and a class rule beats the
+ * browser's `[hidden] { display: none }` — which is a user-agent rule, not an
+ * author one. So the Stop button, which is `hidden` until a reply is streaming,
+ * was on screen from the first paint. This makes the attribute mean what it
+ * says everywhere, for every element, not just this one. */
+[hidden] { display: none !important; }
+
 /* the "+" panel: a floating card above the bar, not a box inside it */
 body.amigo-chat .composer .menu,
 .composer .menu {

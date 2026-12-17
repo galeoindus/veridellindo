@@ -21,11 +21,30 @@ const lockPath = join(ROOT, 'package-lock.json');
 const pkg = JSON.parse(await readFile(pkgPath, 'utf8'));
 const lock = JSON.parse(await readFile(lockPath, 'utf8'));
 
+/* The version moves only when a person asks for it, in the same commit as the
+ * change. There is no automatic bump in CI and this script will not run from a
+ * hook, a cron job or a loop: it needs the word on the command line.
+ *
+ *   npm run release -- --confirm            # patch
+ *   npm run release -- minor --confirm
+ */
+if (!process.argv.includes('--confirm')) {
+  process.stderr.write(
+    'release: refusing to bump the version without --confirm.\n'
+    + '  The published version changes only by hand, in the commit that carries the change.\n'
+    + '  Run: npm run release -- --confirm\n',
+  );
+  process.exit(2);
+}
+
 const current = String(pkg.version || '').trim();
 const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(current);
 if (!match) throw new Error(`package.json version is not semver: ${current}`);
 
-const kind = (process.argv[2] || 'patch').toLowerCase();
+/* Flags are not the release kind: `npm run release -- --confirm` used to hand
+ * "--confirm" to the kind parser and throw. Take the first bare word instead. */
+const positional = process.argv.slice(2).filter((arg) => !arg.startsWith('-'));
+const kind = (positional[0] || 'patch').toLowerCase();
 if (!['patch', 'minor', 'major'].includes(kind)) {
   throw new Error(`unknown release kind "${kind}" — use patch, minor or major`);
 }

@@ -1167,7 +1167,7 @@ body.amigo-chat .site-version { color: var(--faint) !important; }
   min-width:0; padding:18px; border:1px solid var(--line); border-radius:18px;
   background:var(--surface); box-shadow:var(--shadow-xs);
 }
-.static-info-layout .howstep h3 { margin:0 0 7px; }
+.static-info-layout .howstep h2 { margin:0 0 7px; }
 .static-info-layout .howstep p { margin:0; }
 .static-info-layout .topics-grid,
 .static-info-layout .q-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; }

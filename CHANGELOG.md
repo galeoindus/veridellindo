@@ -292,6 +292,27 @@ by hand. The project before 6.0.0 is in [`docs/HISTORY.md`](docs/HISTORY.md).
 
 ### Fixed
 
+- **The version no longer moves on its own, and cannot be made to.** The
+  automatic patch bump was already off; it is now locked. `scripts/release.mjs`
+  refuses to run without an explicit `--confirm`, and `test/version-lock.test.mjs`
+  fails the build if any workflow step calls the release script or `npm version`,
+  or if the version in `package.json` has no changelog note explaining it. The
+  published version is the one a person wrote down, in the commit that carries
+  the change.
+- **CI was red because of the heading I removed.** Dropping the duplicate
+  `sr-only` h2 on `/how-it-works/` left the page jumping from h1 to h3, and the
+  health check caught it on the next push — which is the check doing its job.
+  The four steps are h2 now, and their style follows them.
+- **Search Console: the sitemap was submitted but never fetched.** Every URL in
+  `sitemap.xml` matches a page on disk (30 of 30, nothing missing, nothing
+  stale), `robots.txt` allows everything and names the sitemap, and each article
+  carries `index, follow` with a self-referencing canonical. What Search Console
+  reported was `isPending` on a sitemap submitted on 16 December, and
+  "URL is unknown to Google" for `/articles/`, `/topics/`, `/questions/` and
+  `/how-it-works/` — discovery, not a defect in the markup. The sitemap has been
+  resubmitted, and the pages are linked from the home page and the footer so a
+  crawl has a path to them.
+
 - **Twenty-eight selectors that were declared twice in the base stylesheet are
   declared once.** `reconstruction.css` grew by accretion: `.result-row` was
   written nine times, `.browse-row` and the credits cards eight, `.panel` and

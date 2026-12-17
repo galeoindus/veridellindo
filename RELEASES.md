@@ -24,7 +24,7 @@ The full lineage, with what is verifiable from this repository and what is the o
 
 | Version | Date | Commit | Notes |
 |---|---|---|---|
-| [v7.1.39](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.39) | 2026-12-17 | `94679040` | v7.1.39 — the mark is drawn, not sampled; the stand-in stays small |
+| [v7.1.39](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.39) | 2026-12-17 | `d58d4477` | v7.1.39 — the mark is drawn, not sampled; the stand-in stays small |
 | [v7.1.38](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.38) | 2026-12-17 | `faab9ed5` | v7.1.38 — the blue-and-amber mark, and the accent follows it |
 | [v7.1.37](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.37) | 2026-12-16 | `d705e7c9` | Search Console, read directly: the homepage is **submitted and indexed**, last crawled 7 December. |
 | [v7.1.36](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.36) | 2026-12-16 | `efbaf24b` | The identity is now the interlocking knot: two crossed loops in blue and teal, drawn so the rings pass over and under each other. |

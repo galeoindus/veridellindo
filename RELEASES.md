@@ -1,6 +1,6 @@
 # Releases
 
-Every version this project has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 172 versions between 2026-11-14 and 2026-12-17. Do not edit by hand; run the script.
+Every version this project has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 173 versions between 2026-11-14 and 2026-12-17. Do not edit by hand; run the script.
 
 ## Before this repository — 20 October to 14 November 2026
 
@@ -24,6 +24,7 @@ The full lineage, with what is verifiable from this repository and what is the o
 
 | Version | Date | Commit | Notes |
 |---|---|---|---|
+| [v7.1.44](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.44) | 2026-12-17 | `621c2f77` | v7.1.44 — twenty-eight selectors declared twice, declared once |
 | [v7.1.43](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.43) | 2026-12-17 | `0b7b1edd` | v7.1.43 — the second half of the duplicate audit |
 | [v7.1.42](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.42) | 2026-12-17 | `bbbca652` | v7.1.42 — one door per action, closed at the source |
 | [v7.1.41](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.41) | 2026-12-17 | `c5f05775` | v7.1.41 — one door to Amigo, and a stand-in you can see |

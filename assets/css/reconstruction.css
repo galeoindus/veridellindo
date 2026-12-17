@@ -176,14 +176,12 @@ html[data-theme="dark"] .site-footer { background:rgba(20,30,48,.56); }
 
 /* Aurora hero and discovery home */
 .home-layout { position:relative; isolation:isolate; max-width:1240px; margin:22px auto 80px; }
-.home-layout::before { position:absolute; z-index:-1; content:""; top:-44px; left:-8vw; width:min(70vw,760px); height:500px; pointer-events:none; background:radial-gradient(ellipse,rgba(123,145,255,.21),rgba(123,145,255,.05) 43%,transparent 72%); filter:blur(18px); }
 .home-kicker,.eyebrow { display:inline-flex; align-items:center; gap:9px; color:var(--accent); font-size:11px; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
 /* The rule that used to draw a short dash before every kicker is gone: a
    stray horizontal line sitting in front of the first word on every page.
    The eyebrow now stands on its colour and letter-spacing alone. */
 .home-title { max-width:900px; margin:18px 0 16px; font:750 clamp(43px,6.6vw,76px)/1.03 var(--reader-font); letter-spacing:-.065em; }
 .home-title::first-line { color:var(--text); }
-.home-title span { color:transparent; background:linear-gradient(100deg,#315ed8 4%,#7653e8 48%,#16aaa9 96%); -webkit-background-clip:text; background-clip:text; }
 html[data-theme="dark"] .home-title span { background-image:linear-gradient(100deg,#9db6ff 4%,#c1a8ff 50%,#62ddd2 96%); }
 .home-intro { max-width:740px; margin:0 0 30px; color:var(--muted); font-size:clamp(16px,1.6vw,19px); line-height:1.75; }
 .search-box { position:relative; display:flex; max-width:880px; min-height:72px; padding:7px; border:1px solid rgba(110,129,194,.24); border-radius:22px; background:var(--surface-glass); box-shadow:10px 14px 34px rgba(54,72,140,.1),inset 2px 2px 5px rgba(255,255,255,.8),inset -2px -2px 6px rgba(68,88,148,.045); backdrop-filter:blur(18px); }
@@ -203,7 +201,6 @@ html[data-theme="dark"] .search-box button,html[data-theme="dark"] .primary-butt
 .section-heading > a { font-weight:700; }
 .topic-grid,.article-grid-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
 .topic-card,.result-row,.browse-row { position:relative; overflow:hidden; border:1px solid var(--line); border-radius:22px; background:var(--surface-glass); box-shadow:var(--shadow-sm); }
-.topic-card { display:flex; min-height:138px; flex-direction:column; justify-content:flex-end; padding:22px; color:var(--text); isolation:isolate; backdrop-filter:blur(14px); transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease; }
 .topic-card::before { position:absolute; z-index:-1; content:""; top:-42px; right:-34px; width:150px; height:150px; border-radius:42px; transform:rotate(27deg); background:linear-gradient(145deg,rgba(118,139,250,.20),rgba(71,207,195,.11)); box-shadow:inset 3px 3px 10px rgba(255,255,255,.55),inset -5px -7px 15px rgba(82,102,192,.05); }
 .topic-card:nth-child(3n+2)::before { background:linear-gradient(145deg,rgba(244,151,128,.22),rgba(236,192,104,.13)); }
 .topic-card:nth-child(3n)::before { background:linear-gradient(145deg,rgba(47,190,188,.20),rgba(106,135,234,.13)); }
@@ -213,14 +210,9 @@ html[data-theme="dark"] .search-box button,html[data-theme="dark"] .primary-butt
 /* The subject tiles carried a small ✳ in the corner; it read as decoration
    rather than information and has been removed. The arrow on the popular
    article tiles below is kept, because it says the card is a link. */
-.topic-card::after { position:absolute; top:17px; left:19px; content:none; color:var(--accent-2); font-size:16px; opacity:.72; }
-.topic-card { padding-top:50px; }
+.topic-card::after { position:absolute; top:17px; left:19px; content:none; color:var(--accent-2); font-size:16px; opacity:.72; }.topic-card{display:flex;min-height:138px;flex-direction:column;justify-content:flex-end;padding:22px;color:var(--text);isolation:isolate;backdrop-filter:blur(14px);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;padding-top:50px;}
 .article-grid-cards .topic-card { min-height:116px; }
 .article-grid-cards .topic-card::after { content:"↗"; font-size:18px; }
-
-
-
-
 
 .result-heading { margin:0 0 9px; font-size:17px; font-weight:720; }
 .result-row { display:block; margin:0 0 12px; padding:18px 20px; color:var(--text); }
@@ -234,7 +226,6 @@ html[data-theme="dark"] .page-heading { background:linear-gradient(125deg,rgba(3
 
 /* Article top matter — colourful shell, quiet typography */
 .article-page { width:100%; max-width:1340px; margin:0 auto; }
-
 
 .article-header { position:relative; max-width:100%; margin:0 0 14px; padding:30px 34px 25px; overflow:hidden; border:1px solid rgba(109,128,196,.18); border-radius:26px; background:linear-gradient(112deg,rgba(255,255,255,.92),rgba(239,242,255,.9) 53%,rgba(225,249,245,.83)); box-shadow:var(--shadow-sm); }
 .article-header::after { position:absolute; content:""; top:-110px; right:-60px; width:300px; height:300px; border-radius:50%; background:radial-gradient(circle,rgba(107,126,239,.19),rgba(46,201,190,.09) 52%,transparent 70%); pointer-events:none; }
@@ -344,7 +335,6 @@ body.page-article .article-page { overflow-x:clip; }
 body.page-article .topbar,body.page-article .site-header { background:var(--surface-glass); border-bottom:1px solid var(--line); backdrop-filter:blur(22px); }
 body.page-article main.wrap,body.page-article #main.wrap { display:block; width:min(100% - 52px,var(--frame)); max-width:var(--frame); margin:30px auto 75px; padding:0; }
 
-
 body.page-article .crumbs { margin:0 0 18px; color:var(--faint); font-size:11px; }
 body.page-article .crumbs ol { display:flex; flex-wrap:wrap; gap:9px; padding:0; list-style:none; }
 body.page-article .crumbs li+li::before { content:"/"; margin-right:9px; color:var(--line-strong); }
@@ -361,18 +351,13 @@ body.page-article .article-actions:not(.article-toolbar) { display:flex; flex-wr
 body.page-article .article-actions .btn { min-height:37px; padding:7px 13px; border:1px solid var(--line); border-radius:12px; color:var(--muted); background:var(--surface-glass); box-shadow:var(--shadow-xs); font-size:11px; font-weight:700; }
 body.page-article .article-actions .btn-primary { color:#fff; border:0; background:linear-gradient(120deg,#365fd9,#7252da 65%,#2998b3); }
 
-
-
-
 body.page-article .article-grid { display:grid; grid-template-columns:250px minmax(0,1fr); align-items:start; gap:clamp(25px,3.6vw,52px); }
-
 
 body.page-article .article-grid>.panel { min-width:0; width:100%; max-width:none; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; overflow:visible; }
 body.page-article .article-grid .prose { min-width:0; max-width:none; overflow:visible; color:var(--text); font-size:16px; line-height:1.82; }
 body.page-article .article-grid .prose p { margin:0 0 18px; }
 body.page-article .article-grid .prose h2 { clear:both; margin:43px 0 15px; padding-bottom:10px; border-bottom:1px solid var(--line); font:750 26px/1.25 var(--reader-font); letter-spacing:-.04em; }
 body.page-article .article-grid .prose h2::after { content:""; display:block; width:62px; height:3px; margin-top:10px; border-radius:4px; background:linear-gradient(90deg,var(--accent),var(--teal)); }
-
 
 body.page-article .article-grid .infobox { float:right; clear:right; width:min(360px,38%); margin:0 0 22px 28px; border:1px solid var(--line); border-radius:18px; background:var(--surface); box-shadow:var(--shadow-md); overflow:hidden; }
 body.page-article .article-grid .infobox caption { padding:12px; color:#fff; background:linear-gradient(120deg,#385fd1,#7252da 65%,#258eac); font-weight:800; }
@@ -384,19 +369,6 @@ body.page-article .article-grid .prose table:not(.infobox) { max-width:100%; bor
 body.page-article .article-grid .prose table:not(.infobox) th,body.page-article .article-grid .prose table:not(.infobox) td { padding:9px 12px; border:1px solid var(--line); }
 body.page-article .article-grid .prose table:not(.infobox) th { background:var(--surface-soft); }
 body.page-article .article-grid + .sec { margin-top:42px; }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 @media (max-width:1180px) {
   .reader-layout { grid-template-columns:220px minmax(0,1fr); gap:25px; }
@@ -533,7 +505,6 @@ body.page-article .article-grid + .sec { margin-top:42px; }
 }
 .article-card-media { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--surface-2, rgba(120, 130, 160, .12)); }
 .article-card-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.article-card-body { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px 18px; }
 .article-card-body strong { font-size: 16px; font-weight: 760; letter-spacing: -.02em; line-height: 1.3; }
 .article-card-extract { color: var(--muted); font-size: 13px; line-height: 1.55; }
 .article-card-meta { margin-top: 2px; color: var(--muted); font-size: 11.5px; letter-spacing: .01em; }
@@ -607,8 +578,6 @@ body.page-article .article-grid + .sec { margin-top:42px; }
 
 /* Related topics under an article use the same card as the home page. */
 
-
-
 /* ── Credits & contributors, on this site's own tokens ─────────────────────
    These pages were rendered with the old editorial sheet, so their cards,
    their type and their round avatar came from a design the rest of the site no
@@ -625,7 +594,6 @@ body.page-article .article-grid + .sec { margin-top:42px; }
   margin: 0 0 18px;
 }
 .credits-page .credit-identity { display: flex; align-items: center; gap: 18px; }
-.credits-page .credit-identity-mark { width: 54px; height: 54px; border-radius: 14px; overflow: hidden; flex: 0 0 auto; }
 .credits-page .credit-identity-mark img { width: 100%; height: 100%; object-fit: contain; }
 .credits-page .credit-identity-copy strong { display: block; font-size: 17px; letter-spacing: -.02em; }
 .credits-page .credit-identity-copy span { color: var(--muted); font-size: 13px; }
@@ -656,10 +624,6 @@ body.page-article .article-grid + .sec { margin-top:42px; }
 .credits-page ol > li strong, .credits-page ol > li b { display: block; margin-bottom: 3px; color: var(--text); font-size: 14.5px; }
 
 /* stat row: the same card, in a row of five */
-
-
-
-
 
 /* the person and project cards in the grid */
 .credits-page .credit-person-card, .credits-page .credit-stack-card {
@@ -732,8 +696,7 @@ body:not(.page-article) main#main { padding-top: 22px; }
 
 /* project card: mark, wordmark and description on one row, chips on the right */
 .credits-page .credit-identity { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
-.credits-page .credit-identity-brand { display: flex; align-items: center; gap: 18px; min-width: 0; flex: 1 1 440px; }
-.credits-page .credit-identity-mark { display: block; flex: 0 0 auto; width: 54px; height: 54px; object-fit: contain; border-radius: 14px; }
+.credits-page .credit-identity-brand { display: flex; align-items: center; gap: 18px; min-width: 0; flex: 1 1 440px; }.credits-page .credit-identity-mark{width:54px;height:54px;border-radius:14px;overflow:hidden;flex:0 0 auto;display:block;object-fit:contain;}
 .credits-page .credit-identity-copy { min-width: 0; }
 .credits-page .credit-identity-copy h2 { margin: 2px 0 4px; font-size: 19px; letter-spacing: -.02em; }
 .credits-page .credit-identity-copy p { margin: 0; max-width: 62ch; color: var(--muted); font-size: 13px; line-height: 1.55; }
@@ -745,15 +708,9 @@ body:not(.page-article) main#main { padding-top: 22px; }
 
 /* the five project facts, as one card of five cells */
 
-
-
-
-
-
 /* the history list */
 .credits-page .credit-timeline { display: grid; gap: 16px; margin: 0; padding-left: 20px; }
 .credits-page .credit-timeline > li { padding-left: 6px; }
-.credits-page .credit-when { display: block; color: var(--muted); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
 .credits-page .credit-timeline strong { display: block; margin: 3px 0 4px; font-size: 14.5px; }
 .credits-page .credit-timeline p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
 
@@ -793,17 +750,8 @@ body:not(.page-article) main#main { padding-top: 22px; }
 
 /* people */
 .credits-page .credit-people-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
-.credits-page .credit-person-card { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 4px 12px; align-items: start; }
-.credits-page .credit-person-avatar {
-  position: relative; display: grid; place-items: center; width: 54px; height: 54px;
-  overflow: hidden; border-radius: 14px; background: linear-gradient(135deg, #315ed8, #139d9d); color: #fff;
-  font-size: 15px; font-weight: 800;
-}
 .credits-page .credit-person-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .credits-page .credit-person-kind { grid-column: 2; color: var(--muted); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; }
-.credits-page .credit-person-name { grid-column: 2; margin: 0; font-size: 15px; }
-.credits-page .credit-person-role { grid-column: 2; margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
-.credits-page .credit-person-open { grid-column: 2; color: var(--accent); font-size: 11.5px; font-weight: 700; }
 .credits-page .ask-note { max-width: 72ch; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
 .credits-page .line-list { display: grid; gap: 8px; margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
 @media (max-width: 640px) {
@@ -914,9 +862,6 @@ body.amigo-chat .composer .menu,
 .reader-layout:has(> .toc-panel:not([open])) > .toc-panel { position: static; max-height: none; margin-bottom: 18px; }
 .reader-layout:has(> .toc-panel:not([open])) > .article-page { max-width: none; }
 
-
-
-
 /* ── Amigo's shell, on the home page's system ──────────────────────────────
    The chat page kept the old cascade for its chrome — beige page, serif
    headings, a bordered side list — while the composer already came from the
@@ -1008,7 +953,6 @@ body.amigo-chat .primary-button {
 body.amigo-chat .foot-version,
 body.amigo-chat .site-version { color: var(--faint) !important; }
 
-
 /* Article translation shares the reader's indigo palette and preserves the source. */
 .article-translate-panel {
   margin: 0 0 22px;
@@ -1097,8 +1041,6 @@ body.amigo-chat .site-version { color: var(--faint) !important; }
 
 /* ── Unified article library and static article reading pages ──────────── */
 .article-library-layout,.static-article-layout { width:min(100% - 40px,1280px); margin:0 auto; padding:42px 0 76px; }
-.article-library-intro { max-width:850px; margin:0 auto 42px; padding:30px; border:1px solid var(--line); border-radius:28px; background:linear-gradient(120deg,rgba(99,119,230,.10),rgba(71,189,186,.07)),var(--surface-glass); box-shadow:var(--shadow-sm); }
-.article-library-intro .home-title { margin-top:12px; }
 .article-library-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:22px; }
 .article-library-actions .primary-button,.article-library-actions .secondary-button {
   display:inline-flex; align-items:center; justify-content:center; min-height:43px; padding:10px 16px;
@@ -1114,57 +1056,6 @@ body.amigo-chat .site-version { color: var(--faint) !important; }
 .article-grid-cards.library-grid .article-card-body strong { font-size:16px; }
 .article-grid-cards.library-grid .article-card-meta { margin-top:auto; padding-top:5px; }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 .header-tool-link { color:var(--accent); font-size:12px; font-weight:750; text-decoration:none; white-space:nowrap; }
 .static-article-page .site-header,.article-library-page .site-header { position:sticky; top:0; z-index:50; }
 
@@ -1176,51 +1067,7 @@ body.amigo-chat .site-version { color: var(--faint) !important; }
   .static-article-layout .article-actions .btn { flex:1 1 auto; }
 }
 
-
 /* Existing, crawlable article documents now share the homepage shell. */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* ── Homepage editorial features ───────────────────────────────────────── */
 .home-editorial-grid { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); gap:18px; align-items:stretch; margin:34px 0 16px; }
@@ -1263,14 +1110,9 @@ body.amigo-chat .site-version { color: var(--faint) !important; }
 .amigo-promo-action { color:var(--accent); font-size:12px; font-weight:800; white-space:nowrap; }
 
 /* Credit text gets its own shrinkable grid cell beside the avatar. */
-.credits-page .credit-people-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)) !important; align-items:stretch; }
-.credits-page .credit-person-card { display:grid !important; grid-template-columns:54px minmax(0,1fr) !important; grid-template-rows:auto; align-items:start; gap:0 13px !important; min-width:0; width:100%; box-sizing:border-box; overflow:hidden; }
-.credits-page .credit-person-avatar { grid-column:1; grid-row:1; min-width:0; }
+.credits-page .credit-people-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)) !important; align-items:stretch; }.credits-page .credit-person-card{display:grid !important;grid-template-columns:54px minmax(0,1fr) !important;gap:0 13px !important;align-items:start;grid-template-rows:auto;min-width:0;width:100%;box-sizing:border-box;overflow:hidden;}.credits-page .credit-person-avatar{position:relative;display:grid;place-items:center;width:54px;height:54px;overflow:hidden;border-radius:14px;background:linear-gradient(135deg, #315ed8, #139d9d);color:#fff;font-size:15px;font-weight:800;grid-column:1;grid-row:1;min-width:0;}
 .credits-page .credit-person-body { display:flex; grid-column:2; grid-row:1; flex-direction:column; align-items:flex-start; gap:4px; min-width:0; max-width:100%; }
-.credits-page .credit-person-kind,.credits-page .credit-person-name,.credits-page .credit-person-role,.credits-page .credit-person-open { grid-column:auto !important; min-width:0; max-width:100%; overflow-wrap:anywhere; }
-.credits-page .credit-person-name { margin:0; line-height:1.35; }
-.credits-page .credit-person-role { line-height:1.55; }
-.credits-page .credit-person-open { white-space:normal; }
+.credits-page .credit-person-kind,.credits-page .credit-person-name,.credits-page .credit-person-role,.credits-page .credit-person-open { grid-column:auto !important; min-width:0; max-width:100%; overflow-wrap:anywhere; }.credits-page .credit-person-name{grid-column:2;margin:0;font-size:15px;line-height:1.35;}.credits-page .credit-person-role{grid-column:2;margin:0;color:var(--muted);font-size:12.5px;line-height:1.55;}.credits-page .credit-person-open{grid-column:2;color:var(--accent);font-size:11.5px;font-weight:700;white-space:normal;}
 
 @media (max-width:820px) { .home-editorial-grid { grid-template-columns:minmax(0,1fr); } }
 @media (max-width:620px) {
@@ -1283,7 +1125,6 @@ body.amigo-chat .site-version { color: var(--faint) !important; }
  .home-editorial-panel { padding:14px; border-radius:19px; }
 }
 @media (prefers-reduced-motion:reduce) { .amigo-promo-card { transition:none; } .amigo-promo-card:hover { transform:none; } }
-
 
 /* ── Public information pages use the same card and page rhythm ─────────── */
 .static-info-layout { width:min(100% - 52px,1120px); margin:30px auto 76px; }
@@ -1363,7 +1204,6 @@ body.amigo-chat .site-version { color: var(--faint) !important; }
   .static-info-layout .q-card { padding:14px; }
 }
 
-
 /* Static article header tools: a compact, discoverable search sits beside Amigo. */
 .site-header .header-search {
   display:flex;
@@ -1418,7 +1258,6 @@ body.amigo-chat .site-version { color: var(--faint) !important; }
   .header-tools .im-theme-toggle { width:34px; height:34px; flex:0 0 34px; border-radius:12px; }
   .site-header .header-tool-link { display:none; }
 }
-
 
 /* ── Editorial media and attribution spacing ──────────────────────────────
    Featured media is editorial content, not a thumbnail crop. Let its natural
@@ -1481,24 +1320,11 @@ body.amigo-chat .site-version { color: var(--faint) !important; }
   padding: clamp(14px, 1.8vw, 20px);
 }
 
-
-
 /* ── Article Library: searchable, subject-led collection ───────────────── */
 .article-library-layout {
   width: min(100% - 36px, 1320px);
   padding-block: clamp(24px, 4vw, 52px) 84px;
-}
-.article-library-intro {
-  max-width: 1240px;
-  margin: 0 auto clamp(26px, 4vw, 44px);
-  padding: clamp(22px, 4vw, 46px);
-  border-radius: 26px;
-}
-.article-library-intro .home-title {
-  max-width: 850px;
-  font-size: clamp(34px, 5vw, 58px);
-  line-height: 1.06;
-}
+}.article-library-intro{max-width:1240px;margin:0 auto clamp(26px, 4vw, 44px);padding:clamp(22px, 4vw, 46px);border:1px solid var(--line);border-radius:26px;background:linear-gradient(120deg,rgba(99,119,230,.10),rgba(71,189,186,.07)),var(--surface-glass);box-shadow:var(--shadow-sm);}.article-library-intro .home-title{margin-top:12px;max-width:850px;font-size:clamp(34px, 5vw, 58px);line-height:1.06;}
 .article-library-intro .home-intro {
   max-width: 72ch;
   line-height: 1.7;
@@ -1689,7 +1515,6 @@ body.amigo-chat .site-version { color: var(--faint) !important; }
   .library-filter { transition: none; }
 }
 
-
 /* The homepage's daily featured image keeps its own aspect ratio. */
 .home-featured-article {
   align-items: start;
@@ -1730,7 +1555,6 @@ img.image-fallback {
   margin: 0 auto 8px;
   object-fit: contain;
 }
-
 
 /* Credits: section and category wrappers are structure, not cards. Keep one
    visible surface per contributor/provider so three nested panels cannot form. */
@@ -1921,7 +1745,6 @@ img.image-fallback {
   .credits-page .credit-people-grid { grid-template-columns: minmax(0, 1fr) !important; }
 }
 
-
 /* Feedback is a local report composer: nothing is submitted until the reader
    reviews the prepared email in their own mail app. */
 .feedback-page .feedback-form {
@@ -1972,23 +1795,9 @@ img.image-fallback {
 }
 .feedback-page .feedback-privacy-note { margin-top: 18px; }
 
-
 /* Credits release facts and milestones: each item is its own responsive card,
    rather than a compressed row of plain text values. */
 .credits-page .credit-facts-section { margin: 0 0 22px; }
-
-.credits-page .credit-fact-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  min-width: 0;
-  min-height: 132px;
-  padding: 18px;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  background: var(--surface-glass);
-  box-shadow: var(--shadow-sm);
-}
 .credits-page .credit-fact-label {
   color: var(--muted);
   font-size: 10.5px;
@@ -2041,7 +1850,6 @@ img.image-fallback {
   .credits-page .credit-fact-card { min-height: 0; }
   .credits-page .credit-release-card { min-height: 0; }
 }
-
 
 /* ══════════════════════════════════════════════════════════════════════════
    7.2 — One card language for the whole site
@@ -2151,8 +1959,7 @@ html[data-theme="dark"] :is(.topic-card, .result-row, .browse-row, .empty-messag
   pointer-events: none;
 }
 .article-card:nth-child(3n+2)::before { background: radial-gradient(circle at 50% 50%, rgba(244,151,128,.32), rgba(236,192,104,.16) 62%, transparent 74%); }
-.article-card:nth-child(3n)::before { background: radial-gradient(circle at 50% 50%, rgba(47,190,188,.30), rgba(106,135,234,.16) 62%, transparent 74%); }
-.article-card-body { position: relative; }
+.article-card:nth-child(3n)::before { background: radial-gradient(circle at 50% 50%, rgba(47,190,188,.30), rgba(106,135,234,.16) 62%, transparent 74%); }.article-card-body{display:flex;flex-direction:column;gap:6px;padding:16px 18px 18px;position:relative;}
 
 /* Hover: the same lift everywhere, with a warmer edge. */
 :is(.article-card, .result-row, .browse-row, .source-attribution-card,
@@ -2161,7 +1968,6 @@ html[data-theme="dark"] :is(.topic-card, .result-row, .browse-row, .empty-messag
   border-color: rgba(85,109,220,.38);
   box-shadow: var(--shadow-md);
 }
-
 
 /* ══════════════════════════════════════════════════════════════════════════
    Base components the rendered pages use
@@ -2267,7 +2073,6 @@ html[data-theme="dark"] .article-head {
 .error-query { color: var(--muted); font-style: italic; }
 .error-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
-
 /* ══════════════════════════════════════════════════════════════════════════
    Legal pages — About, Privacy, Terms, Accessibility
    The heading sat in a card and the actual promises floated underneath it on
@@ -2366,7 +2171,6 @@ html[data-theme="dark"] .article-head {
   letter-spacing: -.02em;
 }
 
-
 @media (max-width: 620px) {
   .legal-card { grid-template-columns: minmax(0, 1fr); padding: 18px; }
   .legal-card .legal-mark { margin-bottom: 10px; }
@@ -2374,7 +2178,6 @@ html[data-theme="dark"] .article-head {
   .legal-points > li { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 17px 0; }
   .article-head { padding: 20px 18px; border-radius: 20px; }
 }
-
 
 /* ══════════════════════════════════════════════════════════════════════════
    Credits — version and release panel
@@ -2452,8 +2255,7 @@ html[data-theme="dark"] .article-head {
   gap: 14px;
   align-content: start;
   min-width: 0;
-}
-.credits-page .credit-fact-card { min-height: 0; justify-content: flex-start; }
+}.credits-page .credit-fact-card{display:flex;flex-direction:column;align-items:flex-start;min-width:0;min-height:0;padding:18px;border:1px solid var(--line);border-radius:20px;background:var(--surface-glass);box-shadow:var(--shadow-sm);justify-content:flex-start;}
 .credits-page .credit-fact-card .credit-fact-value { font-size: clamp(17px,1.7vw,21px); }
 .credits-page .credit-fact-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
 
@@ -2479,15 +2281,13 @@ html[data-theme="dark"] .article-head {
   text-transform: uppercase;
 }
 .credits-page .credit-release-title { margin: 0 0 4px; font-size: 15.5px; letter-spacing: -.02em; }
-.credits-page .credit-release-detail { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.62; }
-.credits-page .credit-when { display: block; margin: 0 0 6px; color: var(--faint); font-size: 11.5px; font-weight: 700; }
+.credits-page .credit-release-detail { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.62; }.credits-page .credit-when{display:block;color:var(--faint);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 6px;font-weight:700;}
 .credits-page .credit-release-card[data-current="true"] { border-color: rgba(85,109,220,.42); background: linear-gradient(150deg, rgba(118,139,250,.1), rgba(71,207,195,.06)), var(--surface-glass); }
 .credits-page .credit-release-card[data-current="true"] .credit-release-index { color: #fff; background: linear-gradient(135deg,#315ed8,#139d9d); }
 
 @media (max-width: 860px) {
   .credits-page .credit-release-panel { grid-template-columns: minmax(0, 1fr); }
 }
-
 
 /* ══════════════════════════════════════════════════════════════════════════
    Support — helpline rows
@@ -2550,7 +2350,6 @@ html[data-theme="dark"] .article-head {
   .support-page .crisis-line .num { justify-self: start; min-width: 108px; padding: 0 14px; }
 }
 
-
 /* ══════════════════════════════════════════════════════════════════════════
    The floating Amigo doorway
    `.amigo-nav` lost its positioning rule when the retired sheets stopped being
@@ -2580,7 +2379,6 @@ html[data-theme="dark"] .article-head {
      on every article page. One entry point per screen. */
   .amigo-nav { display: none; }
 }
-
 
 /* ══════════════════════════════════════════════════════════════════════════
    The site-wide appearance controls
@@ -2680,7 +2478,6 @@ body > .im-preferences-toggle {
   .im-pref-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
 }
 
-
 /* ══════════════════════════════════════════════════════════════════════════
    The branded fallback mark
    When a Wikimedia image does not arrive, image-fallback.js swaps in the site
@@ -2706,7 +2503,6 @@ img[data-fallback-used="true"][style*="aspect-ratio"] {
   aspect-ratio: auto !important;
   height: 100%;
 }
-
 
 /* ══════════════════════════════════════════════════════════════════════════
    The facts box inside the reading frame
@@ -2738,7 +2534,6 @@ img[data-fallback-used="true"][style*="aspect-ratio"] {
   .wiki-prose .infobox .factbox .row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }
 
-
 /* ══════════════════════════════════════════════════════════════════════════
    7.2 — The editorial voice the design system always declared
    `--title-font` (Iowan Old Style / Palatino / Georgia) has been in the token
@@ -2761,8 +2556,7 @@ body.page-article .article-header h1,
   font-weight: 600;
   letter-spacing: -.028em;
 }
-.home-title { letter-spacing: -.035em; }
-.home-title span { font-weight: 600; }
+.home-title { letter-spacing: -.035em; }.home-title span{color:transparent;background:linear-gradient(100deg,#315ed8 4%,#7653e8 48%,#16aaa9 96%);-webkit-background-clip:text;background-clip:text;font-weight:600;}
 .section-heading h2,
 .sec-head h2 {
   font-family: var(--title-font);
@@ -2783,12 +2577,10 @@ body.page-article .article-header h1,
   0%   { transform: translate3d(0, 0, 0) scale(1); opacity: .9; }
   50%  { transform: translate3d(3%, -2%, 0) scale(1.06); opacity: 1; }
   100% { transform: translate3d(0, 0, 0) scale(1); opacity: .9; }
-}
-.home-layout::before { animation: aurora-drift 22s ease-in-out infinite; }
+}.home-layout::before{position:absolute;z-index:-1;content:"";top:-44px;left:-8vw;width:min(70vw,760px);height:500px;pointer-events:none;background:radial-gradient(ellipse,rgba(123,145,255,.21),rgba(123,145,255,.05) 43%,transparent 72%);filter:blur(18px);animation:aurora-drift 22s ease-in-out infinite;}
 @media (prefers-reduced-motion: reduce) {
   .home-layout::before { animation: none; }
 }
-
 
 /* The home page's no-JavaScript / crawler content. The app replaces it on boot,
    so it is styled to read as an ordinary section rather than a stub. */

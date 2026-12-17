@@ -292,6 +292,14 @@ by hand. The project before 6.0.0 is in [`docs/HISTORY.md`](docs/HISTORY.md).
 
 ### Fixed
 
+- **Twenty-eight selectors that were declared twice in the base stylesheet are
+  declared once.** `reconstruction.css` grew by accretion: `.result-row` was
+  written nine times, `.browse-row` and the credits cards eight, `.panel` and
+  `.q-card` six. Each rewrite silently overrode the one before it, so reading
+  the file told you nothing about what a card actually looked like. The
+  declarations are merged in place — later value wins, property order kept — and
+  the result was checked against the rendered page, not just the parser.
+
 - **The second half of the duplicate audit.** The research desk kept its query
   composer dock on every view, so Reading list and Recent searches showed two
   search boxes side by side; the dock now belongs to the search view. The

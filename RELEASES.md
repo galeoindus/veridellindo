@@ -1,6 +1,6 @@
 # Releases
 
-Every version this project has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 166 versions between 2026-11-14 and 2026-12-16. Do not edit by hand; run the script.
+Every version this project has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 167 versions between 2026-11-14 and 2026-12-17. Do not edit by hand; run the script.
 
 ## Before this repository — 20 October to 14 November 2026
 
@@ -22,6 +22,7 @@ The full lineage, with what is verifiable from this repository and what is the o
 
 | Version | Date | Commit | Notes |
 |---|---|---|---|
+| [v7.1.38](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.38) | 2026-12-17 | `faab9ed5` | v7.1.38 — the blue-and-amber mark, and the accent follows it |
 | [v7.1.37](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.37) | 2026-12-16 | `d705e7c9` | Search Console, read directly: the homepage is **submitted and indexed**, last crawled 7 December. |
 | [v7.1.36](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.36) | 2026-12-16 | `efbaf24b` | The identity is now the interlocking knot: two crossed loops in blue and teal, drawn so the rings pass over and under each other. |
 | [v7.1.35](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.35) | 2026-12-16 | `a57dbdab` | `#stop` carries `hidden` in the markup and is only revealed while a reply is streaming. |

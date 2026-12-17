@@ -1,6 +1,6 @@
 # Releases
 
-Every version this project has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 168 versions between 2026-11-14 and 2026-12-17. Do not edit by hand; run the script.
+Every version this project has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 169 versions between 2026-11-14 and 2026-12-17. Do not edit by hand; run the script.
 
 ## Before this repository — 20 October to 14 November 2026
 
@@ -24,6 +24,7 @@ The full lineage, with what is verifiable from this repository and what is the o
 
 | Version | Date | Commit | Notes |
 |---|---|---|---|
+| [v7.1.40](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.40) | 2026-12-17 | `8573ace7` | v7.1.40 — the mark is the supplied vector, adopted as it arrived |
 | [v7.1.39](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.39) | 2026-12-17 | `d58d4477` | v7.1.39 — the mark is drawn, not sampled; the stand-in stays small |
 | [v7.1.38](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.38) | 2026-12-17 | `faab9ed5` | v7.1.38 — the blue-and-amber mark, and the accent follows it |
 | [v7.1.37](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.37) | 2026-12-16 | `d705e7c9` | Search Console, read directly: the homepage is **submitted and indexed**, last crawled 7 December. |

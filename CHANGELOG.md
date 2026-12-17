@@ -96,6 +96,14 @@ by hand. The project before 6.0.0 is in [`docs/HISTORY.md`](docs/HISTORY.md).
 
 ### Changed
 
+- **The daily featured card looks the same on a laptop as on a phone.** On a wide
+  screen it put a cropped thumbnail beside the copy while a phone put the whole
+  photograph above it, so one story read as two designs and the desktop card
+  left a block of empty space under the button. It is the phone arrangement at
+  every width now: the picture at its own proportions across the card, the
+  kicker, title, extract and link beneath it. The picture-of-the-day card keeps
+  its own crop, which is a photograph, not an article.
+
 - **The mark is the supplied vector, adopted as it arrived.** The logo package
   ships `logo.svg` — two paths in `#1E3BB0` and `#F59E11`, exactly two-fold
   symmetric — so the repository now carries that file as its master

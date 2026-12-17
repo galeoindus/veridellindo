@@ -85,33 +85,9 @@
   /* `event.currentTarget` is null once dispatch finishes, and these handlers
      read it after an await — so the label never changed and the deferred reset
      threw. The button is captured before the first await instead. */
-  document.querySelector('[data-cite]')?.addEventListener('click', async (event) => {
-    const button = event.currentTarget;
-    const url = location.href;
-    const citation = `${title}. Veridellindo, the free knowledge reader. ${url} (accessed ${new Date().toISOString().slice(0, 10)})`;
-    try {
-      await navigator.clipboard.writeText(citation);
-      button.textContent = 'Citation copied';
-    } catch {
-      window.prompt('Copy this citation', citation);
-    }
-    setTimeout(() => { button.textContent = 'Cite this page'; }, 2000);
-  });
-
-  document.querySelector('[data-share]')?.addEventListener('click', async (event) => {
-    const button = event.currentTarget;
-    const share = { title, url: location.href };
-    if (navigator.share) {
-      try { await navigator.share(share); return; } catch { /* the reader cancelled */ }
-    }
-    try {
-      await navigator.clipboard.writeText(location.href);
-      button.textContent = 'Link copied';
-      setTimeout(() => { button.textContent = 'Share'; }, 2000);
-    } catch { window.prompt('Copy this link', location.href); }
-  });
-
-  document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+  /* [data-cite], [data-share] and [data-print] used to be bound here. No page
+     in the tree has ever contained those controls, so the handlers were dead
+     code that read as features. Removed. */
 })();
 
 /* The article header carries a search field with no action, so submitting it

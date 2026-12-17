@@ -32,7 +32,11 @@ function start() {
   const actions = document.querySelector('.article-actions');
   // The article frame mounts the body as .article-content; .article-grid belonged
   // to the retired reader and is gone.
-  const body = document.querySelector('.article-content');
+  /* Only the article itself is cloned. `.article-content` also holds the
+     contents panel, so cloning it gave the page a second 47-link TOC and a
+     second set of ids (article-top, references, ref-1…ref-225). */
+  const container = document.querySelector('.article-content');
+  const body = container?.querySelector('.article-document') || container;
   if (actions && body && !document.getElementById('pageTranslate')) build(actions, body);
 }
 
@@ -63,7 +67,7 @@ function build(actions, body) {
     'aria-expanded': 'false', 'aria-controls': 'pageTranslatePanel',
     text: 'Translate',
   });
-  actions.append(button);
+  actions.insertBefore(button, actions.querySelector('.article-meta-line') || null);
 
   const panel = el('div', { class: 'tr-panel', id: 'pageTranslatePanel', hidden: true });
 
@@ -173,6 +177,9 @@ function build(actions, body) {
 
     const clone = original.cloneNode(true);
     clone.querySelectorAll('button, .md-disclosure, .fb-row, [role="status"]').forEach((n) => n.remove());
+    /* The ids stay with the original: a translated citation that points at
+       #ref-12 must land on the one reference list, not a second copy of it. */
+    clone.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
 
     try {
       const result = await translateFragment(clone, code, {

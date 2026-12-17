@@ -43,15 +43,9 @@
   queryInput.setAttribute('aria-label', 'Ask a question to explore references');
 
   // Rewrite user-facing help copy—not implementation or source data.
-  const brandSub = $('.brand-copy small');
-  if (brandSub) brandSub.textContent = 'RESEARCH CONVERSATION';
-  const topbarText = $('.topbar-center');
-  if (topbarText) {
-    const dot = $('.status-dot', topbarText);
-    topbarText.replaceChildren();
-    if (dot) topbarText.append(dot);
-    topbarText.append(document.createTextNode(' Your question · Original evidence'));
-  }
+  /* `.brand-copy` and `.topbar-center` belong to a header this page no longer
+     renders — the queries always returned null, so the copy below them never
+     changed. Removed rather than left as decoration. */
   const mobileHeading = $('.mobile-heading > span');
   if (mobileHeading) mobileHeading.textContent = 'Research conversation';
   const welcomeTitle = $('h1', welcome);

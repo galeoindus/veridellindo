@@ -292,6 +292,36 @@ by hand. The project before 6.0.0 is in [`docs/HISTORY.md`](docs/HISTORY.md).
 
 ### Fixed
 
+- **The second half of the duplicate audit.** The research desk kept its query
+  composer dock on every view, so Reading list and Recent searches showed two
+  search boxes side by side; the dock now belongs to the search view. The
+  selection toolbar repeated the rail's Compare and Clear — it keeps Export.
+  A whole dead topbar generation (`.topbar`, `.brand-copy`, `.status-dot`,
+  `.site-link`) came out of `research-desk.css`, along with the two enhance
+  hooks that queried it and always got null.
+- **The article toolbar was styled twice.** It carries `article-actions` for the
+  scripts, and the `.article-actions` rule set fought the `.article-toolbar` one
+  over margin, gap and radius — which is why the Translate button never matched
+  its neighbours. The generic rule is scoped with `:not(.article-toolbar)` now,
+  and Translate is inserted before the statistics line instead of after it.
+- **Translating an article cloned the page, not the article.** `.article-content`
+  also holds the contents panel, so one translation produced a second 47-link
+  TOC and a second set of ids (`article-top`, `references`, `ref-1…ref-225`).
+  Only `.article-document` is cloned, and ids stay with the original so a
+  translated citation still lands on the one reference list.
+- **Dead code that read as features.** The `[data-cite]`, `[data-share]` and
+  `[data-print]` handlers in `article-tools.js` were bound to controls no page
+  contains; the alt-dedupe in `article-points.js` ran on `.prose`, a class these
+  pages do not use. Both removed or repointed.
+- **Smaller duplicates across the static pages.** The inline "Feedback" link
+  repeated the button below it; "Sources & attribution" was a body button and a
+  footer link on the same screen; an `sr-only` h2 repeated the h1 on three
+  pages; eight question cards split five-to-three between search and ask with
+  nothing saying which did what, and now all ask; the 404's "Search" link went
+  to the home view rather than to search; the dead `has-bottom-nav` class is
+  gone from 26 pages. `brand-refresh.css` also carried a `:root` block that
+  never won a single declaration — removed rather than left to mislead.
+
 - **The duplicates the audits found, removed at the source.** Five read-only
   audits (help/info pages, the research desk, the 22 article pages, the global
   chrome, and the CSS/JS) found the same fault in every corner: one action,

@@ -81,8 +81,8 @@ import { answerFor, toMarkdown } from './research-answer.js';
   }
   function persistPrefs() { try { localStorage.setItem(PREFS, JSON.stringify(prefs)); } catch { /* Private mode: preferences remain for this session. */ } }
   function toastMessage(message) {
-    toast.textContent = message; toast.hidden = false; clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { toast.hidden = true; }, 3000);
+    toast.textContent = message; toast.hidden = false; toast.classList.add('is-visible'); clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.classList.remove('is-visible'); toast.hidden = true; }, 3000);
   }
   function saveTheme() {
     // The root document is the source of truth. The app shell mirrors it only
@@ -109,6 +109,11 @@ import { answerFor, toMarkdown } from './research-answer.js';
     renderLeftList();
     workspace.classList.remove('mobile-nav-open');
     scrim.hidden = true;
+    /* The composer dock holds the query form. On Reading list and Recent
+       searches it sat beside the library filter, so the screen showed two
+       search boxes. It belongs to the search view only. */
+    const dock = document.querySelector('.rc-composer-dock');
+    if (dock) dock.hidden = next !== 'search';
     if (next === 'saved') renderLibrary();
     if (next === 'history') renderHistoryPage();
   }

@@ -353,7 +353,11 @@ html[data-theme="dark"] body.page-article .article-head { background:linear-grad
 body.page-article .article-head .kicker { display:inline-block; margin-bottom:10px; padding:6px 11px; border:1px solid var(--line); border-radius:99px; color:var(--accent); background:var(--surface-glass); font-size:11px; font-weight:750; }
 body.page-article .article-title { margin:3px 0 8px; color:var(--text); font:760 clamp(34px,4.4vw,54px)/1.07 var(--reader-font); letter-spacing:-.06em; }
 body.page-article .article-sub,body.page-article .article-meta { color:var(--muted); font-size:13px; }
-body.page-article .article-actions { display:flex; flex-wrap:wrap; gap:9px; margin:12px 0 18px; padding:0; border:0; background:transparent; }
+/* The article toolbar also carries `article-actions` for the scripts that
+   find it. Without :not() the two rule sets fought over the same element
+   (two margins, two gaps, two radii) and the Translate button, styled by
+   the other family, never matched its neighbours. */
+body.page-article .article-actions:not(.article-toolbar) { display:flex; flex-wrap:wrap; gap:9px; margin:12px 0 18px; padding:0; border:0; background:transparent; }
 body.page-article .article-actions .btn { min-height:37px; padding:7px 13px; border:1px solid var(--line); border-radius:12px; color:var(--muted); background:var(--surface-glass); box-shadow:var(--shadow-xs); font-size:11px; font-weight:700; }
 body.page-article .article-actions .btn-primary { color:#fff; border:0; background:linear-gradient(120deg,#365fd9,#7252da 65%,#2998b3); }
 

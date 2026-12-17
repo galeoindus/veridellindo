@@ -2,36 +2,9 @@
    blue and amber, on a cool white field.
    Shared semantic tokens refresh the site surfaces without changing page layout
    or the user's light/dark, accent, reading-width and surface preferences. */
-:root {
-  --im-bg: #f5f8fd;
-  --im-surface: #ffffff;
-  --im-surface-2: #e9effb;
-  --im-text: #101a33;
-  --im-muted: #556080;
-  --im-border: #dde4f3;
-  --im-border-strong: #c5cfe6;
-  --im-accent: #2f4bd8;
-  --im-accent-soft: #e6ecfd;
-  --im-warm: #0e93ad;
-  --im-shadow-sm: 0 2px 8px rgba(18, 32, 74, .06);
-  --im-shadow: 0 12px 32px -20px rgba(18, 32, 74, .24), 0 2px 6px rgba(18, 32, 74, .05);
-  --im-shadow-lg: 0 24px 60px -28px rgba(18, 32, 74, .30);
-  --im-clay-shadow: 8px 8px 20px rgba(18, 32, 74, .08), -7px -7px 18px rgba(255,255,255,.88);
-  --im-inset-shadow: inset 2px 2px 6px rgba(18,32,74,.07), inset -2px -2px 6px rgba(255,255,255,.84);
-  --im-glass: rgba(250,252,255,.80);
-  --im-glass-border: rgba(255,255,255,.78);
-  --bg: var(--im-bg); --surface: var(--im-surface); --surface-2: var(--im-surface-2);
-  --panel: var(--im-surface); --panel-2: var(--im-surface-2); --panel-soft: var(--im-surface-2);
-  --text: var(--im-text); --ink: var(--im-text); --ink-2: var(--im-muted);
-  --muted: var(--im-muted); --faint: var(--im-faint);
-  --border: var(--im-border); --border-2: var(--im-border-strong);
-  --line: var(--im-border); --line-2: var(--im-border-strong);
-  --accent: var(--im-accent); --primary: var(--im-accent); --focus: var(--im-accent);
-  --accent-2: #12aec8; --on-primary: #fff;
-  --forest: #2f4bd8; --forest-ink: #2f4bd8; --copper: #12aec8; --copper-ink: #0a6f83;
-  --sage: #dbe7fa; --sand: #e9effb;
-  --shadow-sm: var(--im-shadow-sm); --shadow: var(--im-shadow); --shadow-lg: var(--im-shadow-lg);
-}
+/* The palette tokens live in reconstruction.css, which every page loads
+   first and which set them as literals — so this block never won a
+   single declaration and has been removed rather than left to mislead. */
 html[data-theme="dark"] {
   --im-bg: #070d1a;
   --im-surface: #111a2e;

@@ -20,4 +20,4 @@ import { dedupeFigureAlt } from './parse.js';
 // Progressive enhancement: the page is complete and readable without it.
 import('./article-translate-page.js').catch(() => {});
 
-document.querySelectorAll('.prose').forEach((root) => dedupeFigureAlt(root));
+document.querySelectorAll('.wiki-prose').forEach((root) => dedupeFigureAlt(root));

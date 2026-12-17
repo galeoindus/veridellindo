@@ -130,13 +130,15 @@ await writeFile(join(ROOT, 'assets', 'favicon.ico'), ico);
    runs in secure static mode and cannot fetch anything external, which is why
    these used to embed a base64 PNG; the paths are inline now, so the file is
    both self-contained and sharp at any zoom. */
-const vectorBody = (await readFile(join(BRAND, 'logo-vector.svg'), 'utf8'))
+const masterSvg = await readFile(join(BRAND, 'logo-vector.svg'), 'utf8');
+const masterViewBox = (masterSvg.match(/viewBox="([^"]+)"/) || [])[1] || '0 0 1024 1024';
+const vectorBody = masterSvg
   .replace(/^[\s\S]*?<svg\b/i, '<svg')
   .replace(/<title[\s\S]*?<\/title>/, '')
   .replace(/<desc[\s\S]*?<\/desc>/, '');
 
 await writeFile(join(BRAND, 'veridellindo-round.svg'), [
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 2048" width="1024" height="1024" role="img" aria-labelledby="title desc">',
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${masterViewBox}" width="1024" height="1024" role="img" aria-labelledby="title desc">`,
   '<title id="title">Veridellindo</title>',
   '<desc id="desc">Two figures in blue and amber, each reaching around the other: the clasp between them is the point — two sources meeting in one answer.</desc>',
   vectorBody.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').trim(),
@@ -145,7 +147,7 @@ await writeFile(join(BRAND, 'veridellindo-round.svg'), [
 ].join('\n'));
 
 await writeFile(join(BRAND, 'favicon-mark.svg'), [
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 2048" width="64" height="64" role="img" aria-label="Veridellindo">',
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${masterViewBox}" width="64" height="64" role="img" aria-label="Veridellindo">`,
   vectorBody.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').trim(),
   '</svg>',
   '',
@@ -175,13 +177,14 @@ const card = await sharp({
       top: 0, left: 0,
     },
     /* The mark is lifted on the card for the same reason the dark theme lifts
-       it: its palette is tuned for a white page, and on this navy field the
-       unlifted artwork sinks into the background. */
-    { input: await sharp(await mark(300)).modulate({ brightness: 1.75, saturation: 1.05 }).png().toBuffer(), top: 165, left: 96 },
+       it: the blue figure measures 2.1:1 on this navy field unlifted. The lift
+       is small on purpose — the supplied amber is already bright, and the
+       old 1.75 turned it into a lemon; 1.1 keeps the brand's own colours. */
+    { input: await sharp(await mark(300)).modulate({ brightness: 1.1, saturation: 1.02 }).png().toBuffer(), top: 165, left: 96 },
     {
       input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300">
         <text x="0" y="96" font-family="DejaVu Serif, Georgia, serif" font-size="76" font-weight="700" fill="#ffffff">Veridellindo</text>
-        <text x="0" y="168" font-family="DejaVu Sans, Helvetica, sans-serif" font-size="30" fill="#f0b45e">Understand a question.</text>
+        <text x="0" y="168" font-family="DejaVu Sans, Helvetica, sans-serif" font-size="30" fill="#F59E11">Understand a question.</text>
         <text x="0" y="212" font-family="DejaVu Sans, Helvetica, sans-serif" font-size="30" fill="#ffffff">Follow the evidence.</text>
         <text x="0" y="276" font-family="DejaVu Sans, Helvetica, sans-serif" font-size="23" fill="#b9c6e2">Cited answers built from Wikipedia and Wikidata.</text>
       </svg>`),

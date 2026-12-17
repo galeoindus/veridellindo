@@ -96,6 +96,19 @@ by hand. The project before 6.0.0 is in [`docs/HISTORY.md`](docs/HISTORY.md).
 
 ### Changed
 
+- **The mark is the supplied vector, adopted as it arrived.** The logo package
+  ships `logo.svg` — two paths in `#1E3BB0` and `#F59E11`, exactly two-fold
+  symmetric — so the repository now carries that file as its master
+  (`assets/img/brand/logo-vector.svg`) instead of tracing a JPEG. Nothing is
+  recoloured: the previous pipeline compressed both colours into a luminance
+  band to clear 3:1 on white and on the dark page, and that band is what made
+  the amber read as brown. `scripts/brand-assets.mjs` renders every raster from
+  this vector at its own size, and `docs/DESIGN.md` states the measured
+  contrast as it actually is — blue 9.1:1 on white and 2.1:1 on dark, amber the
+  reverse — with the dark theme lifting the artwork by one filter. The JPEG
+  source, the tracer and the raster-master builder are gone; there is one
+  master and one producer.
+
 - **The mark is drawn, not sampled.** The artwork arrived as a JPEG, so every
   edge carried a two-pixel blend of ink and background and every PNG below it
   was a resample of that blur — which is why the logo looked soft on a large

@@ -54,12 +54,13 @@ it.
 **A unified mark.** The supplied Veridellindo mark — two figures in blue and
 amber, each reaching around the other so the clasp between them is the point —
 appears throughout the site and Amigo, including browser/app icons and the
-social card. Its palette is tuned so that every band of it clears 3:1 against
-the white page, against pure white and against the dark page: the dark theme
-lifts the same artwork with one filter rather than shipping a second file.
-The artwork as supplied is kept in the repository as `logo-source.jpg`;
-`scripts/build-brand-master.py` cuts it out of its black field, and responsive
-PNG sizes and a maskable app icon are generated from that master.
+social card. It ships as the supplied vector, unchanged: two paths in the
+brand's own `#1E3BB0` and `#F59E11`, so it stays sharp at any size and any
+zoom, and nothing is recoloured on the way in. `scripts/brand-assets.mjs` is
+the only producer of the rasters — the 48/96/180/192/384/512 ladder, the
+maskable app icon, the multi-size `favicon.ico`, both self-contained SVG
+wrappers and the social card — and every one of them is rendered from that
+vector at its own size rather than resampled from one bitmap.
 
 **Every page checked, not just the home page.** All 22 HTML entry points now
 carry a skip link that lands on a real landmark, a canonical address, and

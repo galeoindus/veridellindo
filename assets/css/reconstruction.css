@@ -136,10 +136,11 @@ img { max-width: 100%; }
 body.dark .brand img,
 [data-theme="dark"] .brand-mark img,
 body.dark .brand-mark img {
-  /* The traced mark's own colours already clear 3:1 on the dark page (#3B52D8
-     is 3.1:1, #D07F00 is 6.2:1), so the old 1.9 lift — written for a much
-     darker artwork — only washed the amber out. A small lift keeps it warm. */
-  filter: brightness(1.15) saturate(1.04);
+  /* The mark is the supplied artwork, unaltered: #1E3BB0 and #F59E11. The blue
+     measures 2.1:1 on the dark page, so the theme lifts it — one filter that
+     follows the site's own toggle, rather than a second file that would follow
+     the operating system instead. */
+  filter: brightness(1.85) saturate(1.05);
 }
 .brand > span:last-child { display:flex; flex-direction:column; line-height:1.05; }
 .brand > span:last-child small { margin-top:5px; color:var(--faint); font-size:10px; font-weight:550; letter-spacing:.015em; }

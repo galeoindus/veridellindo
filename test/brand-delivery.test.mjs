@@ -66,7 +66,7 @@ test('both SVG wrappers carry their artwork as paths, with nothing external', ()
   for (const name of ['veridellindo-round.svg', 'favicon-mark.svg']) {
     const svg = read(`assets/img/brand/${name}`);
     assert.match(svg, /<path\b[^>]*\bd="/, `${name} carries no vector path`);
-    assert.match(svg, /viewBox="0 0 2048 2048"/, `${name} is not the square master`);
+    assert.match(svg, /viewBox="0 0 1024 1024"/, `${name} is not the square master`);
     assert.ok(!/<image\b/.test(svg), `${name} still wraps a bitmap`);
     assert.ok(!/(?:href|src)="(?!data:)(?!#)[^"]*\.(?:png|jpe?g)"/.test(svg),
       `${name} points at an external file, which an SVG-as-image cannot fetch`);

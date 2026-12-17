@@ -14,12 +14,15 @@ them is the point — two sources meeting in one answer. The field around the
 figures is transparent, so the mark sits on a surface without a plate behind
 it.
 
-**It is tuned for contrast, not just for looks.** The artwork as supplied is a
-bright amber against a deep blue: the amber end vanishes on a white page (about
-2:1) and the blue end on a near-black one. `scripts/build-brand-master.py` maps
-the palette into a luminance band of 0.14–0.30, which clears 3:1 on the page (`#f4f6fc`),
-on pure white and — lifted by one CSS filter in the dark theme — on `#070d1a`.
-Measured: 3.04:1 light, 3.28:1 on white, 3.94:1 dark. Amigo is a first-party workspace within the library, not a separate product brand. It uses the same palette, typography, surfaces and interaction language.
+**The colours are the brand's own, and the measurement is stated as it is.**
+The mark is two paths in `#1E3BB0` (blue) and `#F59E11` (amber), as supplied,
+with nothing recoloured. Measured against the surfaces it sits on: the blue is
+9.1:1 on the white page and 2.1:1 on the dark one; the amber is 2.1:1 on white
+and 9.1:1 on dark. Each figure is therefore weak on exactly one surface, which
+is what a two-colour logo does — WCAG 1.4.11 exempts logotypes from its
+contrast minimum — and the dark theme lifts the artwork by one filter so the
+blue figure does not disappear. Nothing about the *text* palette is exempt:
+every text role still clears 4.5:1. Amigo is a first-party workspace within the library, not a separate product brand. It uses the same palette, typography, surfaces and interaction language.
 
 ## Design principles
 

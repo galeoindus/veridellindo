@@ -35,13 +35,13 @@ test('the favicon SVG uses the supplied brand artwork, drawn as paths', () => {
   // An SVG loaded as a favicon runs in secure static mode, and the browser will
   // not fetch anything external from it. The mark is two traced paths, so the
   // file is self-contained without embedding a bitmap.
-  assert.match(svg, /viewBox="0 0 2048 2048"/, 'the vector wrapper is not the square master');
-  assert.match(svg, /<path\b[^>]*fill="#3B52D8"/, 'the blue figure is missing');
-  assert.match(svg, /<path\b[^>]*fill="#D07F00"/, 'the amber figure is missing');
+  assert.match(svg, /viewBox="0 0 1024 1024"/, 'the vector wrapper is not the square master');
+  assert.match(svg, /<path\b[^>]*fill="#1E3BB0"/, 'the blue figure is missing');
+  assert.match(svg, /<path\b[^>]*fill="#F59E11"/, 'the amber figure is missing');
   assert.ok(!/<image\b/.test(svg), 'the favicon still wraps a bitmap');
   // The retired V mark was a single stroked glyph. Two filled figures, each its
   // own path, is what tells the current mark apart from it.
-  const paths = [...svg.matchAll(/<path\b[^>]*fill="#(?:3B52D8|D07F00)"/g)];
+  const paths = [...svg.matchAll(/<path\b[^>]*fill="#(?:1E3BB0|F59E11)"/g)];
   assert.ok(paths.length >= 2, 'the favicon does not carry both figures');
 });
 

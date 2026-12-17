@@ -233,8 +233,8 @@ html[data-theme="dark"][data-accent="amber"] { --im-accent: #ffb979; --im-accent
    not a replacement for it. */
 .card-thumb img.image-fallback,
 .card-thumb img[data-fallback-used="true"] {
-  width: 46px;
-  height: 46px;
+  width: 72px;
+  height: 72px;
   padding: 0;
   background: none;
   object-fit: contain;
@@ -252,6 +252,6 @@ html[data-theme="dark"][data-accent="amber"] { --im-accent: #ffb979; --im-accent
 .article-card-media img.article-card-mark,
 .article-card-media img[data-fallback-used="true"] {
   object-fit: contain;
-  padding: 24%;
+  padding: 10%;
   opacity: .92;
 }

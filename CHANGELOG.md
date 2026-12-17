@@ -292,6 +292,18 @@ by hand. The project before 6.0.0 is in [`docs/HISTORY.md`](docs/HISTORY.md).
 
 ### Fixed
 
+- **An article page offered the same action more than once.** "Ask Amigo"
+  appeared in the header, again in the article toolbar, and a third time as the
+  floating launcher — three doors to one room, on all 22 published articles. The
+  toolbar copy is gone (it belongs to Save, Read on Wikipedia and the metadata
+  line), the header keeps one, and the floating launcher stands down below
+  760px where the bottom navigation already has an Amigo tab and the button was
+  sitting on top of the first picture.
+- **A missing picture's stand-in had been cut down to a speck.** The mark that
+  replaces a Wikimedia thumbnail that never arrives was 46px in a 400px card,
+  which read as a rendering fault rather than a deliberate placeholder. It is
+  72px in the card system and 10% padding in the article-card well now.
+
 - **The card rhythm was uneven and the label sat at the wrong edge.** Measured
   on a 390px screen: the role chip was pushed to the card's right edge above the
   name, so it read as a stray badge; the gap under the name was 27px while the

@@ -2573,7 +2573,10 @@ html[data-theme="dark"] .article-head {
   touch-action: none;
 }
 @media (max-width: 760px) {
-  .amigo-nav { right: 12px; bottom: 78px; }
+  /* The bottom navigation carries its own Amigo tab, so the floating doorway is
+     a second copy of the same action — and it sat on top of the first picture
+     on every article page. One entry point per screen. */
+  .amigo-nav { display: none; }
 }
 
 

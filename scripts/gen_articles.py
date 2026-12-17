@@ -716,7 +716,6 @@ HEAD = """<!doctype html>
           <input id="wiki-search" name="q" type="search" placeholder="Search articles" autocomplete="off">
           <button type="submit">Search</button>
         </form>
-        <a class="header-tool-link" href="/amigo/">Ask Amigo ↗</a>
       </div>
     </div>
   </header>

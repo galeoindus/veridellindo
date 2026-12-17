@@ -169,7 +169,7 @@ def build_main(source: str) -> str | None:
         '<section class="article-attribution" id="article-sources">'
         "<p>Article text and reference markers are taken from the Wikimedia source listed below. "
         "Article text is available under the Creative Commons Attribution-ShareAlike licence (CC BY-SA 4.0).</p>"
-        f'<p><a href="{html.escape(wiki_url)}" target="_blank" rel="noopener noreferrer">Open the original Wikipedia article ↗</a></p>'
+        # The toolbar above already links to the same Wikipedia page.
         "<p>Veridellindo is an independent reader and is not affiliated with or endorsed by the Wikimedia Foundation.</p>"
         "</section>"
     )
@@ -182,10 +182,8 @@ def build_main(source: str) -> str | None:
         f'      <h1 class="article-title">{html.escape(title)}</h1>\n'
         + (f'      <p class="article-description">{html.escape(description)}</p>\n' if description else "")
         + "    </header>\n"
-        '    <nav class="article-tabs" aria-label="Article navigation">\n'
-        '      <a href="#article-top" aria-current="page">Article</a>\n'
-        '      <a href="#references">References</a>\n'
-        "    </nav>\n"
+        # No tab strip: the contents panel below already lists Introduction and
+        # References, and the two-item bar was a second, non-functional copy.
         '    <div class="article-toolbar article-actions">\n'
         f'      <button type="button" data-bookmark="{html.escape(title)}" data-lang="{html.escape(lang)}">☆ Save</button>\n'
         f'      <a href="{html.escape(wiki_url)}" target="_blank" rel="noopener noreferrer">Read on Wikipedia ↗</a>\n'

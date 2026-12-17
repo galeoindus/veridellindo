@@ -23,8 +23,12 @@ test('all published articles use semantic article navigation and a single infobo
     const html = await readFile(file, 'utf8');
     const name = file.split('/').at(-2);
     assert.match(html, /<h1\b[^>]*class=["'][^"']*article-title/i, `${name}: article title`);
-    assert.match(html, /<nav\b[^>]*class=["'][^"']*article-tabs/i, `${name}: semantic article navigation`);
-    assert.doesNotMatch(html, /class=["'][^"']*article-tabs[^"']*["'][^>]*role=["']tablist/i, `${name}: no simulated tab widget`);
+    /* The two-item tab strip is gone: it repeated Introduction and References,
+       which the contents panel already lists, and its aria-current never
+       updated because nothing drove it. The contents nav is the article's
+       navigation now, and it has to reach both ends of the page. */
+    assert.doesNotMatch(html, /class=["'][^"']*article-tabs/i, `${name}: the duplicate tab strip is back`);
+    assert.match(html, /class=["'][^"']*toc-list/i, `${name}: the contents navigation is missing`);
     assert.match(html, /href=["']#article-top["']/, `${name}: Article link has a destination`);
     assert.match(html, /id=["']article-content["']/, `${name}: the article body anchor exists`);
     assert.match(html, /href=["']#references["']/, `${name}: References link has a destination`);

@@ -730,8 +730,6 @@ HEAD = """<!doctype html>
     </div>
     <div class="article-actions">
       <a class="btn btn-primary" href="/#/article/{slug_enc}">Open in Veridellindo</a>
-      <a class="btn btn-ghost" href="/#/search?q={title_enc}">Explore related knowledge</a>
-      <a class="btn btn-ghost" href="/amigo/">Ask Amigo</a>
       <a class="btn btn-ghost" href="{wikiUrl}" target="_blank" rel="noopener noreferrer">Read on Wikipedia ↗</a>
     </div>
 """

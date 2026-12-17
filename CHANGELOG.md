@@ -292,6 +292,21 @@ by hand. The project before 6.0.0 is in [`docs/HISTORY.md`](docs/HISTORY.md).
 
 ### Fixed
 
+- **The duplicates the audits found, removed at the source.** Five read-only
+  audits (help/info pages, the research desk, the 22 article pages, the global
+  chrome, and the CSS/JS) found the same fault in every corner: one action,
+  several doors. This pass closes the ones a reader meets first — the "Search"
+  button that repeated the field's own label and submitted to nothing; the
+  two-item tab strip that repeated the contents panel; the header's second
+  "Ask Amigo" beside a nav that already had Amigo; "Topics" pointing at two
+  different pages; the header nav and the bottom dock both on screen from 561
+  to 820px, with the launcher painted over the dock; the research rail's
+  "New search" tripled into the results and library rows; a dead second
+  honesty note; and a magnifier drawn twice in the same search box. The
+  article search field now routes to the site's own search instead of
+  reloading the article, and `gen_articles.py` and `article_frame.py` no longer
+  re-add what the pages had removed.
+
 - **An article page offered the same action more than once.** "Ask Amigo"
   appeared in the header, again in the article toolbar, and a third time as the
   floating launcher — three doors to one room, on all 22 published articles. The

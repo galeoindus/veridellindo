@@ -22,7 +22,7 @@ test('every published article keeps the encyclopedia page structure', () => {
       ['contents panel', /class="toc-panel"/],
       ['infobox', /class="infobox"/],
       ['article prose', /class="wiki-prose"/],
-      ['article tabs', /class="article-tabs"/],
+      ['contents navigation', /class="toc-list"/],
       ['references section', /id="references"/],
     ]) assert.match(html, pattern, `${name}: missing ${label}`);
   }

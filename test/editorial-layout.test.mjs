@@ -47,11 +47,13 @@ test('all 22 static article readers use the shared responsive shell', async () =
     assert.match(html, /class="site-header"/, name);
     assert.match(html, /class="site-footer"/, name);
     /* The published page now carries the same frame the reader gets when an
-       article is fetched: article-page > article-header + tabs + toolbar +
-       article-content > reader-layout. */
+       article is fetched: article-page > article-header + toolbar +
+       article-content > reader-layout. The tab strip that used to sit between
+       the header and the toolbar is gone — the contents panel carries the same
+       two destinations. */
     assert.match(html, /class="page-frame"/, name);
     assert.match(html, /<section class="article-page"/, name);
-    assert.match(html, /class="article-tabs"/, name);
+    assert.match(html, /class="toc-panel"/, name);
     assert.match(html, /class="reader-layout"/, name);
     assert.match(html, /class="mobile-nav"/, name);
     assert.doesNotMatch(html, /<nav\b[^>]*\bclass=["'][^"']*\bbottom-nav\b/, name);

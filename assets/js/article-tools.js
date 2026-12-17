@@ -113,3 +113,15 @@
 
   document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
 })();
+
+/* The article header carries a search field with no action, so submitting it
+   reloaded the same article and the query went nowhere. It routes to the site's
+   own search now — one field, one destination. */
+document.addEventListener('submit', (event) => {
+  const form = event.target.closest?.('[data-wiki-search]');
+  if (!form) return;
+  event.preventDefault();
+  const field = form.querySelector('input[type="search"], input[name="q"]');
+  const q = (field?.value || '').trim();
+  window.location.href = q ? `/#/search?q=${encodeURIComponent(q)}` : '/#/search';
+});

@@ -262,9 +262,9 @@ export function toast(message, { duration = 2600 } = {}) {
     document.body.append(node);
   }
   node.textContent = message;
-  node.classList.add('shown');
+  node.classList.add('is-visible');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => node.classList.remove('shown'), duration);
+  toastTimer = setTimeout(() => node.classList.remove('is-visible'), duration);
 }
 
 export { esc, clamp, cleanUrl };

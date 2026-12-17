@@ -51,14 +51,15 @@ The older `veridell.pages.dev` host resolves to nothing and is named nowhere in
 the shipped tree — `998a7ff` moved every canonical, sitemap and robots entry off
 it.
 
-**A unified mark.** The supplied Veridellindo knot — two interlocking loops in
-blue and teal, the crossing being the point — appears throughout the site and
-Amigo, including browser/app icons and the social card. Its palette is tuned so
-that every band of it clears 3:1 against the white page, against pure white and
-against the dark page: the dark theme lifts the same artwork with one filter
-rather than shipping a second file.
-The original transparent artwork is kept as the master; responsive PNG sizes and
-a maskable app icon are generated from it.
+**A unified mark.** The supplied Veridellindo mark — two figures in blue and
+amber, each reaching around the other so the clasp between them is the point —
+appears throughout the site and Amigo, including browser/app icons and the
+social card. Its palette is tuned so that every band of it clears 3:1 against
+the white page, against pure white and against the dark page: the dark theme
+lifts the same artwork with one filter rather than shipping a second file.
+The artwork as supplied is kept in the repository as `logo-source.jpg`;
+`scripts/build-brand-master.py` cuts it out of its black field, and responsive
+PNG sizes and a maskable app icon are generated from that master.
 
 **Every page checked, not just the home page.** All 22 HTML entry points now
 carry a skip link that lands on a real landmark, a canonical address, and

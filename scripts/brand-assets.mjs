@@ -119,7 +119,7 @@ const embed = async (size) => (await mark(size)).toString('base64');
 await writeFile(join(BRAND, 'veridellindo-round.svg'), [
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">',
   '<title id="title">Veridellindo</title>',
-  '<desc id="desc">An interlocking knot drawn as two crossed loops in blue and teal, on a transparent field: the rings pass over and under each other, and the crossing is the point — two sources meeting in one answer.</desc>',
+  '<desc id="desc">Two interlocking figures in blue and amber, drawn as one ring on a transparent field: each reaches around the other and holds it, and the clasp between them is the point — two sources meeting in one answer.</desc>',
   `<image href="data:image/png;base64,${await embed(256)}" width="256" height="256" preserveAspectRatio="xMidYMid meet"/>`,
   '</svg>',
   '',
@@ -162,7 +162,7 @@ const card = await sharp({
     {
       input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300">
         <text x="0" y="96" font-family="DejaVu Serif, Georgia, serif" font-size="76" font-weight="700" fill="#ffffff">Veridellindo</text>
-        <text x="0" y="168" font-family="DejaVu Sans, Helvetica, sans-serif" font-size="30" fill="#9ce6f2">Understand a question.</text>
+        <text x="0" y="168" font-family="DejaVu Sans, Helvetica, sans-serif" font-size="30" fill="#f0b45e">Understand a question.</text>
         <text x="0" y="212" font-family="DejaVu Sans, Helvetica, sans-serif" font-size="30" fill="#ffffff">Follow the evidence.</text>
         <text x="0" y="276" font-family="DejaVu Sans, Helvetica, sans-serif" font-size="23" fill="#b9c6e2">Cited answers built from Wikipedia and Wikidata.</text>
       </svg>`),

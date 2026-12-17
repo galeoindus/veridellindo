@@ -96,6 +96,21 @@ by hand. The project before 6.0.0 is in [`docs/HISTORY.md`](docs/HISTORY.md).
 
 ### Changed
 
+- **The mark is the blue-and-amber figure pair, and the accent follows it.**
+  The supplied artwork replaces the crossed knot everywhere the identity
+  appears: the header lockup, every assistant launcher, the favicon set and the
+  `.ico`, the 180/192/384/512 PNG ladder, the maskable app icon, both
+  self-contained SVG wrappers and the social card — all regenerated from one
+  master by `scripts/brand-assets.mjs`, so no two surfaces can drift apart
+  again. The artwork now travels with the repository (`logo-source.jpg`) and
+  `scripts/build-brand-master.py` takes its path as an argument instead of
+  reading a scratch file that only existed on one machine; it also drops the
+  corner sparkle the drawing tool left in the artwork, which a bare area test
+  had let through and which would have been baked into the 48px favicon. The
+  warm accent in `tokens.css`, `reconstruction.css` and `brand-refresh.css`
+  moves from teal to amber, measured: `#b45309` is 5.0:1 on white and 4.7:1 on
+  the page, `#f0b45e` is 9.6:1 on the dark page.
+
 - **A new design system, authored for this site.** `assets/css/design/` holds
   three files and nothing else decides the look: `tokens.css` (the palette, the
   type pairing, one 4px spacing ladder, card/control/tile radii, three shadows,

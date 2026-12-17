@@ -8,8 +8,8 @@
 published as v3.0.0 on 23 October 2026, under an earlier name that has since
 been retired. This repository begins at v6.0.0 (14 November 2026) as a rewrite
 of the same site; versions before that live in a previous repository whose
-commits are not readable here. The current identity is the Veridellindo knot —
-two interlocking blue-and-teal loops. The repository's `HISTORY.md` carries the
+commits are not readable here. The current identity is the Veridellindo mark —
+two figures in blue and amber, each reaching around the other. The repository's `HISTORY.md` carries the
 full lineage, with the names it has carried, and `RELEASES.md` indexes every
 version since v6.0.0.
 

@@ -8,16 +8,16 @@ Assistant: Amigo
 
 Veridellindo makes reliable knowledge easier to discover and read. Its homepage is the visual reference for the product: calm, open, modern and welcoming, with an indigo-led identity, clear typography, generous spacing and source-first content. The interface should feel polished without becoming loud or decorative.
 
-The supplied Veridellindo knot remains the single brand identity: two crossed
-loops in blue and teal, drawn so the rings pass over and under each other. The
-crossing is the point — two sources meeting in one answer — and the white
-between the bands is transparent, so the mark sits on a surface without a plate
-behind it.
+The supplied Veridellindo mark remains the single brand identity: two figures
+in blue and amber, each reaching around the other, drawn so the clasp between
+them is the point — two sources meeting in one answer. The field around the
+figures is transparent, so the mark sits on a surface without a plate behind
+it.
 
-**It is tuned for contrast, not just for looks.** The artwork as supplied runs
-from a pale cyan to a deep blue: the pale end vanishes on a white page and the
-deep end on a near-black one. `scripts/build-brand-master.py` maps the palette
-into a luminance band of 0.083–0.25, which clears 3:1 on the page (`#f4f6fc`),
+**It is tuned for contrast, not just for looks.** The artwork as supplied is a
+bright amber against a deep blue: the amber end vanishes on a white page (about
+2:1) and the blue end on a near-black one. `scripts/build-brand-master.py` maps
+the palette into a luminance band of 0.14–0.30, which clears 3:1 on the page (`#f4f6fc`),
 on pure white and — lifted by one CSS filter in the dark theme — on `#070d1a`.
 Measured: 3.04:1 light, 3.28:1 on white, 3.94:1 dark. Amigo is a first-party workspace within the library, not a separate product brand. It uses the same palette, typography, surfaces and interaction language.
 

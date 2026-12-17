@@ -3273,7 +3273,7 @@ $("#btnTest").addEventListener("click", async () => {
   syncLiveBtn();
   renderAttBar();
   sideListRender();
-  /* The header mark is the site's own knot, at a small size — the
+  /* The header mark is the site's own mark, at a small size — the
      character that used to sit here is gone. */
   renderAll();
   updateEngineStatus();

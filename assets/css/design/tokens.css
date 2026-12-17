@@ -19,8 +19,8 @@ html[data-theme='light'] {
   --vd-accent: #315ed8;
   --vd-accent-deep: #2447b8;
   --vd-accent-soft: #e9edff;
-  --vd-warm: #16b7b2;
-  --vd-warm-soft: #ddf7f5;
+  --vd-warm: #b45309;
+  --vd-warm-soft: #fdf0dc;
   --vd-ok: #28644f;
   --vd-warn: #815a23;
   --vd-danger: #9b3e36;
@@ -77,8 +77,8 @@ html[data-theme='dark'] {
   --vd-accent: #8ba7ff;
   --vd-accent-deep: #c5a9ff;
   --vd-accent-soft: #28385c;
-  --vd-warm: #55d6ce;
-  --vd-warm-soft: #173a42;
+  --vd-warm: #f0b45e;
+  --vd-warm-soft: #3a2a12;
   --vd-ok: #8ec3a8;
   --vd-warn: #d7b57a;
   --vd-danger: #e29a90;

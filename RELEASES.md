@@ -1,6 +1,6 @@
 # Releases
 
-Every version this project has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 174 versions between 2026-11-14 and 2026-12-17. Do not edit by hand; run the script.
+Every version this project has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 175 versions between 2026-11-14 and 2026-12-17. Do not edit by hand; run the script.
 
 ## Before this repository — 20 October to 14 November 2026
 
@@ -24,6 +24,7 @@ The full lineage, with what is verifiable from this repository and what is the o
 
 | Version | Date | Commit | Notes |
 |---|---|---|---|
+| [v7.1.46](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.46) | 2026-12-17 | `4cb017ac` | v7.1.46 — one featured card, the same on a laptop and a phone |
 | [v7.1.45](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.45) | 2026-12-17 | `65e9f413` | v7.1.45 — the version is locked, and CI's heading failure is fixed |
 | [v7.1.44](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.44) | 2026-12-17 | `621c2f77` | v7.1.44 — twenty-eight selectors declared twice, declared once |
 | [v7.1.43](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.43) | 2026-12-17 | `0b7b1edd` | v7.1.43 — the second half of the duplicate audit |

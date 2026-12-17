@@ -5,14 +5,18 @@
  * different time from a different source file: the favicon was a different
  * drawing from the header mark, and the social card still carried the old
  * palette. This script is now the only producer of those files, so one master
- * replaces the whole set and every size comes from the same pixels.
+ * replaces the whole set and every size comes from the same artwork.
  *
- *   node scripts/brand-assets.mjs            # rebuild from assets/img/brand/logo-master.png
- *   node scripts/brand-assets.mjs path.png   # rebuild from another master
+ * The master is a vector (`logo-vector.svg`, traced once by
+ * `scripts/build-brand-vector.py`), so every raster here is rendered from
+ * curves at its own size instead of resampled from one bitmap. That is what
+ * keeps a 48px favicon and a 512px app icon equally sharp.
  *
- * The master must be square and have an alpha channel (the mark sits on a
- * transparent field). Everything else — the maskable icon's safe zone, the
- * social card's layout, the multi-size favicon.ico — is derived here.
+ *   node scripts/brand-assets.mjs            # rebuild from assets/img/brand/logo-vector.svg
+ *   node scripts/brand-assets.mjs path.svg   # rebuild from another master
+ *
+ * The master must be square. Everything else — the maskable icon's safe zone,
+ * the social card's layout, the multi-size favicon.ico — is derived here.
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, dirname, resolve } from 'node:path';
@@ -21,20 +25,27 @@ import sharp from 'sharp';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const BRAND = join(ROOT, 'assets/img/brand');
-const masterPath = process.argv[2] ? resolve(process.argv[2]) : join(BRAND, 'logo-master.png');
+const masterPath = process.argv[2] ? resolve(process.argv[2]) : join(BRAND, 'logo-vector.svg');
 
 const master = await readFile(masterPath);
+const isVector = masterPath.toLowerCase().endsWith('.svg');
 const meta = await sharp(master).metadata();
 if (meta.width !== meta.height) throw new Error(`master must be square, got ${meta.width}x${meta.height}`);
-if (!meta.hasAlpha) throw new Error('master must have an alpha channel');
 
-/** The mark at one size, trimmed to its own ink so no export keeps stray margin. */
+/** The mark at one size, rendered from the vector at that size. */
 async function mark(size) {
-  return sharp(master)
+  // Render the vector at (at least) the size being written, then let the resize
+  // land on the exact pixel grid. A fixed high density blows past sharp's pixel
+  // limit; matching the density to the target keeps every export native.
+  const density = isVector ? Math.max(72, Math.ceil((72 * size) / (meta.width || 1024))) : 72;
+  return sharp(master, isVector ? { density } : {})
     .resize(size, size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
     .png({ compressionLevel: 9 })
     .toBuffer();
 }
+
+/** The 1024px raster of the master, kept for the tools and tests that read pixels. */
+await writeFile(join(BRAND, 'logo-master.png'), await mark(1024));
 
 /* The average colour of the mark's own opaque pixels. The maskable icon needs a
    filled field behind the mark (Android crops it to a shape and shows nothing
@@ -114,20 +125,28 @@ await writeFile(join(ROOT, 'assets', 'favicon.ico'), ico);
    therefore embedded, and these two files are the only place a copy of the
    pixels lives. Keep them small: a 256px payload is sharp past 5x on a 48px
    mark and keeps the file under 80 KB. */
-const embed = async (size) => (await mark(size)).toString('base64');
+/* The two SVG files the pages link are the vector master itself, copied with
+   the labels each surface needs. An SVG loaded through <img> or as a favicon
+   runs in secure static mode and cannot fetch anything external, which is why
+   these used to embed a base64 PNG; the paths are inline now, so the file is
+   both self-contained and sharp at any zoom. */
+const vectorBody = (await readFile(join(BRAND, 'logo-vector.svg'), 'utf8'))
+  .replace(/^[\s\S]*?<svg\b/i, '<svg')
+  .replace(/<title[\s\S]*?<\/title>/, '')
+  .replace(/<desc[\s\S]*?<\/desc>/, '');
 
 await writeFile(join(BRAND, 'veridellindo-round.svg'), [
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">',
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 2048" width="1024" height="1024" role="img" aria-labelledby="title desc">',
   '<title id="title">Veridellindo</title>',
-  '<desc id="desc">Two interlocking figures in blue and amber, drawn as one ring on a transparent field: each reaches around the other and holds it, and the clasp between them is the point — two sources meeting in one answer.</desc>',
-  `<image href="data:image/png;base64,${await embed(256)}" width="256" height="256" preserveAspectRatio="xMidYMid meet"/>`,
+  '<desc id="desc">Two figures in blue and amber, each reaching around the other: the clasp between them is the point — two sources meeting in one answer.</desc>',
+  vectorBody.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').trim(),
   '</svg>',
   '',
 ].join('\n'));
 
 await writeFile(join(BRAND, 'favicon-mark.svg'), [
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Veridellindo">',
-  `<image href="data:image/png;base64,${await embed(192)}" width="64" height="64" preserveAspectRatio="xMidYMid meet"/>`,
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 2048" width="64" height="64" role="img" aria-label="Veridellindo">',
+  vectorBody.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').trim(),
   '</svg>',
   '',
 ].join('\n'));

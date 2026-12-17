@@ -111,7 +111,9 @@ test('no page asks for the retired SVG mark', () => {
 test('every page shows the mark as an image, at a size the header can use', () => {
   for (const page of pages) {
     const html = readFileSync(page, 'utf8');
-    const marks = [...html.matchAll(/<img[^>]*assets\/img\/brand\/logo-[0-9]+\.png[^>]*>/g)];
+    // The header carries the vector now; the raster ladder still appears in the
+    // footer, the launchers and the icons. Either is a brand mark here.
+    const marks = [...html.matchAll(/<img[^>]*assets\/img\/brand\/(?:logo-[0-9]+\.png|logo-vector\.svg)[^>]*>/g)];
     assert.ok(marks.length >= 1, `${rel(page)} shows no brand mark`);
     for (const tag of marks) {
       assert.match(tag[0], /width="\d+"/, `${rel(page)}: the mark has no width`);

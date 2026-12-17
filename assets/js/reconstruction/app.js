@@ -219,9 +219,13 @@ async function renderHome(token) {
     popular.innerHTML = rows.map((row) => {
       const page = found.get(row.title) || {};
       const thumb = imageMap.get(row.title) || brandImageFallback();
+      /* When there is no photograph, the card shows the site's own mark. It is
+         a stand-in for a picture, not a picture: the class keeps it at mark
+         size instead of stretching it across the whole 16:9 well. */
+      const standIn = thumb === brandImageFallback();
       const extract = (page.extract || '').replace(/\s+/g, ' ').trim();
       return '<a class="article-card" href="' + articleHref(row.title) + '">' +
-        '<span class="article-card-media"><img src="' + esc(thumb) + '" alt="' + esc(row.title) + '" loading="lazy" decoding="async"></span>' +
+        '<span class="article-card-media"><img' + (standIn ? ' class="article-card-mark"' : '') + ' src="' + esc(thumb) + '" alt="' + esc(row.title) + '" loading="lazy" decoding="async"></span>' +
         '<span class="article-card-body"><strong>' + esc(row.title) + '</strong>' +
         (extract ? '<span class="article-card-extract">' + esc(extract.slice(0, 150)) + (extract.length > 150 ? '…' : '') + '</span>' : '') +
         '<span class="article-card-meta">' + Number(row.views || 0).toLocaleString() + ' page views</span></span></a>';
@@ -229,6 +233,7 @@ async function renderHome(token) {
     popular.querySelectorAll('img').forEach((image) => image.addEventListener('error', () => {
       if (image.dataset.fallbackUsed) return;
       image.dataset.fallbackUsed = 'true';
+      image.classList.add('article-card-mark');
       image.src = brandImageFallback();
     }));
   } catch {
@@ -322,6 +327,7 @@ async function renderHomePictureOfDay(mount, token) {
       const image = event.currentTarget;
       if (image.dataset.fallbackUsed) return;
       image.dataset.fallbackUsed = 'true';
+      image.classList.add('article-card-mark');
       image.src = brandImageFallback();
       image.addEventListener('error', () => { image.onerror = null; image.src = brandImageFallback(); }, { once: true });
     });

@@ -706,7 +706,7 @@ HEAD = """<!doctype html>
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="/" aria-label="Veridellindo home">
-        <span class="brand-mark"><img src="/assets/img/brand/logo-96.png?v={build}" srcset="/assets/img/brand/logo-96.png?v={build} 1x, /assets/img/brand/logo-192.png?v={build} 2x" alt="Veridellindo" width="38" height="38"></span>
+        <span class="brand-mark"><img src="/assets/img/brand/logo-vector.svg?v={build}" alt="Veridellindo" width="48" height="48"></span>
         <span><strong>Veridellindo</strong><small>Every answer, with its source.</small></span>
       </a>
 {nav}
@@ -1314,7 +1314,7 @@ def main():
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="/" aria-label="Veridellindo home">
-        <span class="brand-mark"><img src="/assets/img/brand/logo-96.png?v={BUILD}" srcset="/assets/img/brand/logo-96.png?v={BUILD} 1x, /assets/img/brand/logo-192.png?v={BUILD} 2x" alt="Veridellindo" width="38" height="38"></span>
+        <span class="brand-mark"><img src="/assets/img/brand/logo-vector.svg?v={BUILD}" alt="Veridellindo" width="48" height="48"></span>
         <span><strong>Veridellindo</strong><small>Every answer, with its source.</small></span>
       </a>
       <nav class="primary-nav" aria-label="Main navigation">

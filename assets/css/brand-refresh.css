@@ -205,3 +205,53 @@ html[data-theme="dark"][data-accent="amber"] { --im-accent: #ffb979; --im-accent
   border-radius: 0;
   padding-inline-start: 14px;
 }
+
+/* ── the card's picture well ───────────────────────────────────────────────
+   `.card-thumb` shipped with no rule at all. The photograph — or, when a
+   Wikimedia thumbnail is missing, the brand mark that image-fallback.js puts
+   in its place — rendered at its intrinsic size and the card's own overflow
+   clipped it, so a missing picture became a mark the width of the card.
+   The well is a fixed frame now: a real photograph covers it, and a stand-in
+   mark stays a mark. */
+.card-thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--surface-2, #edf1fb);
+}
+.card-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.card-thumb.placeholder svg { width: 42px; height: 42px; opacity: .55; }
+
+/* A photograph that failed: the mark is a caption for the missing picture,
+   not a replacement for it. */
+.card-thumb img.image-fallback,
+.card-thumb img[data-fallback-used="true"] {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  background: none;
+  object-fit: contain;
+  opacity: .9;
+}
+
+/* The question rows carry a small square thumb; it must not stretch either. */
+.q-thumb { overflow: hidden; }
+.q-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* A popular-article card with no photograph shows the mark instead of one.
+   `object-fit: cover` on a square mark inside a 16:9 well cropped it to a
+   band the width of the card; a stand-in reads as "no picture" only when it
+   keeps its own size. */
+.article-card-media img.article-card-mark,
+.article-card-media img[data-fallback-used="true"] {
+  object-fit: contain;
+  padding: 24%;
+  opacity: .92;
+}

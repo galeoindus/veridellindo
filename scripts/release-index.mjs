@@ -253,7 +253,9 @@ out.push('| October–November 2026 | 3.1 – 5.28 | The site published as **Enc
 out.push('| through 14 November 2026 | 5.29 – 5.34 | Last releases of the previous repository |');
 out.push('| 14 November 2026 | v6.0.0 | This repository begins, as a rewrite of the same site — commit `1bcd3169` |');
 out.push('');
-out.push('**Names it has carried.** `indusmova` (the first name, and the name on the social card until 6.12) → **Encyclopaedia Mundi** (the site name through the 5.x line) → `Veridell` (the commit *rename: the site is now Veridell*, 14 November) → **Veridellindo** (the repository was renamed and every reference repointed). The old repository at `galeoindus/indusmova` answers 404 today rather than a redirect, so its commit log cannot be read from here, and no row above claims a commit.');
+out.push('**Names it has carried.** `indusmova` (the first name, and the name on the social card until 6.12) → **Galeo Indus** (the owner\'s record of the line before the site name settled; the account this repository lives in is still `galeoindus`) → **Encyclopaedia Mundi** (the site name through the 5.x line) → `Veridell` (the commit *rename: the site is now Veridell*, 14 November) → **Veridellindo** (the repository was renamed and every reference repointed). The old repository at `galeoindus/indusmova` answers 404 today rather than a redirect, so its commit log cannot be read from here, and no row above claims a commit.');
+out.push('');
+out.push('**Where the tags start.** Release tags begin at `v6.0.0`, the first release cut in this repository, and every version from it onwards carries a tag on its own release commit — the tag list and the table below describe the same set. The 3.x and 5.x line is history, not a tagged release here: there are no commits for it in this repository to point a tag at.');
 out.push('');
 out.push('The full lineage, with what is verifiable from this repository and what is the owner\'s record, is in [`HISTORY.md`](HISTORY.md).');
 out.push('');

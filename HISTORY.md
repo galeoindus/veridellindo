@@ -13,6 +13,7 @@ entry is v6.2.0 reads as a project that started at 6.2.0, which is not true.
 | When | Name | Version line | Where |
 |---|---|---|---|
 | 20 October 2026 | `indusmova` | before 3.0.0 | previous repository |
+| October 2026 | **Galeo Indus** (owner's record) | before 3.0.0 | previous repository |
 | 23 October 2026 | `indusmova` | 3.0.0 — first public release | previous repository |
 | October–November 2026 | **Encyclopaedia Mundi** (site name) | 3.1 – 5.34 | previous repository |
 | 14 November 2026 | **Veridell** | 6.0.0 – 6.2.0 | **this repository** |
@@ -26,10 +27,15 @@ shipped tree.
 ## What is verifiable from this repository
 
 Everything from **v6.0.0 onwards** is in `git log`, and [`RELEASES.md`](../RELEASES.md)
-is generated from it — 154 versions, each with its date and commit. Two of those
+is generated from it — every version with its date and commit. Two of those
 versions have no `release:` commit (6.0.0 and 6.1.0 arrived inside the commits
 that rebuilt the site), so the index reads the commit that first set the version
 in `package.json` instead of being told it.
+
+Release tags start at `v6.0.0`, the first release cut in this repository. Every
+version from it onwards carries a tag on its own release commit, so a version in
+the index is also a tag in the repository and a link on the Releases page; the
+3.x and 5.x line has no tag here because it has no commit here to point at.
 
 The first commit here is `79093324`, *"Encyclopaedia Mundi — a rewrite of the
 site"*, 14 November 2026. The commit after it, `18d3e4b8`, is *"Publish fresh: no

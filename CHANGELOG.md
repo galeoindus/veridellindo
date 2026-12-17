@@ -96,6 +96,31 @@ by hand. The project before 6.0.0 is in [`docs/HISTORY.md`](docs/HISTORY.md).
 
 ### Changed
 
+- **The mark is drawn, not sampled.** The artwork arrived as a JPEG, so every
+  edge carried a two-pixel blend of ink and background and every PNG below it
+  was a resample of that blur — which is why the logo looked soft on a large
+  screen and worse when zoomed. `scripts/build-brand-vector.py` traces the two
+  figures into one filled path each (two masks, blurred and re-thresholded so
+  the tracer follows a curve rather than 2,048 one-pixel steps), and
+  `scripts/brand-assets.mjs` now renders every raster from that vector at its
+  own size. The header loads `logo-vector.svg` itself, so it stays sharp at any
+  zoom; the two SVG wrappers carry paths instead of a base64 bitmap.
+- **The mark is bigger where it identifies the site.** The header box goes from
+  44px to 52px (38/42px on narrow screens), the lockup to 48px, and the dark
+  theme lift drops from 1.9 to 1.15 — the traced colours already clear 3:1 on
+  the dark page, so the old lift only washed the amber out.
+- **A missing photograph is no longer the size of the photograph.** The
+  popular-article card had no `.card-thumb` rule at all and its `article-card`
+  counterpart used `object-fit: cover`, so the mark that stands in for a
+  Wikimedia thumbnail filled the whole 16:9 well and read as a giant logo. A
+  stand-in now keeps mark size on the card's own tint, and the picture well is
+  a fixed frame in both card systems.
+- **Release tags cover the releases.** 113 versions were in the index and on no
+  tag, so most of the Releases page links resolved to nothing. Every release
+  commit now carries its version tag, starting at `v6.0.0` — the first release
+  cut in this repository — and the index says where the tags start and which
+  names the project has carried, including the owner's record of *Galeo Indus*.
+
 - **The mark is the blue-and-amber figure pair, and the accent follows it.**
   The supplied artwork replaces the crossed knot everywhere the identity
   appears: the header lockup, every assistant launcher, the favicon set and the

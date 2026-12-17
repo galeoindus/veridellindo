@@ -46,20 +46,29 @@ test('no page offers the SVG wrapper as an image source', () => {
   }
 });
 
-test('every brand <img> offers a raster ladder instead', () => {
+/* The header mark used to be a raster ladder: 96/192/384 PNGs chosen by
+ * device pixel ratio. That answered "sharp on this screen", not "sharp when
+ * zoomed", and the master it came from was a cut-out JPEG, so every rung
+ * carried the same soft edge. The mark is traced to two paths now and the
+ * header loads the vector: it stays sharp at any zoom and any density, and the
+ * PNG ladder is still generated for the icons, launchers and social card that
+ * cannot take an SVG. */
+test('the header mark is the vector, and it declares its box', () => {
   const html = read('index.html');
   const mark = html.match(/<span class="brand-mark"[\s\S]*?<\/span>/)?.[0] || '';
-  assert.match(mark, /src="\/assets\/img\/brand\/logo-96\.png/, 'the header mark is not the raster');
-  assert.match(mark, /srcset="[^"]*logo-96\.png[^"]*1x[^"]*logo-192\.png[^"]*2x[^"]*logo-384\.png[^"]*3x/,
-    'the header mark does not offer 1x/2x/3x rasters');
+  assert.match(mark, /src="\/assets\/img\/brand\/logo-vector\.svg/, 'the header mark is not the vector');
+  assert.match(mark, /width="\d+"/, 'the header mark has no width');
+  assert.match(mark, /height="\d+"/, 'the header mark has no height');
+  assert.doesNotMatch(mark, /srcset="[^"]*\.svg/, 'an SVG in a srcset competes with itself');
 });
 
-test('both SVG wrappers carry their pixels inline', () => {
+test('both SVG wrappers carry their artwork as paths, with nothing external', () => {
   for (const name of ['veridellindo-round.svg', 'favicon-mark.svg']) {
     const svg = read(`assets/img/brand/${name}`);
-    assert.match(svg, /href="data:image\/png;base64,[A-Za-z0-9+/=]{100,}"/,
-      `${name} does not embed its artwork`);
-    assert.ok(!/<image[^>]+href="(?!data:)/.test(svg),
+    assert.match(svg, /<path\b[^>]*\bd="/, `${name} carries no vector path`);
+    assert.match(svg, /viewBox="0 0 2048 2048"/, `${name} is not the square master`);
+    assert.ok(!/<image\b/.test(svg), `${name} still wraps a bitmap`);
+    assert.ok(!/(?:href|src)="(?!data:)(?!#)[^"]*\.(?:png|jpe?g)"/.test(svg),
       `${name} points at an external file, which an SVG-as-image cannot fetch`);
   }
 });

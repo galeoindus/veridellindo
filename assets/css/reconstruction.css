@@ -124,8 +124,8 @@ img { max-width: 100%; }
    plate: the tinted tile and the neumorphic shadow that used to sit behind the
    old mark only washed the gradient out. The 44px box stays — it is the touch
    target and the line the wordmark aligns to — with nothing painted in it. */
-.brand-mark { display:inline-flex; flex:0 0 auto; align-items:center; justify-content:center; width:44px; height:44px; border-radius:0; background:none; box-shadow:none; }
-.brand img { display:block; width:37px; height:37px; object-fit:contain; }
+.brand-mark { display:inline-flex; flex:0 0 auto; align-items:center; justify-content:center; width:52px; height:52px; border-radius:0; background:none; box-shadow:none; }
+.brand img { display:block; width:48px; height:48px; object-fit:contain; }
 
 /* The knot's palette is tuned for a white page: its darkest band is 0.083
    luminance, which is 3.1:1 on white and only 2.5:1 on #070d1a. Lifting it in
@@ -136,7 +136,10 @@ img { max-width: 100%; }
 body.dark .brand img,
 [data-theme="dark"] .brand-mark img,
 body.dark .brand-mark img {
-  filter: brightness(1.9) saturate(1.06);
+  /* The traced mark's own colours already clear 3:1 on the dark page (#3B52D8
+     is 3.1:1, #D07F00 is 6.2:1), so the old 1.9 lift — written for a much
+     darker artwork — only washed the amber out. A small lift keeps it warm. */
+  filter: brightness(1.15) saturate(1.04);
 }
 .brand > span:last-child { display:flex; flex-direction:column; line-height:1.05; }
 .brand > span:last-child small { margin-top:5px; color:var(--faint); font-size:10px; font-weight:550; letter-spacing:.015em; }
@@ -400,7 +403,7 @@ body.page-article .article-grid + .sec { margin-top:42px; }
   :root { --header-height:66px; }
   .header-inner { width:calc(100% - 34px); gap:11px; }
   .brand { font-size:18px; gap:8px; }
-  .brand-mark { width:39px; height:39px; border-radius:13px; }
+  .brand-mark { width:46px; height:46px; border-radius:13px; }
   .brand img { width:33px; height:33px; }
   .primary-nav { gap:12px; }
   .primary-nav a { font-size:11px; }
@@ -442,7 +445,7 @@ body.page-article .article-grid + .sec { margin-top:42px; }
   .header-inner { width:calc(100% - 26px); gap:7px; }
   .brand { font-size:17px; }
   .brand > span:last-child small { display:none; }
-  .brand-mark { width:36px; height:36px; }
+  .brand-mark { width:42px; height:42px; }
   .brand img { width:31px; height:31px; }
   .primary-nav { display:none; }
   .header-tools { margin-left:auto; }

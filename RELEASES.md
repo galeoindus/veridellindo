@@ -1,6 +1,6 @@
 # Releases
 
-Every version this project has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 176 versions between 2026-11-14 and 2026-12-18. Do not edit by hand; run the script.
+Every version this project has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 177 versions between 2026-11-14 and 2026-12-18. Do not edit by hand; run the script.
 
 ## Before this repository — 20 October to 14 November 2026
 
@@ -24,6 +24,7 @@ The full lineage, with what is verifiable from this repository and what is the o
 
 | Version | Date | Commit | Notes |
 |---|---|---|---|
+| [v7.1.48](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.48) | 2026-12-18 | `976620d4` | v7.1.48 — deep audit: a shipped wheel out, dead CSS out |
 | [v7.1.47](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.47) | 2026-12-18 | `70af3b38` | v7.1.47 — the enhancement report's changes, applied |
 | [v7.1.46](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.46) | 2026-12-17 | `4cb017ac` | v7.1.46 — one featured card, the same on a laptop and a phone |
 | [v7.1.45](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.45) | 2026-12-17 | `65e9f413` | v7.1.45 — the version is locked, and CI's heading failure is fixed |

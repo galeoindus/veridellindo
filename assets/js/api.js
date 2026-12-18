@@ -27,6 +27,9 @@ const WIKIDATA_API = 'https://www.wikidata.org/w/api.php';
 const COMMONS_API = 'https://commons.wikimedia.org/w/api.php';
 
 const DEFAULT_LANG = 'en';
+const ARTICLE_CACHE_NAME = 'veridellindo-wiki-articles-v1';
+const ARTICLE_CACHE_LIMIT = 12;
+const ARTICLE_CACHE_STAMP = 'x-veridellindo-cached-at';
 const TTL = {
   search: 5 * 60e3,
   summary: 30 * 60e3,
@@ -80,7 +83,7 @@ export class ApiError extends Error {
  * search and an article. The request now owns its own controller and is only
  * aborted once every caller has given up on it.
  */
-async function get(url, { ttl = 0, signal, as = 'json', retries = 1 } = {}) {
+async function get(url, { ttl = 0, signal, as = 'json', retries = 1, persist = false } = {}) {
   const key = `${as}:${url}`;
   const cached = cacheGet(key);
   if (cached !== undefined) return cached;
@@ -89,7 +92,7 @@ async function get(url, { ttl = 0, signal, as = 'json', retries = 1 } = {}) {
   if (!entry) {
     const controller = new AbortController();
     entry = { controller, subscribers: 0, promise: null };
-    entry.promise = fetchJson(url, { as, retries, ttl, key, signal: controller.signal })
+    entry.promise = fetchJson(url, { as, retries, ttl, key, persist, signal: controller.signal })
       .finally(() => { if (inflight.get(key) === entry) inflight.delete(key); });
     inflight.set(key, entry);
   }
@@ -132,7 +135,70 @@ async function get(url, { ttl = 0, signal, as = 'json', retries = 1 } = {}) {
   });
 }
 
-async function fetchJson(url, { as, retries, ttl, key, signal }) {
+/** Read a non-expired article response from CacheStorage, if available. */
+async function readPersistentArticle(url, ttl) {
+  try {
+    if (!globalThis.caches?.open) return undefined;
+    const store = await globalThis.caches.open(ARTICLE_CACHE_NAME);
+    const response = await store.match(url);
+    if (!response) return undefined;
+    const cachedAt = Number(response.headers.get(ARTICLE_CACHE_STAMP)) || 0;
+    if (!cachedAt || Date.now() - cachedAt > ttl) {
+      await store.delete(url);
+      return undefined;
+    }
+    return await response.json();
+  } catch {
+    // CacheStorage can be unavailable or over quota in private/restricted modes.
+    return undefined;
+  }
+}
+
+/** Store article API data with a bounded, oldest-entry eviction policy. */
+async function writePersistentArticle(url, value) {
+  try {
+    if (!globalThis.caches?.open || typeof globalThis.Response !== 'function') return;
+    const store = await globalThis.caches.open(ARTICLE_CACHE_NAME);
+    const keys = await store.keys();
+    const sameKey = keys.some((request) => request.url === url);
+    if (!sameKey && keys.length >= ARTICLE_CACHE_LIMIT) {
+      const entries = await Promise.all(keys.map(async (request) => {
+        const response = await store.match(request);
+        return {
+          request,
+          cachedAt: Number(response?.headers.get(ARTICLE_CACHE_STAMP)) || 0,
+        };
+      }));
+      const oldest = entries
+        .filter((entry) => entry.request.url !== url)
+        .sort((a, b) => a.cachedAt - b.cachedAt)[0];
+      if (oldest) await store.delete(oldest.request);
+    }
+    const response = new Response(JSON.stringify(value), {
+      headers: {
+        'content-type': 'application/json; charset=utf-8',
+        [ARTICLE_CACHE_STAMP]: String(Date.now()),
+      },
+    });
+    await store.put(url, response);
+  } catch {
+    // A quota error must never prevent the article itself from being shown.
+  }
+}
+
+async function fetchJson(url, { as, retries, ttl, key, persist, signal }) {
+  /* Full article responses can be large, so only article reads use the
+     persistent browser cache. CacheStorage survives a reload; when a browser
+     blocks it (or storage is full), this path quietly falls back to the
+     existing in-memory cache and network request. */
+  if (persist && ttl) {
+    const stored = await readPersistentArticle(url, ttl);
+    if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+    if (stored !== undefined) {
+      cacheSet(key, stored, ttl);
+      return stored;
+    }
+  }
   let lastErr;
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
@@ -149,6 +215,7 @@ async function fetchJson(url, { as, retries, ttl, key, signal }) {
       }
       const value = as === 'json' ? await res.json() : await res.text();
       if (ttl) cacheSet(key, value, ttl);
+      if (persist && ttl) await writePersistentArticle(url, value);
       return value;
     } catch (err) {
       lastErr = err;
@@ -331,7 +398,7 @@ export async function article(lang, title, { signal, project = 'wikipedia' } = {
     prop: 'text|sections|displaytitle|revid|langlinks|images',
     disableeditsection: 1, disabletoc: 1, mobileformat: 0,
   }, project);
-  const data = await get(url, { ttl: TTL.article, signal });
+  const data = await get(url, { ttl: TTL.article, signal, persist: true });
   const parse = data.parse;
   if (!parse) throw new ApiError('not-found', { status: 404 });
   // With formatversion=2 `parse.text` is a plain string; older shapes nest it

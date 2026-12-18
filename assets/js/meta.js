@@ -123,7 +123,8 @@ export function updateRouteMetadata(route, content = {}) {
   /* Written on every route, not only when there is one: an article's picture
      stayed in the head after the reader left it, so sharing the home page
      previewed the article they had just closed. */
-  const socialImage = content.image || `${SITE.origin}/assets/img/brand/social-card.png`;
+  const build = document.querySelector('meta[name="veridell-build"]')?.content || SITE.version;
+  const socialImage = content.image || `${SITE.origin}/assets/img/brand/social-card.png?v=${encodeURIComponent(build)}`;
   setMeta('meta[property="og:image"]', 'content', socialImage);
   setMeta('meta[name="twitter:image"]', 'content', socialImage);
 

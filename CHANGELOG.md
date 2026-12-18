@@ -96,6 +96,24 @@ by hand. The project before 6.0.0 is in [`docs/HISTORY.md`](docs/HISTORY.md).
 
 ### Changed
 
+- **The enhancement report's three changes are in.** The homepage editorial grid
+  is one column at every width, so Article of the Day is always first and
+  Picture of the Day follows it — the alternating card tint no longer applies to
+  those two panels, and the duplicated mobile overrides are gone. The share card
+  is redrawn on a light indigo-to-white-to-teal field with a white logo tile and
+  a navy wordmark, and `meta.js` stamps the build fingerprint onto the social
+  image URL so a preview consumer can tell the new card from a cached one. The
+  Amigo page's image description now says light indigo and teal, which is what
+  the card actually is.
+- **Article responses survive a page reload.** `api.js` keeps full article
+  responses in Cache Storage under `veridellindo-wiki-articles-v1`, expiring
+  after the same hour the in-memory cache uses and bounded to 12 entries with
+  oldest-first eviction. A reload restores the response into memory instead of
+  asking Wikimedia again; private mode, a missing Cache Storage or a quota
+  failure all fall back to the memory-and-network path without an error. Two new
+  tests hold it: `test/article-cache.test.mjs` loads the module twice to model a
+  reload, and `test/home-editorial-stack.test.mjs` holds the daily-feature order.
+
 - **The daily featured card looks the same on a laptop as on a phone.** On a wide
   screen it put a cropped thumbnail beside the copy while a phone put the whole
   photograph above it, so one story read as two designs and the desktop card

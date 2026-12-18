@@ -153,42 +153,49 @@ await writeFile(join(BRAND, 'favicon-mark.svg'), [
   '',
 ].join('\n'));
 
-/* --- the social card: the mark and the product line on the brand field ---- */
+/* --- the social card: light editorial field, with the mark kept distinct --- */
 const W = 1200, H = 630;
 const card = await sharp({
   create: {
     width: W, height: H, channels: 4,
-    background: { r: 7, g: 13, b: 26, alpha: 1 },
+    background: { r: 242, g: 246, b: 255, alpha: 1 },
   },
 })
   .composite([
     {
       input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
         <defs>
-          <radialGradient id="g" cx="18%" cy="16%" r="82%">
-            <stop offset="0%" stop-color="#123a6b" stop-opacity="0.95"/>
-            <stop offset="52%" stop-color="#0d2748" stop-opacity="0.8"/>
-            <stop offset="100%" stop-color="#07182e" stop-opacity="0.9"/>
+          <linearGradient id="field" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#edf2ff"/>
+            <stop offset="54%" stop-color="#f8faff"/>
+            <stop offset="100%" stop-color="#eaf8f6"/>
+          </linearGradient>
+          <radialGradient id="blueGlow" cx="12%" cy="18%" r="72%">
+            <stop offset="0%" stop-color="#cbd8ff" stop-opacity=".78"/>
+            <stop offset="100%" stop-color="#cbd8ff" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="tealGlow" cx="94%" cy="88%" r="62%">
+            <stop offset="0%" stop-color="#c9eee7" stop-opacity=".78"/>
+            <stop offset="100%" stop-color="#c9eee7" stop-opacity="0"/>
           </radialGradient>
         </defs>
-        <rect width="${W}" height="${H}" fill="#070d1a"/>
-        <rect width="${W}" height="${H}" fill="url(#g)"/>
+        <rect width="${W}" height="${H}" fill="url(#field)"/>
+        <rect width="${W}" height="${H}" fill="url(#blueGlow)"/>
+        <rect width="${W}" height="${H}" fill="url(#tealGlow)"/>
+        <rect x="72" y="124" width="350" height="382" rx="42" fill="#ffffff" fill-opacity=".78" stroke="#dce5fb" stroke-width="2"/>
+        <path d="M500 146h76" stroke="#3558c8" stroke-width="5" stroke-linecap="round"/>
+        <text x="500" y="185" font-family="DejaVu Sans, Helvetica, sans-serif" font-size="17" font-weight="700" letter-spacing="3" fill="#52648e">SOURCE-FIRST KNOWLEDGE</text>
+        <text x="500" y="292" font-family="DejaVu Serif, Georgia, serif" font-size="68" font-weight="700" fill="#172447">Veridellindo</text>
+        <text x="502" y="376" font-family="DejaVu Sans, Helvetica, sans-serif" font-size="34" font-weight="700" fill="#3156c7">Understand a question.</text>
+        <text x="502" y="424" font-family="DejaVu Sans, Helvetica, sans-serif" font-size="34" font-weight="600" fill="#172447">Follow the evidence.</text>
+        <path d="M502 464h540" stroke="#d6deef" stroke-width="2"/>
+        <text x="502" y="510" font-family="DejaVu Sans, Helvetica, sans-serif" font-size="22" fill="#586987">Cited answers built from Wikipedia and Wikidata.</text>
       </svg>`),
       top: 0, left: 0,
     },
-    /* The mark is lifted on the card for the same reason the dark theme lifts
-       it: the blue figure measures 2.1:1 on this navy field unlifted. The lift
-       is small on purpose — the supplied amber is already bright, and the
-       old 1.75 turned it into a lemon; 1.1 keeps the brand's own colours. */
-    { input: await sharp(await mark(300)).modulate({ brightness: 1.1, saturation: 1.02 }).png().toBuffer(), top: 165, left: 96 },
     {
-      input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300">
-        <text x="0" y="96" font-family="DejaVu Serif, Georgia, serif" font-size="76" font-weight="700" fill="#ffffff">Veridellindo</text>
-        <text x="0" y="168" font-family="DejaVu Sans, Helvetica, sans-serif" font-size="30" fill="#F59E11">Understand a question.</text>
-        <text x="0" y="212" font-family="DejaVu Sans, Helvetica, sans-serif" font-size="30" fill="#ffffff">Follow the evidence.</text>
-        <text x="0" y="276" font-family="DejaVu Sans, Helvetica, sans-serif" font-size="23" fill="#b9c6e2">Cited answers built from Wikipedia and Wikidata.</text>
-      </svg>`),
-      top: 190, left: 440,
+      input: await sharp(await mark(292)).png().toBuffer(),
+      top: 169, left: 101,
     },
   ])
   .png({ compressionLevel: 9 })

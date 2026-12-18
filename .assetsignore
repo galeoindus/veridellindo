@@ -21,3 +21,5 @@ wrangler.toml
 cloudflare.env.example
 .editorconfig
 .gitignore
+*.whl
+*.zip

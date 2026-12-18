@@ -72,8 +72,8 @@ a.skip-link {
 #research-app .brand-copy strong { letter-spacing: -.045em; }
 #research-app .brand-copy strong > span { color: var(--accent); }
 #research-app .topbar-center { color: var(--muted); }
-#research-app .status-dot { background: var(--green); box-shadow: 0 0 0 4px var(--green-soft); }
-#research-app .site-link { background: var(--accent-soft); color: var(--accent-deep); border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); box-shadow: none; }
+
+
 
 #research-app .workspace {
   grid-template-columns: 252px minmax(0, 1fr) 292px;
@@ -129,7 +129,7 @@ a.skip-link {
 /* The lockup is a flex row with `min-width: 0`; the mark had no `flex`, so at
    320px it was squeezed to 24.5x48 — the logo painted at half width inside a
    48px box. */
-#research-app .brand-lockup .brand-mark { flex: none; }
+
 #research-app .kicker-icon { border-radius: 10px; box-shadow: var(--rc-raised); }
 #research-app .welcome-block h1 {
   font-size: clamp(34px, 4.1vw, 51px);

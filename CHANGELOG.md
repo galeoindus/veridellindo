@@ -318,6 +318,20 @@ by hand. The project before 6.0.0 is in [`docs/HISTORY.md`](docs/HISTORY.md).
 
 ### Fixed
 
+- **A Python wheel was shipped with the site.** `pip download` once ran inside
+  the repository root, and `vtracer-1.0.0-…whl` (1.2 MB) was committed and
+  published with everything else — a build artefact, not source, fetchable from
+  the site. Removed, and `*.whl`/`*.zip` are in `.gitignore` and `.assetsignore`
+  so a stray download cannot be published again.
+- **Dead CSS removed rather than left to mislead.** Seventeen classes had rules
+  but no markup and no script: `.toc-rail`, `.topic-block`, `.status-dot`,
+  `.site-link`, `.brand-lockup`, `.browse-row`, `.credit-stat`, `.support-card`,
+  `.hero-card`, `.page-note`, `.reference-back`, `.static-article-layout`,
+  `.header-tool-link` (its last user, the duplicate "Ask Amigo", went two
+  releases ago), `.chat-top`, `.credit-fact-grid`, `.credit-stat-row` and
+  `.support-section`. The rules are gone from `reconstruction.css`,
+  `research-desk.css` and `research-chat.css`, and the bundle is rebuilt.
+
 - **The version no longer moves on its own, and cannot be made to.** The
   automatic patch bump was already off; it is now locked. `scripts/release.mjs`
   refuses to run without an explicit `--confirm`, and `test/version-lock.test.mjs`

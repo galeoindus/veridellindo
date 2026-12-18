@@ -3,6 +3,7 @@ node_modules/
 .pnpm-store/
 
 # Build / tooling output
+*.whl
 dist/
 .wrangler/
 .cache/

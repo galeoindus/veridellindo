@@ -17,7 +17,10 @@ Disallow: /docs/
 Disallow: /amigo-worker/
 Disallow: /*.md$
 Disallow: /*.toml$
-Disallow: /*.json$
+# /assets/data/library.json and /assets/version.json are read by the app
+# itself; only the build's own configuration files are kept out.
+Disallow: /package.json$
+Disallow: /package-lock.json$
 
 # The one plain-text file written for machines, not a stray document.
 Allow: /llms.txt$

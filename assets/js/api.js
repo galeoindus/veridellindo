@@ -27,6 +27,12 @@ const WIKIDATA_API = 'https://www.wikidata.org/w/api.php';
 const COMMONS_API = 'https://commons.wikimedia.org/w/api.php';
 
 const DEFAULT_LANG = 'en';
+
+/* Language codes become hostnames (`{lang}.wikipedia.org`), so only a real
+ * language code is allowed through. See reconstruction/app.js safeLang(). */
+const LANG_CODE_RE = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i;
+const safeLang = (value) =>
+  LANG_CODE_RE.test(String(value || '')) ? String(value).toLowerCase() : DEFAULT_LANG;
 const ARTICLE_CACHE_NAME = 'veridellindo-wiki-articles-v1';
 const ARTICLE_CACHE_LIMIT = 12;
 const ARTICLE_CACHE_STAMP = 'x-veridellindo-cached-at';
@@ -230,7 +236,7 @@ async function fetchJson(url, { as, retries, ttl, key, persist, signal }) {
 }
 
 function actionUrl(lang, params, project = 'wikipedia') {
-  const url = new URL(WIKI_API.replace('{lang}', lang || DEFAULT_LANG).replace('{project}', project || 'wikipedia'));
+  const url = new URL(WIKI_API.replace('{lang}', safeLang(lang)).replace('{project}', project || 'wikipedia'));
   url.searchParams.set('format', 'json');
   url.searchParams.set('formatversion', '2');
   url.searchParams.set('origin', '*');
@@ -241,7 +247,7 @@ function actionUrl(lang, params, project = 'wikipedia') {
 }
 
 function restUrl(lang, path, project = 'wikipedia') {
-  return `${WIKI_REST.replace('{lang}', lang || DEFAULT_LANG).replace('{project}', project || 'wikipedia')}${path}`;
+  return `${WIKI_REST.replace('{lang}', safeLang(lang)).replace('{project}', project || 'wikipedia')}${path}`;
 }
 
 /** Normalise a REST summary/related payload into the shape views expect. */

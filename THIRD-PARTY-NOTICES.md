@@ -1,9 +1,19 @@
 # Third-party notices
 
-This site ships no third-party CSS framework, icon set, animation library or
-JavaScript dependency at runtime. Every stylesheet under `assets/css/design/`,
-every component rule and every icon used by the interface is authored for this
-project and lives in this repository.
+This site ships no third-party CSS framework, icon set or animation library.
+Every stylesheet under `assets/css/design/`, every component rule and every icon
+used by the interface is authored for this project and lives in this repository.
+
+Two JavaScript libraries are loaded at runtime, on demand, and are listed below:
+they are fetched from a public CDN only when the feature that needs them is
+used, never on page load.
+
+## Loaded at runtime, on demand
+
+| Package | Version | Licence | Loaded by |
+| --- | --- | --- | --- |
+| @huggingface/transformers | 3.0.2 | Apache-2.0 | `assets/js/rank.js` — the optional "Understand meaning" sentence ranker, with the `Xenova/all-MiniLM-L6-v2` weights |
+| pdf.js | 3.11.174 | Apache-2.0 | `amigo/app.js` — reading a PDF the reader attaches |
 
 ## Development-only packages
 

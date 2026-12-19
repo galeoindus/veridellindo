@@ -658,6 +658,51 @@ by hand. The project before 6.0.0 is in [`docs/HISTORY.md`](docs/HISTORY.md).
   computed-value time, so the label inherited the muted grey.
 - Removed a duplicated `og:image` and `twitter:image` from nine pages.
 
+### Fixed
+
+- **A `lang` from the URL hash could name the host.** `#/article/Foo?lang=…`
+  put its value straight into `https://{lang}.wikipedia.org/…`, so a `?` in it
+  ended the authority: `https://evil.com?.wikipedia.org/wiki/Foo` parses with
+  the host `evil.com`, which made the reader's "Read on Wikipedia" button an
+  open redirect on this origin. Both `assets/js/reconstruction/app.js` and
+  `assets/js/api.js` now validate the code against `^[a-z]{2,3}(-[a-z0-9]+)*$`
+  before it can reach a hostname, and fall back to the current language.
+- **The image endpoint echoed the provider's error text.** `amigo-worker`'s
+  `/v1/images/generations` returned `error.message` verbatim, which carries the
+  account id, the internal model id and the request id. It now returns a fixed
+  sentence and logs the detail, as the Pages functions already did.
+- **`robots.txt` blocked the site's own data.** `Disallow: /*.json$` covered
+  `/assets/data/library.json`, which `amigo/app.js` fetches to build the
+  assistant's site knowledge. Only `/package.json` and `/package-lock.json` are
+  kept out now.
+- **Two declaration blocks in `research-desk.css` had no selector**, so every
+  browser dropped them. Removed, in the sheet and in the bundle it was built
+  into.
+- **`body.dark body.dark` could never match**, so the search placeholder kept
+  its default colour in dark mode. It is `body.dark` again.
+- **`grid-column:auto !important` on the credits group beat the `grid-column:2`
+  set on its own members**, so the two-column credit card never rendered while
+  the test that checks `grid-template-columns` passed. The `!important` is gone.
+- **`.assetsignore` excluded `.dev.vars.example` but not `.dev.vars`.** The
+  deploy publishes the repository root, so a local deploy with a populated
+  `.dev.vars` published its keys. `.dev.vars`, `.dev.vars.*`, `.env` and
+  `.env.*` are excluded now.
+- **`/topics/` wrapped `<h3>` and `<p>` inside a `<span>`** on all eight cards,
+  which no browser may honour and no parser reports. They are `<div>`s now.
+- **Five pieces of help copy described controls that do not exist**: an `EN`
+  button, a `हिं` interface-language button, an `R` shortcut, a "Bookmarks"
+  button in an action row labelled "Save", and a sentence that ended at "use.".
+  `how-it-works` also said chat "searches the web" (it queries Wikimedia only)
+  and named a pageviews API the site never calls.
+- **`THIRD-PARTY-NOTICES.md` claimed no third-party JavaScript ran at runtime**
+  while `rank.js` loads transformers.js and `amigo/app.js` loads pdf.js, both
+  from a CDN. Both are listed now, with their licences.
+- `release.yml` moved from `actions/checkout@v4` to `v7`, like the other seven
+  workflows. `articles/DNA/` no longer ships a raw `{{{class}}}` template
+  parameter. `/amigo/` gained the `robots` meta the other thirty pages carry,
+  `role="group"` on the suggestion grid, and an engine-status element that is
+  empty until the app fills it.
+
 ## 7.1.37 — 2026-12-16
 
 ### Fixed — Google had one page of this site, and no way to find the other thirty

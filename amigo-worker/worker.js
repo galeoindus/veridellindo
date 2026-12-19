@@ -265,7 +265,8 @@ async function handleImage(request, env) {
     if (!result || !result.image) throw new Error("Image model returned no image data");
     return json({ dataURI: `data:image/jpeg;charset=utf-8;base64,${result.image}`, model: IMAGE_MODEL, provider: "workers-ai" }, 200, request, env);
   } catch (error) {
-    return json({ error: error && error.message ? error.message : "Image generation failed" }, 502, request, env);
+    console.error("image generation failed", error);
+    return json({ error: "Image generation failed" }, 502, request, env);
   }
 }
 

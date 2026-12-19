@@ -18,6 +18,12 @@ const LANG_KEY = 'veridell:contentLang';
 const THEME_KEY = 'veridell:theme';
 const BOOKMARK_KEY = 'veridell:bookmarks';
 const HISTORY_KEY = 'veridell:history';
+
+/* A lang code arrives from the URL hash and is interpolated into a hostname,
+ * so it is validated before it can name a host. Anything else is ignored. */
+const LANG_CODE_RE = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i;
+const safeLang = (value, fallback) =>
+  LANG_CODE_RE.test(String(value || '')) ? String(value).toLowerCase() : fallback;
 const main = document.getElementById('main');
 const langSelect = document.getElementById('contentLanguage');
 const toastNode = document.getElementById('toast');
@@ -60,7 +66,7 @@ function routeNow() {
   const path = (qAt < 0 ? raw : raw.slice(0, qAt)).replace(/\/+$/, '') || '/';
   const query = new URLSearchParams(qAt < 0 ? '' : raw.slice(qAt + 1));
   let route;
-  if (path.startsWith('/article/')) route = { name: 'article', title: decode(path.slice('/article/'.length)).replace(/_/g, ' '), lang: query.get('lang') || language, query };
+  if (path.startsWith('/article/')) route = { name: 'article', title: decode(path.slice('/article/'.length)).replace(/_/g, ' '), lang: safeLang(query.get('lang'), language), query };
   else if (path === '/ask') route = { name: 'ask', query };
   else if (path === '/search') route = { name: 'search', query };
   else route = { name: path.slice(1) || 'home', query };
@@ -669,7 +675,7 @@ function attachArticleTranslation({ page, articleContent, panel, toolbar, title,
 
 async function renderArticle(route, token) {
   const title = String(route.title || '').trim();
-  const lang = route.lang || language;
+  const lang = safeLang(route.lang, language);
   if (!title) { main.innerHTML = '<div class="empty-message">No article title was provided.</div>'; return; }
   activeArticleViewKey = articleViewKey(route);
   updateMetadata(title, `Read the complete ${title} article, its illustrations, tables, references and source links in Veridellindo.`);

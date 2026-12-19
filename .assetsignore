@@ -18,6 +18,10 @@ requirements.txt
 wrangler.toml
 .env.example
 .dev.vars.example
+.dev.vars
+.dev.vars.*
+.env
+.env.*
 cloudflare.env.example
 .editorconfig
 .gitignore

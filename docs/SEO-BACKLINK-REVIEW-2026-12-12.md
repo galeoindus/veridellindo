@@ -1,7 +1,7 @@
 # Veridellindo — Bing backlink and SEO review
 
 **Date:** 12 December 2026  
-**Repository:** `galeoindus/veridellindo`  
+**Repository:** the project repository (private)  
 **Branch:** `main`  
 **Production site:** https://veridellindo.pages.dev/
 

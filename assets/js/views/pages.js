@@ -514,7 +514,7 @@ export function renderStatic(name) {
   const page = el('div', { class: 'page' });
   for (const para of data.body) page.append(el('p', { text: para }));
   if (name === 'about') {
-    page.append(el('p', { html: `Version <strong>${esc(SITE.version)}</strong> · <a href="${SITE.repo}" target="_blank" rel="noopener noreferrer">Source on GitHub</a>` }));
+    page.append(el('p', { html: `Version <strong>${esc(SITE.version)}</strong>` }));
     page.append(el('p', { html: `Who made it, when, and what it stands on: <a href="#/credits">credits</a>.` }));
   }
   wrap.append(page);
@@ -590,7 +590,6 @@ const CREDIT_GROUPS = [
       { name: 'Cloudflare Pages', what: 'Hosts the static site and serves the same-origin Pages Functions for chat, research, answers and Wikimedia reads.', detail: 'Hosting and API runtime', licence: 'Hosted platform service', href: 'https://pages.cloudflare.com/', logo: `${PROVIDERS}/cloudflare.png`, initials: 'CF' },
       { name: 'OpenRouter', logo: 'https://cdn.simpleicons.org/openrouter', what: 'Preferred server-side text-model gateway when OPENROUTER_API_KEY is configured as a Cloudflare Pages Secret. The browser never receives the key.', detail: 'Preferred text AI gateway', licence: 'Hosted API · model pricing and provider terms vary', href: 'https://openrouter.ai/', initials: 'OR' },
       { name: 'Cloudflare Workers AI', what: 'Provides text when OpenRouter is not configured or Workers AI is selected; Image generation remains on Workers AI.', detail: 'Text fallback / image generation', licence: 'Hosted inference service', href: 'https://developers.cloudflare.com/workers-ai/', logo: `${PROVIDERS}/cloudflare.png`, initials: 'AI' },
-      { name: 'GitHub', what: 'Public source repository, issue history, review trail and automation workflows used to maintain the project.', detail: 'Source collaboration', licence: 'Veridellindo code: MIT', href: SITE.repo, logo: 'https://github.com/favicon.ico', initials: 'GH' },
     ],
   },
   {
@@ -692,7 +691,7 @@ export function renderCredits() {
   const identityTags = el('div', { class: 'credit-identity-tags' });
   identityTags.append(el('span', { class: 'credit-origin-chip', text: 'India-first knowledge project' }));
   identityTags.append(el('span', { class: 'credit-identity-chip', text: `Version ${SITE.version}` }));
-  identityTags.append(el('span', { class: 'credit-identity-chip', text: 'Open source · MIT' }));
+  identityTags.append(el('span', { class: 'credit-identity-chip', text: 'Code not published publicly' }));
   identity.append(identityTags);
   wrap.append(identity);
 
@@ -711,14 +710,8 @@ export function renderCredits() {
   const who = el('div', { class: 'credit-who' });
   who.append(el('span', { class: 'kicker', text: 'Created and maintained by' }));
   who.append(el('h2', { class: 'credit-name', text: 'Bhola Kumar' }));
-  who.append(el('p', { text: 'The project is independently designed, written and maintained by its creator. The maintainer reviews and takes responsibility for the site’s code, content presentation and releases.' }));
+  who.append(el('p', { text: 'The project is independently designed, written and maintained by its creator. The maintainer reviews and takes responsibility for the site’s code, content presentation and releases. The source code is not published publicly; the repository is private and access is limited to its maintainers.' }));
   const links = el('p', { class: 'credit-links' });
-  links.append(el('a', { href: SITE.repo, target: '_blank', rel: 'noopener noreferrer', text: 'Explore source code ↗' }));
-  links.append(el('span', { text: ' · ' }));
-  links.append(el('a', { href: SITE.releases, target: '_blank', rel: 'noopener noreferrer', text: 'Release notes ↗' }));
-  links.append(el('span', { text: ' · ' }));
-  links.append(el('a', { href: SITE.changelog, target: '_blank', rel: 'noopener noreferrer', text: 'Changelog ↗' }));
-  links.append(el('span', { text: ' · ' }));
   links.append(el('a', { href: '#/feedback', text: 'Send a correction' }));
   who.append(links);
   maker.append(who);
@@ -746,7 +739,7 @@ export function renderCredits() {
   const factCards = [
     { label: 'First public release', value: FIRST_RELEASE.version, detail: `${FIRST_RELEASE.date} · the first version published to the web.` },
     { label: 'Project founded', value: PROJECT_FOUNDED.date, detail: 'The first project files and the design system.' },
-    { label: 'Code licence', value: 'MIT', detail: 'Open source: reuse and modify it, keep the notice.' },
+    { label: 'Code licence', value: 'MIT', detail: 'The code is MIT licensed, but the repository is private: the source is not published publicly.' },
   ];
   for (const item of factCards) {
     const card = el('article', { class: 'credit-fact-card' });

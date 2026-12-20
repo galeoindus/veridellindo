@@ -2,6 +2,10 @@
 
 Thanks for helping. A few things worth knowing before you start.
 
+The repository is private, and access is limited to its maintainers. These notes
+are for that group: there is no public clone, no public issue tracker and no
+public pull-request queue.
+
 ## Ground rules
 
 - **Source first.** The article breakdown quotes published sentences. Chat may
@@ -55,9 +59,8 @@ remote: - Changes must be made through a pull request.
 ```
 
 Read the line after that block before assuming it failed — if it says
-`<old>..<new>  main -> main`, the push landed. Check with
-`git rev-parse HEAD` against `gh api repos/galeoindus/veridellindo/commits/main --jq .sha`
-rather than trusting the warning.
+`<old>..<new>  main -> main`, the push landed. Check `git rev-parse HEAD` against
+`git rev-parse origin/main` rather than trusting the warning.
 
 The `version` workflow is a different identity (the `github-actions[bot]`
 token), and it is **not** a bypass actor. It therefore commits the stamp to a
@@ -69,5 +72,6 @@ the stamp reaching git.
 
 ## Reporting a problem
 
-Use the Feedback page in the app, or open an issue. For an accessibility
-barrier, please say which assistive technology and browser you used.
+Use the Feedback page in the app, which prepares an email draft for the
+maintainers. For an accessibility barrier, please say which assistive technology
+and browser you used.

@@ -135,7 +135,7 @@ Verified locally on 22 November 2026 for v6.10.54, on Node.js 20.20.2 and npm 10
 
 ## Verification record
 
-- Repository: `galeoindus/veridellindo`
+- Repository: the project repository (private)
 - Branch: `main`
 - Product: Veridellindo 6.10.54
 - Node.js: `20.20.2`

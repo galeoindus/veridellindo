@@ -4,6 +4,11 @@
 > research tools and a separate conversational assistant named Amigo. Reader
 > pages are based on public Wikimedia material; Amigo replies may be AI-generated.
 
+**The repository is private.** Veridellindo's source code is not published
+publicly, and access to the repository is limited to its maintainers. Nothing on
+this site links to it, and there is no public clone, issue tracker or pull-request
+queue.
+
 **Project history.** The project was founded on 20 October 2026 and first
 published as v3.0.0 on 23 October 2026, under an earlier name that has since
 been retired. This repository begins at v6.0.0 (14 November 2026) as a rewrite

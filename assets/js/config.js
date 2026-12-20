@@ -14,14 +14,6 @@ export const SITE = {
   // links, Open Graph, the sitemap — is built from this and nothing else, so a
   // single edit moves the whole site.
   origin: 'https://veridellindo.pages.dev',
-  repo: 'https://github.com/galeoindus/veridellindo',
-  // The Releases page is where every version's notes live. It exists because
-  // the repository once published twelve versions with no Release at all, and
-  // a news site read that empty page as an abandoned project.
-  releases: 'https://github.com/galeoindus/veridellindo/releases',
-  // The changelog is a file in the repository, so this is where a reader can
-  // check what changed and when, version by version.
-  changelog: 'https://github.com/galeoindus/veridellindo/blob/main/CHANGELOG.md',
   description:
     'Veridellindo is a Wikimedia knowledge research and discovery platform. Ask a question or open a topic and get a direct answer, the key points, the facts from the infobox and the sources behind them.',
   ogDescription:

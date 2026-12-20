@@ -33,7 +33,6 @@
     name: 'Veridellindo',
     tagline: 'Every answer, with its source.',
     site: 'https://veridellindo.pages.dev',
-    repo: 'https://github.com/galeoindus/veridellindo',
     licence: 'MIT',
     maker: 'Bhola Kumar',
     makerHandle: 'galeoindus',
@@ -101,7 +100,6 @@
   ];
 
   var openSoftware = [
-    'Veridellindo source code — MIT',
     'Transformers.js — Apache-2.0; optional in-browser semantic ranking',
     'Xenova/all-MiniLM-L6-v2 — Apache-2.0; optional sentence-embedding model',
     'Python 3 — PSF-2.0; static article generation runtime',
@@ -121,7 +119,7 @@
     'OpenRouter — preferred server-side text-model gateway when OPENROUTER_API_KEY is set as a Cloudflare Pages Secret; model pricing varies',
     'Cloudflare Workers AI — text provider when OpenRouter is not configured or is explicitly selected; image generation remains on Workers AI',
     'Google Translate and MyMemory — external translation services, invoked only when a reader starts translation',
-    'GitHub Actions — hosted repository automation; public-repository quotas and terms apply',
+    'GitHub Actions — hosted repository automation for the project’s private repository; hosted quotas and terms apply',
   ];
 
   /* The exact-fact questions. Each pattern is deliberately narrow: a question
@@ -134,14 +132,14 @@
       // Order-independent on purpose: "who built this site" and "when was this
       // website launched" put the same three ideas in different orders.
       test: /(?=.*(?:who|whose|developer|creator|owner|maker|maintainer|founder|kisne|kaun|\u0915\u093f\u0938\u0928\u0947|\u0915\u094c\u0928))(?=.*(?:site|website|web ?page|app\b|project|veridellindo|veridell|\u0938\u093e\u0907\u091f|\u0935\u0947\u092c\u0938\u093e\u0907\u091f))(?=.*(?:made|built|develop|created|wrote|coded|designed|owns|runs|maintain|banaya|banai|\u092c\u0928\u093e\u092f\u093e|\u092c\u0928\u093e\u0908|\u092c\u0928\u093e))/i,
-      en: 'Veridellindo is built and maintained by **Bhola Kumar** ([@galeoindus on GitHub](https://github.com/galeoindus)), as an independent project. The source is public at [github.com/galeoindus/veridellindo](https://github.com/galeoindus/veridellindo), and the credits page (#/credits) lists the people, tools and open-knowledge projects behind it.',
-      hi: 'Veridellindo को **भोला कुमार** ([GitHub पर @galeoindus](https://github.com/galeoindus)) ने बनाया है और संभालते हैं — यह एक स्वतंत्र प्रोजेक्ट है। सोर्स कोड [github.com/galeoindus/veridellindo](https://github.com/galeoindus/veridellindo) पर सार्वजनिक है, और #/credits पेज पर साइट के पीछे के लोग, टूल और ओपन-नॉलेज प्रोजेक्ट्स दिए हैं।',
+      en: 'Veridellindo is built and maintained by **Bhola Kumar** ([@galeoindus on GitHub](https://github.com/galeoindus)), as an independent project. The source code is not published publicly, and the credits page (#/credits) lists the people, tools and open-knowledge projects behind it.',
+      hi: 'Veridellindo को **भोला कुमार** ([GitHub पर @galeoindus](https://github.com/galeoindus)) ने बनाया है और संभालते हैं — यह एक स्वतंत्र प्रोजेक्ट है। सोर्स कोड सार्वजनिक रूप से उपलब्ध नहीं है, और #/credits पेज पर साइट के पीछे के लोग, टूल और ओपन-नॉलेज प्रोजेक्ट्स दिए हैं।',
     },
     {
       id: 'started',
       test: /(?=.*(?:when|what year|kab|\u0915\u092c))(?=.*(?:site|website|web ?page|project|veridellindo|veridell|\u0938\u093e\u0907\u091f|\u0935\u0947\u092c\u0938\u093e\u0907\u091f))(?=.*(?:start|launch|built|build|made|created|released|went live|began|begin|bana|bani|shuru|\u092c\u0928\u093e|\u092c\u0928\u0940|\u092c\u0928\u093e\u092f\u093e|\u0936\u0941\u0930\u0942))/i,
-      en: 'The project began on **20 October 2026** — that is the first commit in the public repository. It has been rebuilt and renamed since: the site is **Veridellindo** now, and the version you are reading is **v' + version + (build ? ' (build ' + build + ')' : '') + '**.',
-      hi: 'प्रोजेक्ट **20 अक्टूबर 2026** को शुरू हुआ — यही पब्लिक रिपॉज़िटरी का पहला कमिट है। उसके बाद साइट कई बार बदली और नाम भी बदला: अब यह **Veridellindo** है, और आप जो वर्जन पढ़ रहे हैं वह **v' + version + (build ? ' (बिल्ड ' + build + ')' : '') + '** है।',
+      en: 'The project began on **20 October 2026** — that is the first commit in the project’s history. It has been rebuilt and renamed since: the site is **Veridellindo** now, and the version you are reading is **v' + version + (build ? ' (build ' + build + ')' : '') + '**.',
+      hi: 'प्रोजेक्ट **20 अक्टूबर 2026** को शुरू हुआ — यही प्रोजेक्ट के इतिहास का पहला कमिट है। उसके बाद साइट कई बार बदली और नाम भी बदला: अब यह **Veridellindo** है, और आप जो वर्जन पढ़ रहे हैं वह **v' + version + (build ? ' (बिल्ड ' + build + ')' : '') + '** है।',
     },
     {
       id: 'version',
@@ -158,8 +156,8 @@
     {
       id: 'code',
       test: /(?:\b(?:source code|open source|github|repository|repo)\b)/i,
-      en: 'The source is public: [github.com/galeoindus/veridellindo](https://github.com/galeoindus/veridellindo), MIT licensed. It is plain HTML, CSS and JavaScript with no framework, plus a few Cloudflare Pages Functions for the AI endpoints.',
-      hi: 'सोर्स कोड सार्वजनिक है: [github.com/galeoindus/veridellindo](https://github.com/galeoindus/veridellindo), MIT लाइसेंस। यह सादा HTML, CSS और JavaScript है — कोई फ्रेमवर्क नहीं — और AI एंडपॉइंट के लिए कुछ Cloudflare Pages Functions।',
+      en: 'The source code is not published publicly — the repository is private and access is limited to its maintainers. Veridellindo is an independent project by Bhola Kumar, written in plain HTML, CSS and JavaScript with no framework, plus a few Cloudflare Pages Functions for the AI endpoints.',
+      hi: 'सोर्स कोड सार्वजनिक रूप से उपलब्ध नहीं है — रिपॉज़िटरी निजी है और उसकी पहुँच सिर्फ़ मेंटेनरों तक सीमित है। Veridellindo भोला कुमार का एक स्वतंत्र प्रोजेक्ट है, जो सादा HTML, CSS और JavaScript में लिखा गया है — कोई फ्रेमवर्क नहीं — और AI एंडपॉइंट के लिए कुछ Cloudflare Pages Functions।',
     },
     {
       id: 'privacy',
@@ -176,8 +174,8 @@
     {
       id: 'free',
       test: /(?:\b(?:is|it|site)\b[\s\S]{0,15}\bfree\b)|(?:\bcost|price|paid|subscription\b)/i,
-      en: 'The site has no reader subscription tier or advertising, and its own code is open source under the MIT licence. Public APIs and free tiers may have rate limits or change their terms; hosted AI model usage can cost the site operator. No analytics or session replay runs.',
-      hi: 'साइट पर कोई reader subscription tier या विज्ञापन नहीं है और इसका अपना कोड MIT लाइसेंस के तहत open source है। Public APIs और free tiers पर rate limits हो सकती हैं और उनकी शर्तें बदल सकती हैं; hosted AI model का खर्च साइट संचालक को हो सकता है। कोई analytics या session replay नहीं चलता।',
+      en: 'The site has no reader subscription tier or advertising, and its own code is not published publicly. Public APIs and free tiers may have rate limits or change their terms; hosted AI model usage can cost the site operator. No analytics or session replay runs.',
+      hi: 'साइट पर कोई reader subscription tier या विज्ञापन नहीं है और इसका अपना कोड सार्वजनिक रूप से उपलब्ध नहीं है। Public APIs और free tiers पर rate limits हो सकती हैं और उनकी शर्तें बदल सकती हैं; hosted AI model का खर्च साइट संचालक को हो सकता है। कोई analytics या session replay नहीं चलता।',
     },
     {
       id: 'languages',
@@ -241,7 +239,7 @@
     lines.push('- Made by: ' + facts.maker + ' (@' + facts.makerHandle + ' on GitHub), as an independent project.');
     lines.push('- First commit: ' + facts.firstCommit + '.');
     lines.push('- Version now: v' + facts.version + (facts.build ? ' (build ' + facts.build + ')' : '') + '.');
-    lines.push('- Source code: ' + facts.repo + ' — ' + facts.licence + ' licensed.');
+    lines.push('- Source code: not published publicly — the repository is private and access is limited to its maintainers. The licence is ' + facts.licence + '.');
     lines.push('- Stack: ' + facts.stack);
     lines.push('- Languages: ' + facts.languages);
     lines.push('- Privacy: ' + facts.privacy);

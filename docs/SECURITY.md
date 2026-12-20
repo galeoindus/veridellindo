@@ -17,9 +17,10 @@ When Amigo is used, the message context (and any attached content needed for the
 
 ## Reporting a problem
 
-Open an issue with the `security` label, or write to the address on the GitHub
-profile. Please do not open a public issue for anything that would let someone
-else exploit it before it is fixed.
+Use the Feedback page in the app, which prepares an email draft for the
+maintainer, or write to the address on the GitHub profile. The repository is
+private, so there is no public issue tracker to file against; please do not post
+anything that would let someone else exploit a flaw before it is fixed.
 
 ## What is deliberately not here
 

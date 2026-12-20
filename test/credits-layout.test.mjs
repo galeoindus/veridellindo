@@ -55,12 +55,16 @@ test('every Credits & Contributors technology item has a real logo or upstream p
   const start = pages.indexOf('const CREDIT_GROUPS = [');
   const end = pages.indexOf('];', start);
   const groups = pages.slice(start, end);
-  for (const name of ['Wikipedia', 'Wikidata', 'Wikimedia Commons', 'Wikimedia sister projects', 'Cloudflare Pages', 'OpenRouter', 'Cloudflare Workers AI', 'GitHub', 'Google Translate', 'MyMemory', 'Transformers.js', 'all-MiniLM-L6-v2', 'Python 3', 'Beautiful Soup 4', 'lxml', 'Git', 'Chromium', 'Node.js', 'jsdom', 'axe-core', 'sharp', 'ws']) {
+  for (const name of ['Wikipedia', 'Wikidata', 'Wikimedia Commons', 'Wikimedia sister projects', 'Cloudflare Pages', 'OpenRouter', 'Cloudflare Workers AI', 'Google Translate', 'MyMemory', 'Transformers.js', 'all-MiniLM-L6-v2', 'Python 3', 'Beautiful Soup 4', 'lxml', 'Git', 'Chromium', 'Node.js', 'jsdom', 'axe-core', 'sharp', 'ws']) {
     const i = groups.indexOf("name: '" + name + "'");
     assert.ok(i >= 0, 'missing credit entry: ' + name);
     const next = groups.indexOf('},', i);
     assert.match(groups.slice(i, next < 0 ? groups.length : next), /logo:/, name + ' must have a logo or upstream avatar');
   }
+  /* The repository is private, so it is not a credit: nothing here may offer a
+     route to the code or call it a public source repository. */
+  assert.ok(!/Public source repository/.test(groups), 'the credits list still advertises a public source repository');
+  assert.ok(!groups.includes('SITE.repo'), 'the credits list still links the repository');
 });
 
 test('the running version leads, with the first release and licence beside it', () => {

@@ -36,7 +36,7 @@ it could not be.
 
 1. **Sync.** Clone `main` at the current tip. If `main` moves during the run,
    rebase and re-verify rather than pushing over someone else's work.
-2. **Triage CI first.** `gh run list -R galeoindus/veridellindo -L 15`. For every
+2. **Triage CI first.** `gh run list -L 15` from the checkout. For every
    red run — the newest on `main` above all — read `gh run view <id>
    --log-failed`, and name the exact workflow, job, step and error line. Say
    why it failed: a real defect in the tree, a broken or flaky workflow, a

@@ -11,7 +11,7 @@ import { QUICK_CHIPS, CATEGORIES } from '../config.js';
 import { resolveAotdArticle } from '../views/home.js';
 import { SOURCE_LIST } from '../sources.js';
 import { translateFragment } from '../article-translate.js';
-import { WORLD_LANGS, isRtlLang } from '../world-langs.js';
+import { WORLD_LANGS, INDIA_LANG_COUNT, isRtlLang } from '../world-langs.js';
 
 const ORIGIN = 'https://veridellindo.pages.dev';
 const LANG_KEY = 'veridell:contentLang';
@@ -236,12 +236,10 @@ async function renderHome(token) {
         (extract ? '<span class="article-card-extract">' + esc(extract.slice(0, 150)) + (extract.length > 150 ? '…' : '') + '</span>' : '') +
         '<span class="article-card-meta">' + Number(row.views || 0).toLocaleString() + ' page views</span></span></a>';
     }).join('') || '<p class="empty-message">Popular article data is temporarily unavailable.</p>';
-    popular.querySelectorAll('img').forEach((image) => image.addEventListener('error', () => {
-      if (image.dataset.fallbackUsed) return;
-      image.dataset.fallbackUsed = 'true';
-      image.classList.add('article-card-mark');
-      image.src = brandImageFallback();
-    }));
+    /* image-fallback.js listens on the document in the capture phase, so it
+     * has already swapped a failed image for the brand mark by the time an
+     * element's own handler would run — the guard here always fired and the
+     * body never did. One mechanism owns the fallback. */
   } catch {
     if (popular?.isConnected) popular.innerHTML = '<p class="empty-message">Popular article data is temporarily unavailable.</p>';
   }
@@ -284,12 +282,7 @@ async function renderHomeArticleOfDay(mount, token) {
         image.style.aspectRatio = width + ' / ' + height;
       }
     }, { once: true });
-    image?.addEventListener('error', (event) => {
-      const failed = event.currentTarget;
-      if (failed.dataset.fallbackUsed) return;
-      failed.dataset.fallbackUsed = 'true';
-      failed.src = brandImageFallback();
-    });
+    /* The failure path is image-fallback.js's; see the note above. */
   } catch {
     if (token === renderToken && mount.isConnected) {
       mount.innerHTML = '<div class="home-feature-empty"><img class="home-feature-fallback" src="' + brandImageFallback() + '" alt="Veridellindo logo" width="76" height="76"><strong>Today’s article could not be loaded.</strong><p>Please visit the article library while the featured feed is unavailable.</p><a href="/articles/">Browse all articles ↗</a></div>';
@@ -329,14 +322,7 @@ async function renderHomePictureOfDay(mount, token) {
           '<a class="home-picture-source" href="' + esc(page) + '" target="_blank" rel="noopener noreferrer">View image &amp; attribution ↗</a>' +
         '</figcaption>' +
       '</figure>';
-    mount.querySelector('img')?.addEventListener('error', (event) => {
-      const image = event.currentTarget;
-      if (image.dataset.fallbackUsed) return;
-      image.dataset.fallbackUsed = 'true';
-      image.classList.add('article-card-mark');
-      image.src = brandImageFallback();
-      image.addEventListener('error', () => { image.onerror = null; image.src = brandImageFallback(); }, { once: true });
-    });
+    /* The failure path is image-fallback.js's; see the note above. */
   } catch {
     if (token === renderToken && mount.isConnected) {
       mount.innerHTML = '<div class="home-feature-empty"><img class="home-feature-fallback" src="' + brandImageFallback() + '" alt="Veridellindo logo" width="76" height="76"><strong>Picture of the day could not be loaded.</strong><p>Wikimedia Commons remains available to browse.</p><a href="https://commons.wikimedia.org/wiki/Main_Page" target="_blank" rel="noopener noreferrer">Browse Commons ↗</a></div>';
@@ -722,8 +708,8 @@ async function renderArticle(route, token) {
   translatePanel.hidden = true;
   translatePanel.setAttribute('aria-label', 'Translate this article');
   const languageGroups = [
-    { label: 'Indian and neighbouring languages', items: WORLD_LANGS.slice(0, 31) },
-    { label: 'Other languages', items: WORLD_LANGS.slice(31) },
+    { label: 'Indian and neighbouring languages', items: WORLD_LANGS.slice(0, INDIA_LANG_COUNT) },
+    { label: 'Other languages', items: WORLD_LANGS.slice(INDIA_LANG_COUNT) },
   ];
   translatePanel.innerHTML = `<div class="tr-heading"><div><strong>Read in your language</strong><p>Choose a language to translate the complete article. The source article stays unchanged.</p></div><button type="button" class="tr-close" aria-label="Close translation options">×</button></div><label class="tr-filter-wrap"><span class="sr-only">Find a language</span><input class="tr-filter" type="search" placeholder="Search languages" autocomplete="off"></label><div class="tr-language-groups">${languageGroups.map((group) => `<section class="tr-language-group"><h3>${esc(group.label)}</h3><div class="tr-language-grid">${group.items.map((item) => `<button type="button" class="tr-lang" data-code="${esc(item.code)}" data-search="${esc((item.code+' '+item.name+' '+item.native).toLowerCase())}" aria-pressed="false" title="${esc(item.name)}"><b>${esc(item.native)}</b><span>${esc(item.name)}</span></button>`).join('')}</div></section>`).join('')}</div><p class="tr-disclosure">Translation is machine-generated by external services. Selected article text and image descriptions are sent to translation providers; the original remains available below.</p><p class="tr-status" role="status" aria-live="polite">Choose a language to begin.</p><div class="tr-result"></div>`;
   page.append(translatePanel);

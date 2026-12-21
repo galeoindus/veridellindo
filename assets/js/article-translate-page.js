@@ -16,7 +16,7 @@
  * readable article; nothing here is required to read it.
  */
 import { translateFragment } from './article-translate.js';
-import { WORLD_LANGS, langRecord, isRtlLang } from './world-langs.js';
+import { WORLD_LANGS, INDIA_LANG_COUNT, langRecord, isRtlLang } from './world-langs.js';
 /* `scrollIntoView({behavior:'smooth'})` ignores the CSS reduced-motion reset, so
    the preference is read here instead. */
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -86,8 +86,8 @@ function build(actions, body) {
 
   const grid = el('div', { class: 'tr-langs', role: 'group', 'aria-label': 'Read this article in' });
   const groups = [
-    { label: 'India and the neighbourhood', items: WORLD_LANGS.slice(0, 31) },
-    { label: 'Rest of the world', items: WORLD_LANGS.slice(31) },
+    { label: 'India and the neighbourhood', items: WORLD_LANGS.slice(0, INDIA_LANG_COUNT) },
+    { label: 'Rest of the world', items: WORLD_LANGS.slice(INDIA_LANG_COUNT) },
   ];
   const buttons = [];
   for (const group of groups) {

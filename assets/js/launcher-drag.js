@@ -96,11 +96,14 @@ function wireLauncherDrag(doc = document, win = window) {
     if (moved > DRAG_THRESHOLD) save();
   };
 
-  // A press that turned into a drag must not open the assistant.
+  // A press that turned into a drag must not open the assistant. The guard sits
+  // on the launcher itself, where the app's own click listener also lives, and
+  // stopPropagation() cannot stop a listener on the same element — only
+  // stopImmediatePropagation() does.
   launcher.addEventListener('click', (event) => {
     if (moved > DRAG_THRESHOLD) {
       event.preventDefault();
-      event.stopPropagation();
+      event.stopImmediatePropagation();
       moved = 0;
     }
   }, true);

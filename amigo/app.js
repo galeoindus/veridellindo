@@ -500,7 +500,13 @@ function safeExternalHref(raw){
 }
 const EMOJI = {smile:"\u{1F604}",grin:"\u{1F601}",joy:"\u{1F602}",wink:"\u{1F609}",heart:"\u2764\uFE0F",thumbsup:"\u{1F44D}",thumbsdown:"\u{1F44E}",fire:"\u{1F525}",rocket:"\u{1F680}",star:"\u2B50",sparkles:"\u2728",check:"\u2705",x:"\u274C",warning:"\u26A0\uFE0F",bulb:"\u{1F4A1}",book:"\u{1F4D8}",memo:"\u{1F4DD}",chart:"\u{1F4CA}",lock:"\u{1F512}",globe:"\u{1F310}",tada:"\u{1F389}",eyes:"\u{1F440}",thinking:"\u{1F914}",pray:"\u{1F64F}",wave:"\u{1F44B}",point_right:"\u{1F449}",zap:"\u26A1",clock:"\u{1F550}",calendar:"\u{1F4C5}",email:"\u2709\uFE0F",phone:"\u{1F4DE}",search:"\u{1F50D}",link:"\u{1F517}",gear:"\u2699\uFE0F",bug:"\u{1F41B}",package:"\u{1F4E6}",pin:"\u{1F4CC}",note:"\u{1F5D2}\uFE0F",info:"\u2139\uFE0F"};
 
+/* Footnote ids are built per render and each render numbers its notes from
+ * zero, so two answers on one page both claimed id="fn-0" and a footnote link
+ * jumped to whichever one the browser found first. The suffix is per render,
+ * the same way srcPanelSequence keeps source panels apart. */
+let mdRenderSequence = 0;
 function mdLite(t, citeMax){
+  const fnNs = (mdRenderSequence += 1);
   const src = String(t == null ? "" : t).replace(/\r\n?/g, "\n");
   const codes = [];
   let s = src.replace(/```([a-zA-Z0-9+#._-]*)\n?([\s\S]*?)```/g, function(m, lang, code){
@@ -528,7 +534,7 @@ function mdLite(t, citeMax){
     });
     x = x.replace(/\[\^([^\]]+)\]/g, function(m, id){
       const k = noteIndex(id);
-      return k < 0 ? m : '<sup class="fnref"><a href="#fn-' + k + '" title="' + id + '">' + (k + 1) + "</a></sup>";
+      return k < 0 ? m : '<sup class="fnref"><a href="#fn-' + fnNs + '-' + k + '" title="' + id + '">' + (k + 1) + "</a></sup>";
     });
     /* Numbered source markers: [1], [2] — only up to the number of sources the
        server actually returned, so a stray bracket in the text stays text. */
@@ -658,7 +664,7 @@ function mdLite(t, citeMax){
   flush();
   if (notes.length){
     out += '<div class="fnlist"><ol>' + notes.map(function(n, k){
-      return '<li id="fn-' + k + '">' + inl(n.body) + "</li>";
+      return '<li id="fn-' + fnNs + '-' + k + '">' + inl(n.body) + "</li>";
     }).join("") + "</ol></div>";
   }
   return out || esc(src);
@@ -2512,7 +2518,7 @@ function computeTrend(card){
   let html = '<div class="dhead">📈 Time Series — ' + esc(valC) + " by " + esc(dateC) + "</div><div class='dbody'>";
   html += '<canvas class="tschart" role="img" aria-label="Trend of ' + esc(valC) + ' over ' + series.length + ' points; the table below lists every value."></canvas>';
   html += "<table><tr><th>What</th><th>Value</th></tr>";
-  html += "<tr><td>Latest (" + last.d + ")</td><td>" + fmt(last.v) + "</td></tr>";
+  html += "<tr><td>Latest (" + esc(last.d) + ")</td><td>" + fmt(last.v) + "</td></tr>";
   html += "<tr><td>WoW (same weekday last week)</td><td>" + pct(wow) + "</td></tr>";
   html += "<tr><td>Trailing 4-week weekday mean</td><td>" + (last.base !== undefined ? fmt(last.base) : "—") + "</td></tr>";
   html += "<tr><td>Overall change (first → last)</td><td>" + pct(chg) + "</td></tr>";
@@ -2772,14 +2778,6 @@ $("#stop")?.addEventListener("click", () => stopActiveRequest());
 inputEl.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); send(); } });
 inputEl.addEventListener("input", () => { inputEl.style.height = "auto"; inputEl.style.height = Math.min(inputEl.scrollHeight, 130) + "px"; });
 $("#attach").addEventListener("click", () => $("#fileInput").click());
-function syncDeepBtn(){
-  const b = $("#btnDeep");
-  if (!b) return;
-  b.classList.add("on");
-  b.removeAttribute("aria-pressed");
-  b.removeAttribute("aria-disabled");
-  b.title = "Wikimedia research is always enabled before ordinary answers";
-}
 /* Answer without a model. The switch is a setting, not a per-turn toggle:
  * a reader who wants quoted sources only should not have to re-pick it. */
 function syncNoAiBtn(){
@@ -3267,7 +3265,6 @@ $("#btnTest").addEventListener("click", async () => {
     storageProblem("Existing chats could not be loaded from IndexedDB. Do not start a new chat until you have exported any important local data.");
   });
   updateHeader();
-  syncDeepBtn();
   syncNoAiBtn();
   syncImgBtn();
   syncLiveBtn();

@@ -109,6 +109,36 @@ for (const file of htmlFiles) {
   }
 }
 
+/* The curated article set has two owners and no agreement between them.
+ *
+ * scripts/gen_articles.py owns TOPICS; articles/ owns the pages a previous run
+ * produced. Several tests hard-code the size of that set (22), so a topic added
+ * without regenerating — or a page deleted without removing its topic — leaves
+ * the tests asserting a number the repository no longer means, and the failure
+ * points at the test rather than at the list. Comparing the two counts here
+ * fails at the place the mistake was made. Nothing is regenerated: this reads
+ * the generated pages and the source list, it does not write either.
+ */
+const articleDirs = (await readdir(join(ROOT, 'articles'), { withFileTypes: true }).catch(() => []))
+  .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'));
+const genSource = await readFile(join(ROOT, 'scripts/gen_articles.py'), 'utf8').catch(() => '');
+const topicsBlock = (genSource.match(/^TOPICS\s*=\s*\[([\s\S]*?)^\]/m) || [])[1] || '';
+/* Comments inside the list name topics too, so they are dropped before the
+ * quoted strings are counted. */
+const topics = topicsBlock
+  .split('\n')
+  .filter((line) => !/^\s*#/.test(line))
+  .join('\n')
+  .match(/"[^"]*"|'[^']*'/g) || [];
+if (!topics.length) {
+  errors.push('scripts/gen_articles.py: could not read the TOPICS list');
+} else if (articleDirs.length !== topics.length) {
+  errors.push(
+    `Article count: ${articleDirs.length} page(s) in articles/ but ${topics.length} topic(s) in scripts/gen_articles.py TOPICS`
+    + ' — run npm run articles, or fix the list',
+  );
+}
+
 /* A configured error reporter posts to a host the browser must be allowed to
  * reach. Nothing checks that today, so turning on SENTRY_DSN would silently
  * produce a blocked request — the exact failure error-report.js exists to fix. */

@@ -28,7 +28,7 @@
 
 import { el, esc } from './ui.js';
 import { t } from './i18n.js';
-import { WORLD_LANGS, langRecord, isRtlLang } from './world-langs.js';
+import { WORLD_LANGS, INDIA_LANG_COUNT, langRecord, isRtlLang } from './world-langs.js';
 import { translateTexts } from './translate-provider.js';
 import { clean, splitArticle, dedupeFigureAlt } from './parse.js';
 import { factsFromInfobox } from './answer.js';
@@ -194,8 +194,8 @@ export function translatePanel(state, ctx) {
   // The languages, India first, each as its own button in its own script.
   const grid = el('div', { class: 'tr-langs', role: 'group', 'aria-label': t('translatePick') });
   const groups = [
-    { label: t('translateIndia'), items: WORLD_LANGS.slice(0, 31) },
-    { label: t('translateWorld'), items: WORLD_LANGS.slice(31) },
+    { label: t('translateIndia'), items: WORLD_LANGS.slice(0, INDIA_LANG_COUNT) },
+    { label: t('translateWorld'), items: WORLD_LANGS.slice(INDIA_LANG_COUNT) },
   ];
   const buttons = [];
   const preferred = String(state?.lang || 'en').toLowerCase().startsWith('en') ? 'hi' : 'en';

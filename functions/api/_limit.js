@@ -6,7 +6,7 @@
  *
  * Why it exists: chat.js and image.js each grew their own copy of the same
  * counter, and answer.js grew none at all — a script outside a browser could
- * post to /api/answer and run two Workers AI inferences per request with no
+ * post to /api/chat and run two Workers AI inferences per request with no
  * limit. One implementation keeps the policy identical everywhere.
  *
  * These counters live in one isolate: they are a fast local guard, not a global

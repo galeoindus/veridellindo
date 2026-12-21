@@ -21,6 +21,12 @@
     try { return decodeURIComponent(segment); } catch { return segment; }
   };
 
+  /* The sticky header's height, from tokens.css (--vd-header-h). One number for
+   * both jobs below: the anchor offset and the scrollspy's top band used to be
+   * written as 76 and 72, so the heading the contents highlighted and the
+   * heading the anchor landed on were never quite the same line. */
+  const HEADER_H = 76;
+
   const tocLinks = [...document.querySelectorAll('.toc a[href^="#"], .toc-list a[href^="#"]')];
   const targets = tocLinks
     .map((a) => ({ link: a, el: document.getElementById(safeDecode(a.hash.slice(1))) }))
@@ -43,9 +49,15 @@
     const visible = new Map();
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) visible.set(e.target.id, e.isIntersecting);
-      const hit = targets.find((t) => visible.get(t.el.id));
+      /* The last heading above the reading line wins, not the first one still
+       * on screen: two sections overlap inside the band, and the earlier one
+       * is the one being left behind. */
+      let hit = null;
+      for (let i = targets.length - 1; i >= 0; i -= 1) {
+        if (visible.get(targets[i].el.id)) { hit = targets[i]; break; }
+      }
       setActive(hit ? hit.link : null);
-    }, { rootMargin: '-72px 0px -70% 0px', threshold: 0 });
+    }, { rootMargin: `-${HEADER_H}px 0px -70% 0px`, threshold: 0 });
     targets.forEach((t) => io.observe(t.el));
   }
 
@@ -57,7 +69,7 @@
     const el = id && document.getElementById(id);
     if (!el) return;
     event.preventDefault();
-    const top = el.getBoundingClientRect().top + window.scrollY - 76;
+    const top = el.getBoundingClientRect().top + window.scrollY - HEADER_H;
     window.scrollTo({ top, behavior: 'smooth' });
     history.replaceState(null, '', `#${id}`);
     el.setAttribute('tabindex', '-1');

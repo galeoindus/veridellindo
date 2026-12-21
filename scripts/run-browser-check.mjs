@@ -83,6 +83,16 @@ const server = createServer(async (req, res) => {
 await new Promise((r) => server.listen(4173, '127.0.0.1', r));
 console.log('serving', ROOT, 'on http://127.0.0.1:4173');
 
+/* A check that never finishes used to be bounded only by the CI job's own
+ * timeout, which reports the job as cancelled and never says which check hung.
+ * Ten minutes is far past the slowest check here; past it the child is killed
+ * and the failure names the check and the limit that was hit. */
+const timeoutMs = Number(process.env.CHECK_TIMEOUT_MS || 600000);
+if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
+  console.error(`CHECK_TIMEOUT_MS is not a positive number of milliseconds: ${process.env.CHECK_TIMEOUT_MS}`);
+  process.exit(2);
+}
+
 const child = spawn(process.execPath, [join(ROOT, 'scripts', script)], {
   cwd: ROOT,
   stdio: 'inherit',
@@ -96,11 +106,20 @@ const code = await new Promise((resolveCode) => {
     settled = true;
     resolveCode(value);
   };
+  const timer = setTimeout(() => {
+    console.error(`browser check ${script} did not finish within ${timeoutMs / 1000}s — killed it. Raise CHECK_TIMEOUT_MS if the check is genuinely this slow.`);
+    child.kill('SIGKILL');
+    finish(1);
+  }, timeoutMs);
   child.once('error', (error) => {
+    clearTimeout(timer);
     console.error(`Could not start browser check ${script}: ${error.message}`);
     finish(1);
   });
-  child.once('exit', (status) => finish(status ?? 1));
+  child.once('exit', (status) => {
+    clearTimeout(timer);
+    finish(status ?? 1);
+  });
 });
 await new Promise((resolveClose) => server.close(() => resolveClose()));
 process.exitCode = code;

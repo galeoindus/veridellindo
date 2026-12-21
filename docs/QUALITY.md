@@ -1,6 +1,18 @@
 # Quality report — release verification history
 
-## Current verification — 14 December 2026 — Veridellindo 7.1.30
+> **This is a historical snapshot, not a statement about the current tree.**
+> The newest run recorded here was made on **14 December 2026** against
+> **Veridellindo 7.1.30**. The version in `package.json` is 7.1.48, and
+> `RELEASES.md` lists eighteen releases between the two, so nothing below is
+> evidence about the code that ships today. Each section names the date and
+> version it describes; read it as a record of what was run then, not as a
+> current verdict.
+
+## Snapshot — 14 December 2026 — Veridellindo 7.1.30
+
+The run below is the newest in this file. It was labelled "current" when it was
+written; the heading says what it is instead, because a report that keeps
+calling itself current ages into a false claim.
 
 | Check | Command / evidence | Status |
 |---|---|---|
@@ -107,7 +119,7 @@ What this table does **not** prove: the hero-image rule is tested at the `splitA
 | Full test suite | `npm test` | **pass** — 339 passed, 0 failed (includes the new storage, chat-body and Worker rate-limit regressions) |
 | Dependency installation | `npm install --no-audit --no-fund` | **pass** — jsdom, sharp and ws installed from the lockfile |
 | Browser checks | `node scripts/run-browser-check.mjs site-smoke.mjs` / `interaction-check.mjs` / `amigo-layout-check.mjs` | **pass** — 28 views, 0 problems; interaction checks all PASS; Amigo layout clean at six viewports |
-| HTML conformance | `html-validate` over all 22 entry points | **pass** — 0 errors |
+| HTML conformance | `html-validate` over all 22 entry points | **unverified here** — `html-validate` is not a dependency of this repository (it is in neither `package.json` nor `package-lock.json`), so this row cannot be reproduced from the tree; the tool that is installed is `axe-core`, run by `npm run check:a11y` |
 | Lighthouse / Core Web Vitals | — | **not run** |
 | Real-device Android / iOS | — | **not run** |
 

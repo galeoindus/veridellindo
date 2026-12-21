@@ -56,22 +56,9 @@ test('a caller that waits is told a shorter time than one refused at the window 
   assert.ok(b < a, `the wait should shrink as the window empties (${a} then ${b})`);
 });
 
-test('/api/answer refuses with the same Retry-After contract', async () => {
-  const { onRequestPost: answerPost } = await import('../functions/api/answer.js');
-  const send = () => answerPost({
-    request: new Request('https://veridellindo.pages.dev/api/answer', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.13' },
-      body: JSON.stringify({ question: 'q', sections: [] }),
-    }),
-    env: {},
-  });
-  let last = null;
-  for (let i = 0; i < 13; i += 1) last = await send();
-  assert.equal(last.status, 429, 'the answer endpoint must limit its caller too');
-  const wait = Number(last.headers.get('retry-after'));
-  assert.ok(wait >= 1 && wait <= 60, `the answer 429 must say how long to wait, got ${wait}`);
-});
+/* The /api/answer case that used to sit here went with the endpoint: nothing
+ * called it, so the Function was deleted and this file now pins the chat
+ * limit only. */
 
 test('two callers do not share one allowance', async () => {
   let status = 0;

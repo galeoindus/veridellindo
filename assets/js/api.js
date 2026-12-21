@@ -2,10 +2,11 @@
  *
  * Everything Veridellindo knows comes from the public Wikimedia APIs. No keys.
  *
- * The reads are made against the source, with the same-origin Pages Function
- * at /api/wiki as the fallback (see wiki-proxy.js for why): Wikipedia's
- * robots.txt closes its API to every crawler, so a direct call is refused
- * inside Google's render even though it works in a reader's browser.
+ * The reads go through the same-origin Pages Function at /api/wiki first, and
+ * to the source only when our own reader fails (see wiki-proxy.js for why):
+ * Wikipedia's robots.txt closes its API to every crawler, so a direct call is
+ * refused inside Google's render, while a same-origin read has no preflight,
+ * no robots refusal and one edge-cached answer for everyone.
  *
  *   Wikipedia Action API   search, parse, extracts, random, prefix search
  *   Wikipedia REST API     summaries, related, on-this-day, featured, pageviews
@@ -24,7 +25,6 @@ import { fetchSource } from './wiki-proxy.js';
 const WIKI_API = 'https://{lang}.{project}.org/w/api.php';
 const WIKI_REST = 'https://{lang}.{project}.org/api/rest_v1';
 const WIKIDATA_API = 'https://www.wikidata.org/w/api.php';
-const COMMONS_API = 'https://commons.wikimedia.org/w/api.php';
 
 const DEFAULT_LANG = 'en';
 
@@ -548,22 +548,6 @@ export async function featured(lang, date = new Date(), { signal } = {}) {
 }
 
 /**
- * The day's picture, with everything the licence requires to travel with it.
- *
- * `featured()` returns the image as a page (title, extract, thumb) because the
- * rest of the site only ever needed a picture; a picture of the day needs the
- * photographer, the licence and the file page, or publishing it breaks the
- * terms it is published under. So this reads the same feed — `get()` caches by
- * URL, so asking twice costs one request — and keeps those fields.
- *
- * The image URL matters as much as the credit. The feed's own thumbnail is
- * 960px wide at most, which is soft in a wide band on a phone with a dense
- * screen, while the original can be 8000px and ten megabytes. `Special:FilePath`
- * renders the size we ask for, on demand, and redirects to it; `fallback` is
- * the feed's own thumbnail, used if that render fails (an SVG, a TIFF, a file
- * the thumbnailer refuses).
- */
-/**
  * The image URL at the size we want, always on `upload.wikimedia.org`.
  *
  * The picture of the day used to be requested through
@@ -592,6 +576,22 @@ export function sizedThumb(thumb, full, want) {
   return `${m[1]}${target}px-${m[3]}`;
 }
 
+/**
+ * The day's picture, with everything the licence requires to travel with it.
+ *
+ * `featured()` returns the image as a page (title, extract, thumb) because the
+ * rest of the site only ever needed a picture; a picture of the day needs the
+ * photographer, the licence and the file page, or publishing it breaks the
+ * terms it is published under. So this reads the same feed — `get()` caches by
+ * URL, so asking twice costs one request — and keeps those fields.
+ *
+ * The image URL matters as much as the credit. The feed's own thumbnail is
+ * 960px wide at most, which is soft in a wide band on a phone with a dense
+ * screen, while the original can be 8000px and ten megabytes. `sizedThumb()`
+ * asks the thumbnailer for the size we want instead; `fallback` is the feed's
+ * own thumbnail, used if that render is missing (an SVG, a TIFF, a file the
+ * thumbnailer refuses).
+ */
 export async function pictureOfDay(lang, date = new Date(), { signal } = {}) {
   const datePath = featuredDatePath(date);
   try {
@@ -676,6 +676,4 @@ export async function wikidata(id, { signal, lang = 'en' } = {}) {
 }
 
 /* ----------------------------------------------------------------- commons */
-
-/** Image credit + licence for a File: page on Commons. */
 

@@ -62,6 +62,13 @@ Disallow: /scripts/
 Disallow: /test/
 Disallow: /docs/
 Disallow: /amigo-worker/
+# The four extension rules the wildcard group also carries. `.assetsignore`
+# already keeps these files out of the deploy, but the two groups are meant to
+# stay equivalent and a divergence here reads as a deliberate invitation.
+Disallow: /*.md$
+Disallow: /*.toml$
+Disallow: /package.json$
+Disallow: /package-lock.json$
 Allow: /api/wiki
 
 Sitemap: https://veridellindo.pages.dev/sitemap.xml

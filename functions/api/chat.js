@@ -176,7 +176,7 @@ async function streamWorkersAI(env, messages, model, maxTokens, temperature, sen
  * are per isolate — a fast local guard, not a global quota. A Cloudflare WAF
  * rate limit in front of /api/* is still required for real traffic.
  *
- * The counter itself lives in ./_limit.js so /api/answer and /api/research
+ * The counter itself lives in ./_limit.js so /api/chat and /api/research
  * cannot drift away from it.
  */
 const CHAT_WINDOW_MS = 60_000;

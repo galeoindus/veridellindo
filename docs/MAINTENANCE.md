@@ -126,6 +126,33 @@ where it is made rather than on GitHub.
 
 Nothing ships that has not passed `verify` first.
 
+## Required deployment settings
+
+Two settings live in the Cloudflare dashboard rather than in this tree, and no
+test in the repository can see either of them.
+
+- [ ] **A WAF rate-limiting rule in front of `/api/*`.** Expression
+  `starts_with(http.request.uri.path, "/api/")`, counted per client IP. The
+  threshold and the window are not recorded anywhere in this repository —
+  **verify** them against live traffic before setting the rule. The in-code
+  counters it sits above are 12 requests a minute per caller for `/api/chat` and
+  `/api/chat`, 20 for `/api/research`, 120 for `/api/wiki` and 12 for
+  `/api/image` (`functions/api/_limit.js`, `functions/api/image.js`), so the edge
+  rule has to be looser than the strictest of those and tighter than anything a
+  script would find useful.
+- [ ] **The site served on a zone the account controls.** A WAF rule is a
+  zone-level object, and `veridellindo.pages.dev` is not on a zone, so the rule
+  can only be attached once a custom domain points at the Pages project; this
+  was recorded in `docs/AUDIT-2026-12-12.md`.
+
+Without the first item the site is protected only by per-isolate counters. The
+counters in `functions/api/_limit.js` and `functions/api/image.js` live in one
+isolate's memory: they are a fast local guard, they share no state across
+isolates or Cloudflare locations, and a burst spread across locations is not
+limited at all. The code says the same thing in its own comments — "A Cloudflare
+WAF rate limit in front of `/api/*` is still the real cap" — and the same
+requirement is stated in `README.md` and in `amigo-worker/README.md`.
+
 ## Setting the variables on Cloudflare
 
 Cloudflare Pages does **not** read a `.env` file at runtime. There is no file to

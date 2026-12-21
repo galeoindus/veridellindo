@@ -31,6 +31,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       # This job used to publish on whatever Node the runner happened to ship,
       # with no install and no check: a commit that never passed CI — or a dirty
       # working tree, via --commit-dirty — could go straight to production.

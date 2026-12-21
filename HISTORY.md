@@ -26,7 +26,7 @@ shipped tree.
 
 ## What is verifiable from this repository
 
-Everything from **v6.0.0 onwards** is in `git log`, and [`RELEASES.md`](../RELEASES.md)
+Everything from **v6.0.0 onwards** is in `git log`, and [`RELEASES.md`](RELEASES.md)
 is generated from it — every version with its date and commit. Two of those
 versions have no `release:` commit (6.0.0 and 6.1.0 arrived inside the commits
 that rebuilt the site), so the index reads the commit that first set the version

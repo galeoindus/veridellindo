@@ -22,7 +22,7 @@ No Worker URL, no key in the browser.
    otherwise the Function uses the Cloudflare Workers AI `AI` binding.
    Explicit Workers AI model selections stay on that binding. The browser
    never receives the OpenRouter key. The same gateway is also used by
-   `/api/answer` and `/api/research`; provider selection and model allowlisting
+   `/api/research` and `/api/image`; provider selection and model allowlisting
    are enforced server-side.
 4. `/api/image` draws pictures with FLUX.1 schnell.
 

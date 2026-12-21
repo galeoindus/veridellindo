@@ -48,7 +48,10 @@ test('every value stays inside what a person can listen to', () => {
     { pace: 3, warmth: 4 },
   );
   for (const plan of plans) {
-    assert.ok(plan.rate >= 0.86 && plan.rate <= 1.12, `rate out of range: ${plan.rate}`);
+    /* The band is the engine's, not the planner's: clamping to 0.86–1.12 threw
+     * away the reader's own 0.8 and 1.25 choices. What must stay narrow is the
+     * drift added on top of the pace. */
+    assert.ok(plan.rate >= 0.8 && plan.rate <= 1.25, `rate out of range: ${plan.rate}`);
     assert.ok(plan.pitch >= 0.94 && plan.pitch <= 1.10, `pitch out of range: ${plan.pitch}`);
     assert.ok(plan.pauseAfter >= 60, `pause too short: ${plan.pauseAfter}`);
   }

@@ -33,7 +33,7 @@
     name: 'Veridellindo',
     tagline: 'Every answer, with its source.',
     site: 'https://veridellindo.pages.dev',
-    licence: 'MIT',
+    licence: 'CC BY-SA 4.0 for Wikipedia text and CC0 for Wikidata — the content, not the code',
     maker: 'Bhola Kumar',
     makerHandle: 'galeoindus',
     makerUrl: 'https://github.com/galeoindus',
@@ -41,11 +41,11 @@
     version: version,
     build: build,
     what: 'An independent, source-led knowledge reader and research workspace. It provides Wikimedia-backed article reading, cross-source discovery, structured answers, a local reading library and Amigo, a conversational assistant that can explain the wider world and how this site works.',
-    stack: 'Plain HTML, CSS and JavaScript with no front-end framework, served from Cloudflare Pages. Cloudflare Pages Functions provide same-origin /api/chat, /api/research, /api/answer and /api/wiki endpoints. OpenRouter is the preferred text provider when OPENROUTER_API_KEY is configured as a Cloudflare Pages Secret; otherwise Workers AI can provide text. Image generation remains on Workers AI.',
+    stack: 'Plain HTML, CSS and JavaScript with no front-end framework, served from Cloudflare Pages. Cloudflare Pages Functions provide same-origin /api/chat, /api/research, /api/image and /api/wiki endpoints. OpenRouter is the preferred text provider when OPENROUTER_API_KEY is configured as a Cloudflare Pages Secret; otherwise Workers AI can provide text. Image generation remains on Workers AI.',
     independence: 'An independent project. It is not part of, or endorsed by, the Wikimedia Foundation; it reads Wikipedia through its public API and links every answer back to the article it came from.',
     languages: 'The interface is English and हिन्दी. Content can be read in 117 languages, and questions can be asked in any of them.',
     privacy: 'No account or sign-in is required. Bookmarks, reading history and chat history are stored locally in this browser (Amigo uses IndexedDB with a localStorage fallback). General factual chat questions are researched through Wikimedia before answer generation. Site-specific questions use the published site guide. Chat messages and any attached content needed for an answer are sent to this site’s same-origin endpoint and then to the configured server-side AI provider (OpenRouter when its Secret is present, otherwise Workers AI). Provider credentials never reach the browser. Translation is a separate, user-initiated request to the selected translation service.',
-    free: 'The site has no reader subscription tier or advertising and its own code is MIT licensed. Public APIs and free-tier services may have rate limits or change their terms; hosted AI model usage can incur costs for the site operator. No analytics or session replay runs on the site.',
+    free: 'The site has no reader subscription tier or advertising and its own code is not published publicly. Public APIs and free-tier services may have rate limits or change their terms; hosted AI model usage can incur costs for the site operator. No analytics or session replay runs on the site.',
   };
 
   var pages = [
@@ -150,8 +150,8 @@
     {
       id: 'licence',
       test: /(?:\b(?:licence|license)\b[\s\S]{0,25}\b(?:site|this|project|code|veridellindo)\b)|(?:\bwhat (?:licence|license)\b)/i,
-      en: 'The site’s own code is **MIT licensed**. The knowledge is not the site’s: Wikipedia text is CC BY-SA 4.0 and Wikidata is CC0, and every article links back to its source. #/sources lists each source with its licence.',
-      hi: 'साइट का अपना कोड **MIT लाइसेंस** के तहत है। ज्ञान साइट का नहीं है: विकिपीडिया का टेक्स्ट CC BY-SA 4.0 है और विकिडेटा CC0, और हर आर्टिकल अपने सोर्स से जुड़ा है। #/sources पर हर सोर्स और उसका लाइसेंस दिया है।',
+      en: 'The site’s own code is **not published publicly** — the repository is private and access is limited to its maintainers. What a reader can actually reuse is the content: Wikipedia text is CC BY-SA 4.0 and Wikidata is CC0, and every article links back to its source. #/sources lists each source with its licence.',
+      hi: 'साइट का अपना कोड **सार्वजनिक रूप से उपलब्ध नहीं है** — रिपॉज़िटरी निजी है और उसकी पहुँच सिर्फ़ मेंटेनरों तक सीमित है। पाठक असल में जिस चीज़ का पुनः उपयोग कर सकते हैं वह सामग्री है: विकिपीडिया का टेक्स्ट CC BY-SA 4.0 है और विकिडेटा CC0, और हर आर्टिकल अपने सोर्स से जुड़ा है। #/sources पर हर सोर्स और उसका लाइसेंस दिया है।',
     },
     {
       id: 'code',
@@ -239,7 +239,7 @@
     lines.push('- Made by: ' + facts.maker + ' (@' + facts.makerHandle + ' on GitHub), as an independent project.');
     lines.push('- First commit: ' + facts.firstCommit + '.');
     lines.push('- Version now: v' + facts.version + (facts.build ? ' (build ' + facts.build + ')' : '') + '.');
-    lines.push('- Source code: not published publicly — the repository is private and access is limited to its maintainers. The licence is ' + facts.licence + '.');
+    lines.push('- Source code: not published publicly — the repository is private and access is limited to its maintainers. Licences a reader can reuse: ' + facts.licence + '.');
     lines.push('- Stack: ' + facts.stack);
     lines.push('- Languages: ' + facts.languages);
     lines.push('- Privacy: ' + facts.privacy);

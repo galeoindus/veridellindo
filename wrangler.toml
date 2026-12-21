@@ -26,16 +26,20 @@ pages_build_output_dir = "."
 # The /api/chat Pages Function reads this binding. No provider key is needed.
 # Workers AI has a daily included allocation; usage beyond it depends on plan and billing.
 #
-# If the binding is added in the dashboard instead (Pages → Settings →
-# Functions → Bindings → Workers AI, variable name AI), this block is
-# redundant but harmless — the name must match.
+# This block is the source of truth, not a duplicate of a dashboard setting.
+# Cloudflare reads a project's bindings from the Wrangler file whenever it
+# declares pages_build_output_dir (it does, above), and a binding added only in
+# the dashboard (Pages → Settings → Functions → Bindings) is not kept alongside
+# it: the next deployment applies this file and the dashboard binding is gone,
+# so the Function loses its AI binding and every model call answers 503. Add or
+# change the binding here, in the same commit as the code that uses it.
 [ai]
 binding = "AI"
 
 # ── AI routing ────────────────────────────────────────────────────────────
-# /api/chat, /api/answer and /api/research use the shared server-side text
-# gateway. Auto prefers OpenRouter when OPENROUTER_API_KEY exists as a Pages
-# Secret; otherwise it uses the AI binding above. Optional plain-text vars:
+# /api/chat and /api/research use the shared server-side text gateway. Auto
+# prefers OpenRouter when OPENROUTER_API_KEY exists as a Pages Secret;
+# otherwise it uses the AI binding above. Optional plain-text vars:
 # OPENROUTER_MODEL and OPENROUTER_ALLOWED_MODELS. Never put the API key here.
 
 # Optional OpenRouter text provider (Cloudflare Pages → Settings → Functions).

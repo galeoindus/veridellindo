@@ -1,0 +1,13 @@
+# Normalise line endings at the git layer, which .editorconfig cannot do: it
+# only tells an editor what to write, and the tree already carried one CRLF
+# file. Text is checked out as LF everywhere; binaries are left alone.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.zip binary

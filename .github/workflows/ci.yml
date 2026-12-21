@@ -30,6 +30,10 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Full history: gen-sitemap.mjs reads each file's last commit date, and
+          # a shallow clone returns HEAD's date for every path.
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: '26'
@@ -61,6 +65,10 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Full history: gen-sitemap.mjs reads each file's last commit date, and
+          # a shallow clone returns HEAD's date for every path.
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: '26'

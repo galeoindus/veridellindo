@@ -40,6 +40,7 @@ export function createVoiceEngine({ win = window, fetchImpl = null, manifestUrl 
   let current = null;            // the utterance being spoken
   let keepAlive = null;
   let manifest = null;           // { model } once read
+  let manifestRead = null;       // the in-flight read, shared by every caller
   const voiceCache = new Map();
   let pace = 1;
   let warmth = 0.6;
@@ -98,20 +99,30 @@ export function createVoiceEngine({ win = window, fetchImpl = null, manifestUrl 
   /* ── the model slot ─────────────────────────────────────────────────────
    * Read once. A 404 here would be a console error on every page load, so the
    * manifest ships in the repository saying `model: null` and nothing else is
-   * requested until a model is installed. */
+   * requested until a model is installed.
+   *
+   * The promise is what is memoised, not a placeholder: a second caller during
+   * the first fetch used to be handed `{ model: null }`, and hasModel() then
+   * said no model was installed, so the installed-voice tier quietly switched
+   * itself off for the rest of the visit. */
   async function readManifest() {
     if (manifest !== null) return manifest;
-    manifest = { model: null };
+    if (!manifestRead) manifestRead = loadManifest();
+    manifest = await manifestRead;
+    return manifest;
+  }
+
+  async function loadManifest() {
     try {
       const doFetch = fetchImpl || (win && win.fetch ? win.fetch.bind(win) : null);
-      if (!doFetch) return manifest;
+      if (!doFetch) return { model: null };
       const response = await doFetch(manifestUrl, { cache: 'force-cache' });
       if (response && response.ok) {
         const data = await response.json();
-        if (data && typeof data.model === 'string' && data.model.trim()) manifest = { model: data.model.trim() };
+        if (data && typeof data.model === 'string' && data.model.trim()) return { model: data.model.trim() };
       }
     } catch { /* no model installed is the normal state */ }
-    return manifest;
+    return { model: null };
   }
 
   /* ── playback ──────────────────────────────────────────────────────────── */

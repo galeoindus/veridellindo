@@ -133,6 +133,12 @@ export const WORLD_LANGS = [
   { code: 'zu', name: 'Zulu', native: 'isiZulu' },
 ];
 
+/* Where the Indian languages end and the rest of the world begins. Both
+ * translate pickers split the list here, and a hard-coded 31 in each of them
+ * would point at the wrong language the first time a language is added above
+ * the boundary. */
+export const INDIA_LANG_COUNT = 31;
+
 /*
  * Capability tiers.
  *

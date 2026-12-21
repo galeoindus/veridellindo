@@ -15,3 +15,22 @@ document.addEventListener('click', (event) => {
   const btn = document.getElementById('btnSet');
   if (btn) btn.click();
 });
+
+
+/* Two pages link here with the question already in the URL — an article's
+ * "Ask Amigo" button and the search page both build /amigo/?q=… — but nothing
+ * read location.search, so the reader arrived at an empty composer and had to
+ * retype it. Put the question in the box and leave the caret there; sending
+ * stays the reader's decision. */
+(() => {
+  const asked = new URLSearchParams(location.search).get('q');
+  if (!asked || !asked.trim()) return;
+  const box = document.getElementById('input');
+  if (!box) return;
+  box.value = asked.trim().slice(0, 2000);
+  /* app.js sizes the textarea from its own input listener; a value set in
+   * script fires nothing, so replay the event it listens for. */
+  box.dispatchEvent(new Event('input', { bubbles: true }));
+  box.focus();
+  box.setSelectionRange(box.value.length, box.value.length);
+})();

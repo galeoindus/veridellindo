@@ -8,7 +8,8 @@
  * the repository instead:
  *
  *   · one <url> per real index.html, discovered, never typed by hand;
- *   · <lastmod> from git for that exact file, falling back to mtime;
+ *   · <lastmod> from git for that exact file, omitted when the checkout has no
+ *     per-file history, and mtime only where there is no git at all;
  *   · <changefreq> and <priority> by page class, not by guesswork;
  *   · image entries for the article pages, so the thumbnails can be indexed;
  *   · <xhtml:link> alternates only where a real translation exists.
@@ -42,6 +43,27 @@ function classify(path) {
   return { changefreq: 'monthly', priority: '0.5' };
 }
 
+/* Whether this checkout can date a single file at all.
+ *
+ * `git log -1 -- <file>` in a shallow clone answers with HEAD's date for every
+ * path, because the only commit it holds is the one it fetched — which is the
+ * flat sitemap this script was written to replace, thirty URLs all claiming
+ * "changed today". CI checks out full history now (fetch-depth: 0 in ci.yml and
+ * deploy.yml), and where a checkout still cannot say, <lastmod> is left out:
+ * a missing date tells a crawler nothing, a wrong one tells it a lie.
+ *
+ * 'none' means there is no git repository here at all (an unpacked tarball),
+ * where the file's own mtime is the only evidence there is.
+ */
+const gitState = (() => {
+  try {
+    const shallow = execFileSync('git', ['rev-parse', '--is-shallow-repository'], {
+      cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+    return shallow === 'true' ? 'shallow' : 'full';
+  } catch { return 'none'; }
+})();
+
 function gitDate(file) {
   try {
     return execFileSync('git', ['log', '-1', '--format=%cs', '--', file], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
@@ -49,8 +71,11 @@ function gitDate(file) {
 }
 
 function fileDate(file) {
-  const iso = gitDate(relative(ROOT, file));
-  if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
+  if (gitState === 'shallow') return '';
+  if (gitState === 'full') {
+    const iso = gitDate(relative(ROOT, file));
+    if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
+  }
   return statSync(file).mtime.toISOString().slice(0, 10);
 }
 
@@ -133,10 +158,13 @@ const body = urls.map((u) => {
   const lines = [
     '  <url>',
     `    <loc>${esc(ORIGIN + u.path)}</loc>`,
-    `    <lastmod>${u.lastmod}</lastmod>`,
+  ];
+  // No history, no date: see gitState above.
+  if (u.lastmod) lines.push(`    <lastmod>${u.lastmod}</lastmod>`);
+  lines.push(
     `    <changefreq>${u.changefreq}</changefreq>`,
     `    <priority>${u.priority}</priority>`,
-  ];
+  );
   if (u.image) {
     lines.push('    <image:image>');
     lines.push(`      <image:loc>${esc(u.image.loc)}</image:loc>`);

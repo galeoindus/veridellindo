@@ -741,7 +741,10 @@ export function collectImages(root) {
     if (link) {
       try { file = decodeURIComponent(link.getAttribute('href').split('/wiki/').pop()); } catch { file = ''; }
     } else {
-      const guess = src.match(/\/commons\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/]+?)(?:\.(?:jpg|jpeg|png|gif|webp|tif|tiff|svg)|\/)/i)?.[1] || '';
+      /* The extension is part of the title: `File:Ashoka Lion Capital.jpg`
+       * resolves on Commons, `File:Ashoka Lion Capital` never does, so the
+       * whole last path segment is kept rather than only the stem. */
+      const guess = src.match(/\/commons\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?#]+)/i)?.[1] || '';
       try { file = decodeURIComponent(guess); } catch { file = guess; }
     }
     file = file.replace(/_/g, ' ').trim();

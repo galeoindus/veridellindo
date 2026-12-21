@@ -398,7 +398,7 @@ Pages Functions rather than files:
 | Path | What it is | On a static server |
 |---|---|---|
 | `/api/wiki` | the same-origin Wikipedia proxy | 404 — the app calls Wikipedia directly instead |
-| `/api/chat`, `/api/answer`, `/api/image` | Amigo's server-side AI | 404 — the chat cannot answer |
+| `/api/chat`, `/api/research`, `/api/image` | Amigo's server-side AI | 404 — the chat cannot answer |
 
 ### Full stack, including the Functions (Wrangler)
 
@@ -429,7 +429,7 @@ because `npx` downloads Wrangler.
 ### Checking the install
 
 ```bash
-npm test          # 478 tests over the behaviour that ships
+npm test          # 452 tests over the behaviour that ships
 npm run check     # module graph, asset paths, one build id, the article frame
 npm run doctor    # the six repository scans (add :full for the test suite too)
 ```

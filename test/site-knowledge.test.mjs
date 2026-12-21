@@ -32,7 +32,12 @@ test('the record names the maker and licence, and carries no repository route', 
   // The repository is private: the record must not offer a way to reach it.
   assert.equal(site.facts.repo, undefined, 'the site record still carries a repository URL');
   assert.doesNotMatch(source, /galeoindus\/veridellindo/);
-  assert.equal(site.facts.licence, 'MIT');
+  /* The repository is private, so an MIT grant on it conveys nothing a reader
+   * can act on. The record names the content licences instead — the same claim
+   * the Credits page makes. */
+  assert.match(site.facts.licence, /CC BY-SA 4\.0/);
+  assert.match(site.facts.licence, /CC0/);
+  assert.doesNotMatch(site.facts.licence, /\bMIT\b/);
   assert.equal(site.facts.firstCommit, '20 October 2026');
 });
 

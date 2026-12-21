@@ -1,25 +1,34 @@
 # Scheduled maintenance agent — the contract
 
-This repository is maintained by a scheduled agent (Amigo) that runs unattended
-four times a week — **Monday 07:00, Wednesday 13:00, Friday 19:00 and Sunday
-09:00 IST**. Each run triages the CI runs of the last day
-first, starts five read-only review sub-agents in parallel, puts their combined
-work through the local gate, lands it as one commit on `main`, watches the CI
-run that commit starts, tends the GitHub side of the repository, reads Search
-Console, and reports in the chat. It sends no email: the owner's inbox is read,
-never written to. This file is the contract it follows, so a human can check
-any change it made against the rule it claims to obey.
+This repository is maintained by a scheduled agent (Amigo) that runs unattended.
+Each run triages the CI runs of the last day first, starts five read-only review
+sub-agents in parallel, puts their combined work through the local gate, lands
+it as one commit on `main`, watches the CI run that commit starts, tends the
+GitHub side of the repository, reads Search Console, and reports in the chat.
+It sends no email: the owner's inbox is read, never written to. This file is
+the contract it follows, so a human can check any change it made against the
+rule it claims to obey.
+
+**The schedule is not in this repository (verify).** No workflow under
+`.github/workflows/` starts this agent, and no file in the tree records when it
+runs. An earlier version of this page claimed four runs a week — Monday 07:00,
+Wednesday 13:00, Friday 19:00 and Sunday 09:00 IST — and nothing here supports
+that: the only scheduled runs in the tree are `live-health.yml` (every six
+hours), `scheduled-health.yml` (22:00 UTC on Sunday, which is 03:30 IST on
+Monday) and `codeql.yml` (05:17 UTC on Monday). Where the agent itself is
+scheduled is therefore **verify** — it lives outside this repository.
 
 ## Between runs: live health, every six hours
 
-`live-health.yml` is the only check that runs when nobody is working. Every six
-hours it fetches the pages a reader opens — `/`, `/articles/`, `/topics/`,
-`/questions/`, `/research/`, `/help/`, `/how-it-works/`, `/amigo/`, the sitemap,
-`robots.txt` and `llms.txt` — and fails if any of them is not a 200. It also
-asserts that an unknown path is a real 404 rather than a soft 200, that
+`live-health.yml` is the check that runs most often when nobody is working.
+Every six hours it fetches the pages a reader opens — `/`, `/articles/`,
+`/topics/`, `/questions/`, `/research/`, `/help/`, `/how-it-works/`, `/amigo/`,
+the sitemap, `robots.txt` and `llms.txt` — and fails if any of them is not a
+200. It also asserts that an unknown path is a real 404 rather than a soft 200,
+that
 `content-security-policy`, `x-content-type-options` and `referrer-policy` are
-still on the response, that the sitemap carries at least twenty URLs and names
-the canonical host and not the dead `veridell.pages.dev`, that `robots.txt`
+still on the response, that the sitemap carries at least ten URLs and names the
+canonical host and not the dead `veridell.pages.dev`, that `robots.txt`
 still points at the sitemap, and it records the build stamp the site is serving.
 
 It is deliberately cheap — no checkout, no `npm ci`, only HTTP — so it can run
@@ -45,13 +54,14 @@ it could not be.
 3. **Enumerate the whole tree.** `git ls-files`, counted and listed per
    top-level folder, written to a coverage file and split across the five
    lanes, so every tracked file is opened by at least one lane. Cross-check the
-   list against `docs/FILE-INVENTORY-6.11.0.csv`: a tracked file missing from
-   the inventory, and an inventory row with no file, are both findings.
+   count against `git ls-files | wc -l` after the run: a file in the list that
+   no lane opened is a finding. (The per-file inventory CSV this used to
+   cross-check was a 6.11.0 snapshot, 74 files behind the tree, and is gone.)
 4. **Review in five lanes, in parallel.** Five read-only sub-agents, each
    returning findings with file, line, evidence and a proposed change, and each
    reporting how many files it actually opened.
-   - **Defects** — routing, search, the Amigo chat Pages Function, the service
-     worker, link and asset integrity, a page that does not render.
+   - **Defects** — routing, search, the Amigo chat Pages Function, link and
+     asset integrity, a page that does not render.
    - **Security and dependencies** — `dependabot.yml` alerts, the CSP in
      `_headers`, secrets in the tree, injection in `functions/api/chat.js`,
      outdated minors.
@@ -66,10 +76,9 @@ it could not be.
      unrelated to the code.
 
    Every lane covers the whole tree in its own layer: HTML pages and templates,
-   CSS, JavaScript modules, the service worker, Pages Functions, Python
-   scripts, build and QA scripts, YAML workflows, JSON data, Markdown docs,
-   fonts, images, config files and the folder layout. A file nothing imports is
-   a finding.
+   CSS, JavaScript modules, Pages Functions, Python scripts, build and QA
+   scripts, YAML workflows, JSON data, Markdown docs, images, config files and
+   the folder layout. A file nothing imports is a finding.
 5. **Consolidate.** Merge, dedupe and rank by (severity × certainty) ÷ risk.
    Only a reproducible symptom or a named rule violation survives. Speculation
    is dropped, not committed.
@@ -114,10 +123,16 @@ it could not be.
 The review covers the whole repository, not only the place a fault was reported:
 HTML pages and templates, JavaScript modules, CSS, Python scripts, Worker and
 Pages Functions, YAML workflows, JSON data and language packs, Markdown docs,
-fonts, images and the rest of the assets, the service worker and its cache list,
-`sitemap.xml`, `robots.txt`, `_headers`, `_redirects`, and the folder layout. A
-file nothing imports is still reviewed: a dead file is a finding, not a neutral
-fact.
+images and the rest of the assets, `sitemap.xml`, `robots.txt`, `_headers`,
+`_redirects`, and the folder layout. A file nothing imports is still reviewed: a
+dead file is a finding, not a neutral fact.
+
+Two classes an earlier version of this page listed do not exist in the tree.
+There is no service worker: `assets/js/build-watch.js` unregisters any worker an
+older build registered and deletes its caches, and there is no `sw.js` to
+review. There are no font files either: the type is a system stack declared in
+`assets/css/design/tokens.css`, with no `@font-face` rule and no web-font
+request, so a lane that looked for fonts would find nothing to read.
 
 ## The GitHub account, not only the code
 
@@ -216,7 +231,7 @@ not.
 
 ## Connected accounts
 
-Every connected account is read once a day, in the daily run:
+Every connected account is read once per run:
 
 | Account | What is read |
 |---|---|

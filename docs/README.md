@@ -65,7 +65,6 @@ They are kept as written — a later release does not rewrite an earlier finding
 | [IMPROVEMENT-REPORT-2026-12-10.md](IMPROVEMENT-REPORT-2026-12-10.md) | Source review and visual consistency report, 10 December 2026 |
 | [AUDIT-2026-12-12.md](AUDIT-2026-12-12.md) | Repository audit, 12 December 2026 |
 | [AUDIT-2026-12-14-DEEP.md](AUDIT-2026-12-14-DEEP.md) | Deep audit — code, stylesheets and the release record, 14 December 2026, v7.1.26 |
-| [FILE-INVENTORY-6.11.0.csv](FILE-INVENTORY-6.11.0.csv) | Per-file inventory — folder, file type, byte size and SHA-256 — for the 6.11.0 package |
 
 ## How this folder is kept honest
 

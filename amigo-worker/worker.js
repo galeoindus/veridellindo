@@ -3,6 +3,10 @@ const VISION_WORKERS_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct";
 const IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell";
 const MAX_REQUEST_CHARS = 16 * 1024 * 1024;
 const MAX_MESSAGES = 40;
+/* One deadline per kind of call, the same numbers functions/api/chat.js and
+ * functions/api/image.js use. */
+const CHAT_TIMEOUT_MS = 60_000;
+const IMAGE_TIMEOUT_MS = 45_000;
 
 /* A request with no `Origin` used to be allowed outright, which made the
  * allow-list meaningless: `curl` sends no Origin, so any script on the internet
@@ -133,6 +137,20 @@ async function readTextLimited(request, maxBytes) {
   return { text: new TextDecoder().decode(bytes) };
 }
 
+/* Reject if `promise` has not settled in `ms`.
+ *
+ * Every outbound model call needs a deadline. These had none, so a stalled
+ * model held the request open until the platform killed it — after the caller's
+ * rate-limit slot had already been spent and with no reply to show for it. Same
+ * pattern as functions/api/image.js. */
+function withDeadline(promise, ms, label) {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(Object.assign(new Error(`${label} timed out`), { status: 504 })), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
 function json(data, status, request, env) {
   /* A null value would be stringified into the header as the word "null", so
    * the entries are filtered: an omitted header is the refusal. */
@@ -162,11 +180,18 @@ function validateMessages(messages) {
   if (!Array.isArray(messages) || messages.length < 1 || messages.length > MAX_MESSAGES) {
     throw badRequest(`messages must contain between 1 and ${MAX_MESSAGES} items`);
   }
+  /* No "tool" role. The Workers AI chat templates have no tool slot, so a turn
+   * sent with it came back from the model as a 502 the caller could not act on.
+   * A tool result is still useful context, so it is carried as a user turn
+   * rather than rejected: the caller keeps its conversation and the template
+   * stays one the model accepts. */
   const roles = new Set(["system", "user", "assistant", "tool"]);
+  const roleFor = (role) => (role === "tool" ? "user" : role);
   return messages.map((message) => {
     if (!message || !roles.has(message.role)) throw badRequest("Invalid message role");
+    const role = roleFor(message.role);
     const content = message.content;
-    if (typeof content === "string") return { role: message.role, content: content.slice(0, 60000) };
+    if (typeof content === "string") return { role, content: content.slice(0, 60000) };
     if (Array.isArray(content)) {
       const parts = content.slice(0, 12).map(part => {
         if (!part || typeof part !== "object") return { type: "text", text: "" };
@@ -179,7 +204,7 @@ function validateMessages(messages) {
         if (part.type === "text") return { type: "text", text: String(part.text || "").slice(0, 60000) };
         return { type: "text", text: "" };
       });
-      return { role: message.role, content: parts };
+      return { role, content: parts };
     }
     throw badRequest("Each message must include text or supported content parts");
   });
@@ -199,19 +224,21 @@ function extractWorkersText(result) {
 async function runWorkersAI(env, messages, requestedModel, maxTokens, temperature) {
   if (!env.AI || typeof env.AI.run !== "function") throw new Error("Workers AI binding (AI) is not configured");
   const imageInput = hasImages(messages);
+  /* DEFAULT_WORKERS_MODEL is @cf/google/gemma-4-26b-a4b-it, which was also
+   * listed here in full: a set made the duplicate harmless, but a list that
+   * names the default twice is how one of the two spellings drifts. */
   const allowedModels = new Set([
     DEFAULT_WORKERS_MODEL,
-    VISION_WORKERS_MODEL,
-    "@cf/google/gemma-4-26b-a4b-it"
+    VISION_WORKERS_MODEL
   ]);
   let model = allowedModels.has(requestedModel) ? requestedModel : DEFAULT_WORKERS_MODEL;
   if (imageInput) model = VISION_WORKERS_MODEL;
-  const result = await env.AI.run(model, {
+  const result = await withDeadline(env.AI.run(model, {
     messages,
     max_tokens: maxTokens,
     temperature,
     stream: false
-  });
+  }), CHAT_TIMEOUT_MS, "chat model");
   const text = extractWorkersText(result);
   if (!text.trim()) throw new Error("Workers AI returned an empty response");
   return { text, model };
@@ -261,9 +288,18 @@ async function handleImage(request, env) {
   const prompt = String(body.prompt || "").trim().slice(0, 1800);
   if (!prompt) return json({ error: "Please provide an image prompt" }, 400, request, env);
   try {
-    const result = await env.AI.run(IMAGE_MODEL, { prompt, steps: 4 });
+    const result = await withDeadline(env.AI.run(IMAGE_MODEL, { prompt, steps: 4 }), IMAGE_TIMEOUT_MS, "image model");
     if (!result || !result.image) throw new Error("Image model returned no image data");
-    return json({ dataURI: `data:image/jpeg;charset=utf-8;base64,${result.image}`, model: IMAGE_MODEL, provider: "workers-ai" }, 200, request, env);
+    /* flux-1-schnell returns png, and a charset on an image is meaningless: the
+     * old header called the bytes utf-8 text and labelled them jpeg, so a saved
+     * file opened as a corrupt picture. This matches functions/api/image.js,
+     * which labels the same model's output image/png. A model that already
+     * returns a data URI is normalised to plain base64, without a charset. */
+    const raw = String(result.image).trim();
+    const dataURI = raw.startsWith("data:image/")
+      ? raw.replace(/^data:image\/([a-z0-9.+-]+);[^,]*,/i, (_, type) => `data:image/${type};base64,`)
+      : `data:image/png;base64,${raw}`;
+    return json({ dataURI, model: IMAGE_MODEL, provider: "workers-ai" }, 200, request, env);
   } catch (error) {
     console.error("image generation failed", error);
     return json({ error: "Image generation failed" }, 502, request, env);
@@ -285,8 +321,18 @@ export default {
     }
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(request, env) });
 
+    /* The Pages functions answer 415 for a body that is not declared as JSON;
+     * this Worker read whatever arrived and answered 400 later, so a caller
+     * could not tell a wrong content-type from malformed JSON. Checked before
+     * the allowance is spent, as image.js does. */
+    const jsonRoute = url.pathname === "/v1/chat/completions" || url.pathname === "/v1/images/generations";
+    if (isPost && jsonRoute) {
+      const type = String(request.headers.get("content-type") || "").toLowerCase();
+      if (!type.includes("application/json")) return json({ error: "unsupported_media_type" }, 415, request, env);
+    }
+
     // Everything that spends a provider's quota goes through the guard first.
-    const metered = isPost && (url.pathname === "/v1/chat/completions" || url.pathname === "/v1/images/generations");
+    const metered = isPost && jsonRoute;
     if (metered) {
       const verdict = throttle(request);
       if (!verdict.ok) {

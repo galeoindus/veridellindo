@@ -11,7 +11,7 @@
  *   npm run release major     # 5.20.0 -> 6.0.0
  */
 import { readFile, writeFile, rename } from 'node:fs/promises';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -55,6 +55,29 @@ else if (kind === 'minor') { minor += 1; patch = 0; }
 else { patch += 1; }
 
 const next = `${major}.${minor}.${patch}`;
+
+/* A release with no changelog section publishes a Release whose note has to be
+ * invented by the workflow ("version bump"), which is how twelve versions
+ * shipped with nothing to read. The note is written first, in the same commit
+ * as the change, so the section is a precondition here rather than an
+ * afterthought. Refuse before anything is written: a half-bumped tree is worse
+ * than no bump.
+ *
+ * scripts/changelog-section.mjs already decides what counts as a section, and
+ * exits 1 when there is none, so this asks it rather than parsing the file a
+ * second time. */
+const section = spawnSync(process.execPath, [join(ROOT, 'scripts/changelog-section.mjs'), next], {
+  cwd: ROOT, encoding: 'utf8',
+});
+if (section.status !== 0) {
+  process.stderr.write(
+    `release: CHANGELOG.md has no section for ${next}.\n`
+    + `  Add "## ${next} — <date>" to CHANGELOG.md (move the [Unreleased] block into it), then run this again.\n`
+    + `  ${String(section.stderr || '').trim()}\n`,
+  );
+  process.exit(2);
+}
+
 pkg.version = next;
 lock.version = next;
 if (lock.packages?.['']) lock.packages[''].version = next;

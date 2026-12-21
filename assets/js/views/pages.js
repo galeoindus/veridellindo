@@ -611,7 +611,7 @@ export function renderCredits() {
   const factCards = [
     { label: 'First public release', value: FIRST_RELEASE.version, detail: `${FIRST_RELEASE.date} · the first version published to the web.` },
     { label: 'Project founded', value: PROJECT_FOUNDED.date, detail: 'The first project files and the design system.' },
-    { label: 'Code licence', value: 'MIT', detail: 'The code is MIT licensed, but the repository is private: the source is not published publicly.' },
+    { label: 'Content licences', value: 'CC BY-SA 4.0 · CC0', detail: 'The Wikipedia text is CC BY-SA 4.0 and the Wikidata data is CC0. The site’s own code is not published: the repository is private.' },
   ];
   for (const item of factCards) {
     const card = el('article', { class: 'credit-fact-card' });

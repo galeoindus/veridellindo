@@ -22,9 +22,16 @@
  * keeps the variation musical rather than random noise.
  */
 
-/** How far a value may drift before it stops sounding like a person. */
-const RATE_MIN = 0.86;
-const RATE_MAX = 1.12;
+/** How far the prosody may drift from the reader's chosen speed, either way.
+ * It is deliberately narrow: the pace the reader picked is applied on top, so a
+ * wide drift here would be a second, invisible speed control. */
+const RATE_MIN = 0.94;
+const RATE_MAX = 1.06;
+/** What voice-engine.js accepts from its speed control. A product outside this
+ * would be clamped by the engine anyway, and a reader who chose 0.8 would hear
+ * 0.86 — a control doing less than it says. */
+const ENGINE_RATE_MIN = 0.8;
+const ENGINE_RATE_MAX = 1.25;
 const PITCH_MIN = 0.94;
 const PITCH_MAX = 1.10;
 
@@ -88,7 +95,9 @@ export function planFor(unit, options = {}) {
   if (unit?.last) pauseAfter = 120;
 
   return {
-    rate: clamp(rate * pace, RATE_MIN, RATE_MAX),
+    // Clamp the drift, then the product: the reader's pace survives intact and
+    // only the sentence-to-sentence variation is bounded.
+    rate: clamp(clamp(rate, RATE_MIN, RATE_MAX) * pace, ENGINE_RATE_MIN, ENGINE_RATE_MAX),
     pitch: clamp(pitch, PITCH_MIN, PITCH_MAX),
     volume: 1,
     pauseAfter: Math.max(60, pauseAfter),

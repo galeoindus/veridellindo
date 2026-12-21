@@ -78,7 +78,10 @@ test('the running version leads, with the first release and licence beside it', 
   assert.ok(pages.includes("id: 'creditBuild', class: 'credit-release-build'"));
   assert.ok(pages.includes("label: 'First public release'"));
   assert.ok(pages.includes("label: 'Project founded'"));
-  assert.ok(pages.includes("label: 'Code licence'"));
+  /* The tile used to read "Code licence: MIT" beside a note saying the source
+   * is not published — a grant nobody can act on. It names the content
+   * licences now. */
+  assert.ok(pages.includes("label: 'Content licences'"));
   assert.ok(pages.includes("class: 'credit-timeline credit-timeline-grid'"));
   assert.ok(pages.includes("class: 'credit-release-card'"));
   assert.ok(css.includes('.credits-page .credit-release-hero'));

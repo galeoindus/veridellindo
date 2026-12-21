@@ -85,7 +85,7 @@ disagree about who this site is.
 |---|---|
 | **Ask** — a question in your own words, answered from the best-matching article | `#/ask?q=…` |
 | **Search** — matching articles as cards | `#/search?q=…` |
-| **Article** — opens as an encyclopaedia-style reader: original paragraph flow, section hierarchy, an infobox, inline citations, a persistent contents rail, references and source attribution. Translation and Markdown are available as secondary tools. | `#/article/<Title>` |
+| **Article** — opens as an encyclopaedia-style reader: original paragraph flow, section hierarchy, an infobox, inline citations, a persistent contents rail, references and source attribution. Translation is available as a secondary tool. | `#/article/<Title>` |
 | **On this day** — events, births, deaths and holidays for any date, as a timeline | `#/today` |
 | **Explore** — categories and the most-read articles right now | `#/explore` |
 | **Saved / Bookmarks** — kept on the device | `#/bookmarks` |
@@ -94,7 +94,6 @@ disagree about who this site is.
 | **Library** — one search across every free, keyless source Veridellindo knows, grouped by source and named | `#/library?q=…` |
 | **Work** — a book, paper or archive item, rendered in the same architecture as an article | `#/work?src=…&id=…` |
 | **Sources** — every source, what it is, and under which licence | `#/sources` |
-| **Markdown export** — copy or download any answer or article as Markdown | answer & article views |
 | **Two languages of chrome** — English and हिन्दी, plus 12 content languages | header buttons |
 | **Light / dark / system theme**, one preference shared by every page; reading comfort and a reading-progress bar | header button on every route |
 | **Credits** — a logo-led attribution page: project identity, maker, the knowledge and infrastructure it runs on, AI-development acknowledgement, contributors and the licences | `#/credits` |

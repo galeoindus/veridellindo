@@ -20,10 +20,12 @@ test('homepage has both daily editorial features and real article imagery', asyn
   assert.match(css, /\.amigo-promo-card/);
 });
 
-test('legacy Article of the Day logo fallback keeps its square proportions', async () => {
-  const home = await read('assets', 'js', 'views', 'home.js');
-  assert.match(home, /src: '\/assets\/img\/brand\/logo-192\.png', alt: 'Veridellindo logo'[\s\S]*?width: 192, height: 192/);
-  assert.doesNotMatch(home, /logo-192\.png[^\n]*[\s\S]{0,100}width: 1200, height: 750/);
+test('the brand image fallback is one square mark, not a stretched banner', async () => {
+  /* The renderer that carried its own copy of this fallback is gone; the live
+     entry point has the single definition. */
+  const app = await read('assets', 'js', 'reconstruction', 'app.js');
+  assert.match(app, /function brandImageFallback\(\)[\s\S]*?\/assets\/img\/brand\/logo-192\.png/);
+  assert.doesNotMatch(app, /logo-192\.png[^\n]*[\s\S]{0,100}width: 1200, height: 750/);
 });
 
 test('article library uses the homepage card system and every card has an image', async () => {

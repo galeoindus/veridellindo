@@ -9,7 +9,6 @@ import { el, clamp, cleanUrl } from '../ui.js';
 import { icon } from '../icons.js';
 import { t } from '../i18n.js';
 import { SITE, CATEGORIES } from '../config.js';
-import { SOURCE_LIST } from '../sources.js';
 import { sectionHead, bandHead, card, catCard, skeletonGrid, errorBox, emptyState, toast } from '../components.js';
 import { articleHref, searchHref } from '../router.js';
 
@@ -19,6 +18,8 @@ import { articleHref, searchHref } from '../router.js';
 const BRAND_BUILD = (typeof document !== 'undefined'
   && document.querySelector('meta[name="veridell-build"]')?.content) || '';
 const brandAsset = (file) => `/assets/img/brand/${file}${BRAND_BUILD ? `?v=${BRAND_BUILD}` : ''}`;
+/* The provider marks that ship with the site, beside the brand ones. */
+const PROVIDERS = '/assets/img/providers';
 
 /* ------------------------------------------------------------------ explore */
 
@@ -281,162 +282,6 @@ export function renderHistory(ctx) {
   return wrap;
 }
 
-/* ------------------------------------------------------------------ sources */
-
-/**
- * Who made this, and what it runs on.
- *
- * Every service the site depends on is named here with what it is used for,
- * because a reader checking a fact deserves to know which machine wrote the
- * sentence and which one is holding the page. The marks are drawn from each
- * provider's initials rather than copied artwork: a logo is a trademark, and
- * the honest thing is to name the service and link to it until the owner
- * supplies the official files.
- *
- * Brand images use local marks where available and official public profile
- * images where appropriate; initials remain visible if a remote mark fails.
- */
-const PROVIDERS = '/assets/img/providers';
-const CREDITS = [
-  { name: 'Bhola Kumar', role: 'Owner and maintainer', initials: 'BK', owner: true, avatar: 'https://github.com/galeoindus.png?size=144' },
-  { name: 'Wikipedia', role: 'Article text, pictures and references', href: 'https://www.wikipedia.org', initials: 'W', logo: `${PROVIDERS}/wikipedia.png` },
-  { name: 'Wikidata', role: 'Facts and identifiers', href: 'https://www.wikidata.org', initials: 'WD', logo: `${PROVIDERS}/wikidata.svg` },
-  { name: 'Wikimedia Commons', role: 'Images and their licences', href: 'https://commons.wikimedia.org', initials: 'WC', logo: `${PROVIDERS}/commons.png` },
-  { name: 'Cloudflare Pages', role: 'Hosting and delivery', href: 'https://www.cloudflare.com', initials: 'CF', logo: `${PROVIDERS}/cloudflare.png` },
-  { name: 'OpenRouter', role: 'Preferred server-side text-model gateway when its Cloudflare Pages Secret is configured; the key never reaches the browser', href: 'https://openrouter.ai/', initials: 'OR' },
-  { name: 'Workers AI', role: 'Text provider when OpenRouter is not configured or is explicitly selected; image generation remains on Workers AI', href: 'https://developers.cloudflare.com/workers-ai/', initials: 'AI', logo: `${PROVIDERS}/cloudflare.png` },
-  { name: 'Sarvam AI', role: 'AI-assisted development contribution for parts of the code, writing and audits; not the live chat backend', href: 'https://www.sarvam.ai', initials: 'SA' },
-  { name: 'Google Translate', role: 'Machine translation of articles', href: 'https://translate.google.com', initials: 'GT', logo: `${PROVIDERS}/translate.png` },
-  { name: 'MyMemory', role: 'Fallback translation service', href: 'https://mymemory.translated.net', initials: 'MM', logo: 'https://mymemory.translated.net/favicon.ico' },
-];
-
-/* Attach image state before setting src. Assigning src in `el()` used to
- * start a cached image request before the load/error handlers were attached.
- * A missed load left initials visible beneath transparent third-party marks.
- * Registering first means even a fast cached response is observed reliably.
- */
-function watchCreditImage(image, src, onLoad, onError) {
-  let settled = false;
-  const loaded = () => {
-    if (settled) return;
-    settled = true;
-    onLoad?.();
-  };
-  const failed = () => {
-    if (settled) return;
-    settled = true;
-    onError?.();
-  };
-  image.addEventListener('load', loaded, { once: true });
-  image.addEventListener('error', failed, { once: true });
-  image.src = src;
-  /* A cached image can already be complete by the time the element is
-     attached to its logo well. Observe that state as well as future events. */
-  if (image.complete && image.naturalWidth > 0) loaded();
-  return image;
-}
-
-function creditsSection() {
-  const section = el('section', { class: 'sec credits' });
-  section.append(sectionHead({ title: t('creditsTitle') }));
-  section.append(el('p', { class: 'credits-note', text: t('creditsBody') }));
-
-  const owner = CREDITS.find((c) => c.owner);
-  if (owner) {
-    const card = el('div', { class: 'credit-owner' });
-    const avatar = el('div', { class: 'credit-avatar', 'aria-hidden': 'true' });
-    avatar.append(el('span', { class: 'credit-initials', text: owner.initials }));
-    if (owner.avatar) {
-      const img = el('img', { alt: '', loading: 'lazy', decoding: 'async' });
-      watchCreditImage(
-        img,
-        owner.avatar,
-        () => { avatar.dataset.hasPhoto = 'true'; },
-        () => { img.remove(); delete avatar.dataset.hasPhoto; },
-      );
-      avatar.append(img);
-    }
-    card.append(avatar);
-    const text = el('div');
-    text.append(el('h3', { text: owner.name }));
-    text.append(el('p', { text: `${owner.role} · ${t('creditsOwner')}` }));
-    card.append(text);
-    section.append(card);
-  }
-
-  const grid = el('div', { class: 'credit-grid' });
-  for (const credit of CREDITS.filter((c) => !c.owner)) {
-    const card = el('a', {
-      class: 'credit-card',
-      href: credit.href,
-      target: '_blank',
-      rel: 'noopener noreferrer',
-    });
-    // The real mark where one exists, the initials where it does not: both are
-    // inside the same tile, so the row keeps one rhythm either way.
-    const tile = el('span', { class: `credit-tile${credit.logo ? ' has-logo' : ''}`, 'aria-hidden': 'true' });
-    tile.append(el('span', { class: 'credit-logo-initials', text: credit.initials }));
-    if (credit.logo) {
-      const img = el('img', { alt: '', loading: 'lazy', decoding: 'async' });
-      watchCreditImage(
-        img,
-        credit.logo,
-        () => tile.classList.add('has-loaded-logo'),
-        () => { img.remove(); tile.classList.remove('has-loaded-logo'); },
-      );
-      tile.append(img);
-    }
-    card.append(tile);
-    const text = el('span', { class: 'credit-text' });
-    text.append(el('strong', { text: credit.name }));
-    text.append(el('span', { text: credit.role }));
-    card.append(text);
-    grid.append(card);
-  }
-  section.append(grid);
-  section.append(el('p', { class: 'src-credit', text: t('creditsMarks') }));
-  return section;
-}
-
-export function renderSources() {
-  const wrap = el('div', { class: 'wrap sources-page' });
-  const head = el('div', { class: 'article-head' });
-  head.append(el('span', { class: 'kicker', text: `${SOURCE_LIST.length} open sources · no API keys` }));
-  head.append(el('h1', { class: 'article-title', text: t('sources') }));
-  head.append(el('p', { class: 'article-sub', text: t('libraryBlurb') }));
-  wrap.append(head);
-  wrap.append(el('div', { class: 'article-actions', html: `<a class="btn btn-primary" href="#/library">${esc(t('library'))}</a>` }));
-
-  const families = [
-    ['Wikimedia', 'wikimedia'],
-    ['Books', 'books'],
-    ['Research', 'research'],
-    ['Archive', 'archive'],
-  ];
-  for (const [title, family] of families) {
-    const list = SOURCE_LIST.filter((s) => s.family === family);
-    if (!list.length) continue;
-    const section = el('section', { class: 'sec' });
-    section.append(sectionHead({ title }));
-    const grid = el('div', { class: 'src-grid' });
-    for (const source of list) {
-      const group = el('div', { class: 'src-group' });
-      group.append(el('h3', { html: `<a href="${source.home}" target="_blank" rel="noopener noreferrer">${esc(source.name)}</a>` }));
-      const ul = el('ul', { class: 'line-list' });
-      ul.append(el('li', { html: `<strong>${esc(t('whatItIs'))}:</strong> ${esc(source.kind)}` }));
-      ul.append(el('li', { html: `<strong>${esc(t('howToUse'))}:</strong> ${esc(new URL(source.home).host)}` }));
-      ul.append(el('li', { html: `<strong>${esc(t('licence'))}:</strong> ${esc(source.licence || '—')}` }));
-      group.append(ul);
-      grid.append(group);
-    }
-    section.append(grid);
-    wrap.append(section);
-  }
-  wrap.append(creditsSection());
-  wrap.append(el('p', { class: 'ask-note', style: 'margin-top:20px', text: t('attribution') }));
-  return wrap;
-}
-
 /* ------------------------------------------------------------------- topics */
 
 export function renderTopics(ctx) {
@@ -627,6 +472,32 @@ const CREDIT_PEOPLE = [
   { name: 'GitHub Actions', role: 'Automates build stamping and deployment workflows when changes are pushed to the repository.', kind: 'Repository automation', href: 'https://github.com/features/actions', avatar: '/assets/img/credits/githubactions.svg', mark: true, initials: 'GA' },
   { name: 'Dependabot', role: 'Keeps dependency update proposals visible so project dependencies can be reviewed and maintained.', kind: 'Dependency automation', href: 'https://github.com/dependabot', avatar: 'https://github.com/dependabot.png?size=128', initials: 'DB' },
 ];
+
+/* Attach image state before setting src. Assigning src in `el()` used to
+ * start a cached image request before the load/error handlers were attached.
+ * A missed load left initials visible beneath transparent third-party marks.
+ * Registering first means even a fast cached response is observed reliably.
+ */
+function watchCreditImage(image, src, onLoad, onError) {
+  let settled = false;
+  const loaded = () => {
+    if (settled) return;
+    settled = true;
+    onLoad?.();
+  };
+  const failed = () => {
+    if (settled) return;
+    settled = true;
+    onError?.();
+  };
+  image.addEventListener('load', loaded, { once: true });
+  image.addEventListener('error', failed, { once: true });
+  image.src = src;
+  /* A cached image can already be complete by the time the element is
+     attached to its logo well. Observe that state as well as future events. */
+  if (image.complete && image.naturalWidth > 0) loaded();
+  return image;
+}
 
 function creditLogo(item, className = '') {
   const initials = item.initials || item.name.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase();

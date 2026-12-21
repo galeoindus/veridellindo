@@ -5,21 +5,24 @@ import { readFile } from 'node:fs/promises';
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 
 test('Article of the Day keeps the current image aspect ratio', async () => {
-  const home = await read('assets/js/views/home.js');
+  /* The featured-article renderer moved to the reconstructed entry point; this
+   * used to read views/home.js, whose renderer nothing called. */
+  const app = await read('assets/js/reconstruction/app.js');
   const api = await read('assets/js/api.js');
   const css = await read('assets/css/reconstruction.css');
   assert.match(api, /width: Number\(p\.thumbnail\.width\) \|\| 0/);
   assert.match(api, /height: Number\(p\.thumbnail\.height\) \|\| 0/);
-  assert.match(home, /photo\.naturalWidth/);
-  assert.match(home, /photo\.naturalHeight/);
-  assert.match(home, /photo\.style\.aspectRatio = `\$\{width\} \/ \$\{height\}`/);
+  assert.match(app, /image\.naturalWidth/);
+  assert.match(app, /image\.naturalHeight/);
+  assert.match(app, /image\.style\.aspectRatio = width \+ ' \/ ' \+ height/);
   assert.match(css, /\.aotd-media img\s*\{[\s\S]*?height:\s*auto;[\s\S]*?aspect-ratio:\s*auto;/);
 });
 
 test('failed external images use the Veridellindo brand mark', async () => {
-  const fallback = await read('assets/img/image-fallback.svg');
-  assert.match(fallback, /\/assets\/img\/brand\/logo-384\.png/);
-  assert.match(fallback, /Veridellindo logo shown when an external image is unavailable/);
+  /* The SVG this used to check was never referenced: image-fallback.js swaps in
+   * logo-192.png directly. The assertion follows the code that runs. */
+  const fallback = await read('assets/js/image-fallback.js');
+  assert.match(fallback, /image\.src = '\/assets\/img\/brand\/logo-192\.png'/);
 });
 
 test('source and attribution cards have consistent gutters', async () => {

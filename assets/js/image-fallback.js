@@ -6,7 +6,7 @@ document.addEventListener('error', (event) => {
 
   // The legacy Article of the Day has its own retry strategy. Let it try its
   // alternate source before the global branded fallback takes over.
-  if (image.closest('.aotd-media, .potd-media')) return;
+  if (image.closest('.aotd-media')) return;
 
   /* Tiles that carry a deliberate fallback of their own: a brand mark on the
    * credit pages, a person's avatar, a source's mark. Replacing those with the

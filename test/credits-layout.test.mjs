@@ -10,7 +10,7 @@ const css = read('assets/css/reconstruction.css');
 const app = read('assets/js/reconstruction/app.js');
 
 test('logo load listeners are registered before src and cached success is detected', () => {
-  const helper = pages.slice(pages.indexOf('function watchCreditImage('), pages.indexOf('\nfunction creditsSection()'));
+  const helper = pages.slice(pages.indexOf('function watchCreditImage('), pages.indexOf('\nfunction creditLogo('));
   assert.ok(helper.indexOf("addEventListener('load'") < helper.indexOf('image.src = src'));
   assert.ok(helper.indexOf("addEventListener('error'") < helper.indexOf('image.src = src'));
   assert.match(helper, /image\.complete && image\.naturalWidth > 0/);

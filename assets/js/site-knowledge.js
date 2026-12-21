@@ -52,7 +52,7 @@
     { path: '/', what: 'Home: ask a question, or open one of the suggested topics.' },
     { path: '#/ask?q=…', what: 'A direct answer to a question, in question-by-question lines, with its sources.' },
     { path: '#/search?q=…', what: 'Matching articles as cards.' },
-    { path: '#/article/<Title>', what: 'An article opened as a Veridellindo breakdown: evidence, numbered topics, facts, sources, method, plus the full text and Markdown.' },
+    { path: '#/article/<Title>', what: 'An article opened as a Veridellindo breakdown: the full text, an infobox of facts, references, notes and the source attribution.' },
     { path: '#/today', what: 'On this day — events, births, deaths and holidays for any date.' },
     { path: '#/explore', what: 'Categories and the most-read articles right now.' },
     { path: '#/library?q=…', what: 'One search across every free, keyless source the site knows, grouped by source.' },
@@ -73,7 +73,7 @@
   var features = [
     'Ask a question and get a sourced answer; open the same thing as a structured article breakdown.',
     'Search, topics, an on-this-day timeline, an explore page and a cross-source library search.',
-    'Twenty-two published articles with references, plus Markdown export of any answer or article.',
+    'Twenty-two published articles with references, and every answer carries the passages it was built from.',
     'Translation of an article into 117 languages, with the source text kept beside it.',
     'Bookmarks and reading history that never leave the device.',
     'Light, dark and system themes, a reading-comfort mode, and a reading-progress bar.',
@@ -168,8 +168,8 @@
     {
       id: 'what',
       test: /(?:\bwhat (?:is|does) (?:this|the) (?:site|website|app|project)\b)|(?:\bwhat can (?:this|the) (?:site|website|app) do\b)|(?:yeh|yah|ye) site kya|(?:site kya hai)/i,
-      en: 'Veridellindo turns a question into an answer you can check. Ask in your own words and you get a direct answer, the topics the source covers, facts from its infobox and links to the source — or open the same material as a structured article breakdown. The site also has search, topics, an on-this-day timeline, a cross-source library, 22 published articles, translation, Markdown export, bookmarks, reading history and Amigo, which can answer questions about the site itself.',
-      hi: 'Veridellindo सवाल को ऐसे जवाब में बदलता है जिसे आप जांच सकें। अपने शब्दों में पूछिए और आपको सीधा जवाब, सोर्स के विषय, इन्फोबॉक्स के तथ्य और मूल स्रोत के लिंक मिलते हैं — या वही सामग्री एक संरचित आर्टिकल ब्रेकडाउन के रूप में। साइट पर सर्च, टॉपिक्स, आज का दिन, cross-source लाइब्रेरी, 14 प्रकाशित आर्टिकल, अनुवाद, Markdown एक्सपोर्ट, बुकमार्क, रीडिंग हिस्ट्री और Amigo भी हैं, जो साइट के बारे में सवालों का जवाब दे सकता है।',
+      en: 'Veridellindo turns a question into an answer you can check. Ask in your own words and you get a direct answer, the topics the source covers, facts from its infobox and links to the source — or open the same material as a structured article breakdown. The site also has search, topics, an on-this-day timeline, a cross-source library, 22 published articles, translation, bookmarks, reading history and Amigo, which can answer questions about the site itself.',
+      hi: 'Veridellindo सवाल को ऐसे जवाब में बदलता है जिसे आप जांच सकें। अपने शब्दों में पूछिए और आपको सीधा जवाब, सोर्स के विषय, इन्फोबॉक्स के तथ्य और मूल स्रोत के लिंक मिलते हैं — या वही सामग्री एक संरचित आर्टिकल ब्रेकडाउन के रूप में। साइट पर सर्च, टॉपिक्स, आज का दिन, cross-source लाइब्रेरी, 14 प्रकाशित आर्टिकल, अनुवाद, बुकमार्क, रीडिंग हिस्ट्री और Amigo भी हैं, जो साइट के बारे में सवालों का जवाब दे सकता है।',
     },
     {
       id: 'free',

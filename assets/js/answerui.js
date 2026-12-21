@@ -1,99 +1,15 @@
-/* Veridellindo — the answer architecture, shared by every view that shows one.
+/* Veridellindo — the credit blocks an article reader renders.
  *
- * These are the pieces that make an Veridellindo answer look like an Veridellindo
- * answer rather than a Wikipedia page: the evidence strip that says how the
- * answer was ranked, the numbered topic blocks that open short and extend on
- * demand, the transparency note, the source cards, the facts box and the
- * emoji feedback row.
- *
- * Ask and Article both build from here, so the two read as one product.
+ * factsBox, sourcesGroup, referencesBlock and notesBlock are the four pieces
+ * article-translate.js builds an article's credit section from. This file also
+ * carried a second answer UI — evidence strip, numbered topic blocks, method
+ * note, Markdown actions, scope note and an emoji feedback row — for the
+ * composer in answer.js. That composer was never called, so none of it could
+ * be reached, and it is gone with it.
  */
 
 import { el, clamp } from './ui.js';
-import { icon } from './icons.js';
 import { t } from './i18n.js';
-import { articleHref } from './router.js';
-import { toast } from './components.js';
-import { download } from './markdown.js';
-
-/** A page-unique id, so two instances of a widget cannot collide. */
-let uidSeq = 0;
-const nextId = (prefix) => `${prefix}-${(uidSeq += 1)}`;
-
-/** How the answer was assembled: what was read, how it was ranked. */
-export function evidenceStrip({ matched = 0, considered = 0, sections = 0, title = '', rankedBy = 'relevance', deep = false }) {
-  const ok = matched > 0;
-  const strip = el('div', { class: `evidence ${ok ? 'is-ok' : 'is-warn'}` });
-  const head = el('p', { class: 'evidence-head' });
-  head.append(el('span', {
-    class: 'evidence-label',
-    text: deep ? t('rankedByMeaning') : t('rankedByRelevance'),
-  }));
-  head.append(el('span', {
-    class: 'evidence-note',
-    text: ok
-      ? t('evidenceCount', { matched, considered, sections, title })
-      : t('evidenceNone', { title }),
-  }));
-  strip.append(head);
-  strip.append(el('p', {
-    class: 'evidence-explainer',
-    text: t('evidenceExplainer'),
-  }));
-  return strip;
-}
-
-/**
- * The article's own content, as points.
- *
- * The reader did not want a Wikipedia page. They wanted the article to read
- * the way the core answer reads: one sentence, one point, under its section
- * heading, in the same .line-list the core answer uses.
- */
-export function pointsBlocks(topics, { idPrefix = 'topic' } = {}) {
-  const frag = document.createDocumentFragment();
-  for (const topic of topics) {
-    const section = el('section', { class: 'point-block', id: `${idPrefix}-${topic.id}` });
-    const head = el('h3', { class: 'point-block-head' });
-    if (topic.number) head.append(el('span', { class: 'topic-num', text: String(topic.number) }));
-    head.append(el('span', { text: topic.title }));
-    section.append(head);
-    const ul = el('ul', { class: 'line-list' });
-    (topic.points || []).forEach((line) => ul.append(el('li', { text: line })));
-    section.append(ul);
-    frag.append(section);
-  }
-  return frag;
-}
-
-/** The transparency note: exactly how this answer was produced. */
-export function methodNote(method = {}, { revid = '', lang = 'en', title = '', wikiUrl = '' } = {}) {
-  const details = el('details', { class: 'method-note' });
-  const summary = el('summary');
-  summary.append(el('span', { text: t('howThisWasMade') }));
-  // The headline fact stays visible even when the panel is closed.
-  summary.append(el('span', {
-    class: 'method-summary',
-    text: `${method.sentencesMatched ?? 0} ${t('ofWord')} ${method.sentencesConsidered ?? 0} · ${method.sectionsRead ?? 0} ${t('sectionsWord')}`,
-  }));
-  details.append(summary);
-  const ul = el('ul', { class: 'line-list' });
-  const rows = [
-    `${t('depthLabel')}: ${t(method.depth === 'quick' ? 'quickAnswer' : method.depth === 'deep' ? 'deepDive' : 'detailed')}`,
-    `${t('rankedBy')}: ${method.rankedBy === 'meaning' ? t('meaningModel') : t('keywordOverlap')}`,
-    `${t('sentencesConsidered')}: ${method.sentencesConsidered ?? 0} — ${method.sentencesMatched ?? 0} ${t('matchedTheQuestion')}`,
-    `${t('sectionsRead')}: ${method.sectionsRead ?? 0} — ${t('topicsShown')}: ${method.topicsShown ?? 0}`,
-  ];
-  rows.forEach((r) => ul.append(el('li', { text: r })));
-  details.append(ul);
-  const p = el('p');
-  p.append(document.createTextNode(`${t('sourceLabel')}: `));
-  p.append(el('a', { href: wikiUrl, target: '_blank', rel: 'noopener noreferrer', text: `${lang}.wikipedia.org › ${title}` }));
-  if (revid) p.append(document.createTextNode(` · ${t('revision')} ${revid}`));
-  details.append(p);
-  details.append(el('p', { text: t('attribution') }));
-  return details;
-}
 
 /** The infobox, as a factbox. */
 export function factsBox(facts, title = '') {
@@ -217,114 +133,7 @@ export function notesBlock(notes = []) {
   return section;
 }
 
-/**
- * Copy and download, kept behind one control.
- *
- * The reader asked for these not to sit in the open: they are a convenience,
- * not the main path, so a single labelled button reveals them on request.
- */
-export function markdownActions({ getText, filename }) {
-  const wrap = el('div', { class: 'md-disclosure' });
-  // The article view renders this twice on one page, so the panel id has to be
-  // per instance — a shared id made one toggle open the other's panel.
-  const panelId = nextId('mdActions');
-  const toggle = el('button', {
-    type: 'button', class: 'btn btn-ghost', 'aria-expanded': 'false', 'aria-controls': panelId,
-    html: `${icon('copy')}<span>${esc(t('markdownActions'))}</span>`,
-  });
-  const panel = el('div', { class: 'md-disclosure-panel', id: panelId, hidden: true });
-
-  const copy = el('button', { type: 'button', class: 'btn btn-ghost btn-sm', html: `${icon('copy')}<span>${esc(t('copyMarkdown'))}</span>` });
-  copy.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(getText()); toast(t('copied')); }
-    catch { toast(t('copyFailed')); }
-  });
-  const dl = el('button', { type: 'button', class: 'btn btn-ghost btn-sm', html: `${icon('download')}<span>${esc(t('downloadMarkdown'))}</span>` });
-  dl.addEventListener('click', () => download(`${String(filename).replace(/[^\w\s-]/g, '')}.md`, getText()));
-  panel.append(copy, dl);
-
-  toggle.addEventListener('click', () => {
-    const open = panel.hasAttribute('hidden');
-    if (open) panel.removeAttribute('hidden'); else panel.setAttribute('hidden', '');
-    toggle.setAttribute('aria-expanded', String(open));
-  });
-
-  wrap.append(toggle, panel);
-  return wrap;
-}
-
-/**
- * The one-line trust statement, kept near the answer rather than in the footer:
- * these passages were selected from a named article, not written.
- */
-export function scopeNote(text) {
-  const box = el('div', { class: 'scope-note' });
-  box.append(el('p', { text }));
-  return box;
-}
-
-const FEEDBACK = [
-  { id: 'helpful', glyph: 'thumbUp', label: 'helpful', note: 'What was useful?' },
-  { id: 'unclear', glyph: 'help', label: 'unclear', note: 'What was confusing?' },
-  { id: 'wrong', glyph: 'bug', label: 'wrong', note: 'What looks wrong?' },
-  { id: 'idea', glyph: 'bulb', label: 'idea', note: 'What would you add?' },
-];
-
-/** The feedback row. Nothing leaves the device until you press send. */
-export function feedback(ctx, key) {
-  const wrap = el('div', { class: 'feedback' });
-  wrap.append(el('div', { class: 'panel-head', text: t('feedback') }));
-  const row = el('div', { class: 'fb-row', role: 'group', 'aria-label': t('feedback') });
-
-  const note = el('div', { class: 'fb-note', hidden: true });
-  // The note field needs a name of its own: the label only gains text once an
-  // emoji is chosen, so before that the textarea was announced with none.
-  const noteId = nextId('fbNote');
-  const label = el('label', { text: '', for: noteId });
-  const area = el('textarea', {
-    id: noteId, rows: '3', placeholder: t('feedbackPlaceholder'),
-    'aria-label': t('feedbackPlaceholder'),
-  });
-  const actions = el('div', { class: 'fb-actions' });
-  const send = el('button', { type: 'button', class: 'btn btn-primary btn-sm', text: t('send') });
-  const cancel = el('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: t('cancel') });
-  actions.append(send, cancel);
-  note.append(label, area, actions);
-  const thanks = el('p', { class: 'fb-thanks', role: 'status', 'aria-live': 'polite' });
-
-  let chosen = null;
-  for (const item of FEEDBACK) {
-    const btn = el('button', {
-      type: 'button', class: 'fb-btn', 'aria-pressed': 'false',
-      html: `<span class="fb-emoji" aria-hidden="true">${icon(item.glyph, 'width="18" height="18"')}</span><span>${esc(t(`fb_${item.label}`))}</span>`,
-    });
-    btn.addEventListener('click', () => {
-      chosen = item;
-      row.querySelectorAll('.fb-btn').forEach((b) => {
-        const on = b === btn;
-        b.classList.toggle('is-on', on);
-        b.setAttribute('aria-pressed', String(on));
-      });
-      label.textContent = item.note;
-      note.hidden = false;
-      area.focus();
-    });
-    row.append(btn);
-  }
-  cancel.addEventListener('click', () => { note.hidden = true; });
-  send.addEventListener('click', () => {
-    const body = encodeURIComponent(`${area.value}\n\n— ${chosen?.label || 'feedback'} on ${key} · Veridellindo`);
-    window.location.href = `mailto:bholasee8816@gmail.com?subject=${encodeURIComponent(`[Veridellindo] ${chosen?.label || 'feedback'}`)}&body=${body}`;
-    note.hidden = true;
-    thanks.textContent = t('feedbackThanks');
-  });
-
-  wrap.append(row, note, thanks);
-  return wrap;
-}
-
 function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-export { articleHref };

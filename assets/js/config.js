@@ -88,14 +88,7 @@ export const DEPTHS = {
   deep: { id: 'deep', label: 'Deep dive', sentences: 16, sections: 12 },
 };
 
-export const STORAGE_KEYS = {
-  bookmarks: 'veridell:bookmarks',
-  history: 'veridell:history',
-  theme: 'veridell:theme',
-  comfort: 'veridell:comfort',
-  uiLang: 'veridell:uiLang',
-  contentLang: 'veridell:contentLang',
-  depth: 'veridell:depth',
-  deepRank: 'veridell:deepRank',
-  mode: 'veridell:mode',
-};
+/* STORAGE_KEYS used to live here, describing one name for every key the app
+ * writes. Nothing imported it: each module keeps its own literal, so the table
+ * was a claim about the code rather than a part of it. It is gone rather than
+ * left to drift further from the keys that are actually used. */

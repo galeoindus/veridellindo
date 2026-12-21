@@ -54,11 +54,20 @@ npm run deploy
 
 The Worker answers on `https://amigo-ai.<your-subdomain>.workers.dev`.
 
-## Then point the page at it
+## This Worker is not reachable from the site's chat page
 
-Open `/amigo/` → **Settings** → paste that URL → choose a model → **Save** →
-**Test connection**. The URL is stored in the browser, not in the repository,
-because it differs per Cloudflare account.
+`/amigo/` used to offer a **Settings → Cloudflare Worker URL** field so a reader
+could point the page at their own deployment. That field is gone, because it
+could not work: the site's Content-Security-Policy allows `connect-src` only to
+the hosts it names, and `*.workers.dev` is deliberately not one of them —
+allowing it would let any Worker on the internet talk to the page. A saved URL
+was refused by the browser before the request left the page.
+
+The chat page therefore always posts to this site's own `/api/chat` and
+`/api/image` Functions, which hold the `AI` binding. Deploy this Worker only if
+you are calling it from somewhere else — a script, a different origin you
+control, or a test harness — and add its host to the `connect-src` of whatever
+page calls it.
 
 ## Secrets
 

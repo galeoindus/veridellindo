@@ -155,6 +155,12 @@ KEEP_TAGS = {"p", "div", "span", "b", "strong", "i", "em", "u", "s", "sub", "sup
 # citations (#ref-101 onwards) landed on an anchor that was never written. The
 # list is now complete; MAX_REFS is only a safety valve far above any article.
 MAX_REFS = 600
+# A Wikipedia reference record is the full citation string, and a long article
+# carries hundreds of them: unbounded, ISRO's reference list alone ran to
+# 100,000 px of page height, three times the page it replaced. The rendered
+# entry is clipped; the link to the source record stays, and the reader can open
+# the original on Wikipedia from the toolbar.
+REF_TEXT_LIMIT = 220
 SKIP_SECTIONS = re.compile(r"^(references|notes|external links|see also|further reading|"
                            r"bibliography|sources|citations|footnotes|works cited)$", re.I)
 
@@ -396,7 +402,7 @@ def clean_document(html_text):
             r"^\s*\^?\s*pronounced\s+(?:variously|as|in\s+(?:Sanskrit|Hindi|English))\b", text, re.I
         ))
         is_note = (starts_with_transcription and has_ipa) or (explicit_pronunciation_note and has_ipa)
-        texts[li["id"]] = {"text": text, "links": links, "kind": "note" if is_note else "reference"}
+        texts[li["id"]] = {"text": clip(text, REF_TEXT_LIMIT), "links": links, "kind": "note" if is_note else "reference"}
 
     for sel in DROP:
         for node in soup.select(sel):
@@ -514,6 +520,28 @@ def clean_document(html_text):
             dl.replace_with(box)
 
     return soup, refs, notes
+
+
+def revision_dates(title):
+    """The article's first and latest revision timestamps, as YYYY-MM-DD.
+
+    The Article structured data needs a publication date. It used to fall back
+    to today's date, so every page claimed it was published on the day it was
+    last regenerated. These are the source's own dates, which is what the
+    comment beside the JSON-LD always said they were.
+    """
+    dates = {}
+    for key, extra in (("published", {"rvdir": "newer"}), ("modified", {})):
+        try:
+            data = api({"action": "query", "titles": title, "prop": "revisions",
+                        "rvprop": "timestamp", "rvlimit": 1, "formatversion": 2, **extra})
+            page = (data.get("query", {}).get("pages") or [{}])[0]
+            stamp = ((page.get("revisions") or [{}])[0] or {}).get("timestamp")
+            if stamp:
+                dates[key] = stamp[:10]
+        except Exception:
+            pass
+    return dates
 
 
 def build(title):
@@ -649,6 +677,7 @@ def build(title):
         "title": p["title"],
         "display": BeautifulSoup(p.get("displaytitle", p["title"]), "lxml").get_text() or p["title"],
         "revid": p.get("revid"),
+        **revision_dates(p["title"]),
         "description": page.get("description", ""),
         "leadText": lead_text,
         "thumb": thumb,
@@ -758,6 +787,14 @@ FOOT = """  </main>
 </html>
 """
 
+# Wikimedia serves the same thumbnail from two hosts: upload.wikimedia.org and,
+# since 2026, thumb.wikimedia.org. This test used to accept only the first, so
+# every page whose lead image came from the second fell back to the brand logo —
+# no og:image, no sitemap image, and a card with the site mark instead of the
+# picture.
+WIKIMEDIA_IMAGE_HOST = re.compile(r"^https://(?:upload|thumb)\.wikimedia\.org/")
+
+
 def article_card_image(meta):
     """Return a useful Wikimedia image for a card, even if PageImages is empty.
 
@@ -800,7 +837,7 @@ def article_card_image(meta):
             source = "https:" + source
         elif source.startswith("/"):
             source = "https://upload.wikimedia.org" + source
-        if source.startswith("https://upload.wikimedia.org/"):
+        if WIKIMEDIA_IMAGE_HOST.match(source):
             return source
     return f"{ORIGIN}/assets/img/brand/logo-192.png?v={BUILD}"
 
@@ -941,9 +978,16 @@ def page_html(art, related, article_map=None):
     out.append('        </div>\n')
 
     def reference_markup(record, element_id):
+        # Only the resolver links this script builds from an identifier that is
+        # explicitly present in the record: DOI, PubMed, PubMed Central. The
+        # scraped anchors are the citation's own inline links, with the article
+        # title as the label — printing all of them put 278 link runs into one
+        # page and tripled its height, and the code's own note above says the
+        # resolver links are the ones that belong here.
+        resolver = {"DOI", "PubMed", "PubMed Central"}
         links = " ".join(
             f'<a href="{html.escape(link["url"], quote=True)}" target="_blank" rel="noopener noreferrer">{html.escape(link["label"])} ↗</a>'
-            for link in record.get("links", [])
+            for link in record.get("links", []) if link.get("label") in resolver
         )
         suffix = f' <span class="reference-links">{links}</span>' if links else ""
         return f'          <li id="{element_id}">{html.escape(record["text"])}{suffix}</li>'
@@ -1210,6 +1254,29 @@ def dedupe_images(html_text):
     return restore_svg_case(str(soup))
 
 
+def balance_wrappers(text, path):
+    """Close any <div> the source markup left open, before </main>.
+
+    Two articles (Photosynthesis, Indian independence movement) came out of a
+    run with one to three unclosed <div> wrappers, because Wikipedia's own HTML
+    for them is unbalanced and the cleanup passes string-edit rather than
+    re-serialise. A browser recovers from that; the article-frame script does
+    not, so those two pages were left unframed and failed their structure
+    tests. Closing the wrappers at the end of <main> is the same recovery a
+    parser makes, and it is reported rather than done silently.
+    """
+    opens = len(re.findall(r"<div\b", text))
+    closes = len(re.findall(r"</div>", text))
+    missing = opens - closes
+    if missing <= 0:
+        return text
+    close_at = text.rfind("</main>")
+    if close_at < 0:
+        return text
+    print(f"  · {path}: closed {missing} unclosed <div> wrapper(s) before </main>")
+    return text[:close_at] + ("</div>" * missing) + text[close_at:]
+
+
 def write_page(path, text):
     """Render the page first, then write it in one move.
 
@@ -1218,6 +1285,7 @@ def write_page(path, text):
     behind — which is how one run of this script emptied
     articles/Chandrayaan-3/index.html before it raised.
     """
+    text = balance_wrappers(text, path)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     tmp = f"{path}.tmp"
     with open(tmp, "w", encoding="utf-8") as fh:

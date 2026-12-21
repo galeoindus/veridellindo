@@ -199,7 +199,6 @@ function announce(text){
    browser, not in Cloudflare secrets. */
 
 const DEFAULTS = {
-  workerUrl: "",
   aiModel: "auto",
   skill: "auto", imageMode: false,
   /* Research before answering, the way a search-grounded assistant does. On by
@@ -1304,12 +1303,14 @@ async function buildSystemPrompt(options = {}){
 /* ---------------- Cloudflare Worker AI gateway ---------------- */
 const WORKER_DEFAULT_MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const WORKER_VISION_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct";
-function workerBase(){ return String(settings.workerUrl || "").trim().replace(/\/+$/, ""); }
-
 /* Veridellindo serves the assistant itself, on /api/chat and /api/image, from
- * the Pages Function that holds the Workers AI binding. So an empty Worker URL
- * is not a broken state — it means "use this site". A Worker URL still works
- * for anyone who wants to point the page at their own deployment. */
+ * the Pages Function that holds the Workers AI binding.
+ *
+ * Settings used to carry a "Cloudflare Worker URL" field. It could never work:
+ * the site's Content-Security-Policy does not allow connect-src to
+ * *.workers.dev, so a saved URL was refused by the browser before the request
+ * left the page, and the reader got a console violation and an error bubble.
+ * The field is gone and this is the only route. */
 const SITE_ROUTES = [
   [/^\/v1\/chat\/completions/, "/api/chat"],
   [/^\/v1\/images\/generations/, "/api/image"],
@@ -1323,11 +1324,7 @@ function siteRoute(path){
 function workerConfigured(){ return true; }
 
 async function workerRequest(path, options){
-  const base = workerBase();
-  /* The research route exists only on this site — the optional Worker does not
-     serve it — so a Worker URL set in Settings must not capture it. */
-  const localOnly = String(path).indexOf("/api/research") === 0;
-  const target = (base && !localOnly) ? (base + path) : siteRoute(path);
+  const target = siteRoute(path);
   if (target === null) return { results: [], configured: false };
   if (!target) throw new Error("This endpoint is not available on the site.");
   const init = Object.assign({ method: "GET", headers: { "Accept": "application/json" } }, options || {});
@@ -1412,11 +1409,8 @@ async function streamAmigoAI(messages, onDelta){
   const requestId = nextRequestId();
   REQUEST.controller = controller;
   REQUEST.startedAt = Date.now();
-  /* Honour the Worker URL set in Settings, exactly as workerRequest() does for
-     /health, images and auto-titles. This line used to hard-code the site's own
-     route, so a custom Worker was used for everything except the actual chat. */
   const chatPath = "/v1/chat/completions";
-  const target = workerBase() ? workerBase() + chatPath : siteRoute(chatPath);
+  const target = siteRoute(chatPath);
   const response = await fetch(target, {
     method: "POST",
     headers: { "Content-Type": "application/json", "Accept": "text/event-stream" },
@@ -2979,8 +2973,7 @@ $("#btnNew").addEventListener("click", async () => {
 /* settings modal */
 const overlay = $("#overlay");
 function syncSettingsFields(){
-  const worker = $("#inWorkerUrl"), model = $("#inAiModel"), voice = $("#inVoiceLang");
-  if (worker) worker.value = settings.workerUrl || "";
+  const model = $("#inAiModel"), voice = $("#inVoiceLang");
   if (model) model.value = settings.aiModel || "auto";
   if (voice) voice.value = settings.voiceLang || "auto";
 }
@@ -3019,7 +3012,6 @@ overlay.addEventListener("keydown", event => {
 overlay.addEventListener("click", e => { if (e.target === overlay) closeOverlay(); });
 $("#btnSave").addEventListener("click", () => {
   const _ib = $("#btnImg"); settings.imageMode = !!(_ib && _ib.classList.contains("on"));
-  settings.workerUrl = $("#inWorkerUrl").value.trim().replace(/\/+$/, "");
   settings.aiModel = $("#inAiModel").value || "auto";
   settings.voiceLang = $("#inVoiceLang") ? $("#inVoiceLang").value : "auto";
   settings.skill = "auto";

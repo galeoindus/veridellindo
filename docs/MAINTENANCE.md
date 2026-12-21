@@ -126,6 +126,24 @@ where it is made rather than on GitHub.
 
 Nothing ships that has not passed `verify` first.
 
+## Which requests reach a Function
+
+`_routes.json` is committed and includes only `/api/*`, so a page, a stylesheet
+and an image are served as static files and never invoke a Function. Before it
+was committed the policy was whatever Pages generated on the deploy, which
+differs between a git-integration deploy and a direct upload — the include set
+was not reviewable, and it decided which mechanism supplied the document's CSP
+and caching.
+
+The static path is complete on its own: `_headers` carries the CSP, HSTS,
+`X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` and the
+document cache rules for every page. `functions/_middleware.js` applies the same
+values to Function responses, because Pages does not apply `_headers` to those.
+The two CSP strings are byte-identical and a test asserts it.
+
+If you ever need the middleware to run in front of a static page, add that path
+to `include` — and accept that the request then costs a Function invocation.
+
 ## Required deployment settings
 
 Two settings live in the Cloudflare dashboard rather than in this tree, and no

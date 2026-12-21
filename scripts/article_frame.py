@@ -358,6 +358,23 @@ def _mark_decorative(source: str) -> str:
     return IMG_TAG_RE.sub(fix, source)
 
 
+def balance_divs(fragment: str) -> str:
+    """Close any <div> the assembled frame left open.
+
+    Two articles carry source markup with an unclosed <div>; the browser closes
+    it at the end of its parent, and so does this — otherwise the page is left
+    with a wrapper that never ends, which the structure tests catch and a
+    reader sees as a section that never closes.
+    """
+    missing = len(re.findall(r"<div\b", fragment)) - len(re.findall(r"</div>", fragment))
+    if missing <= 0:
+        return fragment
+    close_at = fragment.rfind("</main>")
+    if close_at < 0:
+        return fragment + ("</div>" * missing)
+    return fragment[:close_at] + ("</div>" * missing) + fragment[close_at:]
+
+
 def pages() -> list[Path]:
     return sorted(p for p in ARTICLES.glob("*/index.html") if p.parent.name != "articles")
 
@@ -375,13 +392,18 @@ def main() -> int:
         if new_main is not None:
             main_start = source.find("<main")
             main_end = match_close(source, main_start, "main")
-            updated = source[:main_start] + new_main + source[main_end:]
+            updated = source[:main_start] + balance_divs(new_main) + source[main_end:]
         # The retired frame's behaviour script (header search, appearance group,
         # navigation column) has nothing left to drive on these pages.
         updated = re.sub(r'\s*<script[^>]*src="/assets/js/wiki-tools\.js[^"]*"[^>]*>\s*</script>', "", updated)
         # A figure whose caption repeats its alt is announced twice by a screen
         # reader; the picture is decorative there and its alt belongs empty.
         updated = dedupe_alt(updated)
+        # Last word on the wrapper count: the passes above edit the string, and
+        # one of them can leave a <div> open on the two articles whose source
+        # markup is unbalanced. A browser closes it at the end of <main>; so
+        # does this, and the page then round-trips through --check.
+        updated = balance_divs(updated)
         if updated == source:
             continue
         changed += 1

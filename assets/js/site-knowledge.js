@@ -43,7 +43,7 @@
     what: 'An independent, source-led knowledge reader and research workspace. It provides Wikimedia-backed article reading, cross-source discovery, structured answers, a local reading library and Amigo, a conversational assistant that can explain the wider world and how this site works.',
     stack: 'Plain HTML, CSS and JavaScript with no front-end framework, served from Cloudflare Pages. Cloudflare Pages Functions provide same-origin /api/chat, /api/research, /api/image and /api/wiki endpoints. OpenRouter is the preferred text provider when OPENROUTER_API_KEY is configured as a Cloudflare Pages Secret; otherwise Workers AI can provide text. Image generation remains on Workers AI.',
     independence: 'An independent project. It is not part of, or endorsed by, the Wikimedia Foundation; it reads Wikipedia through its public API and links every answer back to the article it came from.',
-    languages: 'The interface is English and हिन्दी. Content can be read in 117 languages, and questions can be asked in any of them.',
+    languages: 'The interface is in English. Article content can be read in 117 languages through the Translate panel, and questions can be asked in any of them — including हिन्दी.',
     privacy: 'No account or sign-in is required. Bookmarks, reading history and chat history are stored locally in this browser (Amigo uses IndexedDB with a localStorage fallback). General factual chat questions are researched through Wikimedia before answer generation. Site-specific questions use the published site guide. Chat messages and any attached content needed for an answer are sent to this site’s same-origin endpoint and then to the configured server-side AI provider (OpenRouter when its Secret is present, otherwise Workers AI). Provider credentials never reach the browser. Translation is a separate, user-initiated request to the selected translation service.',
     free: 'The site has no reader subscription tier or advertising and its own code is not published publicly. Public APIs and free-tier services may have rate limits or change their terms; hosted AI model usage can incur costs for the site operator. No analytics or session replay runs on the site.',
   };
@@ -180,8 +180,8 @@
     {
       id: 'languages',
       test: /(?:\b(?:which|what) languages?\b)|(?:\blanguages?\b[\s\S]{0,20}\b(?:site|supported|available)\b)|(?:\bkitni|kitne)\b[\s\S]{0,15}\b(?:bhasha|language)/i,
-      en: 'The interface is English and हिन्दी. Article content can be read in 117 languages through the Translate panel, and you can ask a question in any of them.',
-      hi: 'इंटरफ़ेस अंग्रेज़ी और हिन्दी में है। अनुवाद पैनल से आर्टिकल की सामग्री 117 भाषाओं में पढ़ी जा सकती है, और सवाल किसी भी भाषा में पूछा जा सकता है।',
+      en: 'The interface is in English. Article content can be read in 117 languages through the Translate panel, and you can ask a question in any of them, in any script.',
+      hi: 'इंटरफ़ेस अंग्रेज़ी में है। अनुवाद पैनल से आर्टिकल की सामग्री 117 भाषाओं में पढ़ी जा सकती है, और सवाल किसी भी भाषा या लिपि में पूछा जा सकता है।',
     },
     {
       id: 'amigo',

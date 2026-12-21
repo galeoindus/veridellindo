@@ -6,6 +6,12 @@ import { join, relative, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
+/* The cache-busting query belongs to this site's own assets, so only a path
+ * that starts with "/" is rewritten. The bare /([?&]v=)/ pattern this replaced
+ * also matched third-party URLs — an embedded YouTube video carries ?v=<id>,
+ * and the stamp was overwriting the video id with the build id. */
+const SITE_CACHE_BUST = /((?:src|href)="\/[^"]*?[?&]v=)[^&"'\s<>]+/g;
+
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const pkg = JSON.parse(await readFile(join(ROOT, 'package.json'), 'utf8'));
 const version = String(pkg.version || '').trim();
@@ -82,7 +88,7 @@ if (!commit) {
         ));
       }
       if (name.endsWith('.html') || name.endsWith('.webmanifest')) {
-        contents = contents.replace(/([?&]v=)[^&"'\s<>]+/g, '$1__BUILD__');
+        contents = contents.replace(SITE_CACHE_BUST, '$1__BUILD__');
       }
       hash.update(name).update('\0').update(contents).update('\0');
     }
@@ -102,7 +108,7 @@ for (const file of await walk(ROOT)) {
   // re-injected below, or a second build would undo the bundling.
   const hasBundle = /assets\/css\/bundle-/.test(html);
   const isReconstructed = /assets\/css\/reconstruction\.css/.test(html);
-  html = html.replace(/([?&]v=)[^&"'\s<>]+/g, `$1${build}`);
+  html = html.replace(SITE_CACHE_BUST, `$1${build}`);
   // Move legacy article inline scripts into an external file permitted by script-src 'self'.
   html = html.replace(/<script>\s*\/\* Read the article the way the breakdown reads:[\s\S]*?<\/script>/gi, `<script type="module" src="/assets/js/article-points.js?v=${build}" defer></script>`);
   // The image failure handler has to be listening before the first <img> in
@@ -458,7 +464,18 @@ let config = await readFile(configPath, 'utf8');
 config = config.replace(/(\bversion:\s*')[^']+(')/, `$1${version}$2`);
 await writeFile(configPath, config);
 
-await writeFile(join(ROOT, 'assets/version.json'), `${JSON.stringify({ version, commit, revisionType, built: new Date().toISOString() }, null, 2)}\n`);
+/* The build time comes from the commit, not from the wall clock. A wall-clock
+ * stamp made version.json change on every run, so the tree could never be
+ * compared with its own output and a CI check could only ever prove that the
+ * script agrees with itself. The committer date is the honest time for "this
+ * build", and it makes stamp:build reproducible. */
+let built;
+try {
+  built = execFileSync('git', ['show', '-s', '--format=%cI', commit], { cwd: ROOT, encoding: 'utf8' }).trim();
+} catch {
+  built = new Date().toISOString();
+}
+await writeFile(join(ROOT, 'assets/version.json'), `${JSON.stringify({ version, commit, revisionType, built }, null, 2)}\n`);
 process.stdout.write(`Build ${build}: stamped ${changed} HTML files, config.js and assets/version.json.\n`);
 
 // ── sitemap ────────────────────────────────────────────────────────────────

@@ -134,7 +134,7 @@ test('the public Credits page carries no internal source paths', () => {
   for (const path of ['assets/js/', 'assets/css/design/', 'functions/api/', 'scripts/ · test/', 'docs/ · .github/']) {
     assert.ok(!pages.includes("path: '" + path + "'"), 'internal path shown on the public page: ' + path);
   }
-  assert.ok(pages.includes("const CREDITS_ASOF = '13 December 2026'"));
+  assert.ok(pages.includes("const CREDITS_ASOF = '18 December 2026'"));
 });
 
 test('shared card families receive the same subtle colourful corner treatment', () => {

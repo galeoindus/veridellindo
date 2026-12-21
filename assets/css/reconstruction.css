@@ -1601,6 +1601,19 @@ img.image-fallback {
   z-index: 2 !important;
   background: var(--surface) !important;
 }
+/* An automation mark (GitHub Actions) is a brand glyph, not a photograph: keep
+   it whole inside the well with breathing room, on a white plate, the same way
+   the project cards draw their logos. Cropping it edge to edge cut the mark. */
+.credits-page .credit-person-avatar.is-mark {
+  background: #fff !important;
+  color: #26342c !important;
+}
+.credits-page .credit-person-avatar.is-mark > img {
+  object-fit: contain !important;
+  object-position: center !important;
+  padding: 9px !important;
+  background: #fff !important;
+}
 
 /* Sources & attribution: separate, breathable cards with no nested card shell. */
 .source-catalog-intro {

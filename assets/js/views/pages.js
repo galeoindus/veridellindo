@@ -535,14 +535,14 @@ export function renderStatic(name) {
  * business calling the GitHub API to tell you its own history.
  */
 
-const CREDITS_ASOF = '13 December 2026';
+const CREDITS_ASOF = '18 December 2026';
 
 /* One record of the project's dates, used by the release panel and by the
  * timeline below it. They used to be typed twice, and drifted: the panel said
  * v7.1.7 while the timeline still said "Latest release · v7.1.6". */
 const PROJECT_FOUNDED = { date: '20 October 2026', iso: '2026-10-20' };
 const FIRST_RELEASE = { version: 'v3.0.0', date: '23 October 2026', iso: '2026-10-23' };
-const LATEST_RELEASE = { version: `v${SITE.version}`, date: '13 December 2026', iso: '2026-12-13' };
+const LATEST_RELEASE = { version: `v${SITE.version}`, date: '18 December 2026', iso: '2026-12-18' };
 const DAYS_TO_FIRST_RELEASE_AFTER_FOUNDING = daysBetween(PROJECT_FOUNDED.iso, FIRST_RELEASE.iso);
 const DAYS_SINCE_FIRST_RELEASE = daysBetween(FIRST_RELEASE.iso, LATEST_RELEASE.iso);
 
@@ -578,7 +578,7 @@ const CREDIT_GROUPS = [
     intro: 'Public knowledge projects, structured data and media. Each project has its own reuse and attribution rules.',
     items: [
       { name: 'Wikipedia', what: 'Article text, summaries, article images and references are read from the public encyclopaedia. The original page remains linked.', detail: 'Knowledge source', licence: 'Text: CC BY-SA 4.0 · images: per-file licence', href: 'https://www.wikipedia.org/', logo: `${PROVIDERS}/wikipedia.png`, initials: 'W' },
-      { name: 'Wikidata', what: 'Structured facts, identifiers, labels and cross-language links connect related knowledge.', detail: 'Structured data', licence: 'CC0 1.0', href: 'https://www.wikidata.org/', logo: `${PROVIDERS}/wikidata.svg`, initials: 'WD' },
+      { name: 'Wikidata', what: 'Structured facts, identifiers, labels and cross-language links connect related knowledge.', detail: 'Structured data', licence: 'CC0 1.0', href: 'https://www.wikidata.org/', logo: '/assets/img/credits/wikidata.svg', initials: 'WD' },
       { name: 'Wikimedia Commons', what: 'Media repository used for article imagery. Each file retains its own creator credit and licence.', detail: 'Open media library', licence: 'Per-file licence', href: 'https://commons.wikimedia.org/', logo: `${PROVIDERS}/commons.png`, initials: 'WC' },
       { name: 'Wikimedia sister projects', logo: 'https://cdn.simpleicons.org/wikimediafoundation', what: 'Wikiquote, Wikisource, Wikinews, Wikibooks, Wikiversity, Wikivoyage and Wiktionary extend discovery beyond Wikipedia.', detail: 'Knowledge collections', licence: 'Project-specific CC BY-SA / CC BY terms', href: 'https://www.wikimedia.org/', initials: 'WM' },
     ],
@@ -587,9 +587,9 @@ const CREDIT_GROUPS = [
     title: 'Infrastructure and AI providers',
     intro: 'The hosting platform, server-side API gateway and model providers. Hosted services are not described as open-source software.',
     items: [
-      { name: 'Cloudflare Pages', what: 'Hosts the static site and serves the same-origin Pages Functions for chat, research, answers and Wikimedia reads.', detail: 'Hosting and API runtime', licence: 'Hosted platform service', href: 'https://pages.cloudflare.com/', logo: `${PROVIDERS}/cloudflare.png`, initials: 'CF' },
-      { name: 'OpenRouter', logo: 'https://cdn.simpleicons.org/openrouter', what: 'Preferred server-side text-model gateway when OPENROUTER_API_KEY is configured as a Cloudflare Pages Secret. The browser never receives the key.', detail: 'Preferred text AI gateway', licence: 'Hosted API · model pricing and provider terms vary', href: 'https://openrouter.ai/', initials: 'OR' },
-      { name: 'Cloudflare Workers AI', what: 'Provides text when OpenRouter is not configured or Workers AI is selected; Image generation remains on Workers AI.', detail: 'Text fallback / image generation', licence: 'Hosted inference service', href: 'https://developers.cloudflare.com/workers-ai/', logo: `${PROVIDERS}/cloudflare.png`, initials: 'AI' },
+      { name: 'Cloudflare Pages', what: 'Hosts the static site and serves the same-origin Pages Functions for chat, research, answers and Wikimedia reads.', detail: 'Hosting and API runtime', licence: 'Hosted platform service', href: 'https://pages.cloudflare.com/', logo: '/assets/img/credits/cloudflare.svg', initials: 'CF' },
+      { name: 'OpenRouter', logo: '/assets/img/credits/openrouter.svg', what: 'Preferred server-side text-model gateway when OPENROUTER_API_KEY is configured as a Cloudflare Pages Secret. The browser never receives the key.', detail: 'Preferred text AI gateway', licence: 'Hosted API · model pricing and provider terms vary', href: 'https://openrouter.ai/', initials: 'OR' },
+      { name: 'Cloudflare Workers AI', what: 'Provides text when OpenRouter is not configured or Workers AI is selected; Image generation remains on Workers AI.', detail: 'Text fallback / image generation', licence: 'Hosted inference service', href: 'https://developers.cloudflare.com/workers-ai/', logo: '/assets/img/credits/cloudflare.svg', initials: 'AI' },
     ],
   },
   {
@@ -598,8 +598,8 @@ const CREDIT_GROUPS = [
     items: [
       { name: 'Google Translate', what: 'An optional translation route. Article text is sent to the service only when a reader starts a translation.', detail: 'Machine translation', licence: 'Hosted service · terms apply', href: 'https://translate.google.com/', logo: `${PROVIDERS}/translate.png`, initials: 'GT' },
       { name: 'MyMemory', what: 'An additional translation route used by the article translation feature.', detail: 'Translation service', licence: 'Hosted service · free limits may change', href: 'https://mymemory.translated.net/', logo: 'https://mymemory.translated.net/favicon.ico', initials: 'MM' },
-      { name: 'Transformers.js', what: 'Runs the optional sentence-embedding pipeline in the browser for local semantic ranking.', detail: 'Browser-side ML library', licence: 'Apache-2.0', href: 'https://github.com/huggingface/transformers.js', logo: 'https://github.com/huggingface.png?size=96', initials: 'TJ' },
-      { name: 'all-MiniLM-L6-v2', what: 'The compact sentence-embedding model used by “Understand meaning”. It re-orders sentences; it does not write facts.', detail: 'On-device semantic model', licence: 'Apache-2.0', href: 'https://huggingface.co/Xenova/all-MiniLM-L6-v2', logo: 'https://huggingface.co/favicon.ico', initials: 'ML' },
+      { name: 'Transformers.js', what: 'Runs the optional sentence-embedding pipeline in the browser for local semantic ranking.', detail: 'Browser-side ML library', licence: 'Apache-2.0', href: 'https://github.com/huggingface/transformers.js', logo: '/assets/img/credits/huggingface.svg', initials: 'TJ' },
+      { name: 'all-MiniLM-L6-v2', what: 'The compact sentence-embedding model used by “Understand meaning”. It re-orders sentences; it does not write facts.', detail: 'On-device semantic model', licence: 'Apache-2.0', href: 'https://huggingface.co/Xenova/all-MiniLM-L6-v2', logo: '/assets/img/credits/huggingface.svg', initials: 'ML' },
     ],
   },
   {
@@ -623,7 +623,7 @@ const CREDIT_GROUPS = [
 const CREDIT_PEOPLE = [
   { name: 'Bhola Kumar', role: 'Project creator and maintainer. Responsible for product direction, design, code, writing, review and releases.', kind: 'Human maintainer', href: 'https://github.com/galeoindus', avatar: 'https://github.com/galeoindus.png?size=128', initials: 'BK' },
   { name: 'Veridellindo project mark', role: 'The site’s own identity and visual system. This is the project mark, not a separate human contributor.', kind: 'Project identity', avatar: brandAsset('logo-96.png'), initials: 'IM' },
-  { name: 'GitHub Actions', role: 'Automates build stamping and deployment workflows when changes are pushed to the repository.', kind: 'Repository automation', href: 'https://github.com/features/actions', avatar: 'https://github.com/github-actions.png?size=128', initials: 'GA' },
+  { name: 'GitHub Actions', role: 'Automates build stamping and deployment workflows when changes are pushed to the repository.', kind: 'Repository automation', href: 'https://github.com/features/actions', avatar: '/assets/img/credits/githubactions.svg', mark: true, initials: 'GA' },
   { name: 'Dependabot', role: 'Keeps dependency update proposals visible so project dependencies can be reviewed and maintained.', kind: 'Dependency automation', href: 'https://github.com/dependabot', avatar: 'https://github.com/dependabot.png?size=128', initials: 'DB' },
 ];
 
@@ -830,7 +830,10 @@ export function renderCredits() {
       : { class: 'credit-person-card' };
     const card = el(tag, attrs);
     const avatarKind = person.avatar?.includes('github.com/galeoindus') ? ' is-photo' : '';
-    const personAvatar = el('span', { class: `credit-person-avatar credit-person-avatar-v2${avatarKind}`, 'aria-hidden': 'true' });
+    /* A brand mark is not a photograph: it is contained inside the well with
+       breathing room instead of being cropped edge to edge. */
+    const markKind = person.mark ? ' is-mark' : '';
+    const personAvatar = el('span', { class: `credit-person-avatar credit-person-avatar-v2${avatarKind}${markKind}`, 'aria-hidden': 'true' });
     personAvatar.append(el('span', { class: 'credit-person-initials', text: person.initials }));
     if (person.avatar) {
       const image = el('img', { alt: '', loading: 'lazy', decoding: 'async' });

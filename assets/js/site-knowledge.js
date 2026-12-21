@@ -73,7 +73,7 @@
   var features = [
     'Ask a question and get a sourced answer; open the same thing as a structured article breakdown.',
     'Search, topics, an on-this-day timeline, an explore page and a cross-source library search.',
-    'Fourteen published articles with references, plus Markdown export of any answer or article.',
+    'Twenty-two published articles with references, plus Markdown export of any answer or article.',
     'Translation of an article into 117 languages, with the source text kept beside it.',
     'Bookmarks and reading history that never leave the device.',
     'Light, dark and system themes, a reading-comfort mode, and a reading-progress bar.',

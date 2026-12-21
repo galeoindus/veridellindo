@@ -92,8 +92,11 @@
     });
   });
 
-  // the app's own diagnostic sink can forward the errors it records
-  window.reportError = function (message, detail) {
+  /* `window.reportError` is the platform's own: it re-dispatches an ErrorEvent
+   * so the console and any listener see it. Overwriting it with a two-argument
+   * sink meant `reportError(new Error(…))` no longer reached the console at
+   * all. The app's diagnostic sink gets its own name. */
+  window.veridellReportError = function (message, detail) {
     report({ message: message, stack: detail && detail.stack, source: 'app' });
   };
 })();

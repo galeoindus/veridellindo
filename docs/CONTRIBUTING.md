@@ -12,8 +12,10 @@ public pull-request queue.
   use a model, but only over the selected source passages, with citation markers
   preserved and an honest "not in the sources" answer when the passages are
   thin. A change that lets the app invent uncited facts is out of scope.
-- **Backend only for grounded AI.** The one server-side component is
-  `functions/api/chat.js`, the assistant endpoint. It may read
+- **Backend only for grounded AI.** The server-side components are the Pages
+  Functions in `functions/api/` — `chat.js`, `research.js`, `answer.js`,
+  `image.js` and `wiki.js` — behind the shared `_ai.js`, `_http.js` and
+  `_limit.js`. They may read
   credentials from Cloudflare encrypted Secrets only — never from browser code,
   `.env.example`, commits or logs. No database, no accounts.
 - **No tracking at all.** Microsoft Clarity was removed in 6.12.0 and the site
@@ -29,8 +31,11 @@ npx serve . -l 4173   # serve at http://localhost:4173
 
 There is no build step. Edit a file, reload.
 
-- `assets/css/styles.css` is the design system and should stay intact; put
-  additions and corrections in `assets/css/app.css`.
+- `assets/css/reconstruction.css` is the design system for the app shell and
+  should stay intact; the tokens live in `assets/css/design/tokens.css` and the
+  brand palette in `assets/css/brand-refresh.css`. Put additions in the sheet
+  that owns the component rather than starting a new one. (`styles.css` and
+  `app.css` no longer exist; both were removed in 7.1.34.)
 - Keep modules small and documented — every file opens with a short comment
   saying what it is for.
 - Match the existing class names. The stylesheet already describes the
@@ -41,7 +46,8 @@ There is no build step. Edit a file, reload.
 1. `node --check` passes on every file in `assets/js/`.
 2. Every view still renders with no console errors, in both light and dark.
 3. Keyboard-only navigation still reaches every control.
-4. Nothing personal is stored anywhere but `localStorage`.
+4. Nothing personal leaves the device: bookmarks, history and preferences are
+   in `localStorage`, and Amigo's conversation history is in IndexedDB.
 
 ## Branches, `main`, and the build stamp
 

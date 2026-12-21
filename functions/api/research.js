@@ -742,9 +742,14 @@ export async function onRequestPost({ request, env = {} }) {
   if (sisterProject) jobs.push(sisterProjectSearch(sisterProject, queries[0] || question, lang));
 
   let failedRequests = 0;
+  /* Counted apart from the total: the entity and summary phases add to
+   * failedRequests too, so comparing that total with jobs.length made the
+   * "Wikimedia did not respond" message unreachable in exactly the case it
+   * describes. */
+  let failedSearches = 0;
   const settled = await Promise.all(jobs.map(async (job) => {
     try { return await job; }
-    catch { failedRequests += 1; return []; }
+    catch { failedRequests += 1; failedSearches += 1; return []; }
   }));
   const candidates = settled.flat().filter(Boolean);
   const media = candidates.filter((item) => item.kind === 'media').slice(0, MAX_MEDIA);
@@ -781,7 +786,7 @@ export async function onRequestPost({ request, env = {} }) {
   };
   const warnings = [];
   if (!sources.length) {
-    warnings.push(failedRequests === jobs.length
+    warnings.push(failedSearches === jobs.length
       ? 'Wikimedia APIs did not respond to this request. No live source verification was completed.'
       : 'No relevant Wikimedia article or entity was found for these queries.');
   } else if (failedRequests > 0) {
@@ -825,5 +830,5 @@ export async function onRequestGet({ env = {} }) {
 export async function onRequest({ request, env = {} }) {
   if (request.method === 'POST') return onRequestPost({ request, env });
   if (request.method === 'GET') return onRequestGet({ env });
-  return json({ ok: false, error: 'method_not_allowed' }, 405);
+  return json({ ok: false, error: 'method_not_allowed' }, 405, { allow: 'GET, POST' });
 }

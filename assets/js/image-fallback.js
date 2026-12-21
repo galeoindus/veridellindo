@@ -6,10 +6,15 @@ document.addEventListener('error', (event) => {
 
   // The legacy Article of the Day has its own retry strategy. Let it try its
   // alternate source before the global branded fallback takes over.
-  if (image.closest('.aotd-media')) return;
+  if (image.closest('.aotd-media, .potd-media')) return;
 
-  // Brand and people tiles have a deliberate initials fallback underneath.
-  if (image.closest('.credit-avatar, .credit-person-avatar, .credit-tile, .src-brand-mark')) {
+  /* Tiles that carry a deliberate fallback of their own: a brand mark on the
+   * credit pages, a person's avatar, a source's mark. Replacing those with the
+   * site's own logo is an attribution error, not a graceful degradation — the
+   * Sarvam card would show Veridellindo's mark. `.credit-tile` was in this list
+   * but no live renderer emits it; `.credit-logo-frame` (21 cards) was missing
+   * and is the one that matters. */
+  if (image.closest('.credit-avatar, .credit-person-avatar, .credit-logo-frame, .credit-sarvam-logo, .source-attribution-brand, .src-brand-mark')) {
     image.remove();
     return;
   }

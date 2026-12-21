@@ -23,7 +23,10 @@ import urllib.parse
 import urllib.request
 from bs4 import BeautifulSoup, NavigableString
 
-# The date a page is published or last reviewed, for the Article structured data.
+# The source's own revision date, for the Article structured data. It used to
+# fall back to today's date, so every page claimed it was published on the day
+# it was last regenerated — false metadata, and a diff on all 22 pages on every
+# run even when nothing had changed. A date that is not known is now left out.
 TODAY_ISO = datetime.date.today().isoformat()
 
 # The repository root, so the script can be run from anywhere.
@@ -825,6 +828,23 @@ def related_card(title, article_map=None):
     )
 
 
+def date_fields(art):
+    """The Article dates, and only the ones actually known.
+
+    Google asks for a publication date; a wrong one is worse than a missing
+    one, so an article whose source revision timestamp was never read simply
+    carries no date fields.
+    """
+    published = art.get("published") or art.get("modified")
+    modified = art.get("modified") or art.get("published")
+    fields = {}
+    if published:
+        fields["datePublished"] = published
+    if modified:
+        fields["dateModified"] = modified
+    return fields
+
+
 def page_html(art, related, article_map=None):
     canonical = f"{ORIGIN}/articles/{slug(art['title'])}/"
     # A one-line Wikidata description is too thin to be a search snippet — a
@@ -856,8 +876,7 @@ def page_html(art, related, article_map=None):
         # date for "when this text was last updated at the source".
         "author": {"@type": "Organization", "name": "Veridellindo", "url": ORIGIN + "/"},
         "publisher": {"@type": "Organization", "name": "Veridellindo", "url": ORIGIN + "/"},
-        "datePublished": art.get("published") or art.get("modified") or TODAY_ISO,
-        "dateModified": art.get("modified") or art.get("published") or TODAY_ISO,
+        **date_fields(art),
         "isAccessibleForFree": True,
     }, ensure_ascii=False)
 
@@ -1364,7 +1383,7 @@ def main():
       <div><strong>Project</strong><a href="/#/credits">Credits &amp; contributors</a><a href="/#/sources">Sources &amp; attribution</a><a href="/#/privacy">Privacy</a></div>
     </div>
     <div class="footer-legal">
-      <p>Wikipedia article text is available under the Creative Commons Attribution-ShareAlike Licence (CC BY-SA 4.0). Wikidata data is released under CC BY-SA 4.0. Veridellindo is independent and is not affiliated with the Wikimedia Foundation.</p>
+      <p>Wikipedia article text is available under the Creative Commons Attribution-ShareAlike Licence (CC BY-SA 4.0). Wikidata data is released under CC0 1.0. Veridellindo is independent and is not affiliated with the Wikimedia Foundation.</p>
       <p>Veridellindo <span id="appVersion">v{VERSION}</span> <span id="appBuild" class="foot-build"></span></p>
     </div>
   </footer>

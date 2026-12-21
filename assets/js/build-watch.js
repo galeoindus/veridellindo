@@ -169,9 +169,11 @@
       }
       updating = true;
       showUpdateNotice();
-      // A plain reload() can be answered from the browser's own cache. Asking
-      // for the same page under a build-specific query string cannot be.
-      window.setTimeout(() => { hardRefresh(commit || String(info.version)); }, 900);
+      /* This used to schedule hardRefresh() 900 ms later, which is not long
+       * enough to read the notice and throws away whatever the reader was
+       * doing: a half-typed question, a running translation, the scroll
+       * position. The notice carries a "Refresh now" button, so the reader
+       * decides. `updating` still stops the poll from re-checking. */
     } catch {
       // Offline or version endpoint temporarily unavailable; retry later.
     } finally {

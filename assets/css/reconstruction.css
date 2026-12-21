@@ -705,6 +705,15 @@ body:not(.page-article) main#main { padding-top: 22px; }
   display: inline-flex; align-items: center; padding: 5px 11px; border: 1px solid var(--line);
   border-radius: 999px; background: rgba(255,255,255,.55); color: var(--muted); font-size: 11.5px; white-space: nowrap;
 }
+/* The plate above is a light-theme literal. In dark mode it stayed near-white
+ * under light text — about 1.6:1 — so the chips were the one thing on the page
+ * that could not be read. */
+html[data-theme="dark"] .credits-page .credit-origin-chip,
+html[data-theme="dark"] .credits-page .credit-identity-chip {
+  background: rgba(255,255,255,.08);
+  border-color: rgba(255,255,255,.18);
+  color: var(--text);
+}
 
 /* the five project facts, as one card of five cells */
 

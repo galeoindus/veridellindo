@@ -239,9 +239,12 @@ export async function onRequestGet({ request }) {
     headers: {
       'content-type': upstream.headers.get('content-type') || 'application/json; charset=utf-8',
       'cache-control': `public, max-age=${TTL}`,
-      /* Same origin, so this is belt and braces — but it keeps the proxy usable
-       * from a preview deployment on another host. */
-      'access-control-allow-origin': '*',
+      /* No access-control-allow-origin: this route exists so the site's own
+       * pages can read Wikimedia without a third-party request, and a wildcard
+       * here would let any page on the web spend this deployment's Wikimedia
+       * quota and User-Agent reputation — the exact outcome the caller limit
+       * above exists to prevent. A preview deployment is same-origin with
+       * itself, so it needs no header either. */
       'x-content-type-options': 'nosniff',
       'x-veridellindo-source': 'wikimedia',
     },

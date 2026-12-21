@@ -72,7 +72,7 @@ jobs:
             if (!versionMarker || versionMarker[1] !== pkg.version) errors.push(`${relative(root, file)} has no current semantic version`);
           }
           if (errors.length) {
-            console.error(errors.join('\\n'));
+            console.error(errors.join('\n'));
             process.exit(1);
           }
           console.log(`Verified ${expectedBuild}, lockfile/config and ${pages.length} HTML pages.`);

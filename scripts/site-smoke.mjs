@@ -103,7 +103,12 @@ ws.on('message', async (raw) => {
     errors.push(`EXC ${(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text || '').split('\n')[0].slice(0, 160)}`);
   }
   if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') {
-    errors.push(`LOG ${m.params.entry.text.slice(0, 160)}`);
+    /* The URL is carried on the entry. Filtering on the message text could not
+     * tell a missing script from the /api/wiki 404 this preview expects — every
+     * one of them reads "Failed to load resource" — so a page with no CSS
+     * passed. */
+    const where = m.params.entry.url ? ` <- ${m.params.entry.url}` : '';
+    errors.push(`LOG ${m.params.entry.text.slice(0, 160)}${where}`);
   }
   if (m.method !== 'Fetch.requestPaused') return;
   const { requestId, request } = m.params;
@@ -175,7 +180,9 @@ for (const route of routes) {
    * client's fallback runs. The static-page loop below has always filtered
    * exactly this noise; the route loop did not, so every route that reads a
    * source was reported as an error. Uncaught exceptions still count. */
-  const bad = errors.filter((e) => !/favicon|404|Failed to load resource/i.test(e));
+  /* An exception always counts. A failed resource counts unless it is the
+   * favicon or a route this preview has no Function for. */
+  const bad = errors.filter((e) => e.startsWith('EXC') || !(/favicon/i.test(e) || /\/api\//.test(e)));
   rows.push({ route, view: info.view, len: info.len, errors: bad });
 }
 
@@ -185,7 +192,7 @@ for (const path of pages) {
   await send('Page.navigate', { url: `${BASE}${path}` }).catch(() => {});
   await sleep(2200);
   const info = await ev(`({ len: document.body.textContent.trim().length, title: document.title })`);
-  const bad = errors.filter((e) => !/favicon|404|Failed to load resource/i.test(e));
+  const bad = errors.filter((e) => e.startsWith('EXC') || !(/favicon/i.test(e) || /\/api\//.test(e)));
   rows.push({ route: path, view: 'page', len: info.len, errors: bad });
 }
 

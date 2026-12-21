@@ -67,8 +67,12 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      # Playwright is a devDependency, so `npm ci` above already installed the
+      # package. It was not declared at all before, so `npx` fetched whatever
+      # `playwright` was latest at run time — an unpinned browser behind a
+      # pinned lockfile. `--no-install` refuses to fetch it again.
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        run: npx --no-install playwright install --with-deps chromium
       - name: Point the check at the installed browser
         run: |
           # The first attempt exported an empty path, so the script fell back to a
@@ -99,3 +103,7 @@ jobs:
       # gate" gated two of six. All of them now honour CHROME_BIN.
       - name: Back navigation, translation and interaction
         run: npm run check:browser
+      # The axe sweep existed as `npm run check:a11y` and no workflow ran it, so
+      # the accessibility contract was enforced only by source assertions.
+      - name: Accessibility sweep
+        run: npm run check:a11y

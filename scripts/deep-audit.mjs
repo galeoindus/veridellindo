@@ -135,7 +135,7 @@ for (const file of pythonFiles) {
   try {
     execFileSync('python3', ['-c', 'import ast, pathlib, sys; ast.parse(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"), filename=sys.argv[1])', file], { stdio: 'pipe' });
   } catch (error) {
-    add('python', `${label}: syntax — ${String(error.stderr || error.message).split('\\n').slice(0, 2).join(' ')}`);
+    add('python', `${label}: syntax — ${String(error.stderr || error.message).split('\n').slice(0, 2).join(' ')}`);
   }
 }
 

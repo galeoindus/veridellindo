@@ -21,6 +21,19 @@
 /** Devanagari block, and the danda that ends a Hindi sentence. */
 const DEVANAGARI = /[\u0900-\u097F]/;
 const LATIN = /[A-Za-z]/;
+/* The Indic scripts this site publishes, and the tag a synthesiser needs for
+ * each. Bengali and Assamese share a block; bn-IN is the tag both providers
+ * accept, so that is the one used. */
+const SCRIPT_LANGS = [
+  [/[\u0980-\u09FF]/g, 'bn-IN'],
+  [/[\u0A00-\u0A7F]/g, 'pa-IN'],
+  [/[\u0A80-\u0AFF]/g, 'gu-IN'],
+  [/[\u0B00-\u0B7F]/g, 'or-IN'],
+  [/[\u0B80-\u0BFF]/g, 'ta-IN'],
+  [/[\u0C00-\u0C7F]/g, 'te-IN'],
+  [/[\u0C80-\u0CFF]/g, 'kn-IN'],
+  [/[\u0D00-\u0D7F]/g, 'ml-IN'],
+];
 
 /** Abbreviations that end with a full stop but do not end a sentence. */
 const ABBREVIATIONS = new Set([
@@ -154,6 +167,14 @@ export function langFor(value, fallback = 'en-IN') {
   const text = String(value == null ? '' : value);
   const dev = (text.match(/[\u0900-\u097F]/g) || []).length;
   const lat = (text.match(/[A-Za-z]/g) || []).length;
+  /* Ten of the twelve Indian content languages are not Devanagari, and this
+   * used to fall through to the en-IN default for every one of them — a
+   * Bengali or Tamil article read aloud by an English voice. The script
+   * decides the tag before the Devanagari/Latin comparison does. */
+  for (const [pattern, tag] of SCRIPT_LANGS) {
+    const hits = (text.match(pattern) || []).length;
+    if (hits > dev && hits > lat) return tag;
+  }
   if (!dev && !lat) return fallback;
   if (dev && !lat) return 'hi-IN';
   if (lat && !dev) return 'en-IN';
@@ -222,8 +243,16 @@ function cutParagraph(para, maxChars) {
 function endsOnAbbreviation(candidate) {
   const lastWord = candidate.replace(/[.!?\u0964]+$/, '').split(/[\s(]/).pop() || '';
   const bare = lastWord.toLowerCase().replace(/\.$/, '');
+  /* A lone capital is an initial ("A. P. J. Abdul Kalam"), and it comes first:
+   * LETTER_WORDS lists "a" and "i" as ordinary words, so the article "a" was
+   * answering this question and every initial "A." ended a sentence. */
+  if (/^[A-Z]$/.test(lastWord)) return true;
   if (LETTER_WORDS[bare]) return false;
-  return ABBREVIATIONS.has(bare) || /^[A-Z]$/.test(lastWord) || /\d$/.test(lastWord);
+  /* A sentence ending in a year ("… landed on 23 August 2023.") is a real
+   * sentence end. The old test matched any trailing digit, so on an
+   * encyclopaedia — where most sentences end in a year — two sentences were
+   * fused into one prosody unit. Only a decimal keeps its full stop. */
+  return ABBREVIATIONS.has(bare) || /^\d+\.\d+$/.test(lastWord);
 }
 
 /**

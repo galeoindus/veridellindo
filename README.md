@@ -36,11 +36,11 @@ verifiable from this repository and what is the owner's record — is in
 
 ## What this release changes
 
-The 7.1.6 release line continues the site's source-first reading model on one
+The 7.1.48 release line continues the site's source-first reading model on one
 identity, a shared design system and a checked set of pages. The application is
 plain HTML, CSS and JavaScript modules, with Cloudflare Pages Functions for
 server-side features. This document describes the repository as it exists on
-13 December 2026.
+18 December 2026.
 
 **One name, everywhere.** The product, the package, the Pages project, the
 manifest, the storage keys, the meta tags and the canonical host are all
@@ -62,7 +62,7 @@ maskable app icon, the multi-size `favicon.ico`, both self-contained SVG
 wrappers and the social card — and every one of them is rendered from that
 vector at its own size rather than resampled from one bitmap.
 
-**Every page checked, not just the home page.** All 22 HTML entry points now
+**Every page checked, not just the home page.** All 31 HTML entry points now
 carry a skip link that lands on a real landmark, a canonical address, and
 structured data. The 404 is the one exception to both, because a missing page
 has no address to claim and nothing to describe.
@@ -360,11 +360,11 @@ section and old ones are never rewritten.
   `config.js` and `assets/version.json`. `npm run check` fails if they disagree.
 - One name, in the package, the manifest, `wrangler.toml`, the canonical host
   and the meta tags. `test/identity.test.mjs` fails if a second one appears.
-- All 22 pages carry a skip link that lands on an id that exists; the 21
+- All 31 pages carry a skip link that lands on an id that exists; the 30
   indexable pages also carry a canonical address and structured data. The 404 is
   the exception, because a missing page has no address to claim. The same test
   checks all three and exempts the 404 by name.
-- Generated files — the four CSS bundles, `sitemap.xml`, `assets/version.json` —
+- Generated files — the CSS bundle, `sitemap.xml`, `assets/version.json` —
   are written by scripts. A diff in one of them means a script ran, not that
   someone typed.
 - A key never enters the tree. `weekly-audit.mjs` scans every text file for the
@@ -404,7 +404,7 @@ Pages Functions rather than files:
 ### Full stack, including the Functions (Wrangler)
 
 ```bash
-npm ci                            # 52 packages; needed for the checks and for Wrangler
+npm ci                            # 75 packages; needed for the checks and for Wrangler
 npm run dev                       # wrangler pages dev . --port 4173
 ```
 
@@ -430,7 +430,7 @@ because `npx` downloads Wrangler.
 ### Checking the install
 
 ```bash
-npm test          # 477 assertions over the behaviour that ships
+npm test          # 478 tests over the behaviour that ships
 npm run check     # module graph, asset paths, one build id, the article frame
 npm run doctor    # the six repository scans (add :full for the test suite too)
 ```

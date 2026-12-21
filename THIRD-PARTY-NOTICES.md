@@ -2,7 +2,13 @@
 
 This site ships no third-party CSS framework, icon set or animation library.
 Every stylesheet under `assets/css/design/`, every component rule and every icon
-used by the interface is authored for this project and lives in this repository.
+drawn into the interface chrome is authored for this project and lives in this
+repository.
+
+Brand marks are the exception, and they are not interface icons: the Credits
+and Sources & attribution pages show other owners' logos to identify the
+projects and services this site uses. Those marks belong to their owners, are
+shown unaltered, and are listed in "Brand marks shown at runtime" below.
 
 Two JavaScript libraries are loaded at runtime, on demand, and are listed below:
 they are fetched from a public CDN only when the feature that needs them is
@@ -14,6 +20,24 @@ used, never on page load.
 | --- | --- | --- | --- |
 | @huggingface/transformers | 3.0.2 | Apache-2.0 | `assets/js/rank.js` — the optional "Understand meaning" sentence ranker, with the `Xenova/all-MiniLM-L6-v2` weights |
 | pdf.js | 3.11.174 | Apache-2.0 | `amigo/app.js` — reading a PDF the reader attaches |
+
+## Brand marks shown at runtime
+
+These are other owners' trademarks, shown only to identify the project or
+service named beside them. Nothing here is redistributed as part of this
+project's own assets, and each remains under its owner's brand rules.
+
+| Mark | Where it is shown | Source |
+| --- | --- | --- |
+| Wikimedia project marks (Wikipedia, Wikidata, Commons, Wikiquote, Wikisource, Wikibooks, Wikiversity, Wikivoyage, Wiktionary, Wikinews) | Credits, Sources & attribution | `cdn.simpleicons.org`, `commons.wikimedia.org`, local files under `assets/img/providers/` |
+| Cloudflare | Credits, Sources & attribution | local `assets/img/credits/cloudflare.svg` (Simple Icons) |
+| OpenRouter | Credits, Sources & attribution | `openrouter.ai/brand` — the official glyph, unaltered |
+| GitHub Actions | Credits, Sources & attribution | local `assets/img/credits/githubactions.svg` (Simple Icons) |
+| Hugging Face | Credits, Sources & attribution | local `assets/img/credits/huggingface.svg` |
+| Project Gutenberg, Internet Archive, PubMed | Sources & attribution | `cdn.simpleicons.org` |
+| Open Library, Crossref, OpenAlex, Europe PMC, DOAJ, MyMemory | Credits, Sources & attribution | each service's own favicon |
+| GitHub organisation avatars (Beautiful Soup, lxml, Chromium, jsdom, axe-core, ws, Dependabot) | Credits, Sources & attribution | `github.com/<owner>.png`, used as an identifier where no separate brand mark is published |
+| Sarvam AI | Credits | the owner's own wordmark, `assets/img/partners/` |
 
 ## Development-only packages
 

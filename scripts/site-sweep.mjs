@@ -10,8 +10,11 @@
  */
 import { spawn } from 'node:child_process';
 import { readdirSync, statSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import WebSocket from 'ws';
+
+const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
 const BASE = process.argv[2] || 'http://127.0.0.1:4173';
 const PORT = 9371;
@@ -37,7 +40,9 @@ function routes() {
       walk(full, route);
     }
   };
-  walk('.', '');
+  /* Walked from the working directory, so launching the script from anywhere
+   * else found no routes and printed "all 1 routes clean" — a vacuous pass. */
+  walk(ROOT, '');
   return [...new Set(found)];
 }
 

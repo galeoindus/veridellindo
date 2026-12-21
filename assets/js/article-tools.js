@@ -13,9 +13,17 @@
     tocPanel.addEventListener('toggle', () => { tocPanel.dataset.userToggled = 'true'; }, { once: true });
   }
 
+  /* A hand-edited or truncated fragment (#%E0%A4) makes decodeURIComponent
+   * throw, which used to abort this whole block — the scrollspy and the Save
+   * button both stopped wiring. router.js already keeps a safeDecode for the
+   * same reason. */
+  const safeDecode = (segment) => {
+    try { return decodeURIComponent(segment); } catch { return segment; }
+  };
+
   const tocLinks = [...document.querySelectorAll('.toc a[href^="#"], .toc-list a[href^="#"]')];
   const targets = tocLinks
-    .map((a) => ({ link: a, el: document.getElementById(decodeURIComponent(a.hash.slice(1))) }))
+    .map((a) => ({ link: a, el: document.getElementById(safeDecode(a.hash.slice(1))) }))
     .filter((x) => x.el);
 
   /* Scrollspy: the section whose heading is the last one above the reading
@@ -45,7 +53,7 @@
   document.addEventListener('click', (event) => {
     const a = event.target.closest('a[href^="#"]');
     if (!a) return;
-    const id = decodeURIComponent(a.hash.slice(1));
+    const id = safeDecode(a.hash.slice(1));
     const el = id && document.getElementById(id);
     if (!el) return;
     event.preventDefault();
@@ -70,7 +78,14 @@
     const bookmarkTitle = bookmarkButton.dataset.bookmark || title;
     const bookmarkLang = bookmarkButton.dataset.lang || 'en';
     const isSaved = () => readBookmarks().some((row) => row.title === bookmarkTitle && row.lang === bookmarkLang);
-    const paint = () => { bookmarkButton.textContent = isSaved() ? '\u2605 Saved' : '\u2606 Save'; };
+    const paint = () => {
+      const saved = isSaved();
+      bookmarkButton.textContent = saved ? '\u2605 Saved' : '\u2606 Save';
+      /* A toggle that only changes its label tells a screen reader nothing
+       * about its state. */
+      bookmarkButton.setAttribute('aria-pressed', saved ? 'true' : 'false');
+      bookmarkButton.setAttribute('aria-label', saved ? 'Remove this article from your saved list' : 'Save this article to your saved list');
+    };
     paint();
     bookmarkButton.addEventListener('click', () => {
       const list = readBookmarks();

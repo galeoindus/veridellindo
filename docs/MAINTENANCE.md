@@ -47,15 +47,17 @@ One answer, in one place, so the docs stop disagreeing:
 |---|---|
 | `wrangler.toml` `[ai]` | Declares the `AI` binding used by the Pages Function; verify the binding is enabled for production and preview in Cloudflare Pages settings |
 | Pages Function binding | `env.AI` must be available to `functions/api/chat.js` in production and preview |
-| Dashboard secrets | None. No Function in this repository reads a provider key; the twelve `OPENROUTER_API_KEY_*` slots and the single legacy key were removed with the second provider |
-| Default request path | Workers AI, always. The client sends a model id; the Function checks it against a server-owned allowlist and otherwise takes the default |
-| Fallback | None. A turn either answers or reports that it could not; there is no second provider to switch to |
+| Dashboard secrets | `OPENROUTER_API_KEY` (optional). `functions/api/_ai.js` reads it, and when it is set `pickProvider` returns `openrouter` **first** — see the file, not this table, for the order. Optional companions: `OPENROUTER_MODEL`, `OPENROUTER_ALLOWED_MODELS` |
+| Default request path | OpenRouter when `OPENROUTER_API_KEY` is a Pages Secret, otherwise Workers AI. The client may ask for a model; the Function checks it against a server-owned allowlist |
+| Fallback | Workers AI when OpenRouter is not configured. With neither provider the turn reports that it could not answer |
 | Research | `/api/research` runs before every ordinary text answer: query fan-out plus Wikipedia, Wikidata, Wikimedia Commons and relevant Wikimedia sister projects only; third-party search providers are disabled |
 | Google Gemini | Not integrated in this checkout; add a dedicated server-side adapter only after the API, budget, grounding and citation contracts are approved |
 
 The active Pages Functions do not read `AI_PROVIDER`, `WORKERS_AI_MODEL`,
 `OPENROUTER_FREE_ONLY`, `ENABLE_PAID_AI`, `ALLOW_PAID_FALLBACK` or
-`OPENROUTER_MODEL_TIER`. Do not treat those legacy template values as active
+`OPENROUTER_MODEL_TIER`. They do read `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`,
+`OPENROUTER_ALLOWED_MODELS` and, in `functions/api/image.js`,
+`IMAGE_DAILY_LIMIT` and `IMAGE_MIN_INTERVAL_MS`. Do not treat those legacy template values as active
 runtime controls. The model ids are hard-coded in `functions/api/chat.js` and
 `functions/api/research.js` and should be changed through a reviewed code
 change.

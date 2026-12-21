@@ -106,7 +106,10 @@ def build_main(source: str) -> str | None:
     prose_start = main_html.rfind("<div", 0, prose_start)
     prose_end = match_close(main_html, prose_start, "div")
     if prose_end < 0:
-        return None
+        # A page whose prose <div> is never closed is exactly what --check is
+        # here to catch. Returning None called it "already framed", so main()
+        # printed "every published article carries the frame" and exited 0.
+        raise Unrecognised("unclosed prose <div>")
     prose_html = inner(main_html, prose_start, prose_end, "div")
 
     # References and notes move out of the text and become the endmatter, the

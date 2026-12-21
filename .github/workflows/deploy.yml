@@ -31,6 +31,15 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+      # This job used to publish on whatever Node the runner happened to ship,
+      # with no install and no check: a commit that never passed CI — or a dirty
+      # working tree, via --commit-dirty — could go straight to production.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
 
       - name: Do we have Cloudflare credentials?
         id: check
@@ -51,6 +60,15 @@ jobs:
           BUILD_COMMIT: ${{ github.sha }}
         run: npm run stamp:build
 
+      # The gate the workflow never had. `verify` is the same command CI runs
+      # on a push, so what is published has at least passed the unit suite and
+      # the repository checks.
+      - name: Verify before publishing
+        if: steps.check.outputs.ready == 'true'
+        env:
+          BUILD_COMMIT: ${{ github.sha }}
+        run: npm run verify
+
       # A Pages project has to exist before anything can be published to it. On
       # a fresh Cloudflare account there is none, and `pages deploy` answers
       # "Project not found" — which is what a move to a new account looks like
@@ -69,4 +87,6 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy . --project-name=veridellindo --branch=main --commit-dirty=true
+          # --commit-dirty=true published uncommitted edits as production. The
+          # checkout is clean, and the build is stamped from github.sha.
+          command: pages deploy . --project-name=veridellindo --branch=main

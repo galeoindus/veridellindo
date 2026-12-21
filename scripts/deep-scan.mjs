@@ -44,15 +44,22 @@ for (const file of js) {
   const source = read(file);
   const lines = source.split('\n');
 
+  /* A swallowed error is a bug you cannot see later. This was tested line by
+   * line, so `catch {` with its closing brace on the next line — the spelling
+   * this codebase actually uses — could never match, whatever the comment
+   * above it said. The whole source is scanned instead. */
+  /* An empty body, or one holding nothing but whitespace. A comment inside the
+   * braces is the documented way to say "this is deliberate", so it is allowed:
+   * the body is what matters, not the line it is on. */
+  const EMPTY_CATCH = /\}\s*catch\s*(?:\([^)]*\))?\s*\{\s*\}/g;
+  let catchMatch;
+  while ((catchMatch = EMPTY_CATCH.exec(source)) !== null) {
+    const at = `${name}:${source.slice(0, catchMatch.index).split('\n').length}`;
+    problems.push(`${at} empty catch swallows the error`);
+  }
+
   lines.forEach((line, index) => {
     const at = `${name}:${index + 1}`;
-
-    // A swallowed error is a bug you cannot see later. The old pattern required
-    // a binding and a same-line body, so `catch {` with the body on the next
-    // line — the spelling this codebase uses — was invisible to it.
-    if (/\}\s*catch\s*(?:\([^)]*\))?\s*\{\s*\}/.test(line)) {
-      problems.push(`${at} empty catch swallows the error`);
-    }
 
     if (/[^=!<>]==[^=]/.test(line) && !/^\s*(\/\/|\*)/.test(line)) {
       const m = line.match(/(\S+)\s*==\s*(\S+)/);

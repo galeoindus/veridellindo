@@ -88,11 +88,11 @@ export function sentences(text) {
   return merged.map((s) => s.trim()).filter((s) => s.length > 30);
 }
 
-async function api(language, params) {
+async function api(language, params, signal) {
   const url = new URL(`https://${HOST(language)}/w/api.php`);
   Object.entries({ action: 'parse', format: 'json', formatversion: '2', origin: '*', ...params })
     .forEach(([k, v]) => url.searchParams.set(k, String(v)));
-  const res = await fetchSource(url.href, { headers: { accept: 'application/json' } });
+  const res = await fetchSource(url.href, { headers: { accept: 'application/json' }, signal });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const data = await res.json();
   if (data?.error) throw new Error(clean(data.error.info || 'The source returned an error.', 200));
@@ -100,8 +100,8 @@ async function api(language, params) {
 }
 
 /** The article's table of contents, in Wikipedia's own order. */
-async function contents(language, title) {
-  const parse = await api(language, { page: title, prop: 'sections' });
+async function contents(language, title, signal) {
+  const parse = await api(language, { page: title, prop: 'sections' }, signal);
   const sections = parse?.sections || [];
   return sections
     .filter((s) => s.line && !SKIP.test(s.line) && !/^\d+$/.test(s.line))
@@ -110,8 +110,8 @@ async function contents(language, title) {
 }
 
 /** The first sentence or two of one section. */
-async function sectionLine(language, title, index) {
-  const parse = await api(language, { page: title, prop: 'text', section: index });
+async function sectionLine(language, title, index, signal) {
+  const parse = await api(language, { page: title, prop: 'text', section: index }, signal);
   const text = textOf(parse?.text);
   if (!text) return '';
   const parts = sentences(text);
@@ -191,16 +191,16 @@ export function toMarkdown(a) {
 }
 
 /** Build the answer for a search: the top result's lead, plus its sections. */
-export async function answerFor(results, question, language) {
+export async function answerFor(results, question, language, { signal } = {}) {
   if (!results?.length) return null;
   const top = results[0];
   const lang = language || top.language || 'en';
 
   let topics = [];
   try {
-    const list = await contents(lang, top.title);
+    const list = await contents(lang, top.title, signal);
     const lines = await Promise.all(list.map(async (s) => {
-      try { return { heading: s.heading, line: await sectionLine(lang, top.title, s.index) }; }
+      try { return { heading: s.heading, line: await sectionLine(lang, top.title, s.index, signal) }; }
       catch { return null; }
     }));
     topics = lines.filter((t) => t && t.line).slice(0, 4);

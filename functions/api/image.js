@@ -14,7 +14,7 @@
 import { json, clientMessage, sameOrigin, readJsonLimited } from './_http.js';
 
 const MODEL = '@cf/black-forest-labs/flux-1-schnell';
-const MAX_PROMPT = 400;
+const MAX_PROMPT = 1800;
 const MAX_BODY_BYTES = 4 * 1024;
 const MAX_IMAGE_BYTES = 6 * 1024 * 1024;
 // Base64 expands binary data by roughly 4/3; allow a small data-URI header.
@@ -175,5 +175,5 @@ export async function onRequest({ request, env = {} }) {
   if (request.method === 'GET') {
     return json({ ok: true, configured: Boolean(env?.AI && typeof env.AI.run === 'function'), model: MODEL });
   }
-  return json({ error: 'method_not_allowed' }, 405);
+  return json({ error: 'method_not_allowed' }, 405, { allow: 'GET, POST' });
 }

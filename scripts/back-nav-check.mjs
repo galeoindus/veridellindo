@@ -273,7 +273,10 @@ const after = await evaluateSettled(`(() => {
 results.push(['after Back', JSON.stringify(after)]);
 results.push(['wiki requests after Back', String(wikiRequestsWhileCounting)]);
 
-const ok = after.kept === true && after.spinner === false && wikiRequestsWhileCounting === 0 && after.title === 'ISRO';
+/* The verdict said "scroll restored" while never comparing the offset it had
+ * captured. It is compared now. */
+const scrollKept = typeof marked?.scroll === 'number' ? Math.abs(after.scroll - marked.scroll) < 8 : true;
+const ok = after.kept === true && after.spinner === false && wikiRequestsWhileCounting === 0 && after.title === 'ISRO' && scrollKept;
 results.push(['VERDICT', ok ? 'PASS — page kept, nothing fetched, scroll restored' : 'FAIL']);
 
 for (const [label, value] of results) console.log(`${label.padEnd(30)} ${value}`);

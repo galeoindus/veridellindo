@@ -36,6 +36,7 @@ const articles = readdirSync(join(ROOT, 'articles'), { withFileTypes: true })
   .sort();
 
 const items = [];
+let failed = 0;
 
 for (const slug of articles) {
   const html = read(`articles/${slug}/index.html`);
@@ -46,7 +47,10 @@ for (const slug of articles) {
   const prose = (html.match(/<div class="(?:prose|wiki-prose)"[^>]*>([\s\S]*?)<\/div>\s*<div class="article-endmatter/) || [])[1]
     || (html.match(/<div class="(?:prose|wiki-prose)"[^>]*>([\s\S]*?)<\/div>\s*(?:<\/article|<\/main|<section class="sec")/) || [])[1]
     || '';
-  if (!prose) { console.error(`gen-library: no article body found in articles/${slug}/index.html`); process.exitCode = 1; }
+  /* Collected, not just reported: process.exitCode only takes effect when the
+   * process ends, so the old code carried on, wrote an entry with an empty
+   * lead and overwrote library.json before exiting 1. */
+  if (!prose) { console.error(`gen-library: no article body found in articles/${slug}/index.html`); failed += 1; }
   const paras = [...prose.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => text(m[1])).filter((p) => p.length > 80);
   const lead = paras[0] || '';
   const facts = [...html.matchAll(/<dt[^>]*>([\s\S]*?)<\/dt>\s*<dd[^>]*>([\s\S]*?)<\/dd>/g)]
@@ -95,7 +99,7 @@ items.push({
     { k: 'Cost', v: 'Free to read. The default answer path runs on the free Workers AI tier; a paid model is only used if the operator has explicitly enabled it.' },
   ],
   sections: [
-    { h: 'How an answer is made', p: 'Search and article requests go from your browser to the public Wikimedia APIs. When the chat is used, the question and the selected excerpts go to the same-origin /api/ask endpoint, which calls the configured model and returns an answer restricted to those excerpts, with numbered citations.' },
+    { h: 'How an answer is made', p: 'Search and article requests go from your browser to the public Wikimedia APIs. When the chat is used, the question and the selected excerpts go to the same-origin /api/chat endpoint, which calls the configured model and returns an answer restricted to those excerpts, with numbered citations.' },
     { h: 'What the site can do', p: 'Ask a question and get a cited answer, browse topics, read the library of full articles, use the research desk for public-source discovery, save answers and chats on your device, and switch between Hindi and English.' },
     { h: 'Where to get help', p: 'The Help page answers the common questions: search versus ask, asking in Hindi or Hinglish, saving something, keyboard shortcuts, offline behaviour, and what to do when an answer looks wrong. There is also a feedback route and an accessibility statement.' },
     ...helpSections.slice(0, 8).map((s) => ({ h: `Help — ${s.h}`, p: s.p })),
@@ -110,5 +114,11 @@ if (licence) {
 }
 
 const payload = { count: items.length, items };
-writeFileSync(join(ROOT, 'assets/data/library.json'), JSON.stringify(payload));
+if (failed) {
+  /* Nothing is written when an article could not be read: a half-built library
+   * is worse than the one already committed. */
+  console.error(`gen-library: ${failed} article(s) could not be read; library.json left untouched.`);
+  process.exit(1);
+}
+writeFileSync(join(ROOT, 'assets/data/library.json'), JSON.stringify(payload) + '\n');
 console.log(`library.json — ${items.length} entries (${articles.length} articles + the site), ${(JSON.stringify(payload).length / 1024).toFixed(0)} KB`);

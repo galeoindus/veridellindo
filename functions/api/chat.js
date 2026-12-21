@@ -22,7 +22,7 @@
 
 import { createLimiter } from './_limit.js';
 import { json, clientMessage, sameOrigin, readJsonLimited } from './_http.js';
-import { hasOpenRouter, hasWorkersAI, runTextCompletion, resolveTextProvider, streamOpenRouter } from './_ai.js';
+import { hasOpenRouter, hasWorkersAI, runTextCompletion, resolveTextProvider, streamOpenRouter, withTimeout, COMPLETION_TIMEOUT_MS, STREAM_TIMEOUT_MS } from './_ai.js';
 
 const WORKERS_MODEL = '@cf/google/gemma-4-26b-a4b-it';
 const WORKERS_STRONG = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
@@ -100,12 +100,16 @@ async function runWorkersAI(env, messages, model, maxTokens, temperature) {
     throw new Error('Workers AI is not bound to this deployment');
   }
   const chosen = pickModel(model, messages);
-  const result = await env.AI.run(chosen, {
-    messages,
-    max_tokens: maxTokens,
-    temperature,
-    stream: false,
-  });
+  const result = await withTimeout(
+    env.AI.run(chosen, {
+      messages,
+      max_tokens: maxTokens,
+      temperature,
+      stream: false,
+    }),
+    COMPLETION_TIMEOUT_MS,
+    'Workers AI call',
+  );
   const text = textOf(result);
   if (!String(text).trim()) throw new Error('Workers AI returned an empty answer');
   return { text: String(text), provider: 'workers-ai', model: chosen };
@@ -116,12 +120,16 @@ async function streamWorkersAI(env, messages, model, maxTokens, temperature, sen
     throw new Error('Workers AI is not bound to this deployment');
   }
   const chosen = pickModel(model, messages);
-  const stream = await env.AI.run(chosen, {
-    messages,
-    max_tokens: maxTokens,
-    temperature,
-    stream: true,
-  });
+  const stream = await withTimeout(
+    env.AI.run(chosen, {
+      messages,
+      max_tokens: maxTokens,
+      temperature,
+      stream: true,
+    }),
+    STREAM_TIMEOUT_MS,
+    'Workers AI stream',
+  );
   let full = '';
   const reader = stream.getReader();
   const decoder = new TextDecoder();
@@ -296,5 +304,5 @@ export async function onRequestGet({ env = {} }) {
 export async function onRequest({ request, env = {} }) {
   if (request.method === 'POST') return onRequestPost({ request, env });
   if (request.method === 'GET') return onRequestGet({ env });
-  return json({ error: 'method_not_allowed' }, 405);
+  return json({ error: 'method_not_allowed' }, 405, { allow: 'GET, POST' });
 }

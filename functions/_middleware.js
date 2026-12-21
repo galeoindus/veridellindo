@@ -24,7 +24,20 @@ const BASE_HEADERS = [
 const HTML_CSP = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; frame-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://static.cloudflareinsights.com; worker-src 'self' blob: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://upload.wikimedia.org https://*.wikimedia.org https://*.wikipedia.org https://covers.openlibrary.org https://archive.org https://*.archive.org https://www.gutenberg.org https://github.com https://avatars.githubusercontent.com https://huggingface.co https://mymemory.translated.net https://cdn.simpleicons.org https://openlibrary.org https://www.crossref.org https://openalex.org https://europepmc.org https://doaj.org; connect-src 'self' https://cloudflareinsights.com https://translate.googleapis.com https://api.mymemory.translated.net https://*.wikipedia.org https://*.wikiquote.org https://*.wikisource.org https://*.wikinews.org https://*.wikibooks.org https://*.wikiversity.org https://*.wikivoyage.org https://*.wiktionary.org https://www.wikidata.org https://commons.wikimedia.org https://wikimedia.org https://*.wikimedia.org https://gutendex.com https://openlibrary.org https://covers.openlibrary.org https://archive.org https://api.crossref.org https://api.openalex.org https://openalex.org https://www.ebi.ac.uk https://eutils.ncbi.nlm.nih.gov https://europepmc.org https://doaj.org https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://api.github.com https://www.googleapis.com; manifest-src 'self'; media-src 'self' blob: https://upload.wikimedia.org; upgrade-insecure-requests";
 
 export async function onRequest(context) {
-  const response = await context.next();
+  let response;
+  try {
+    response = await context.next();
+  } catch {
+    /* An exception used to escape the middleware, so the error response
+     * Cloudflare generates carried none of the headers this file exists to
+     * add — and the one path that most needs nosniff is the one that missed
+     * it. A bare 500 is honest here: the route's own message never reaches
+     * the reader either way. */
+    response = new Response('Internal error', {
+      status: 500,
+      headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' },
+    });
+  }
   const type = (response.headers.get('content-type') || '').toLowerCase();
   const pathname = new URL(context.request.url).pathname;
   const isApi = pathname.startsWith('/api/');

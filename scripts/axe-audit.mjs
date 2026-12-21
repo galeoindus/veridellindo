@@ -9,12 +9,18 @@
  */
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import WebSocket from 'ws';
+
+const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
 const BASE = process.env.BASE || 'http://127.0.0.1:4173';
 const PORT = Number(process.env.CDP_PORT || 9250);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const AXE = readFileSync('node_modules/axe-core/axe.min.js', 'utf8');
+/* Resolved from the repository root, like every other script: a relative path
+ * only worked when the process happened to start in the repo. */
+const AXE = readFileSync(join(ROOT, 'node_modules/axe-core/axe.min.js'), 'utf8');
 
 const chrome = spawn(process.env.CHROME_BIN || 'chromium', [
   '--headless=new', '--no-proxy-server', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',

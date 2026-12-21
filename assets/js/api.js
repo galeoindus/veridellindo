@@ -124,12 +124,17 @@ async function get(url, { ttl = 0, signal, as = 'json', retries = 1, persist = f
     try { return await entry.promise; } finally { release(false); }
   }
   if (signal.aborted) {
+    /* release(true) aborts the shared request, so entry.promise rejects. With
+     * no handler attached that surfaced as an unhandled rejection — noise that
+     * error-report.js would happily ship off the site. */
+    entry.promise.catch(() => {});
     release(true);
     throw new DOMException('Aborted', 'AbortError');
   }
   return await new Promise((resolve, reject) => {
     const onAbort = () => {
       signal.removeEventListener('abort', onAbort);
+      entry.promise.catch(() => {});
       release(true);
       reject(new DOMException('Aborted', 'AbortError'));
     };
@@ -226,7 +231,7 @@ async function fetchJson(url, { as, retries, ttl, key, persist, signal }) {
     } catch (err) {
       lastErr = err;
       if (err && err.name === 'AbortError') throw err;
-      if (err instanceof ApiError && err.status === 404) throw err;
+      if (err instanceof ApiError && (err.status === 404 || err.status === 429)) throw err;
       if (attempt < retries) await new Promise((r) => setTimeout(r, 350 * (attempt + 1)));
     }
   }
@@ -655,13 +660,15 @@ export async function mostRead(lang, { days = 4, signal } = {}) {
 
 /* ---------------------------------------------------------------- wikidata */
 
-export async function wikidata(id, { signal } = {}) {
+export async function wikidata(id, { signal, lang = 'en' } = {}) {
   if (!id) return null;
   const url = new URL(WIKIDATA_API);
   url.searchParams.set('action', 'wbgetentities');
   url.searchParams.set('ids', id);
   url.searchParams.set('props', 'labels|descriptions|claims|sitelinks');
-  url.searchParams.set('languages', 'en|hi');
+  /* The reader's own language first: this call used to ask for en|hi whatever
+   * language the article was being read in. */
+  url.searchParams.set('languages', [...new Set([lang, 'en'])].join('|'));
   url.searchParams.set('format', 'json');
   url.searchParams.set('origin', '*');
   const data = await get(url.toString(), { ttl: TTL.wikidata, signal });

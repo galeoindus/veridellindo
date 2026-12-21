@@ -266,12 +266,34 @@ import { answerFor, toMarkdown } from './research-answer.js';
     pending = true;
     const controller = new AbortController(); requestController = controller;
     try {
-      const data = await searchPublicSources({ query, language: prefs.language, limit: prefs.limit, signal: controller.signal });
+      /* The network waits are in their own try: a template error while
+       * rendering used to land in the catch below and tell the reader
+       * "Could not reach Wikipedia" for a bug that never touched the network. */
+      let data;
+      try {
+        data = await searchPublicSources({ query, language: prefs.language, limit: prefs.limit, signal: controller.signal });
+      } catch (error) {
+        // Aborting the *previous* search lands here after a newer one has already
+        // put its own "Searching Wikipedia" panel up. Without this, the old
+        // request's abort replaced the new panel with "Search cancelled".
+        if (requestController !== controller) return;
+        if (error?.name === 'AbortError') {
+          resultsList.innerHTML = `<div class="no-results"><span class="no-results-icon">${icons.search}</span><h3>Search cancelled</h3><p>Your search was stopped. No answer was generated and no request is still running.</p><button type="button" data-action="retry">Try again ↗</button></div>`;
+          $('[data-results-count]').textContent = 'Cancelled';
+        } else {
+          resultsList.innerHTML = `<div class="no-results"><span class="no-results-icon">!</span><h3>Could not reach Wikipedia</h3><p>${esc(error?.message || 'A network error interrupted this search.')} This browser-only tool needs an internet connection to reach the public source API. No API key is needed.</p><button type="button" data-action="retry">Retry search ↗</button></div>`;
+          $('[data-results-count]').textContent = 'Connection error';
+        }
+        return;
+      }
       if (controller.signal.aborted) return;
       sourceOrder = [...data.sources];
       currentResults = [...data.sources];
       currentAnswer = null;
-      try { currentAnswer = await answerFor(currentResults, query, prefs.language); }
+      /* The signal reaches the answer too. Cancel used to stop only the search,
+       * while the article and its sections kept downloading — and the panel
+       * said "no request is still running". */
+      try { currentAnswer = await answerFor(currentResults, query, prefs.language, { signal: controller.signal }); }
       catch { currentAnswer = null; }
       // Answer composition is a second await. A search cancelled during it, or
       // replaced by a newer one, must not save and render here.
@@ -282,18 +304,6 @@ import { answerFor, toMarkdown } from './research-answer.js';
       applySort();
       toastMessage(currentResults.length ? `Found ${currentResults.length} source${currentResults.length === 1 ? '' : 's'}.` : 'No matching articles found.');
       const scrollContainer = $('[data-main-scroll]'); scrollContainer.scrollTo({ top: 0, behavior: scrollBehavior() });
-    } catch (error) {
-      // Aborting the *previous* search lands here after a newer one has already
-      // put its own "Searching Wikipedia" panel up. Without this, the old
-      // request's abort replaced the new panel with "Search cancelled".
-      if (requestController !== controller) return;
-      if (error?.name === 'AbortError') {
-        resultsList.innerHTML = `<div class="no-results"><span class="no-results-icon">${icons.search}</span><h3>Search cancelled</h3><p>Your search was stopped. No answer was generated and no request is still running.</p><button type="button" data-action="retry">Try again ↗</button></div>`;
-        $('[data-results-count]').textContent = 'Cancelled';
-      } else {
-        resultsList.innerHTML = `<div class="no-results"><span class="no-results-icon">!</span><h3>Could not reach Wikipedia</h3><p>${esc(error?.message || 'A network error interrupted this search.')} This browser-only tool needs an internet connection to reach the public source API. No API key is needed.</p><button type="button" data-action="retry">Retry search ↗</button></div>`;
-        $('[data-results-count]').textContent = 'Connection error';
-      }
     } finally {
       // `pending` belongs to the request that is still running, not to the one
       // that just ended: clearing it here let a third search start without

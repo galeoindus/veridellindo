@@ -49,12 +49,13 @@ export function splitSentences(text) {
     if (!trimmed) continue;
     if (ABBR.test(piece.trim()) || INITIAL.test(piece.trim())) { carry = merged; continue; }
     carry = '';
-    /* 30 characters and five words, not 45 and seven: a short but complete
-     * sentence ("Agra is in Uttar Pradesh.") answers as well as a long one, and
-     * the old floor was dropping it before it could be scored. */
-    if (trimmed.length >= 30 && trimmed.split(/\s+/).length >= 5) out.push(trimmed);
+    /* 24 characters and four words, not 45 and seven: a short but complete
+     * sentence ("Agra is in Uttar Pradesh.", 26 characters) answers as well as
+     * a long one, and the old floor was dropping it before it could be scored.
+     * The comment here promised this fix before the number matched it. */
+    if (trimmed.length >= 24 && trimmed.split(/\s+/).length >= 4) out.push(trimmed);
   }
-  if (carry.trim().length >= 30) out.push(carry.trim());
+  if (carry.trim().length >= 24) out.push(carry.trim());
   return out;
 }
 
@@ -115,6 +116,10 @@ export function questionIntent(question) {
   if (/^\s*(when|what year)\b/.test(q) || /\bwhen (did|was|were|is)\b/.test(q)) return 'time';
   if (/^\s*(where|which place)\b/.test(q) || /\bwhere (is|was|are|were)\b/.test(q)) return 'place';
   if (/^\s*(why|how come)\b/.test(q) || /\bwhy (did|does|is|was|are)\b/.test(q)) return 'cause';
+  /* "How many" is a counting question, and it used to be caught by the
+   * generic ^how rule above, so every "How many…" was framed as a mechanism
+   * question — which also chose its follow-ups and its summary wording. */
+  if (/\bhow (many|much|long|often|far)\b/.test(q)) return 'list';
   if (/^\s*how\b/.test(q) || /\bhow (do|does|did|to|can)\b/.test(q)) return 'how';
   if (/\b(list|types|kinds|examples|how many|name the)\b/.test(q)) return 'list';
   if (/^\s*(what|which)\b/.test(q) || /\bwhat (is|was|are|were|does)\b/.test(q)) return 'definition';
@@ -308,7 +313,7 @@ export function composeNoModel({ question, sources = [], intent = '', warnings =
   const sentencesRead = pool.length;
   const corroboratedCount = ranked.filter((item) => item.corroboratedBy.length).length;
   lines.push(
-    `Read ${sentencesRead} sentences from ${list.length} Wikimedia page${list.length === 1 ? '' : 's'}, ranked them against ${focus.length ? `"${focus.join(' ')}"` : 'the question'}, and kept ${used.length} that answer ${shapes[shape] || 'the question'}. `
+    `Read ${sentencesRead} sentences from ${list.length} Wikimedia page${list.length === 1 ? '' : 's'}, ranked them against ${focus.length ? `"${focus.join(' ')}"` : 'the question'}, and kept ${usable.length} that answer ${shapes[shape] || 'the question'}. `
     + (corroboratedCount
       ? `${corroboratedCount} of them appear on more than one page. `
       : 'Each statement appears on one page only. ')

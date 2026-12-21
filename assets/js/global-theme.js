@@ -68,6 +68,10 @@
       const control = document.querySelector?.(selector);
       if (control) control.value = readPreference(name);
     }
+    /* The Appearance select is written once at build, so changing the theme
+     * with the theme button left the panel showing the old value. */
+    const appearance = document.querySelector?.('#im-appearance-mode');
+    if (appearance) appearance.value = readMode();
   }
   function resolved(mode = readMode()) {
     return mode === 'auto' ? (media.matches ? 'dark' : 'light') : mode;
@@ -94,6 +98,7 @@
       }
     });
   }
+  let lastPaint = null;
   function paint() {
     const mode = readMode();
     const theme = resolved(mode);
@@ -120,10 +125,22 @@
     const colour = chatPage
       ? (theme === 'dark' ? '#0c1120' : '#f5f6ff')
       : (pageBg || (theme === 'dark' ? '#070d1a' : '#f5f8fd'));
-    document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute('content', colour));
+    /* A page may ship two theme-color metas paired by prefers-color-scheme.
+     * Writing the resolved colour into both collapsed that pair, so the browser
+     * chrome stopped following the OS preference on exactly the pages that got
+     * it right. The paired ones are left alone. */
+    document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+      if (meta.getAttribute && meta.getAttribute('media')) return;
+      meta.setAttribute('content', colour);
+    });
     syncButtons(mode, theme);
     paintPreferences();
-    window.dispatchEvent(new CustomEvent('veridell:themechange', { detail: { mode, theme } }));
+    /* A resize repaints, and this used to announce "theme changed" every time —
+     * a lie to every subscriber. It fires only when the answer actually moved. */
+    if (!lastPaint || lastPaint.mode !== mode || lastPaint.theme !== theme) {
+      lastPaint = { mode, theme };
+      window.dispatchEvent(new CustomEvent('veridell:themechange', { detail: { mode, theme } }));
+    }
     return { mode, theme };
   }
   function cycle() {

@@ -151,9 +151,13 @@ export const WORLD_LANGS = [
 const EXPERIMENTAL = new Set([
   'sat', 'brx', 'mni', 'doi', 'kok', 'mai', 'ks', 'sd', 'dv', 'bo',
   'ceb', 'haw', 'hmn', 'yi', 'xh', 'zu', 'yo', 'cy', 'gd', 'lb',
-  'mt', 'tg', 'uz', 'kk', 'ky', 'tk', 'ps', 'ku', 'am', 'ti',
-  'so', 'rw', 'ny', 'sn', 'st', 'tn', 'ts', 'lg', 'wo', 'ff',
+  'mt', 'tg', 'uz', 'kk', 'ky', 'ps', 'ku', 'am',
+  'so', 'rw', 'ny', 'sn', 'st',
 ]);
+/* Seven codes used to sit in this set that are not in WORLD_LANGS at all —
+ * tk, ti, tn, ts, lg, wo, ff — so the loop below could never see them. The
+ * set now lists only languages the site actually offers; those seven are not
+ * offered, and a tier for them read as coverage that did not exist. */
 
 for (const lang of WORLD_LANGS) {
   if (!lang.tier) lang.tier = EXPERIMENTAL.has(lang.code) ? 'experimental' : 'limited';

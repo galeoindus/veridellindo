@@ -30,12 +30,13 @@ that do not fail the build are printed separately and do not change the code.
 ## The Node floor
 
 The test DOM (`jsdom`) and current tooling require a maintained Node.js release.
-The project accepts Node 22.13 or newer, or 24 and later — `jsdom`'s supported
-range without its end-of-life Node 20 line — and GitHub Actions uses the current
-Node 26 Active LTS line. Do not move CI back to an end-of-life runtime.
+The project accepts Node 22.22.2 or newer, or 24.15 and later, or 26 and later —
+exactly `jsdom`'s supported range, since it is the narrowest dependency here —
+and GitHub Actions uses the current Node 26 Active LTS line. Do not move CI back
+to an end-of-life runtime.
 
 ```bash
-node -v      # expect v22.13.0+ or v24.0.0+
+node -v      # expect v22.22.2+, v24.15.0+ or v26.0.0+
 npm ci       # must complete without an engine warning
 ```
 

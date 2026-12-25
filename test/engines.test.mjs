@@ -74,5 +74,5 @@ test('the documented floor matches the declared one', () => {
     assert.match(readme, stated, 'README does not state the Node floor the package declares');
   }
   const maintenance = readFileSync(join(ROOT, 'docs/MAINTENANCE.md'), 'utf8');
-  assert.match(maintenance, /22\.13/, 'docs/MAINTENANCE.md does not state the Node floor');
+  assert.match(maintenance, /22\.22/, 'docs/MAINTENANCE.md does not state the Node floor');
 });

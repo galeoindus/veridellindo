@@ -414,10 +414,11 @@ because `npx` downloads Wrangler.
 
 ### Requirements
 
-- **Node.js 22.13 or newer** for `npm ci`, `npm test` and the scripts — or 24
-  and later. That is `jsdom`'s supported range with its Node 20 line removed,
-  because Node 20 reached end-of-life and CI does not run on it either.
-  (`package.json` declares this in `engines`); **22.19 or newer** for Wrangler.
+- **Node.js 22.22 or newer** for `npm ci`, `npm test` and the scripts — or 24.15
+  and later, or 26 and later. That is `jsdom`'s supported range exactly, because
+  `jsdom` is the narrowest dependency here and Node 20 reached end-of-life and
+  CI does not run on it either. (`package.json` declares this in `engines`);
+  **22.19 or newer** for Wrangler.
 - **Python 3** for `python3 -m http.server` and for the article tooling
   (`pip install -r requirements.txt` installs Beautiful Soup and lxml, which
   `scripts/gen_articles.py` needs).

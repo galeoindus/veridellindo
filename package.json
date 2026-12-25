@@ -16,7 +16,7 @@
     "pwa"
   ],
   "engines": {
-    "node": "^22.13.0 || >=24.0.0"
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
   "scripts": {
     "articles": "python3 scripts/gen_articles.py && python3 scripts/article_frame.py && node scripts/gen-library.mjs && node scripts/home-links.mjs && node scripts/stamp-build.mjs",

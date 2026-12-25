@@ -18,6 +18,20 @@ history table at the top of that file predates this repository and is in
 
 ## [Unreleased]
 
+### Fixed — jsdom 31 landed, and the Node floor it needs did not
+
+- **PR #7 merged jsdom 29.1.1 → 31.3.0 into main and the suite went red.**
+  `test/engines.test.mjs` compares `engines.node` against jsdom's own range, and
+  jsdom 31 accepts `^22.22.2 || ^24.15.0 || >=26.0.0`; the repository still
+  declared `^22.13.0 || >=24.0.0`, and `test/runtime-policy.test.mjs` pins that
+  literal. The range is now jsdom's, in `package.json`, `package-lock.json`,
+  `README.md`, `docs/MAINTENANCE.md` and the two tests. `node --test` on Node
+  24.19.0: 452 pass, 0 fail.
+- **Four versions in the release index had no tag**: 6.10.54, 6.10.67, 6.11.0
+  and 6.12.0 — each arrived in a commit that did other work, so no `release:`
+  subject existed to tag. They are tagged at the commit that sets their version
+  in `package.json`, which is the same commit the index row names.
+
 ### Added
 
 - **The design was rebuilt from three studies, not from taste.** The previous

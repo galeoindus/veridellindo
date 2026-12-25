@@ -24,28 +24,28 @@ The full lineage, with what is verifiable from this repository and what is the o
 
 | Version | Date | Commit | Notes |
 |---|---|---|---|
-| [v7.1.48](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.48) | 2026-12-18 | `976620d4` | v7.1.48 — deep audit: a shipped wheel out, dead CSS out |
-| [v7.1.47](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.47) | 2026-12-18 | `70af3b38` | v7.1.47 — the enhancement report's changes, applied |
-| [v7.1.46](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.46) | 2026-12-17 | `4cb017ac` | v7.1.46 — one featured card, the same on a laptop and a phone |
-| [v7.1.45](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.45) | 2026-12-17 | `65e9f413` | v7.1.45 — the version is locked, and CI's heading failure is fixed |
-| [v7.1.44](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.44) | 2026-12-17 | `621c2f77` | v7.1.44 — twenty-eight selectors declared twice, declared once |
-| [v7.1.43](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.43) | 2026-12-17 | `0b7b1edd` | v7.1.43 — the second half of the duplicate audit |
-| [v7.1.42](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.42) | 2026-12-17 | `bbbca652` | v7.1.42 — one door per action, closed at the source |
-| [v7.1.41](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.41) | 2026-12-17 | `c5f05775` | v7.1.41 — one door to Amigo, and a stand-in you can see |
-| [v7.1.40](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.40) | 2026-12-17 | `8573ace7` | v7.1.40 — the mark is the supplied vector, adopted as it arrived |
-| [v7.1.39](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.39) | 2026-12-17 | `d58d4477` | v7.1.39 — the mark is drawn, not sampled; the stand-in stays small |
-| [v7.1.38](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.38) | 2026-12-17 | `faab9ed5` | v7.1.38 — the blue-and-amber mark, and the accent follows it |
+| [v7.1.48](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.48) | 2026-12-18 | `976620d4` | A pip download once ran inside the repository root, and a 1.2 MB vtracer wheel was committed and published with the site. |
+| [v7.1.47](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.47) | 2026-12-18 | `70af3b38` | Homepage: the editorial grid is one column at every width, so Article of the Day is always first and Picture of the Day follows. |
+| [v7.1.46](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.46) | 2026-12-17 | `4cb017ac` | The daily featured card put a cropped thumbnail beside the copy on a wide screen and the whole photograph above it on a phone, so one story read as tw |
+| [v7.1.45](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.45) | 2026-12-17 | `65e9f413` | release.mjs refuses to run without an explicit --confirm, and test/version-lock.test.mjs fails the build if any workflow step calls the release script |
+| [v7.1.44](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.44) | 2026-12-17 | `621c2f77` | reconstruction.css grew by accretion: .result-row was written nine times, .browse-row and the credits cards eight, .panel and .q-card six. |
+| [v7.1.43](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.43) | 2026-12-17 | `0b7b1edd` | Research: the composer dock held the query form on every view, so Reading list and Recent searches showed two search boxes side by side — the dock bel |
+| [v7.1.42](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.42) | 2026-12-17 | `bbbca652` | Five read-only audits (help/info pages, the research desk, the 22 article pages, the global chrome, CSS/JS) found the same fault everywhere: one actio |
+| [v7.1.41](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.41) | 2026-12-17 | `c5f05775` | Every article page offered Ask Amigo three times: the header, the article toolbar and the floating launcher. |
+| [v7.1.40](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.40) | 2026-12-17 | `8573ace7` | The logo package ships logo.svg: two paths in #1E3BB0 and #F59E11, exactly two-fold symmetric. |
+| [v7.1.39](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.39) | 2026-12-17 | `d58d4477` | The artwork arrived as a JPEG, so every edge carried a two-pixel blend and every PNG below it was a resample of that blur. |
+| [v7.1.38](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.38) | 2026-12-17 | `faab9ed5` | The supplied artwork replaces the crossed knot on every surface that carries the identity: header lockup, assistant launchers, favicon set and .ico, t |
 | [v7.1.37](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.37) | 2026-12-16 | `d705e7c9` | Search Console, read directly: the homepage is **submitted and indexed**, last crawled 7 December. |
 | [v7.1.36](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.36) | 2026-12-16 | `efbaf24b` | The identity is now the interlocking knot: two crossed loops in blue and teal, drawn so the rings pass over and under each other. |
 | [v7.1.35](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.35) | 2026-12-16 | `a57dbdab` | `#stop` carries `hidden` in the markup and is only revealed while a reply is streaming. |
 | [v7.1.34](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.34) | 2026-12-15 | `e9bac9fd` | `assets/css/` carried twenty-one sheets. |
 | [v7.1.33](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.33) | 2026-12-14 | `d155cbbe` | `.github/workflows/automatic-version-bump.yml` raised the patch number on its own after every green CI run. |
-| [v7.1.32](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.32) | 2026-12-14 | `863440aa` | Automatic patch release. |
+| [v7.1.32](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.32) | 2026-12-14 | `863440aa` | Cut by the auto-version workflow that ran after a green CI, so it carries no write-up of its own. |
 | [v7.1.31](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.31) | 2026-12-14 | `0e0e3a36` | The v7.1.30 GitHub Release was created against `main` a moment before its own commit landed, so its tag points at `e3b6b75b` — the release-index refre |
 | [v7.1.30](https://github.com/galeoindus/veridellindo/commit/e9f8b3d00f67ec884dbc01e8220fc8ececcf6ae6) | 2026-12-14 | `e9f8b3d0` | 7.1.29 replaced `engines.node` with `^20.19.0 \|\| ^22.13.0 \|\| >=24.0.0` and said `npm ci --engine-strict` "failed on a machine that runs every check". |
 | [v7.1.29](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.29) | 2026-12-14 | `5922b5fd` | `axe` reported `image-redundant-alt` on 21 nodes across `/articles/Ashoka/`, `/articles/Chess/` and `/articles/Cricket/`: Wikipedia writes `<img alt=" |
 | [v7.1.28](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.28) | 2026-12-14 | `b0b6acc9` | The identity is now the lotus flame inside a ring, taken from the ten colourways supplied for it. |
-| [v7.1.27](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.27) | 2026-12-14 | `1111c8eb` | Automatic patch release. |
+| [v7.1.27](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.27) | 2026-12-14 | `1111c8eb` | Cut by the auto-version workflow that ran after a green CI, so it carries no write-up of its own. |
 | [v7.1.26](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.26) | 2026-12-14 | `93f47c07` | `RELEASES.md` and `CHANGELOG.md` both skipped **6.0.0, 6.1.0, 6.10.54, 6.10.67, 6.11.0 and 6.12.0**. |
 | [v7.1.25](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.25) | 2026-12-14 | `9c7c8b3a` | the release index took a heading as a version's note |
 | [v7.1.24](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.24) | 2026-12-14 | `4f387aaf` | The `# Changelog` title sat at line 326, in the middle of the file, so the - `7.0.1` and `7.0.0` were below that title while `7.1.x` was above it, so  |

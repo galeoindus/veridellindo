@@ -9,10 +9,12 @@ something was fixed.
 The build id on every page is `<version>-<commit>`, written by
 `npm run stamp:build`. If the two disagree, the page was hand-edited.
 
-Every version in [`RELEASES.md`](RELEASES.md) has a section here, and every
-version that has a section is in that index — a version whose entry is a commit
-list was written up from `git log` by `scripts/release-index.mjs --notes`, never
-by hand. The project before 6.0.0 is in [`HISTORY.md`](HISTORY.md).
+Every version this repository has released has a section here, and every
+version that has a section is in [`RELEASES.md`](RELEASES.md) — a version whose
+entry is a commit list was written up from `git log` by
+`scripts/release-index.mjs --notes`, never by hand. The 3.0.0–5.34 line in the
+history table at the top of that file predates this repository and is in
+[`HISTORY.md`](HISTORY.md).
 
 ## [Unreleased]
 
@@ -658,8 +660,6 @@ by hand. The project before 6.0.0 is in [`HISTORY.md`](HISTORY.md).
   computed-value time, so the label inherited the muted grey.
 - Removed a duplicated `og:image` and `twitter:image` from nine pages.
 
-### Fixed
-
 - **A `lang` from the URL hash could name the host.** `#/article/Foo?lang=…`
   put its value straight into `https://{lang}.wikipedia.org/…`, so a `?` in it
   ended the authority: `https://evil.com?.wikipedia.org/wiki/Foo` parses with
@@ -702,6 +702,252 @@ by hand. The project before 6.0.0 is in [`HISTORY.md`](HISTORY.md).
   parameter. `/amigo/` gained the `robots` meta the other thirty pages carry,
   `role="group"` on the suggestion grid, and an engine-status element that is
   empty until the app fills it.
+
+### Fixed — the release record had holes, and five pages missed the cache policy
+
+- **Eleven releases were published with no changelog section, and their GitHub
+  Releases said "no functional change beyond the build stamp".** 7.1.38 to
+  7.1.48 each shipped a full write-up in the release commit's own message, but
+  the section was never copied into this file, so `release.yml` fell back to
+  its automatic-bump note and the Releases page told readers nothing had
+  changed. Each version now has its section here, written from its release
+  commit (nothing retyped), and the same text is on the Release. 7.1.32 and
+  7.1.27 — automatic patch bumps with no write-up of their own — carry the
+  commit list `release-index.mjs --notes` generates for them. The preamble's
+  claim that every version in the index has a section is true now; it names
+  the 3.0.0–5.34 history table as the one exception.
+- **The [Unreleased] section had two `### Fixed` headings.** The second is
+  gone; its list runs on under the first.
+- **Five document routes were missing two of the three cache headers.**
+  `/topics/`, `/questions/`, `/help/`, `/how-it-works/` and `/research/` had
+  `Cache-Control: no-cache` but not `CDN-Cache-Control: no-store` or
+  `Pragma: no-cache`, which the other three document rules (`/`, `/amigo/`,
+  `/articles/*`) carry — so those five alone could be served stale from the
+  edge. Added, and `test/security-headers.test.mjs` now fails if any document
+  route is missing one of the three.
+- **Two dev dependencies were a version behind.** `parse5` 8.1.0 → 8.1.1 (the
+  tokenizer and serializer security release jsdom pulls in) and `ws`
+  8.23.1 → 8.23.3. Both were open Dependabot pull requests whose CI had never
+  run.
+
+## 7.1.48 — 2026-12-18
+
+### Fixed — deep audit: a shipped wheel out, dead CSS out
+
+A pip download once ran inside the repository root, and a 1.2 MB vtracer wheel
+was committed and published with the site. It is removed, and *.whl and *.zip
+are in .gitignore and .assetsignore so a stray download cannot be published
+again.
+
+Seventeen CSS classes had rules but no markup and no script — toc-rail,
+topic-block, status-dot, site-link, brand-lockup, browse-row, credit-stat,
+support-card, hero-card, page-note, reference-back, static-article-layout,
+header-tool-link, chat-top, credit-fact-grid, credit-stat-row, support-section.
+The rules are gone from all three sheets and the bundle is rebuilt.
+
+Audited and found clean: duplicate ids, image alt text, heading order,
+aria-labelledby and label targets, internal links, block-inside-p nesting,
+target=_blank without noopener, secrets, CSP hosts (the ones outside it are
+article citations, not fetches), contrast of every text token (15.7 / 5.6 / 5.0
+/ 5.6 on surface), console statements, TODO markers, and runtime console errors
+on all ten entry pages. Doctor 6/6, 478 tests pass.
+
+## 7.1.47 — 2026-12-18
+
+### Changed — the enhancement report's changes, applied
+
+Homepage: the editorial grid is one column at every width, so Article of the Day
+is always first and Picture of the Day follows. The alternating card tint no
+longer applies to those two panels, and the duplicated mobile overrides are
+gone.
+
+Share card: redrawn on a light indigo-to-white-to-teal field with a white logo
+tile and a navy wordmark; meta.js stamps the build fingerprint onto the social
+image URL so a cached preview is distinguishable. Amigo's image description now
+says light indigo and teal.
+
+Article reuse: api.js keeps full article responses in Cache Storage
+(veridellindo-wiki-articles-v1), one-hour expiry matching the memory TTL,
+bounded to 12 entries with oldest-first eviction, and silent fallback in private
+mode or on quota failure. Two new tests hold the cache and the daily-feature
+order.
+
+Doctor 6/6, 478 tests pass.
+
+## 7.1.46 — 2026-12-17
+
+### Changed — one featured card, the same on a laptop and a phone
+
+The daily featured card put a cropped thumbnail beside the copy on a wide
+screen and the whole photograph above it on a phone, so one story read as two
+different designs, and the desktop card left a block of empty space under the
+button. It is the phone arrangement at every width now: picture across the card
+at its own proportions, kicker, title, extract and link beneath it.
+
+The picture-of-the-day card keeps its crop — that is a photograph, not an
+article. Doctor: 6 of 6. Tests: 473.
+
+## 7.1.45 — 2026-12-17
+
+### Fixed — the version is locked, and CI's heading failure is fixed
+
+release.mjs refuses to run without an explicit --confirm, and
+test/version-lock.test.mjs fails the build if any workflow step calls the
+release script or npm version, or if the version has no changelog note. The
+published version is the one a person wrote down, in the commit that carries
+the change.
+
+CI went red on my own change: removing the duplicate sr-only h2 on
+/how-it-works/ left the page jumping h1 -> h3. The four steps are h2 now and
+their style follows them. Doctor is green again (6 of 6).
+
+Search Console: every URL in sitemap.xml matches a page on disk (30 of 30),
+robots.txt allows everything and names the sitemap, each article carries
+index, follow and a self-referencing canonical. What GSC reports is isPending
+on a sitemap submitted on 16 December plus 'URL is unknown to Google' for
+/articles/, /topics/, /questions/ and /how-it-works/ — discovery, not markup.
+The sitemap has been resubmitted.
+
+## 7.1.44 — 2026-12-17
+
+### Fixed — twenty-eight selectors declared twice, declared once
+
+reconstruction.css grew by accretion: .result-row was written nine times,
+.browse-row and the credits cards eight, .panel and .q-card six. Each rewrite
+overrode the one before it, so the file no longer said what a card looked like.
+Declarations are merged in place — later value wins, property order kept — and
+the result was checked against the rendered page (home, research, help) and the
+470 tests, not just the parser.
+
+Measured and deliberately not changed in this pass: 100 exports nothing imports
+(no module is orphaned; pruning per-export is internal and regression-prone),
+the five .btn-primary rules (each is a surface-specific variant, not a copy) and
+the cascade-layer re-order (moving the base sheet under a layer would let
+brand-refresh.css outrank it and repaint the site — a design decision, not a
+cleanup).
+
+## 7.1.43 — 2026-12-17
+
+### Fixed — the second half of the duplicate audit
+
+Research: the composer dock held the query form on every view, so Reading list
+and Recent searches showed two search boxes side by side — the dock belongs to
+the search view now. The selection toolbar repeated the rail's Compare and
+Clear and keeps Export. A dead topbar generation and the two enhance hooks that
+queried it (always null) are gone.
+
+Articles: the toolbar carries article-actions for the scripts, and that rule
+set fought the article-toolbar one over margin, gap and radius, which is why
+Translate never matched its neighbours; the generic rule is scoped with
+:not(.article-toolbar) and Translate is inserted before the stats line.
+Translating cloned .article-content, which holds the contents panel — a second
+47-link TOC and a second set of ids. Only .article-document is cloned, ids stay
+with the original. The dead data-cite/data-share/data-print handlers and the
+.prose selector that never matched are removed or repointed.
+
+Pages: inline Feedback link, the body Sources button beside the footer link, an
+sr-only h2 repeating the h1 on three pages, eight question cards split between
+search and ask (now all ask), the 404 search link, and the dead has-bottom-nav
+class on 26 pages. brand-refresh.css lost a :root block that never won.
+
+## 7.1.42 — 2026-12-17
+
+### Fixed — one door per action, closed at the source
+
+Five read-only audits (help/info pages, the research desk, the 22 article
+pages, the global chrome, CSS/JS) found the same fault everywhere: one action
+offered from several doors. This pass closes the ones a reader meets first.
+
+Articles: the 'Search' button repeated the field's own label and submitted to
+nothing — the form had no action and no handler; it routes to /#/search now.
+The two-item tab strip repeated the contents panel and its aria-current never
+moved, so it is gone. The endmatter Wikipedia link repeated the toolbar's.
+'Read on Wikipedia' stays once.
+
+Chrome: the header's second 'Ask Amigo' is gone beside a nav that already has
+Amigo; 'Topics' pointed at two different pages and now always means /topics/;
+the header nav and the bottom dock were both on screen from 561 to 820px, with
+the launcher painted over the dock's own Amigo tab — below 820px the dock is
+the only navigation.
+
+Research: 'New search' was tripled into the results and library rows, and a
+dead honesty note was still in the markup. The rail keeps the one button.
+
+Generators: gen_articles.py still emitted the CTAs the pages had dropped, and
+article_frame.py still emitted the tab strip, so the next regeneration would
+have restored every duplicate. Both templates now match the pages.
+
+## 7.1.41 — 2026-12-17
+
+### Changed — one door to Amigo, and a stand-in you can see
+
+Every article page offered Ask Amigo three times: the header, the article
+toolbar and the floating launcher. The toolbar copy is gone, the header keeps
+one, and the launcher stands down below 760px where the bottom navigation
+already has an Amigo tab and the button sat on top of the first picture.
+
+The mark that stands in for a Wikimedia thumbnail that never arrives had been
+cut to 46px in a 400px card; it is 72px in the card system and 10% padding in
+the article-card well, so it reads as a placeholder rather than a fault.
+
+## 7.1.40 — 2026-12-17
+
+### Changed — the mark is the supplied vector, adopted as it arrived
+
+The logo package ships logo.svg: two paths in #1E3BB0 and #F59E11, exactly
+two-fold symmetric. That file is the master now, kept unchanged — the previous
+pipeline traced a JPEG and compressed both colours into a luminance band so the
+mark would clear 3:1 on white and on dark, and that band is what made the amber
+read as brown.
+
+scripts/brand-assets.mjs renders every raster from the vector at its own size
+and takes the wrapper viewBox from the master; the social card's lift drops to
+1.1 so the amber stays the brand's amber on navy. The JPEG source, the tracer
+and the raster-master builder are gone: one master, one producer.
+
+docs/DESIGN.md now states the measured contrast as it is — blue 9.1:1 on white
+and 2.1:1 on dark, amber the reverse — and the dark theme lifts the artwork by
+one filter instead of shipping a second file.
+
+## 7.1.39 — 2026-12-17
+
+### Changed — the mark is drawn, not sampled; the stand-in stays small
+
+The artwork arrived as a JPEG, so every edge carried a two-pixel blend and every
+PNG below it was a resample of that blur. scripts/build-brand-vector.py traces
+the two figures into one filled path each and brand-assets.mjs renders every
+raster from that vector at its own size; the header loads the vector itself, so
+it stays sharp at any zoom, and both SVG wrappers carry paths instead of a
+base64 bitmap.
+
+The header box goes 44px -> 52px (48px lockup), and the dark-theme lift drops
+from 1.9 to 1.15 because the traced colours already clear 3:1 on the dark page.
+
+The popular-article card had no .card-thumb rule and its article-card sibling
+used object-fit: cover, so the mark standing in for a missing Wikimedia photo
+filled the whole 16:9 well. A stand-in keeps mark size now, in both card systems.
+
+113 versions were in the release index and on no tag, so most Releases links
+resolved to nothing; every release commit carries its tag now, starting at
+v6.0.0, and the index says where the tags start and which names came before.
+
+## 7.1.38 — 2026-12-17
+
+### Changed — the blue-and-amber mark, and the accent follows it
+
+The supplied artwork replaces the crossed knot on every surface that carries
+the identity: header lockup, assistant launchers, favicon set and .ico, the
+PNG ladder, the maskable app icon, both self-contained SVG wrappers and the
+social card — all rebuilt from one master by scripts/brand-assets.mjs.
+
+The artwork now lives in the repository (assets/img/brand/logo-source.jpg) and
+scripts/build-brand-master.py takes its path as an argument instead of reading
+/scratch/input, which existed on one machine only. It also drops the corner
+sparkle the drawing tool left behind: the old 0.2% area rule let that island
+through, and it would have been baked into the 48px favicon.
+
+The warm accent moves from teal to amber, measured rather than guessed:
+#b45309 is 5.0:1 on white and 4.7:1 on the page; #f0b45e is 9.6:1 on dark.
 
 ## 7.1.37 — 2026-12-16
 
@@ -923,6 +1169,16 @@ push, and a version that already has a Release is still skipped.
 - `grep -r automatic-version-bump` over the shipped tree: no hits outside the
   changelog and the release index, which are history.
 
+## 7.1.32 — 2026-12-14
+
+### Changed — an automatic patch release
+
+Cut by the auto-version workflow that ran after a green CI, so it carries no
+write-up of its own. The two commits it holds:
+
+- refresh the release index for v7.1.31
+- point a withdrawn release at its commit, not a 404
+
 ## 7.1.31 — 2026-12-14
 
 ### Fixed — the v7.1.30 tag was cut one commit early
@@ -1095,6 +1351,14 @@ history and were not rewritten.
 - The master was inspected on white, on navy and at 16, 48 and 96px before it
   was accepted: no fringe on either surface, and the 16px tab icon reads as a
   gradient disc with the flame silhouette rather than as noise.
+
+## 7.1.27 — 2026-12-14
+
+### Changed — an automatic patch release
+
+Cut by the auto-version workflow that ran after a green CI, so it carries no
+write-up of its own. The one commit it holds: refresh the release index for
+v7.1.26.
 
 ## 7.1.26 — 2026-12-14
 

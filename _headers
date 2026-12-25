@@ -69,18 +69,28 @@
 
 /topics/
   Cache-Control: no-cache, must-revalidate, max-age=0
+  CDN-Cache-Control: no-store
+  Pragma: no-cache
 
 /questions/
   Cache-Control: no-cache, must-revalidate, max-age=0
+  CDN-Cache-Control: no-store
+  Pragma: no-cache
 
 /help/
   Cache-Control: no-cache, must-revalidate, max-age=0
+  CDN-Cache-Control: no-store
+  Pragma: no-cache
 
 /how-it-works/
   Cache-Control: no-cache, must-revalidate, max-age=0
+  CDN-Cache-Control: no-store
+  Pragma: no-cache
 
 /research/
   Cache-Control: no-cache, must-revalidate, max-age=0
+  CDN-Cache-Control: no-store
+  Pragma: no-cache
 
 # ══════════════════════════════════════════════════════════════════════════
 # CSS and JS — revalidate by default, immutable where the name is the content

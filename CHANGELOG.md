@@ -729,6 +729,10 @@ history table at the top of that file predates this repository and is in
   tokenizer and serializer security release jsdom pulls in) and `ws`
   8.23.1 → 8.23.3. Both were open Dependabot pull requests whose CI had never
   run.
+- **The optional Worker's lockfile carried six advisories.** `amigo-worker`
+  pinned `wrangler` 4.86.0, whose tree brought in vulnerable `sharp`,
+  `undici`, `ws` and `esbuild`. `wrangler` is 4.177.0 now and `npm audit` in
+  that directory reports 0. The root project audits clean too.
 
 ## 7.1.48 — 2026-12-18
 

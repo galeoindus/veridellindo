@@ -5,6 +5,7 @@ import {
   hasOpenRouter,
   resolveTextProvider,
   runTextCompletion,
+  textProviderChain,
 } from '../functions/api/_ai.js';
 
 test('auto chooses OpenRouter when a server secret is present', () => {
@@ -43,12 +44,31 @@ test('the OpenRouter gateway sends the key only in the server-side Authorization
   assert.equal(request.init.headers['HTTP-Referer'], 'https://veridellindo.pages.dev/');
 });
 
-test('a provider error is not hidden or silently switched to Workers AI', async () => {
+test('auto falls back to Workers AI when OpenRouter fails, and says so', async () => {
+  const result = await runTextCompletion({
+    OPENROUTER_API_KEY: 'secret',
+    AI: { run: async () => ({ response: 'Workers AI answer' }) },
+    OPENROUTER_FETCH: async () => new Response('private upstream body', { status: 429 }),
+  }, [{ role: 'user', content: 'hello' }]);
+  assert.equal(result.provider, 'workers-ai');
+  assert.equal(result.text, 'Workers AI answer');
+  assert.match(result.fallbackReason, /OpenRouter did not answer/);
+  assert.doesNotMatch(JSON.stringify(result), /private upstream body/);
+});
+
+test('an explicit OpenRouter choice is not silently switched to Workers AI', async () => {
   let workersCalled = false;
   await assert.rejects(runTextCompletion({
     OPENROUTER_API_KEY: 'secret',
     AI: { run: async () => { workersCalled = true; return { response: 'wrong fallback' }; } },
     OPENROUTER_FETCH: async () => new Response('private upstream body', { status: 429 }),
-  }, [{ role: 'user', content: 'hello' }]), /OpenRouter request failed \(429\)/);
+  }, [{ role: 'user', content: 'hello' }], { provider: 'openrouter' }), /OpenRouter request failed \(429\)/);
   assert.equal(workersCalled, false);
+});
+
+test('the provider chain is OpenRouter first, then Workers AI', () => {
+  assert.deepEqual(textProviderChain({ OPENROUTER_API_KEY: 'secret', AI: { run() {} } }), ['openrouter', 'workers-ai']);
+  assert.deepEqual(textProviderChain({ AI: { run() {} } }), ['workers-ai']);
+  assert.deepEqual(textProviderChain({ OPENROUTER_API_KEY: 'secret' }, 'workers-ai'), ['workers-ai']);
+  assert.deepEqual(textProviderChain({ OPENROUTER_API_KEY: 'secret', AI: { run() {} } }, 'openrouter'), ['openrouter']);
 });

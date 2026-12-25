@@ -279,3 +279,53 @@ test('OpenRouter capability metadata never discloses the configured secret', asy
   assert.equal(body.defaultModel, 'openai/gpt-4o-mini');
   assert.doesNotMatch(JSON.stringify(body), /secret/);
 });
+
+test('auto answers with Workers AI when OpenRouter fails, and reports the fallback', async () => {
+  const env = {
+    OPENROUTER_API_KEY: 'secret',
+    OPENROUTER_FETCH: async () => new Response('rate limited', { status: 429 }),
+    AI: { run: async () => ({ response: 'Workers AI answered' }) },
+  };
+  const res = await post({ messages: [{ role: 'user', content: 'hello' }], provider: 'auto' }, env);
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.provider, 'workers-ai');
+  assert.equal(body.choices[0].message.content, 'Workers AI answered');
+  assert.match(body.fallbackReason, /OpenRouter did not answer/);
+});
+
+test('auto streaming falls back to Workers AI when OpenRouter fails before any text', async () => {
+  const env = {
+    OPENROUTER_API_KEY: 'secret',
+    OPENROUTER_FETCH: async () => new Response('rate limited', { status: 429 }),
+    AI: {
+      run: async () => new ReadableStream({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode('data: {"response":"fallback text"}\n\n'));
+          controller.close();
+        },
+      }),
+    },
+  };
+  const res = await post({ messages: [{ role: 'user', content: 'hi' }], stream: true }, env);
+  const body = await res.text();
+  assert.match(body, /"provider":"workers-ai"/);
+  assert.match(body, /fallback text/);
+});
+
+test('the non-stream Workers AI path honours the model allowlist and the vision model', async () => {
+  const calls = [];
+  const env = {
+    AI: { run: async (model) => { calls.push(model); return { response: 'ok' }; } },
+  };
+  const res = await post({ messages: [{ role: 'user', content: 'hello' }], provider: 'workers-ai', model: '@cf/some/other-model' }, env);
+  assert.equal(res.status, 200);
+  assert.equal(calls[0], '@cf/google/gemma-4-26b-a4b-it');
+
+  const image = `data:image/png;base64,${'A'.repeat(64)}`;
+  await post({ messages: [{ role: 'user', content: [
+    { type: 'text', text: 'What is this?' },
+    { type: 'image_url', image_url: { url: image } },
+  ] }], provider: 'workers-ai' }, env);
+  assert.equal(calls[1], '@cf/meta/llama-4-scout-17b-16e-instruct');
+});

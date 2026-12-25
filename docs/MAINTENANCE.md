@@ -48,9 +48,9 @@ One answer, in one place, so the docs stop disagreeing:
 |---|---|
 | `wrangler.toml` `[ai]` | Declares the `AI` binding used by the Pages Function; verify the binding is enabled for production and preview in Cloudflare Pages settings |
 | Pages Function binding | `env.AI` must be available to `functions/api/chat.js` in production and preview |
-| Dashboard secrets | `OPENROUTER_API_KEY` (optional). `functions/api/_ai.js` reads it, and when it is set `pickProvider` returns `openrouter` **first** — see the file, not this table, for the order. Optional companions: `OPENROUTER_MODEL`, `OPENROUTER_ALLOWED_MODELS` |
-| Default request path | OpenRouter when `OPENROUTER_API_KEY` is a Pages Secret, otherwise Workers AI. The client may ask for a model; the Function checks it against a server-owned allowlist |
-| Fallback | Workers AI when OpenRouter is not configured. With neither provider the turn reports that it could not answer |
+| Dashboard secrets | `OPENROUTER_API_KEY` (optional). `functions/api/_ai.js` reads it, and when it is set `textProviderChain` puts `openrouter` **first** — see the file, not this table, for the order. Optional companions: `OPENROUTER_MODEL`, `OPENROUTER_ALLOWED_MODELS` |
+| Default request path | Auto tries OpenRouter when `OPENROUTER_API_KEY` is a Pages Secret, then Workers AI. The client may ask for a model; the Function checks it against a server-owned allowlist |
+| Fallback | Workers AI answers when OpenRouter fails or is not configured (`textProviderChain` in `functions/api/_ai.js`), and the response carries `fallbackReason`. With neither provider the turn reports that it could not answer |
 | Research | `/api/research` runs before every ordinary text answer: query fan-out plus Wikipedia, Wikidata, Wikimedia Commons and relevant Wikimedia sister projects only; third-party search providers are disabled |
 | Google Gemini | Not integrated in this checkout; add a dedicated server-side adapter only after the API, budget, grounding and citation contracts are approved |
 

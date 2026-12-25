@@ -18,6 +18,28 @@ history table at the top of that file predates this repository and is in
 
 ## [Unreleased]
 
+### Fixed — OpenRouter is tried first, and Workers AI answers when it fails
+
+- **Auto answered with an error instead of falling back.** `resolveTextProvider`
+  picked OpenRouter when `OPENROUTER_API_KEY` existed and a failing OpenRouter
+  call (a 429, a timeout) ended the turn as a 503 while the `AI` binding sat
+  unused. `functions/api/_ai.js` now has `textProviderChain(env, requested)`:
+  auto is `['openrouter', 'workers-ai']`, an explicit choice is that provider
+  alone. Both `runTextCompletion` and the `/api/chat` streaming path walk the
+  chain, and the response carries `fallbackReason` when Workers AI answered
+  instead. A stream that already sent text is not restarted on the other
+  provider — a failure after the first delta is still an error.
+- **The non-streaming Workers AI path skipped the model allowlist and the
+  vision model.** `runOnce` called `runTextCompletion` with the client's model
+  string for `provider: 'workers-ai'`, so a model outside `WORKERS_MODELS` was
+  sent to `env.AI.run` and an image request still used Gemma 4 instead of
+  `@cf/meta/llama-4-scout-17b-16e-instruct`. That path now goes through the
+  endpoint's own `runWorkersAI`/`pickModel`, as the streaming path already did.
+- **Docs and copy said failures never switch providers.** `README.md`,
+  `docs/MAINTENANCE.md` (which also named a `pickProvider` that does not
+  exist), `docs/AMIGO.md` and the Amigo engine hint now describe the chain and
+  the fallback.
+
 ### Fixed — jsdom 31 landed, and the Node floor it needs did not
 
 - **PR #7 merged jsdom 29.1.1 → 31.3.0 into main and the suite went red.**

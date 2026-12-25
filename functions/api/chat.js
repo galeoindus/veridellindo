@@ -22,7 +22,7 @@
 
 import { createLimiter } from './_limit.js';
 import { json, clientMessage, sameOrigin, readJsonLimited } from './_http.js';
-import { hasOpenRouter, hasWorkersAI, runTextCompletion, resolveTextProvider, streamOpenRouter, withTimeout, COMPLETION_TIMEOUT_MS, STREAM_TIMEOUT_MS } from './_ai.js';
+import { hasOpenRouter, hasWorkersAI, runTextCompletion, textProviderChain, streamOpenRouter, withTimeout, COMPLETION_TIMEOUT_MS, STREAM_TIMEOUT_MS } from './_ai.js';
 
 const WORKERS_MODEL = '@cf/google/gemma-4-26b-a4b-it';
 const WORKERS_STRONG = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
@@ -232,14 +232,33 @@ export async function onRequestPost({ request, env = {} }) {
    * against a server-owned allowlist now — and only that allowlist. */
   let deltaSent = false;
 
+  /* Auto is OpenRouter first and Workers AI after it: when OpenRouter fails
+   * the binding answers the turn instead of the reader getting an error.
+   * An explicit choice is tried alone. A stream that already sent text to the
+   * reader cannot be restarted on the other provider, so a failure after the
+   * first delta is reported as an error. */
   const runOnce = async (send) => {
-    const selected = resolveTextProvider(env, provider);
-    if (wantsStream && send) {
-      return selected === 'openrouter'
-        ? streamOpenRouter(env, messages, { maxTokens, temperature, send })
-        : streamWorkersAI(env, messages, model, maxTokens, temperature, send);
+    const chain = textProviderChain(env, provider);
+    let lastError;
+    for (let i = 0; i < chain.length; i += 1) {
+      const candidate = chain[i];
+      try {
+        const result = wantsStream && send
+          ? (candidate === 'openrouter'
+            ? await streamOpenRouter(env, messages, { maxTokens, temperature, send })
+            : await streamWorkersAI(env, messages, model, maxTokens, temperature, send))
+          : (candidate === 'openrouter'
+            ? await runTextCompletion(env, messages, { provider: 'openrouter', model, maxTokens, temperature })
+            : await runWorkersAI(env, messages, model, maxTokens, temperature));
+        return i > 0
+          ? { ...result, fallbackReason: 'OpenRouter did not answer; Workers AI answered instead.' }
+          : result;
+      } catch (error) {
+        lastError = error;
+        if (deltaSent) throw error;
+      }
     }
-    return runTextCompletion(env, messages, { provider: selected, model, maxTokens, temperature });
+    throw lastError;
   };
 
   if (wantsStream) {
@@ -260,7 +279,8 @@ export async function onRequestPost({ request, env = {} }) {
           send({ type: 'meta', streaming: true, requestId: crypto.randomUUID().slice(0, 12) });
           const result = await runOnce(sendTracked);
           send({ type: 'done', answer: result.text, provider: result.provider,
-                 model: result.model, streamed: deltaSent });
+                 model: result.model, streamed: deltaSent,
+                 ...(result.fallbackReason ? { fallbackReason: result.fallbackReason } : {}) });
         } catch (error) {
           send({ type: 'error', message: clientMessage(error, 'The assistant could not answer.') });
         } finally {
@@ -283,6 +303,7 @@ export async function onRequestPost({ request, env = {} }) {
       choices: [{ message: { role: 'assistant', content: result.text } }],
       provider: result.provider,
       model: result.model,
+      ...(result.fallbackReason ? { fallbackReason: result.fallbackReason } : {}),
     });
   } catch (error) {
     return json({ error: 'assistant_unavailable', message: clientMessage(error, 'The assistant could not answer.') }, 503);

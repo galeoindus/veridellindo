@@ -44,16 +44,30 @@ function configError(message) {
   return Object.assign(new Error(message), { expose: true });
 }
 
-export function resolveTextProvider(env = {}, requested = 'auto') {
-  if (requested === 'workers-ai') return 'workers-ai';
+/**
+ * The text providers to try for a request, in the order they are tried.
+ *
+ * Auto is OpenRouter first — the preferred provider — with the Workers AI
+ * binding after it, so an OpenRouter failure is answered by the binding
+ * instead of ending the turn. An explicit choice is exactly that provider:
+ * asking for OpenRouter must never come back labelled as Workers AI.
+ */
+export function textProviderChain(env = {}, requested = 'auto') {
+  if (requested === 'workers-ai') return ['workers-ai'];
   if (requested === 'openrouter') {
     if (!hasOpenRouter(env)) throw configError('OpenRouter is not configured on this deployment');
-    return 'openrouter';
+    return ['openrouter'];
   }
   if (requested !== 'auto') throw configError('Unsupported AI provider');
-  if (hasOpenRouter(env)) return 'openrouter';
-  if (hasWorkersAI(env)) return 'workers-ai';
-  throw configError('No text AI provider is configured (Workers AI or OpenRouter)');
+  const chain = [];
+  if (hasOpenRouter(env)) chain.push('openrouter');
+  if (hasWorkersAI(env)) chain.push('workers-ai');
+  if (!chain.length) throw configError('No text AI provider is configured (Workers AI or OpenRouter)');
+  return chain;
+}
+
+export function resolveTextProvider(env = {}, requested = 'auto') {
+  return textProviderChain(env, requested)[0];
 }
 export function configuredOpenRouterModel(env = {}) {
   const configured = String(env.OPENROUTER_MODEL || DEFAULT_OPENROUTER_MODEL).trim();
@@ -90,15 +104,15 @@ async function openRouterResponse(env, messages, { maxTokens = 2048, temperature
   if (!response.ok) throw new Error('OpenRouter request failed (' + response.status + ')');
   return { response, model };
 }
-export async function runTextCompletion(env, messages, { provider = 'auto', model = '', maxTokens = 2048, temperature = 0.6 } = {}) {
-  const selected = resolveTextProvider(env, provider);
-  if (selected === 'openrouter') {
-    const { response, model: actualModel } = await openRouterResponse(env, messages, { maxTokens, temperature });
-    const data = await response.json();
-    const text = contentText(data?.choices?.[0]?.message?.content);
-    if (!text.trim()) throw new Error('OpenRouter returned an empty answer');
-    return { text, provider: selected, model: actualModel };
-  }
+async function runOpenRouterText(env, messages, { maxTokens, temperature }) {
+  const { response, model: actualModel } = await openRouterResponse(env, messages, { maxTokens, temperature });
+  const data = await response.json();
+  const text = contentText(data?.choices?.[0]?.message?.content);
+  if (!text.trim()) throw new Error('OpenRouter returned an empty answer');
+  return { text, provider: 'openrouter', model: actualModel };
+}
+
+async function runWorkersText(env, messages, { model, maxTokens, temperature }) {
   if (!hasWorkersAI(env)) throw configError('Workers AI is not bound to this deployment');
   const chosen = model || '@cf/google/gemma-4-26b-a4b-it';
   const result = await withTimeout(
@@ -108,7 +122,24 @@ export async function runTextCompletion(env, messages, { provider = 'auto', mode
   );
   const text = typeof result === 'string' ? result : (result?.response || result?.output_text || result?.choices?.[0]?.message?.content || '');
   if (!String(text).trim()) throw new Error('Workers AI returned an empty answer');
-  return { text: String(text), provider: selected, model: chosen };
+  return { text: String(text), provider: 'workers-ai', model: chosen };
+}
+
+export async function runTextCompletion(env, messages, { provider = 'auto', model = '', maxTokens = 2048, temperature = 0.6 } = {}) {
+  const chain = textProviderChain(env, provider);
+  let lastError;
+  for (let i = 0; i < chain.length; i += 1) {
+    const candidate = chain[i];
+    try {
+      const result = candidate === 'openrouter'
+        ? await runOpenRouterText(env, messages, { maxTokens, temperature })
+        : await runWorkersText(env, messages, { model, maxTokens, temperature });
+      return i > 0 ? { ...result, fallbackReason: 'OpenRouter did not answer; Workers AI answered instead.' } : result;
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError;
 }
 export async function streamOpenRouter(env, messages, { maxTokens = 2048, temperature = 0.6, send } = {}) {
   const { response, model } = await openRouterResponse(env, messages, { maxTokens, temperature, stream: true, timeoutMs: STREAM_TIMEOUT_MS });

@@ -112,16 +112,19 @@ turning it on. In Cloudflare Pages → your Pages project → Settings → Varia
 add **`OPENROUTER_API_KEY`** under the production environment's Secrets. Optionally set **`OPENROUTER_MODEL`** as a
 server-side environment variable (default: `openai/gpt-4o-mini`) and
 **`OPENROUTER_ALLOWED_MODELS`** as a comma-separated model allowlist. Leave
-Amigo's engine on **Auto** to prefer OpenRouter when the secret exists; without
-it, Auto uses the Workers AI binding. Explicit Workers AI selections continue
-to use Cloudflare. Image generation remains on Workers AI because OpenRouter's
-chat-completions endpoint is not an image-generation API.
+Amigo's engine on **Auto** to try OpenRouter first when the secret exists; if
+that call fails the turn is answered by the Workers AI binding instead, and the
+response says so (`fallbackReason`). Without the secret, Auto uses Workers AI
+directly. Explicit Workers AI selections continue to use Cloudflare. Image
+generation remains on Workers AI because OpenRouter's chat-completions endpoint
+is not an image-generation API.
 
 The Pages Function sends requests to OpenRouter's OpenAI-compatible
 `/api/v1/chat/completions` endpoint and proxies streaming responses to the
-site's existing SSE format. Provider failures are returned as errors rather
-than silently switching providers. Add a Cloudflare WAF rate limit for
-`/api/*` as the per-isolate in-code limiter is only a local guard.
+site's existing SSE format. A stream that has already sent text cannot be
+restarted on the other provider, so a failure after the first delta is still
+returned as an error. Add a Cloudflare WAF rate limit for `/api/*` as the
+per-isolate in-code limiter is only a local guard.
 
 ### The answer architecture
 

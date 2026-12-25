@@ -18,12 +18,12 @@ No Worker URL, no key in the browser.
    numbered rows and cites them as `[1]`, `[2]`.
 3. `amigo/app.js` then calls `/api/chat`. `functions/api/chat.js` uses the
    shared server-side text gateway in `functions/api/_ai.js`. In **Auto** mode,
-   OpenRouter is selected when the Pages Secret `OPENROUTER_API_KEY` is set;
-   otherwise the Function uses the Cloudflare Workers AI `AI` binding.
-   Explicit Workers AI model selections stay on that binding. The browser
-   never receives the OpenRouter key. The same gateway is also used by
-   `/api/research` and `/api/image`; provider selection and model allowlisting
-   are enforced server-side.
+   OpenRouter is tried first when the Pages Secret `OPENROUTER_API_KEY` is set;
+   if that call fails, the Cloudflare Workers AI `AI` binding answers the turn
+   and the response carries `fallbackReason`. Explicit Workers AI model
+   selections stay on that binding. The browser never receives the OpenRouter
+   key. The same gateway is also used by `/api/research` and `/api/image`;
+   provider selection and model allowlisting are enforced server-side.
 4. `/api/image` draws pictures with FLUX.1 schnell.
 
 ## Appearance

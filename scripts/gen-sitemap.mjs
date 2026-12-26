@@ -126,8 +126,15 @@ function ogImage(file) {
   try { pathname = new URL(url).pathname; } catch { return null; }
   if (/^\/assets\/img\/brand\/(?:social-card|[^/]*og[^/]*)\.png$/i.test(pathname)) return null;
   if (!/^https:\/\//.test(url)) return null;
+  /* The Wikimedia thumbnail URLs the pages carry end in the API's own
+   * tracking query — `?utm_source=en.wikipedia.org&utm_campaign=api&…` — which
+   * is not part of the image's identity and is not a URL Google should be
+   * asked to fetch. A sitemap lists the file itself, so the query is dropped
+   * here and the <image:loc> is the plain thumbnail address. */
+  let loc = url;
+  try { const clean = new URL(url); clean.search = ''; loc = clean.href; } catch { /* keep as written */ }
   return {
-    loc: url,
+    loc,
     title: metaContent(html, 'og:title') || metaContent(html, 'twitter:title') || '',
     caption: metaContent(html, 'og:description') || metaContent(html, 'description') || '',
   };

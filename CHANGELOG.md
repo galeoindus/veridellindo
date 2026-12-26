@@ -16,7 +16,43 @@ entry is a commit list was written up from `git log` by
 history table at the top of that file predates this repository and is in
 [`HISTORY.md`](HISTORY.md).
 
+## 7.1.49 — 2026-12-26
+
+### Fixed — the indexing audit: every article linked, every article distinct
+
+The technical SEO and Google indexing audit of 26 December found the pages
+indexable but weakly linked and thinly distinct. This release closes the
+technical half.
+
+- **No article linked to another article.** The article-frame rewrite dropped
+  the generator's "Related topics" grid, so all 22 pages were linked from
+  nothing but `/articles/` and the home page. Each article now ends with a
+  "Related articles" list of three siblings from its own subject group, as
+  ordinary `/articles/<Slug>/` anchors. `scripts/article_frame.py` adds the
+  block in place (it never rebuilds a framed `<main>`: a rebuild of the Periodic
+  table's nested tables lost 14,000 words), and `--check` covers it.
+- **11,841 in-body links pointed at `/#/article/...`.** A fragment is the home
+  page to a crawler. The 32 links whose target is a page this site publishes now
+  go to `/articles/<Slug>/`; the rest are unchanged.
+- **The topics and questions hubs linked to no article at all.** `/topics/` now
+  lists the published articles under each category, and `/questions/` links the
+  five questions that have an article behind them.
+- **The article head read like a cut-off sentence.** Titles were "Taj Mahal —
+  Veridellindo"; they are now "Taj Mahal — Marble mausoleum in Agra, India |
+  Veridellindo". Descriptions ended in "…" mid-sentence; where a whole sentence
+  fits in 158 characters it is used, and the clipped fallback stays otherwise.
+- **Each article carries a short original editorial note.** "Why this matters"
+  (scripts/editorial-notes.json) is Veridellindo's own paragraph, not copied
+  from the Wikimedia source — the audit's duplicate-content finding.
+- **Sitemap:** `<lastmod>` was 18 December on pages last changed on the 21st
+  (regenerated from git), and `<image:loc>` carried the Wikimedia API's
+  `?utm_source=…` tracking query, now stripped.
+- A 404 already returns a real 404 with `noindex`, `_headers` carries no
+  `noindex`, and every page has a self-canonical and `index,follow` — checked,
+  no change needed.
+
 ## [Unreleased]
+
 
 ### Fixed — OpenRouter is tried first, and Workers AI answers when it fails
 

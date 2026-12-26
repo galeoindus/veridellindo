@@ -24,6 +24,7 @@ alone.
 from __future__ import annotations
 
 import html
+import json
 import re
 import sys
 from pathlib import Path
@@ -33,6 +34,79 @@ ARTICLES = ROOT / "articles"
 CHECK = "--check" in sys.argv
 
 FRAME_MARKER = 'class="article-page"'
+# The related-articles block arrived with the indexing fix. A page carrying the
+# old frame alone is reframed once, so the block reaches the twenty-two pages
+# that were published before it existed; after that the marker is present and
+# the page is left alone.
+RELATED_MARKER = 'class="article-related"'
+
+# Veridellindo's own note on each article (one short original paragraph).
+EDITORIAL = json.loads((Path(__file__).resolve().parent / "editorial-notes.json").read_text(encoding="utf-8"))
+
+
+def article_titles() -> dict[str, str]:
+    """Directory name -> article title, as the article pages name themselves."""
+    titles = {}
+    for path in sorted(ARTICLES.glob("*/index.html")):
+        if path.parent.name == "articles":
+            continue
+        source = path.read_text(encoding="utf-8")
+        m = re.search(r'<h1[^>]*class="article-title"[^>]*>([\s\S]*?)</h1>', source) \
+            or re.search(r"<h1[^>]*>([\s\S]*?)</h1>", source)
+        titles[path.parent.name] = plain(m.group(1)) if m else path.parent.name.replace("_", " ")
+    return titles
+
+
+def related_slugs(slug: str, titles: dict[str, str]) -> list[str]:
+    """Three siblings from the same subject group, as real /articles/ URLs.
+
+    The generator groups articles by subject (gen_articles.GROUPS) and used to
+    print a 'Related topics' grid. The frame rewrite dropped it, which left
+    every article linked from nothing but /articles/ and the home page. These
+    are the same siblings, now ordinary crawlable anchors.
+    """
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from gen_articles import GROUPS
+    except Exception:
+        return []
+    title = titles.get(slug, slug.replace("_", " "))
+    group = next((members for members in GROUPS.values() if title in members), None)
+    if not group:
+        return []
+    by_title = {t: s for s, t in titles.items()}
+    return [by_title[t] for t in group if t != title and t in by_title][:3]
+
+
+def short_description(slug: str) -> str:
+    """The one-line description a related-article link carries beside its name."""
+    path = ARTICLES / slug / "index.html"
+    if not path.is_file():
+        return ""
+    source = path.read_text(encoding="utf-8")
+    m = re.search(r'<meta[^>]+name="description"[^>]+content="([^"]*)"', source) \
+        or re.search(r'<meta[^>]+content="([^"]*)"[^>]+name="description"', source)
+    if not m:
+        return ""
+    text = html.unescape(m.group(1)).strip()
+    first = re.split(r"(?<=[.!?])\s", text)[0]
+    return first if len(first) <= 110 else ""
+
+
+def rewrite_internal_links(body_html: str, titles: dict[str, str]) -> str:
+    """Point in-body wiki links at the published page when one exists.
+
+    The body links to the app's hash route (/#/article/Taj_Mahal), which a
+    crawler reads as the home page with a fragment — 11,841 of them across the
+    22 articles. Where the target is a page this site actually publishes the
+    link now goes to that page (/articles/Taj_Mahal/); the rest are left alone.
+    """
+    by_key = {t.replace(" ", "_").lower(): s for s, t in titles.items()}
+    def swap(match):
+        raw = match.group(1)
+        target = by_key.get(raw.replace(" ", "_").lower())
+        return f'href="/articles/{target}/"' if target else match.group(0)
+    return re.sub(r'href="/#/article/([^"?#]+)(?:[?#][^"]*)?"', swap, body_html)
 
 
 def match_close(source: str, start: int, tag: str) -> int:
@@ -77,11 +151,15 @@ def first(patterns, source, default=""):
     return default
 
 
+class NeedsBlocks(Exception):
+    """The page has the frame but not the blocks added after it."""
+
+
 class Unrecognised(Exception):
     """The page has a <main> but no article body this script can find."""
 
 
-def build_main(source: str) -> str | None:
+def build_main(source: str, slug: str = "") -> str | None:
     """Return the new <main>…</main>, or None when the page already has it.
 
     Returning None for both "already framed" and "could not parse this page"
@@ -96,7 +174,13 @@ def build_main(source: str) -> str | None:
         raise Unrecognised("unclosed <main>")
     main_html = source[main_start:main_end]
     if FRAME_MARKER in main_html:
-        return None
+        # Already framed: only the blocks added since then are missing, and
+        # they are inserted in place. Rebuilding the <main> of a page that
+        # already has the frame lost fourteen thousand words of the Periodic
+        # table, whose nested tables the div counter cannot close.
+        if RELATED_MARKER in main_html:
+            return None
+        raise NeedsBlocks()
 
     prose_start = main_html.find('class="prose"')
     if prose_start < 0:
@@ -131,10 +215,14 @@ def build_main(source: str) -> str | None:
         count = len(re.findall(r"<li\b", list_html.group(0))) if list_html else 0
         endmatter.append((section_id, label, count, list_html.group(0) if list_html else ""))
 
+    titles = article_titles()
+    body_html = rewrite_internal_links(body_html, titles)
+
     title = plain(first([r'<h1[^>]*class="article-title"[^>]*>([\s\S]*?)</h1>',
                          r"<h1[^>]*>([\s\S]*?)</h1>"], main_html))
     kicker = plain(first([r'<span class="kicker"[^>]*>([\s\S]*?)</span>'], main_html)) or "Wikipedia · en.wikipedia.org"
-    description = plain(first([r'<p class="article-sub"[^>]*>([\s\S]*?)</p>'], main_html))
+    description = plain(first([r'<p class="article-description"[^>]*>([\s\S]*?)</p>',
+                               r'<p class="article-sub"[^>]*>([\s\S]*?)</p>'], main_html))
     wiki_url = first([r'href="(https://[a-z-]+\.wikipedia\.org/wiki/[^"]+)"'], main_html)
     lang = "en"
     m = re.match(r"https://([a-z-]+)\.wikipedia\.org/", wiki_url)
@@ -168,6 +256,30 @@ def build_main(source: str) -> str | None:
             + (list_html or f"<p>No structured {label.lower()} were returned. See the original Wikipedia page for the complete source record.</p>")
             + "</section>"
         )
+    editorial = EDITORIAL.get(slug, "")
+    editorial_html = (
+        '<aside class="article-editorial" aria-label="Veridellindo editorial note">'
+        '<p class="article-editorial-label">Why this matters</p>'
+        f'<p>{html.escape(editorial)}</p>'
+        '</aside>\n'
+    ) if editorial else ""
+
+    related = related_slugs(slug, titles) if slug else []
+    related_html = ""
+    if related:
+        items = []
+        for sibling in related:
+            label = html.escape(titles.get(sibling, sibling.replace("_", " ")))
+            note = short_description(sibling)
+            note_html = f' <span class="article-related-note">{html.escape(note)}</span>' if note else ""
+            items.append(f'          <li><a href="/articles/{sibling}/">{label}</a>{note_html}</li>')
+        related_html = (
+            '<section class="article-related" aria-labelledby="related-articles">'
+            '<h2 id="related-articles">Related articles</h2>'
+            '<ul class="article-related-list">\n' + "\n".join(items) + '\n          </ul>'
+            '</section>\n'
+        )
+
     endmatter_html += (
         '<section class="article-attribution" id="article-sources">'
         "<p>Article text and reference markers are taken from the Wikimedia source listed below. "
@@ -184,6 +296,7 @@ def build_main(source: str) -> str | None:
         f'      <div class="article-source">{html.escape(kicker)}</div>\n'
         f'      <h1 class="article-title">{html.escape(title)}</h1>\n'
         + (f'      <p class="article-description">{html.escape(description)}</p>\n' if description else "")
+        + (f'      {editorial_html}' if editorial_html else "")
         + "    </header>\n"
         # No tab strip: the contents panel below already lists Introduction and
         # References, and the two-item bar was a second, non-functional copy.
@@ -209,7 +322,8 @@ def build_main(source: str) -> str | None:
         f'        <article class="article-document" aria-label="{html.escape(title)} article">\n'
         f'          <div class="wiki-prose" id="article-content">{body_html}</div>\n'
         f'          <div class="article-endmatter">{endmatter_html}</div>\n'
-        "        </article>\n"
+        + (f'          {related_html}' if related_html else "")
+        + "        </article>\n"
         "      </div>\n"
         "    </div>\n"
         "  </section>\n"
@@ -375,6 +489,53 @@ def balance_divs(fragment: str) -> str:
     return fragment[:close_at] + ("</div>" * missing) + fragment[close_at:]
 
 
+def add_blocks(source: str, slug: str) -> str:
+    """Add the editorial note and the related-articles list to a framed page.
+
+    Inserted into the frame that is already there: the article body, the
+    endmatter and the head are not touched. Idempotent — a page that carries
+    both blocks comes back unchanged.
+    """
+    titles = article_titles()
+    out = rewrite_internal_links(source, titles)
+
+    editorial = EDITORIAL.get(slug, "")
+    if editorial and 'class="article-editorial"' not in out:
+        note = (
+            '<aside class="article-editorial" aria-label="Veridellindo editorial note">'
+            '<p class="article-editorial-label">Why this matters</p>'
+            f'<p>{html.escape(editorial)}</p>'
+            '</aside>'
+        )
+        m = re.search(r'<p class="article-description">[\s\S]*?</p>', out)
+        if m:
+            out = out[:m.end()] + "\n      " + note + out[m.end():]
+        else:
+            m = re.search(r'</h1>', out)
+            if m:
+                out = out[:m.end()] + "\n      " + note + out[m.end():]
+
+    if 'class="article-related"' not in out:
+        related = related_slugs(slug, titles)
+        if related:
+            items = []
+            for sibling in related:
+                label = html.escape(titles.get(sibling, sibling.replace("_", " ")))
+                note = short_description(sibling)
+                note_html = f' <span class="article-related-note">{html.escape(note)}</span>' if note else ""
+                items.append(f'          <li><a href="/articles/{sibling}/">{label}</a>{note_html}</li>')
+            block = (
+                '          <section class="article-related" aria-labelledby="related-articles">'
+                '<h2 id="related-articles">Related articles</h2>'
+                '<ul class="article-related-list">\n' + "\n".join(items) + '\n          </ul>'
+                '</section>\n        '
+            )
+            close = out.find("        </article>")
+            if close > 0:
+                out = out[:close] + block + out[close:]
+    return out
+
+
 def pages() -> list[Path]:
     return sorted(p for p in ARTICLES.glob("*/index.html") if p.parent.name != "articles")
 
@@ -385,14 +546,17 @@ def main() -> int:
         source = path.read_text(encoding="utf-8")
         updated = source
         try:
-            new_main = build_main(source)
+            new_main = build_main(source, path.parent.name)
+        except NeedsBlocks:
+            updated = add_blocks(source, path.parent.name)
         except Unrecognised as error:
             broken.append(f"{path.relative_to(ROOT)}: {error}")
             continue
-        if new_main is not None:
-            main_start = source.find("<main")
-            main_end = match_close(source, main_start, "main")
-            updated = source[:main_start] + balance_divs(new_main) + source[main_end:]
+        else:
+            if new_main is not None:
+                main_start = source.find("<main")
+                main_end = match_close(source, main_start, "main")
+                updated = source[:main_start] + balance_divs(new_main) + source[main_end:]
         # The retired frame's behaviour script (header search, appearance group,
         # navigation column) has nothing left to drive on these pages.
         updated = re.sub(r'\s*<script[^>]*src="/assets/js/wiki-tools\.js[^"]*"[^>]*>\s*</script>', "", updated)

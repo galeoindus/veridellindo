@@ -706,7 +706,7 @@ HEAD = """<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>{title} — Veridellindo</title>
+  <title>{seoTitle}</title>
   <meta name="description" content="{description}">
   <link rel="canonical" href="{canonical}">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -714,13 +714,13 @@ HEAD = """<!doctype html>
   <meta name="theme-color" content="#f4f6fc">
   <meta name="color-scheme" content="light dark">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="{title} — Veridellindo">
+  <meta property="og:title" content="{seoTitle}">
   <meta property="og:description" content="{description}">
   <meta property="og:url" content="{canonical}">
   <meta property="og:site_name" content="Veridellindo">
   <meta property="og:image" content="{imageUrl}">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="{title} — Veridellindo">
+  <meta name="twitter:title" content="{seoTitle}">
   <meta name="twitter:description" content="{description}">
   <meta name="twitter:image" content="{imageUrl}">
   <link rel="icon" type="image/png" sizes="48x48" href="/assets/img/brand/favicon-mark-48.png?v={build}">
@@ -882,6 +882,37 @@ def date_fields(art):
     return fields
 
 
+# A page title is "<name> — <description> | Veridellindo" and scripts/health-check.mjs
+# fails a page whose <title> is outside 10–70 characters. The Wikidata
+# description is used as the descriptive half where it fits; these nine do not,
+# so the shorter wording is kept here. The suffix is written into <title>,
+# og:title and twitter:title together — the 7.1.49 release wrote the descriptive
+# titles into the HTML by hand, and a regeneration from this script would have
+# put the bare "Name — Veridellindo" back.
+TITLE_SUFFIX = {
+    "Ayurveda": "Pseudoscientific alternative medicine",
+    "Climate change": "Human-caused warming of Earth",
+    "Indian independence movement": "Anti-colonial movement",
+    "Mahatma Gandhi": "Indian independence leader (1869–1948)",
+    "Periodic table": "Tabular arrangement of the elements",
+    "Photosynthesis": "Turning light into chemical energy",
+    "Solar System": "The Sun and the objects that orbit it",
+    "Unified Payments Interface": "Instant payment system",
+    "World Wide Web": "Hypertext system on the Internet",
+}
+TITLE_MAX = 70
+
+
+def seo_title(art):
+    """The <title>, og:title and twitter:title value for an article page."""
+    name = art["title"]
+    suffix = TITLE_SUFFIX.get(name) or (art.get("description") or "").strip()
+    title = f"{name} — {suffix} | Veridellindo" if suffix else f"{name} | Veridellindo"
+    if len(title) > TITLE_MAX:
+        title = f"{name} | Veridellindo"
+    return title
+
+
 def page_html(art, related, article_map=None):
     canonical = f"{ORIGIN}/articles/{slug(art['title'])}/"
     # A one-line Wikidata description is too thin to be a search snippet — a
@@ -920,6 +951,7 @@ def page_html(art, related, article_map=None):
     lead = html.escape(lead_summary(art["leadText"], 320))
     out = [HEAD.format(
         title=html.escape(art["title"]),
+        seoTitle=html.escape(seo_title(art)),
         description=html.escape(description),
         canonical=canonical,
         nav=NAV,

@@ -822,21 +822,21 @@ function renderHistory() {
   main.insertAdjacentHTML('beforeend', rows.length ? rows.map((row) => `<a class="result-row" href="${articleHref(row.title, row.lang || language)}"><h2>${esc(row.title)}</h2><p>${esc(row.lang || language)} · ${esc(new Date(row.visitedAt).toLocaleString())}</p></a>`).join('') : '<div class="empty-message">Your reading history is empty.</div>');
 }
 const SOURCE_ATTRIBUTION_LOGOS = {
-  wikipedia: 'https://cdn.simpleicons.org/wikipedia',
-  wikiquote: 'https://cdn.simpleicons.org/wikiquote',
-  wikisource: 'https://cdn.simpleicons.org/wikisource',
+  wikipedia: '/assets/img/credits/wikipedia.svg',
+  wikiquote: '/assets/img/credits/wikiquote.svg',
+  wikisource: '/assets/img/credits/wikisource.svg',
   wikinews: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Wikinews-logo.svg',
-  wikibooks: 'https://cdn.simpleicons.org/wikibooks',
-  wikiversity: 'https://cdn.simpleicons.org/wikiversity',
-  wikivoyage: 'https://cdn.simpleicons.org/wikivoyage',
+  wikibooks: '/assets/img/credits/wikibooks.svg',
+  wikiversity: '/assets/img/credits/wikiversity.svg',
+  wikivoyage: '/assets/img/credits/wikivoyage.svg',
   wiktionary: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Wiktionary-logo-en.svg',
-  gutenberg: 'https://cdn.simpleicons.org/gutenberg',
+  gutenberg: '/assets/img/credits/gutenberg.svg',
   openlibrary: 'https://openlibrary.org/favicon.ico',
-  archive: 'https://cdn.simpleicons.org/internetarchive',
+  archive: '/assets/img/credits/internetarchive.svg',
   crossref: 'https://www.crossref.org/favicon.ico',
   openalex: 'https://openalex.org/favicon.ico',
   europepmc: 'https://europepmc.org/favicon.ico',
-  pubmed: 'https://cdn.simpleicons.org/pubmed',
+  pubmed: '/assets/img/credits/pubmed.svg',
   doaj: 'https://doaj.org/favicon.ico',
 };
 
@@ -917,7 +917,7 @@ function renderSources() {
     {
       name: 'Wikidata',
       href: 'https://www.wikidata.org/',
-      logo: 'https://cdn.simpleicons.org/wikidata',
+      logo: '/assets/img/credits/wikidata.svg',
       detail: 'Structured facts, identifiers and linked data used to enrich and verify knowledge.',
       licence: 'CC0 1.0 for structured data',
     },
@@ -931,7 +931,7 @@ function renderSources() {
     {
       name: 'Wikimedia Pageviews API',
       href: 'https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/',
-      logo: 'https://cdn.simpleicons.org/wikimediafoundation',
+      logo: '/assets/img/credits/wikimediafoundation.svg',
       detail: 'Public page-view metrics used for article popularity and discovery features.',
       licence: 'Public API; follow Wikimedia API terms',
     },
@@ -992,12 +992,12 @@ function renderSources() {
   );
 
   const hostedServices = [
-    { name: 'Cloudflare Pages and Pages Functions', href: 'https://developers.cloudflare.com/pages/', logo: 'https://cdn.simpleicons.org/cloudflare', detail: 'Static hosting and same-origin server endpoints for chat, research, answers and Wikimedia reads.', licence: 'Hosted platform; account plan and service terms apply' },
+    { name: 'Cloudflare Pages and Pages Functions', href: 'https://developers.cloudflare.com/pages/', logo: '/assets/img/credits/cloudflare.svg', detail: 'Static hosting and same-origin server endpoints for chat, research, answers and Wikimedia reads.', licence: 'Hosted platform; account plan and service terms apply' },
     { name: 'OpenRouter', href: 'https://openrouter.ai/', logo: '/assets/img/credits/openrouter.svg', detail: 'Preferred server-side text-model gateway when OPENROUTER_API_KEY is configured as a Cloudflare Pages Secret. The key is never sent to the browser.', licence: 'Hosted API; model pricing and provider terms vary' },
-    { name: 'Cloudflare Workers AI', href: 'https://developers.cloudflare.com/workers-ai/', logo: 'https://cdn.simpleicons.org/cloudflare', detail: 'Text provider when OpenRouter is not configured or Workers AI is selected; image generation remains on Workers AI.', licence: 'Hosted inference; account limits and pricing apply' },
-    { name: 'Google Translate', href: 'https://translate.google.com/', logo: 'https://cdn.simpleicons.org/googletranslate', detail: 'External translation service used only when a reader starts a translation.', licence: 'Hosted service; provider terms apply' },
+    { name: 'Cloudflare Workers AI', href: 'https://developers.cloudflare.com/workers-ai/', logo: '/assets/img/credits/cloudflare.svg', detail: 'Text provider when OpenRouter is not configured or Workers AI is selected; image generation remains on Workers AI.', licence: 'Hosted inference; account limits and pricing apply' },
+    { name: 'Google Translate', href: 'https://translate.google.com/', logo: '/assets/img/credits/googletranslate.svg', detail: 'External translation service used only when a reader starts a translation.', licence: 'Hosted service; provider terms apply' },
     { name: 'MyMemory', href: 'https://mymemory.translated.net/', logo: 'https://mymemory.translated.net/favicon.ico', detail: 'Translation service used as an additional translation route.', licence: 'Hosted service; free limits and terms may change' },
-    { name: 'GitHub Actions', href: 'https://github.com/features/actions', logo: 'https://cdn.simpleicons.org/githubactions', detail: 'Repository automation for continuous integration and release checks.', licence: 'Hosted service; public-repository quotas and terms apply' },
+    { name: 'GitHub Actions', href: 'https://github.com/features/actions', logo: '/assets/img/credits/githubactions.svg', detail: 'Repository automation for continuous integration and release checks.', licence: 'Hosted service; public-repository quotas and terms apply' },
     { name: 'Sarvam AI', href: 'https://www.sarvam.ai/', detail: 'Acknowledged for AI-assisted development work; it is not represented as the live chat backend or as an endorser of this site.', licence: 'Company/service acknowledgement; not an open-source dependency' },
   ];
   makeSection(

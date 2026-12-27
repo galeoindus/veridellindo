@@ -1,6 +1,6 @@
 # Releases
 
-Every version this project has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 177 versions between 2026-11-14 and 2026-12-18. Do not edit by hand; run the script.
+Every version this project has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 178 versions between 2026-11-14 and 2026-12-26. Do not edit by hand; run the script.
 
 ## Before this repository — 20 October to 14 November 2026
 
@@ -24,6 +24,7 @@ The full lineage, with what is verifiable from this repository and what is the o
 
 | Version | Date | Commit | Notes |
 |---|---|---|---|
+| [v7.1.49](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.49) | 2026-12-26 | `25b14d90` | The technical SEO and Google indexing audit of 26 December found the pages indexable but weakly linked and thinly distinct. |
 | [v7.1.48](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.48) | 2026-12-18 | `976620d4` | A pip download once ran inside the repository root, and a 1.2 MB vtracer wheel was committed and published with the site. |
 | [v7.1.47](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.47) | 2026-12-18 | `70af3b38` | Homepage: the editorial grid is one column at every width, so Article of the Day is always first and Picture of the Day follows. |
 | [v7.1.46](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.46) | 2026-12-17 | `4cb017ac` | The daily featured card put a cropped thumbnail beside the copy on a wide screen and the whole photograph above it on a phone, so one story read as tw |

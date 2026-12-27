@@ -52,6 +52,21 @@ test('titles and descriptions are unique and descriptions end on a sentence', ()
   }
 });
 
+test('every article title fits the 70-character limit and the three title tags agree', () => {
+  /* scripts/health-check.mjs fails a page whose <title> is outside 10–70
+     characters. Nine titles written in 7.1.49 ran past 70 and took the doctor
+     down with them; this pins the limit on the page itself so a regeneration
+     that lengthens a description fails here first. */
+  for (const slug of slugs) {
+    const html = article(slug);
+    const title = html.match(/<title>([\s\S]*?)<\/title>/)[1].trim();
+    assert.ok(title.length >= 10 && title.length <= 70, `${slug}: title is ${title.length} characters`);
+    assert.ok(title.endsWith(' | Veridellindo'), `${slug}: title does not end with the site name`);
+    assert.equal(meta(html, 'og:title'), title, `${slug}: og:title differs from <title>`);
+    assert.equal(meta(html, 'twitter:title'), title, `${slug}: twitter:title differs from <title>`);
+  }
+});
+
 test('every article links to at least two sibling articles with ordinary anchors', () => {
   for (const slug of slugs) {
     const html = article(slug);

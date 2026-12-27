@@ -36,11 +36,11 @@ verifiable from this repository and what is the owner's record — is in
 
 ## What this release changes
 
-The 7.1.48 release line continues the site's source-first reading model on one
+The 7.1.50 release line continues the site's source-first reading model on one
 identity, a shared design system and a checked set of pages. The application is
 plain HTML, CSS and JavaScript modules, with Cloudflare Pages Functions for
 server-side features. This document describes the repository as it exists on
-18 December 2026.
+27 December 2026.
 
 **One name, everywhere.** The product, the package, the Pages project, the
 manifest, the storage keys, the meta tags and the canonical host are all
@@ -305,15 +305,17 @@ veridellindo/
 │   └── api/                    same-origin server-side API endpoints
 ├── assets/
 │   ├── css/
-│   │   ├── design/             tokens, foundations and reusable components
-│   │   ├── visual-consistency.css  cross-page card and brand refinements
-│   │   └── *.css               page, feature and compatibility layers
+│   │   ├── design/tokens.css   design tokens (colour, type, spacing)
+│   │   ├── reconstruction.css  the shared stylesheet every page loads
+│   │   ├── brand-refresh.css   the brand palette layer
+│   │   ├── research-*.css      the research desk and chat surfaces
+│   │   └── bundle-*.css        generated: the stylesheets, bundled by the build
 │   ├── js/
 │   │   ├── reconstruction/     active browser app shell
 │   │   ├── views/              home, search, article and project pages
 │   │   └── *.js                shared modules, APIs, routing and state
 │   ├── data/                   generated source and library data
-│   ├── img/                    brand, provider and content imagery
+│   ├── img/                    brand, provider, credit and partner imagery
 │   └── version.json            version and build stamp
 ├── scripts/                    build, generation, audit and release tools
 ├── test/                       Node.js regression, integration and QA tests

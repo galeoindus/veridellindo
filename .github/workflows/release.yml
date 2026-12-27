@@ -23,8 +23,11 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# Read by default. The one step that writes is granted `contents: write` and
-# `pull-requests: write` on itself, so a compromised step cannot push elsewhere.
+# Read by default. The write permissions sit on the two jobs that need them,
+# not on a step: `permissions` is a workflow-level or job-level key, and the
+# copy that was put on the create-pull-request step made this whole file invalid
+# — GitHub refused to load the workflow, every run failed at 0 s with
+# ".github/workflows/release.yml", and no Release was published for 7.1.49.
 permissions:
   contents: read
 
@@ -35,6 +38,8 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7
         with:
@@ -76,12 +81,28 @@ jobs:
             --latest
           echo "Published $TAG"
 
-      # RELEASES.md lists versions from git, so it can only include this one
-      # after the release commit exists. Regenerating it here keeps the index
-      # honest without a second human step; a push with no change does nothing.
-      # A push made with GITHUB_TOKEN does not trigger ci, codeql or indexnow,
-      # so this commit used to land on main with no checks at all. It opens a
-      # pull request instead, which runs them like any other change.
+  # RELEASES.md lists versions from git, so it can only include this one after
+  # the release commit exists. Regenerating it here keeps the index honest
+  # without a second human step; a push with no change does nothing. A push
+  # made with GITHUB_TOKEN does not trigger ci, codeql or indexnow, so this
+  # commit used to land on main with no checks at all. It opens a pull request
+  # instead, which runs them like any other change.
+  index:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+
       - name: Keep RELEASES.md current
         run: |
           set -euo pipefail
@@ -96,9 +117,6 @@ jobs:
 
       - name: Open a pull request for the release index
         if: steps.index.outputs.changed == 'true'
-        permissions:
-          contents: write
-          pull-requests: write
         uses: peter-evans/create-pull-request@v7
         with:
           branch: release-index

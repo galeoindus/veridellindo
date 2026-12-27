@@ -1,3 +1,24 @@
+# Deep audit — 27 December 2026 (v7.1.50)
+
+Main had been red on three checks since the 7.1.49 merge and no GitHub Release
+had been published for that version. All three are fixed here, with a test for
+each that can come back.
+
+| # | Finding | Fix | Held by |
+|---|---|---|---|
+| F-01 | Nine article titles ran past the 70-character limit `health-check.mjs` enforces (7.1.49 wrote them by hand) | Shortened in `<title>`, `og:title` and `twitter:title`; `scripts/gen_articles.py` now has `seo_title()` and a `TITLE_SUFFIX` map so a regeneration writes the same titles | `test/seo-indexing.test.mjs` |
+| F-02 | `#/sources` loaded 17 brand marks from `cdn.simpleicons.org`, which answers `Cross-Origin-Resource-Policy: same-origin` — the browser blocked them all | The 12 missing Simple Icons SVGs are in `assets/img/credits/`, the pages point at them, the host is out of both CSP copies | `test/source-logos.test.mjs` |
+| F-03 | `.github/workflows/release.yml` put `permissions` on a step, which is not valid — GitHub refused to load the workflow, so no Release or tag for v7.1.49 | Split into two jobs (`publish`, `index`) with job-level permissions; the v7.1.49 tag and Release were created at its release commit | `gh run list` — the workflow loads |
+| F-04 | `RELEASES.md` was one version behind (the index job never ran) | Regenerated | `node scripts/release-index.mjs --check` |
+| F-05 | README's layout tree named `visual-consistency.css` (deleted in 7.1.8) and an out-of-date release line | Tree lists the five stylesheets that ship; release line updated | read by hand |
+
+The full record, the checks that passed and the roadmap items left for the owner
+(CodeQL code scanning is not enabled in the repository settings; the stale
+`[Unreleased]` changelog block; the "repository is private" wording) are in
+[AUDIT-2026-12-27.md](AUDIT-2026-12-27.md).
+
+---
+
 # Repository audit — 14 December 2026 (v7.1.24)
 
 The shipped site was checked and passed; what was broken was the record of it.

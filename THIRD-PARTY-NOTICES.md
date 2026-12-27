@@ -8,7 +8,9 @@ repository.
 Brand marks are the exception, and they are not interface icons: the Credits
 and Sources & attribution pages show other owners' logos to identify the
 projects and services this site uses. Those marks belong to their owners, are
-shown unaltered, and are listed in "Brand marks shown at runtime" below.
+shown unaltered, and are listed in "Brand marks shown at runtime" below. The
+Simple Icons glyphs (`assets/img/credits/*.svg`) come from the `simple-icons`
+package, CC0 1.0.
 
 Two JavaScript libraries are loaded at runtime, on demand, and are listed below:
 they are fetched from a public CDN only when the feature that needs them is
@@ -34,16 +36,16 @@ and every mark that does appear is.
 
 | Mark | Where it is shown | Source |
 | --- | --- | --- |
-| Wikimedia project marks (Wikipedia, Wikidata, Commons, Wikiquote, Wikisource, Wikibooks, Wikiversity, Wikivoyage, Wiktionary, Wikinews) | Credits, Sources & attribution | local `assets/img/providers/wikipedia.png`, `commons.png` and `assets/img/credits/wikidata.svg`; `cdn.simpleicons.org` for the sister projects and Wikidata; `commons.wikimedia.org` file redirects for the Wikinews and Wiktionary logos |
-| Wikimedia Foundation mark | Sources & attribution | `cdn.simpleicons.org/wikimediafoundation`, beside the sister projects and the Pageviews API |
-| Cloudflare | Credits, Sources & attribution | local `assets/img/credits/cloudflare.svg` (Simple Icons) on Credits; `cdn.simpleicons.org/cloudflare` on Sources & attribution |
+| Wikimedia project marks (Wikipedia, Wikidata, Commons, Wikiquote, Wikisource, Wikibooks, Wikiversity, Wikivoyage, Wiktionary, Wikinews) | Credits, Sources & attribution | local `assets/img/providers/wikipedia.png`, `commons.png` and the Simple Icons SVGs in `assets/img/credits/` (wikipedia, wikidata, wikiquote, wikisource, wikibooks, wikiversity, wikivoyage); `commons.wikimedia.org` file redirects for the Wikinews and Wiktionary logos |
+| Wikimedia Foundation mark | Sources & attribution | local `assets/img/credits/wikimediafoundation.svg`, beside the sister projects and the Pageviews API |
+| Cloudflare | Credits, Sources & attribution | local `assets/img/credits/cloudflare.svg` (Simple Icons) on both pages |
 | OpenRouter | Credits, Sources & attribution | local `assets/img/credits/openrouter.svg`, the official glyph from `openrouter.ai/brand`, unaltered |
-| Google Translate | Credits | local `assets/img/providers/translate.png` |
-| Mozilla (pdf.js) | Credits | `cdn.simpleicons.org/mozilla` |
+| Google Translate | Credits, Sources & attribution | local `assets/img/providers/translate.png` on Credits; local `assets/img/credits/googletranslate.svg` (Simple Icons) on Sources & attribution |
+| Mozilla (pdf.js) | Credits | local `assets/img/credits/mozilla.svg` (Simple Icons) |
 | GitHub Actions | Credits, Sources & attribution | local `assets/img/credits/githubactions.svg` (Simple Icons) |
 | Hugging Face | Credits, Sources & attribution | local `assets/img/credits/huggingface.svg`, used for Transformers.js, all-MiniLM-L6-v2 and the model hub |
 | Python, Git, Node.js, sharp | Credits, Sources & attribution | local `assets/img/credits/python.svg`, `git.svg`, `nodedotjs.svg`, `sharp.svg` |
-| Project Gutenberg, Internet Archive, PubMed | Sources & attribution | `cdn.simpleicons.org` |
+| Project Gutenberg, Internet Archive, PubMed | Sources & attribution | local `assets/img/credits/gutenberg.svg`, `internetarchive.svg` and `pubmed.svg` (Simple Icons) |
 | Open Library, Crossref, OpenAlex, Europe PMC, DOAJ, MyMemory | Credits, Sources & attribution | each service's own favicon |
 | GitHub organisation avatars (Beautiful Soup, lxml, Chromium, jsdom, axe-core, ws, Dependabot, and the maintainer's own avatar) | Credits, Sources & attribution | `github.com/<owner>.png`, used as an identifier where no separate brand mark is published |
 | Sarvam AI | Credits | Sarvam AI's own wordmark, `assets/img/partners/sarvam-wordmark-black.svg` |

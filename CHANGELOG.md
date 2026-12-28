@@ -16,6 +16,14 @@ entry is a commit list was written up from `git log` by
 history table at the top of that file predates this repository and is in
 [`HISTORY.md`](HISTORY.md).
 
+## 7.2.3 — 2026-12-28
+
+### Changed — the home header, without the dark strip
+
+- **The dark utility bar above the masthead is gone.** It printed "Veridellindo — an independent knowledge reader" over a masthead that already says Veridellindo, and took a whole row to do it.
+- **The theme toggle and the Wikipedia language select moved into the nav strip**, right-aligned at the end of the lavender bar. Same ids, same labels, same keyboard order. On a narrow screen the strip wraps into two rows instead of scrolling sideways, so both controls stay on screen.
+- `--u-topbar` and the `.utility-*` rules are removed from `home-uidai.css`; `test/home-header.test.mjs` pins the header shape (no utility bar, both controls inside the nav, labels intact).
+
 ## 7.2.2 — 2026-12-28
 
 ### Added — the release line starts where the site says it starts

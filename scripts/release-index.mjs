@@ -223,9 +223,9 @@ const CONSOLIDATED = new Map([
  * which is the record that actually exists. */
 const WITHDRAWN = new Set(['7.1.30']);
 const releaseUrl = (version, hash) => {
-  if (WITHDRAWN.has(version)) return `https://github.com/galeoindus/veridellindo/commit/${hash}`;
+  if (WITHDRAWN.has(version)) return `https://github.com/quietdune/veridellindo/commit/${hash}`;
   const line = version.split('.').slice(0, 2).join('.');
-  return `https://github.com/galeoindus/veridellindo/releases/tag/${CONSOLIDATED.get(line) || `v${version}`}`;
+  return `https://github.com/quietdune/veridellindo/releases/tag/${CONSOLIDATED.get(line) || `v${version}`}`;
 };
 
 const out = [];
@@ -248,14 +248,14 @@ out.push('');
 out.push('| Date | Version | What it was |');
 out.push('|---|---|---|');
 out.push('| 20 October 2026 | — | Project founded, as `indusmova` |');
-out.push('| 23 October 2026 | v3.0.0 | First public release |');
+out.push('| 23 October 2026 | [v3.0.0](https://github.com/quietdune/veridellindo/tree/v3.0.0) | First public release |');
 out.push('| October–November 2026 | 3.1 – 5.28 | The site published as **Encyclopaedia Mundi** |');
 out.push('| through 14 November 2026 | 5.29 – 5.34 | Last releases of the previous repository |');
 out.push('| 14 November 2026 | v6.0.0 | This repository begins, as a rewrite of the same site — commit `1bcd3169` |');
 out.push('');
-out.push('**Names it has carried.** `indusmova` (the first name, and the name on the social card until 6.12) → **Galeo Indus** (the owner\'s record of the line before the site name settled; the account this repository lives in is still `galeoindus`) → **Encyclopaedia Mundi** (the site name through the 5.x line) → `Veridell` (the commit *rename: the site is now Veridell*, 14 November) → **Veridellindo** (the repository was renamed and every reference repointed). The old repository at `galeoindus/indusmova` answers 404 today rather than a redirect, so its commit log cannot be read from here, and no row above claims a commit.');
+out.push('**Names it has carried.** `indusmova` (the first name, and the name on the social card until 6.12) → **Galeo Indus** (the owner\'s record of the line before the site name settled; the account was later renamed to `quietdune`) → **Encyclopaedia Mundi** (the site name through the 5.x line) → `Veridell` (the commit *rename: the site is now Veridell*, 14 November) → **Veridellindo** (the repository was renamed and every reference repointed). The old repository at `galeoindus/indusmova` answers 404 today rather than a redirect, so its commit log cannot be read from here, and no row above claims a commit.');
 out.push('');
-out.push('**Where the tags start.** Release tags begin at `v6.0.0`, the first release cut in this repository, and every version from it onwards carries a tag on its own release commit — the tag list and the table below describe the same set. The 3.x and 5.x line is history, not a tagged release here: there are no commits for it in this repository to point a tag at.');
+out.push('**Where the tags start.** The line starts at `v3.0.0` (23 October 2026): that tag exists, anchored on the first commit here, and its message says so — there is no commit from the previous repository to point it at. From `v6.0.0` (14 November 2026, the day the repository began and the site was first published on Cloudflare Pages) every version carries a tag on its own release commit, and the tag list and the table below describe the same set. The 3.1–5.34 line has no dates or commits, so it has no tags.');
 out.push('');
 out.push('The full lineage, with what is verifiable from this repository and what is the owner\'s record, is in [`HISTORY.md`](HISTORY.md).');
 out.push('');

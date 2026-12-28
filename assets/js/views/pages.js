@@ -380,14 +380,14 @@ export function renderStatic(name) {
  * business calling the GitHub API to tell you its own history.
  */
 
-const CREDITS_ASOF = '18 December 2026';
+const CREDITS_ASOF = '28 December 2026';
 
 /* One record of the project's dates, used by the release panel and by the
  * timeline below it. They used to be typed twice, and drifted: the panel said
  * v7.1.7 while the timeline still said "Latest release · v7.1.6". */
 const PROJECT_FOUNDED = { date: '20 October 2026', iso: '2026-10-20' };
 const FIRST_RELEASE = { version: 'v3.0.0', date: '23 October 2026', iso: '2026-10-23' };
-const LATEST_RELEASE = { version: `v${SITE.version}`, date: '18 December 2026', iso: '2026-12-18' };
+const LATEST_RELEASE = { version: `v${SITE.version}`, date: '28 December 2026', iso: '2026-12-28' };
 const DAYS_TO_FIRST_RELEASE_AFTER_FOUNDING = daysBetween(PROJECT_FOUNDED.iso, FIRST_RELEASE.iso);
 const DAYS_SINCE_FIRST_RELEASE = daysBetween(FIRST_RELEASE.iso, LATEST_RELEASE.iso);
 
@@ -611,6 +611,7 @@ export function renderCredits() {
   const factCards = [
     { label: 'First public release', value: FIRST_RELEASE.version, detail: `${FIRST_RELEASE.date} · the first version published to the web.` },
     { label: 'Project founded', value: PROJECT_FOUNDED.date, detail: 'The first project files and the design system.' },
+    { label: 'Published on Cloudflare Pages', value: '14 November 2026', detail: 'The day this repository began and the site went live on Cloudflare Pages.' },
     { label: 'Content licences', value: 'CC BY-SA 4.0 · CC0', detail: 'The Wikipedia text is CC BY-SA 4.0 and the Wikidata data is CC0. The site’s own code is public at github.com/quietdune/veridellindo, under the MIT licence.' },
   ];
   for (const item of factCards) {

@@ -16,6 +16,18 @@ entry is a commit list was written up from `git log` by
 history table at the top of that file predates this repository and is in
 [`HISTORY.md`](HISTORY.md).
 
+## 7.2.2 — 2026-12-28
+
+### Added — the release line starts where the site says it starts
+
+- **`v3.0.0`, 23 October 2026, is a tag now.** The Credits page and `HISTORY.md` name v3.0.0 as the first public release, and the tag list began at v6.0.0 — so the site said one thing and the repository another. There is no commit from the previous repository to point at, so `v3.0.0` is an annotated tag dated 23 October 2026 and anchored on this repository's first commit (`79093324`), and its message says so. From `v6.0.0` (14 November 2026) every version still carries a tag on its own release commit.
+- **The Cloudflare Pages date** is recorded: the project was created at 11:25 UTC on 14 November 2026 and its first production deployment followed at 11:25:56 UTC — the same day as this repository's first commit. It is in `HISTORY.md` and on the Credits page.
+- `RELEASES.md` links now point at `github.com/quietdune/veridellindo` — the account was renamed from `galeoindus`, and the "Names it has carried" line said it was still `galeoindus`. The "Where the tags start" paragraph says the line starts at v3.0.0, and the v3.0.0 row links its tag.
+
+### Fixed
+
+- **The Credits page was ten days behind.** It showed "Released 18 December 2026" beside v7.2.1 (28 December) — the date was typed in and never moved with the version; `CREDITS_ASOF` said 18 December too. Both read 28 December 2026 now.
+
 ## 7.2.1 — 2026-12-28
 
 ### Fixed — the 7.2.0 notes named fixes the commit did not carry

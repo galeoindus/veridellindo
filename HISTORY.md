@@ -32,10 +32,18 @@ versions have no `release:` commit (6.0.0 and 6.1.0 arrived inside the commits
 that rebuilt the site), so the index reads the commit that first set the version
 in `package.json` instead of being told it.
 
-Release tags start at `v6.0.0`, the first release cut in this repository. Every
-version from it onwards carries a tag on its own release commit, so a version in
-the index is also a tag in the repository and a link on the Releases page; the
-3.x and 5.x line has no tag here because it has no commit here to point at.
+The release line starts at **`v3.0.0`**. There is no commit from the previous
+repository to point that tag at, so it is an annotated tag anchored on the first
+commit here (`79093324`), dated 23 October 2026, and its message says exactly
+that. From `v6.0.0` — the first release cut in this repository — every version
+carries a tag on its own release commit, so a version in the index is also a tag
+in the repository and a link on the Releases page. The 3.1–5.34 line has no
+dated commits, so it has no tags.
+
+The site has been published on **Cloudflare Pages** since **14 November 2026**:
+the Pages project was created at 11:25 UTC that day and its first production
+deployment followed at 11:25:56 UTC, the same day as this repository's first
+commit.
 
 The first commit here is `79093324`, *"Encyclopaedia Mundi — a rewrite of the
 site"*, 14 November 2026. The commit after it, `18d3e4b8`, is *"Publish fresh: no

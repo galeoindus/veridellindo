@@ -1,6 +1,6 @@
 # Releases
 
-Every version this project has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 180 versions between 2026-11-14 and 2026-12-28. Do not edit by hand; run the script.
+Every version this project has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 181 versions between 2026-11-14 and 2026-12-28. Do not edit by hand; run the script.
 
 ## Before this repository — 20 October to 14 November 2026
 
@@ -24,6 +24,7 @@ The full lineage, with what is verifiable from this repository and what is the o
 
 | Version | Date | Commit | Notes |
 |---|---|---|---|
+| [v7.2.1](https://github.com/galeoindus/veridellindo/releases/tag/v7.2.1) | 2026-12-28 | `d97b51f3` | The 7.2.0 changelog and `docs/AUDIT-2026-12-28.md` listed seventeen fixes the commit did not actually contain — the code still had the old behaviour. |
 | [v7.2.0](https://github.com/galeoindus/veridellindo/releases/tag/v7.2.0) | 2026-12-28 | `ecbea3ee` | The front page was restyled from `uidai.gov.in`, read on 28 December 2026: its branding block (colours, fonts, radii, shadows) and a full-page screens |
 | [v7.1.50](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.50) | 2026-12-27 | `d662c767` | The 7.1.49 merge left `main` red on three checks and published no GitHub Release. |
 | [v7.1.49](https://github.com/galeoindus/veridellindo/releases/tag/v7.1.49) | 2026-12-26 | `25b14d90` | The technical SEO and Google indexing audit of 26 December found the pages indexable but weakly linked and thinly distinct. |

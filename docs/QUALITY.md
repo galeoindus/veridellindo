@@ -16,7 +16,7 @@ at commit `990cfedd` (v7.1.50), on Node 26.15.1, and is the evidence for the
 |---|---|---|
 | Project health | `npm run doctor` | **pass** — all 6 checks passed (modules, pages, deep, scan, health, drift) |
 | Module/import/site check | `npm run check` | **pass** — 146 modules parsed; 49 JavaScript files and 31 HTML pages checked; 22 article frames |
-| Full test suite | `node --test` | **pass** — 469 passed, 0 failed before the audit's changes; 471 after |
+| Full test suite | `node --test` | **pass** — 469 passed, 0 failed before the audit's changes; 471 after v7.2.0 and 488 after v7.2.1 |
 | Release index | `npm run releases:check` | **pass** — RELEASES.md current, 179 versions |
 | Deep audit | `node scripts/deep-audit.mjs` | **pass** — no problems, 1 warning (146 `!important` in `reconstruction.css`) |
 | Dependencies | `npm audit` | **pass** — 0 vulnerabilities |

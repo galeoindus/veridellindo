@@ -6,25 +6,28 @@
 
 :root {
   color-scheme: light;
-  --page: #f4f6fc;
-  --page-2: #edf1fb;
+  /* The one palette (28 December 2026): sampled from uidai.gov.in — indigo
+     #2F2B69, ink #191636, lavender #EFEEF8, mint #EDF7F2, green #398151,
+     grey #F3F2F2 — and used by every page. */
+  --page: #ffffff;
+  --page-2: #f3f2f2;
   --surface: #ffffff;
-  --surface-soft: #f5f7ff;
-  --surface-2: #eef2fb;
-  --surface-glass: rgba(255,255,255,.76);
-  --text: #18233a;
-  --muted: #5c6880;
-  --faint: #667085;
-  --line: rgba(99,116,157,.18);
-  --line-strong: rgba(79,100,151,.28);
-  --link: #315ed8;
-  --link-hover: #6a43d7;
-  --accent: #315ed8;
-  --accent-2: #7653e8;
-  --teal: #b45309;
-  --coral: #f28b77;
+  --surface-soft: #efeef8;
+  --surface-2: #efeef8;
+  --surface-glass: rgba(255,255,255,.88);
+  --text: #191636;
+  --muted: #5a5776;
+  --faint: #6b6884;
+  --line: #e3e1f0;
+  --line-strong: #d6d6e8;
+  --link: #2f2b69;
+  --link-hover: #398151;
+  --accent: #2f2b69;
+  --accent-2: #398151;
+  --teal: #398151;
+  --coral: #b45309;
   --gold: #e9b85d;
-  --accent-soft: #e9edff;
+  --accent-soft: #efeef8;
   --shadow-xs: 0 3px 10px rgba(40,58,108,.06);
   --shadow-sm: 0 9px 24px rgba(50,67,122,.09), 0 2px 5px rgba(50,67,122,.04);
   --shadow-md: 0 18px 44px rgba(45,61,119,.12), 0 4px 12px rgba(45,61,119,.06);
@@ -38,25 +41,25 @@
 }
 html[data-theme="dark"] {
   color-scheme: dark;
-  --page: #111827;
-  --page-2: #172136;
-  --surface: #1b263a;
-  --surface-soft: #222f48;
-  --surface-2: #24314b;
-  --surface-glass: rgba(25,37,58,.82);
-  --text: #eef3ff;
-  --muted: #c0cbe0;
-  --faint: #8e9bb5;
-  --line: rgba(173,190,231,.14);
-  --line-strong: rgba(173,190,231,.25);
-  --link: #9eb8ff;
-  --link-hover: #c5a9ff;
-  --accent: #8ba7ff;
-  --accent-2: #b09aff;
-  --teal: #f0b45e;
+  --page: #0c0b1d;
+  --page-2: #12112c;
+  --surface: #1d1c40;
+  --surface-soft: #1b1a3c;
+  --surface-2: #1b1a3c;
+  --surface-glass: rgba(20,19,44,.86);
+  --text: #eef0ff;
+  --muted: #b9b7d8;
+  --faint: #9a98bf;
+  --line: #2c2a55;
+  --line-strong: #3a3870;
+  --link: #cbc7ff;
+  --link-hover: #8fd3a8;
+  --accent: #cbc7ff;
+  --accent-2: #8fd3a8;
+  --teal: #8fd3a8;
   --coral: #ffab98;
   --gold: #f2ca78;
-  --accent-soft: #28385c;
+  --accent-soft: #26254f;
   --shadow-xs: 0 3px 10px rgba(0,0,0,.16);
   --shadow-sm: 0 9px 24px rgba(0,0,0,.2);
   --shadow-md: 0 18px 44px rgba(0,0,0,.28);
@@ -69,8 +72,8 @@ body {
   min-width: 320px;
   color: var(--text);
   background:
-    radial-gradient(ellipse at 7% 7%, rgba(128,151,255,.12), transparent 32rem),
-    radial-gradient(ellipse at 96% 18%, rgba(58,205,194,.09), transparent 28rem),
+    radial-gradient(ellipse at 7% 7%, rgba(47,43,105,.05), transparent 32rem),
+    radial-gradient(ellipse at 96% 18%, rgba(57,129,81,.05), transparent 28rem),
     linear-gradient(135deg, var(--page), var(--page-2) 58%, var(--page));
   font: 15px/1.58 var(--reader-font);
   -webkit-font-smoothing: antialiased;
@@ -2635,3 +2638,103 @@ body.page-article .article-header h1,
   .primary-nav { display: none; }
   .amigo-nav { display: none; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   One system — 28 December 2026
+   The home page was rebuilt from uidai.gov.in: indigo #2F2B69, lavender
+   #EFEEF8, mint #EDF7F2, green #398151, 12px cards, 50px pill buttons. The
+   tokens above carry the palette for every page; these rules give the other
+   pages the same card, panel and button treatment, so the glass blur, the
+   pastel corner tile and the three-colour gradient buttons are gone
+   everywhere rather than only on the front page.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* 1 · The card: white, 12px, a 1px lavender line; no tile, no blur, no glow. */
+:is(.topic-card, .result-row, .browse-row, .empty-message, .panel, .q-card,
+    .card, .howstep, .source-attribution-card, .credit-fact-card,
+    .credit-release-card, .credit-person-card, .credit-stack-card,
+    .credit-identity, .credit-maker, .credit-sarvam-card, .credit-stat,
+    .legal-card, .crisis-line, .state, .article-card) {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+:is(.topic-card, .result-row, .browse-row, .empty-message, .panel, .q-card,
+    .card, .howstep, .source-attribution-card, .credit-fact-card,
+    .credit-release-card, .credit-person-card, .credit-stack-card,
+    .credit-identity, .credit-maker, .credit-sarvam-card, .credit-stat,
+    .legal-card, .crisis-line, .state)::before {
+  content: none;
+}
+body:not(.page-article) .topic-card:hover {
+  transform: none !important;
+  border-color: var(--line-strong) !important;
+  box-shadow: none !important;
+}
+
+/* 2 · The banner panels (page heading, article head, library intro): the grey
+       UIDAI banner, 24px, no gradient. `!important` because the page-level
+       rules these replace are `!important` themselves. */
+html body .page-heading,
+html body .article-head,
+html body .article-header,
+html body .article-library-intro,
+html body .static-info-layout .article-head,
+html body.page-article .article-head,
+html[data-theme="dark"] body .article-header,
+html[data-theme="dark"] body.page-article .article-head {
+  border-color: transparent !important;
+  border-radius: 24px !important;
+  background: var(--page-2) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html body .article-header::after { content: none !important; }
+
+/* 3 · One button: a pill in the accent colour, no gradient, no glow. */
+html body .btn.btn-primary,
+html body .btn.btn-primary:hover,
+html body .btn-primary,
+html body .btn-primary:hover,
+html body .search-box button,
+html body .primary-button,
+html body .search-submit,
+html body .primary-new,
+html body .home-featured-link,
+html body .home-picture-source,
+html body .amigo-launcher,
+html body .article-library-actions .primary-button,
+html body .static-info-layout .btn.btn-primary,
+html body.page-article .article-actions .btn.btn-primary,
+body:not(.page-article) .btn-primary,
+body:not(.page-article) .btn-primary:hover {
+  border-color: transparent !important;
+  border-radius: 50px !important;
+  color: var(--on-primary) !important;
+  background: var(--accent) !important;
+  box-shadow: none !important;
+}
+html body .btn,
+html body .static-info-layout .btn,
+html body .article-actions .btn {
+  border-radius: 50px !important;
+  background: var(--surface) !important;
+  box-shadow: none !important;
+}
+html body .icon-button { border-radius: 50% !important; background: var(--surface) !important; box-shadow: none !important; }
+html body .read-progress span { background: var(--accent) !important; }
+/* the gradient heading text (the library intro and the search hero) is one
+   colour now, like every other heading on the site */
+html body .home-title span,
+html[data-theme="dark"] body .home-title span {
+  color: var(--accent) !important;
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+}
+html body .wiki-prose .infobox caption,
+html body.page-article .article-grid .infobox caption { background: var(--accent) !important; color: var(--on-primary) !important; }

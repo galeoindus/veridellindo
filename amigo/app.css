@@ -77,7 +77,7 @@ header{display:flex; align-items:center; gap:10px; padding:12px 0 10px}
 .bubble ul.sub{margin:4px 0 2px; padding-inline-start:1.15em; color:var(--muted)}
 .bubble li.task{list-style:none; display:flex; gap:9px; align-items:flex-start; margin-inline-start:-1.35em}
 .bubble .tick{flex:none; width:15px; height:15px; margin-top:5px; border:1.5px solid var(--line2); border-radius:4px; position:relative}
-.bubble .tick.on{background:linear-gradient(135deg,#4338ca,#1a63d8); border-color:transparent}
+.bubble .tick.on{background:linear-gradient(135deg,#2f2b69,#2f2b69); border-color:transparent}
 .bubble .tick.on::after{content:""; position:absolute; inset:0; margin:auto; width:4px; height:8px;
   border-right:2px solid #fff; border-bottom:2px solid #fff; transform:translateY(-1px) rotate(45deg)}
 .bubble code{background:var(--hover); border:1px solid var(--line); border-radius:5px; padding:1px 5px; font-size:.86em;
@@ -213,8 +213,8 @@ sup.cite:hover{background:var(--line); border-color:var(--line2)}
 body.dark .copybtn.ok{color:#81c995; border-color:rgba(129,201,149,.38); background:rgba(129,201,149,.12)}
 .copybtn svg{width:13px; height:13px}
 .copybtn.vote{padding:5px 9px}
-.copybtn.vote.on{background:rgba(66,133,244,.16); border-color:rgba(66,133,244,.45); color:#8ab4f8}
-body:not(.dark) .copybtn.vote.on{color:#1a73e8}
+.copybtn.vote.on{background:rgba(66,133,244,.16); border-color:rgba(66,133,244,.45); color:#cbc7ff}
+body:not(.dark) .copybtn.vote.on{color:#2f2b69}
 .fallbacknote{margin-top:10px; font-size:.72rem; color:var(--muted); white-space:normal}
 /* ---- sidebar ---- */
 .shell{display:flex; width:100%; max-width:1140px; margin:0 auto; height:100dvh}
@@ -242,7 +242,7 @@ body:not(.dark) .copybtn.vote.on{color:#1a73e8}
 .srow .sopen{display:flex; align-items:center; gap:10px; flex:1 1 auto; min-width:0;
   padding:10px 4px 10px 12px; border:none; background:transparent; color:inherit; font:inherit;
   text-align:left; cursor:pointer; border-radius:12px}
-.srow .sopen:focus-visible{outline:2px solid var(--focus, #2f4bd8); outline-offset:-2px}
+.srow .sopen:focus-visible{outline:2px solid var(--focus, #2f2b69); outline-offset:-2px}
 .srow .si{display:flex; align-items:center; flex:0 0 auto}
 .srow .sn{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .srow .sdel{display:grid; place-items:center; flex:0 0 auto; width:28px; height:28px; padding:0;
@@ -315,7 +315,7 @@ body:not(.dark) .copybtn.vote.on{color:#1a73e8}
 /* A download control is a link, so the 44 px tap rule for buttons missed it. */
 .dlbtn{min-height:40px}
 .dlbtn{display:inline-flex; align-items:center; gap:7px; font-size:.75rem; font-weight:600; color:#fff;
-  background:linear-gradient(120deg,#4338ca,#2f4bd8 52%,#1a63d8); border-radius:11px; padding:8px 15px;
+  background:linear-gradient(120deg,#2f2b69,#2f2b69 52%,#2f2b69); border-radius:11px; padding:8px 15px;
   text-decoration:none; box-shadow:0 7px 18px -9px rgba(120,110,210,.85);
   transition:transform .15s ease, box-shadow .15s ease, filter .15s ease}
 .dlbtn:hover{transform:translateY(-1.5px); filter:brightness(1.07); box-shadow:0 11px 22px -9px rgba(120,110,210,.95)}
@@ -446,14 +446,14 @@ body.dark .hero .hstar::after{background:radial-gradient(circle, rgba(150,190,25
 :root{
   --bg:#ffffff; --panel:#ffffff; --ink:#1f1f1f; --muted:#5f6368;
   --line:#dadce0; --line2:#bdc1c6; --hover:#f1f3f4; --bubble:#f1f3f4;
-  --field:#f1f3f4; --btn:#1a73e8; --btnink:#ffffff; --red:#d93025; --green:#188038;
-  --ring:rgba(26,115,232,.20); --link:#1a73e8;
+  --field:#f1f3f4; --btn:#2f2b69; --btnink:#ffffff; --red:#d93025; --green:#188038;
+  --ring:rgba(26,115,232,.20); --link:#2f2b69;
 }
 body.dark{
   --bg:#1f1f1f; --panel:#202124; --ink:#e8eaed; --muted:#9aa0a6;
   --line:#3c4043; --line2:#5f6368; --hover:#303134; --bubble:#303134;
-  --field:#303134; --btn:#8ab4f8; --btnink:#202124; --red:#f28b82; --green:#81c995;
-  --ring:rgba(138,180,248,.24); --link:#8ab4f8;
+  --field:#303134; --btn:#cbc7ff; --btnink:#202124; --red:#f28b82; --green:#81c995;
+  --ring:rgba(138,180,248,.24); --link:#cbc7ff;
 }
 body{
   background:var(--bg); color:var(--ink);
@@ -627,7 +627,7 @@ body{background:radial-gradient(ellipse at 15% 5%,rgba(153,163,255,.18),transpar
 header{width:100%; padding:12px 4px 13px; border-bottom:1px solid var(--line);}
 .brand .star{width:38px;height:38px;filter:drop-shadow(0 7px 14px rgba(91,92,226,.2));}
 .brand .star img{width:100%;height:100%;object-fit:contain;animation:amigoFloat 5s ease-in-out infinite;}
-.brand h1,.sBrand{font-family:ui-sans-serif,system-ui,sans-serif;font-weight:750;letter-spacing:-.045em;background:linear-gradient(110deg,#4338ca,#2f4bd8 55%,#1a63d8);background-clip:text;-webkit-background-clip:text;color:transparent;}
+.brand h1,.sBrand{font-family:ui-sans-serif,system-ui,sans-serif;font-weight:750;letter-spacing:-.045em;background:linear-gradient(110deg,#2f2b69,#2f2b69 55%,#2f2b69);background-clip:text;-webkit-background-clip:text;color:transparent;}
 .brand h1{font-size:1.45rem;}
 .sBrand{font-size:1.3rem;}
 .engine-status{font-size:.68rem;font-weight:700;letter-spacing:.015em;color:var(--muted);border:1px solid var(--line);background:var(--bubble);border-radius:999px;padding:6px 10px;white-space:nowrap;margin-inline:8px auto;}

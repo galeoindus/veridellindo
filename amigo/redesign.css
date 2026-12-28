@@ -3,20 +3,20 @@
    component IDs, document order, history storage or provider behaviour. */
 :root {
   color-scheme: light;
-  --amigo-accent: #2f4bd8;
+  --amigo-accent: #2f2b69;
   --amigo-accent-2: #12aec8;
-  --amigo-warm: #0e93ad;
-  --amigo-page: #f5f8fd;
+  --amigo-warm: #398151;
+  --amigo-page: #f3f2f2;
   --amigo-panel: rgba(255,255,255,.88);
   --amigo-card: #fff;
-  --amigo-ink: #101a33;
-  --amigo-muted: #556080;
+  --amigo-ink: #191636;
+  --amigo-muted: #5a5776;
   --amigo-line: rgba(18,32,74,.12);
   --amigo-shadow: 0 18px 48px rgba(18,32,74,.09);
 }
 body.dark {
   color-scheme: dark;
-  /* The accent is a link colour and a label colour, and #2f4bd8 on a #111a2e
+  /* The accent is a link colour and a label colour, and #2f2b69 on a #111a2e
      card is 2.58:1 — a serious WCAG AA failure that axe found on the chat
      label. This is the same hue, lightened until it clears the bar at 6.18:1,
      so the dark theme keeps the identity and stops being unreadable. */
@@ -129,7 +129,7 @@ body.amigo-chat .msg.ai .bubble {
 body.dark.amigo-chat .msg.ai .bubble { box-shadow: 0 12px 32px rgba(0,0,0,.18); }
 body.amigo-chat .msg.me .bubble {
   max-width: min(82%, 720px); padding: 13px 18px; border: 1px solid rgba(255,255,255,.15);
-  border-radius: 21px 8px 21px 21px; background: linear-gradient(120deg,#4338ca 0%,#2f4bd8 52%,#1a63d8 100%);
+  border-radius: 21px 8px 21px 21px; background: linear-gradient(120deg,#2f2b69 0%,#2f2b69 52%,#2f2b69 100%);
   color: #fff; box-shadow: 0 9px 24px rgba(47,75,216,.17);
 }
 body.amigo-chat .msg.me .bubble a { color: #fff; }
@@ -159,7 +159,7 @@ body.amigo-chat .toolbtn {
 body.amigo-chat .toolbtn:hover { background: rgba(47,75,216,.09); color: var(--amigo-ink); }
 body.amigo-chat #plusBtn { border: 1px solid var(--amigo-line); background: rgba(47,75,216,.045); }
 body.amigo-chat #micBtn.on { background: rgba(220,38,38,.12); color: #dc2626; box-shadow: 0 0 0 4px rgba(220,38,38,.08); animation: amigoMicPulse 1.35s ease-in-out infinite; }
-body.amigo-chat #send { width: 44px; height: 44px; flex: 0 0 44px; border: 0; border-radius: 15px; background: linear-gradient(135deg,#4338ca 0%,#2f4bd8 52%,#1a63d8 100%); color: #fff; box-shadow: 0 7px 17px rgba(47,75,216,.26); }
+body.amigo-chat #send { width: 44px; height: 44px; flex: 0 0 44px; border: 0; border-radius: 15px; background: linear-gradient(135deg,#2f2b69 0%,#2f2b69 52%,#2f2b69 100%); color: #fff; box-shadow: 0 7px 17px rgba(47,75,216,.26); }
 body.amigo-chat #send:disabled { background: var(--amigo-line); box-shadow: none; color: var(--amigo-muted); }
 body.amigo-chat #send:not(:disabled):hover { filter: brightness(1.06); transform: translateY(-1px); }
 body.amigo-chat .menu { border: 1px solid var(--amigo-line); border-radius: 18px; background: var(--amigo-card); box-shadow: var(--amigo-shadow); overflow: hidden; }
@@ -175,7 +175,7 @@ body.amigo-chat .modal h2 { color: var(--amigo-ink); }
 body.amigo-chat .modal .sub, body.amigo-chat .field .hint { color: var(--amigo-muted); }
 body.amigo-chat .field input[type=text], body.amigo-chat .field input[type=password], body.amigo-chat .field select { border-color: var(--amigo-line); border-radius: 12px; background: var(--amigo-page); color: var(--amigo-ink); }
 body.amigo-chat .field input:focus, body.amigo-chat .field select:focus { border-color: color-mix(in srgb, var(--amigo-ink) 32%, var(--amigo-line)); box-shadow: none; }
-body.amigo-chat .btn.primary { background: linear-gradient(115deg,#4338ca,#2f4bd8 52%,#1a63d8); color: #fff; }
+body.amigo-chat .btn.primary { background: linear-gradient(115deg,#2f2b69,#2f2b69 52%,#2f2b69); color: #fff; }
 body.amigo-chat .btn.ghost { background: var(--amigo-page); color: var(--amigo-ink); border-color: var(--amigo-line); }
 body.amigo-chat .chatrow { border-color: var(--amigo-line); border-radius: 13px; background: var(--amigo-page); }
 body.amigo-chat .scrim { background: rgba(6,12,26,.46); backdrop-filter: blur(3px); }
@@ -234,15 +234,15 @@ body.amigo-chat .composer :is(textarea, input):focus-visible {
 }
 
 /* Image tools use the same brand ramp as the primary composer action. */
-body.amigo-chat .dlbtn { background: linear-gradient(115deg,#4338ca 0%,#2f4bd8 52%,#1a63d8 100%); box-shadow: 0 7px 18px -9px rgba(47,75,216,.45); }
+body.amigo-chat .dlbtn { background: linear-gradient(115deg,#2f2b69 0%,#2f2b69 52%,#2f2b69 100%); box-shadow: 0 7px 18px -9px rgba(47,75,216,.45); }
 /* White on the brand ramp, in both themes. The dark-theme link colour is more
    specific than `.dlbtn`, so it has to be answered here. */
 body.amigo-chat .bubble .dlbtn,
 body.amigo-chat .bubble .dlbtn span,
 body.amigo-chat .bubble .dlbtn:hover,
 body.amigo-chat .bubble .dlbtn:focus-visible { color: #fff; text-decoration: none; }
-body.amigo-chat .bubble .tick.on { background: linear-gradient(135deg,#4338ca 0%,#2f4bd8 52%,#1a63d8 100%); }
-body.amigo-chat .fgo, body.amigo-chat #setupBtn { background: linear-gradient(115deg,#4338ca 0%,#2f4bd8 52%,#1a63d8 100%); color: #fff; }
+body.amigo-chat .bubble .tick.on { background: linear-gradient(135deg,#2f2b69 0%,#2f2b69 52%,#2f2b69 100%); }
+body.amigo-chat .fgo, body.amigo-chat #setupBtn { background: linear-gradient(115deg,#2f2b69 0%,#2f2b69 52%,#2f2b69 100%); color: #fff; }
 
 
 /* Composer finish: a stable, theme-aware glass surface shared with the main search. */

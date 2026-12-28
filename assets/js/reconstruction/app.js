@@ -179,7 +179,6 @@ function homeServiceCard(href, icon, title, note, extraClass) {
     '<span class="u-service-icon" aria-hidden="true">' + HOME_ICONS[icon] + '</span>' +
     '<strong>' + esc(title) + '</strong>' +
     '<span class="u-service-note">' + esc(note) + '</span>' +
-    '<span class="u-arrow" aria-hidden="true">→</span>' +
   '</a>';
 }
 
@@ -209,7 +208,6 @@ async function renderHome(token) {
           '<strong>Need help?</strong>' +
           '<span class="u-big">Help &amp; FAQ</span>' +
           '<span class="u-service-note">Answers about reading, searching, translating, bookmarks and Amigo.</span>' +
-          '<span class="u-arrow" aria-hidden="true">→</span>' +
         '</a>' +
       '</div>' +
     '</section>' +

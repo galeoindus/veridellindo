@@ -6,17 +6,18 @@
    first and which set them as literals — so this block never won a
    single declaration and has been removed rather than left to mislead. */
 html[data-theme="dark"] {
-  --im-bg: #070d1a;
-  --im-surface: #111a2e;
-  --im-surface-2: #1a2440;
-  --im-text: #eef2fb;
-  --im-muted: #a7b3cd;
-  --im-faint: #94a1bc;
-  --im-border: #243052;
-  --im-border-strong: #36456b;
-  --im-accent: #7ea6ff;
-  --im-accent-soft: #16264a;
-  --im-warm: #4fd6e6;
+  /* The same UIDAI palette as reconstruction.css, in its dark form. */
+  --im-bg: #0c0b1d;
+  --im-surface: #1d1c40;
+  --im-surface-2: #1b1a3c;
+  --im-text: #eef0ff;
+  --im-muted: #b9b7d8;
+  --im-faint: #9a98bf;
+  --im-border: #2c2a55;
+  --im-border-strong: #3a3870;
+  --im-accent: #cbc7ff;
+  --im-accent-soft: #26254f;
+  --im-warm: #8fd3a8;
   --im-shadow-sm: 0 2px 8px rgba(0,0,0,.24);
   --im-shadow: 0 14px 34px -20px rgba(0,0,0,.68), 0 2px 6px rgba(0,0,0,.3);
   --im-shadow-lg: 0 24px 64px -28px rgba(0,0,0,.78);
@@ -31,9 +32,9 @@ html[data-theme="dark"] {
   --border: var(--im-border); --border-2: var(--im-border-strong);
   --line: var(--im-border); --line-2: var(--im-border-strong);
   --accent: var(--im-accent); --primary: var(--im-accent); --focus: var(--im-accent);
-  --accent-2: #6fe0ee; --on-primary: #06101f;
-  --forest: #7ea6ff; --forest-ink: #a9c4ff; --copper: #4fd6e6; --copper-ink: #9ceaf5;
-  --sage: #24365c; --sand: #1a2440;
+  --accent-2: #8fd3a8; --on-primary: #191636;
+  --forest: #cbc7ff; --forest-ink: #cbc7ff; --copper: #8fd3a8; --copper-ink: #8fd3a8;
+  --sage: #1b1a3c; --sand: #1b1a3c;
   --shadow-sm: var(--im-shadow-sm); --shadow: var(--im-shadow); --shadow-lg: var(--im-shadow-lg);
 }
 html[data-theme="light"] {
@@ -50,8 +51,8 @@ html[data-theme="light"] {
  * this file overrode every one of them — so the setting appeared to work and
  * changed nothing. Each foreground clears WCAG AA against the page surface it
  * is used on. */
-html[data-accent="forest"] { --im-accent: #2f4bd8; --im-accent-soft: #e6ecfd; --forest: #2f4bd8; --forest-ink: #2f4bd8; --accent-2: #12aec8; }
-html[data-theme="dark"][data-accent="forest"] { --im-accent: #7ea6ff; --im-accent-soft: #16264a; --forest: #7ea6ff; --forest-ink: #a9c4ff; --accent-2: #4fd6e6; }
+html[data-accent="forest"] { --im-accent: #2f2b69; --im-accent-soft: #efeef8; --forest: #2f2b69; --forest-ink: #2f2b69; --accent-2: #398151; }
+html[data-theme="dark"][data-accent="forest"] { --im-accent: #cbc7ff; --im-accent-soft: #26254f; --forest: #cbc7ff; --forest-ink: #cbc7ff; --accent-2: #8fd3a8; }
 
 html[data-accent="ocean"] { --im-accent: #175ba6; --im-accent-soft: #e3eefb; --forest: #175ba6; --forest-ink: #175ba6; --accent-2: #286db8; }
 html[data-theme="dark"][data-accent="ocean"] { --im-accent: #83baff; --im-accent-soft: #193753; --forest: #83baff; --forest-ink: #acd1ff; --accent-2: #acd1ff; }

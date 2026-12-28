@@ -164,8 +164,6 @@ html[data-theme="dark"] body.home-uidai .u-service-icon { background: var(--u-la
 .home-uidai .u-service-icon svg { width: 22px; height: 22px; }
 .home-uidai .u-service strong { margin-top: 4px; color: var(--u-primary); font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
 .home-uidai .u-service-note { color: var(--u-muted); font-size: 13.5px; line-height: 1.5; }
-.home-uidai .u-arrow { display: grid; place-items: center; width: 34px; height: 34px; margin-top: auto; border: 1px solid var(--u-primary); border-radius: 50%; color: var(--u-primary); font-size: 15px; line-height: 1; }
-.home-uidai .u-service:hover .u-arrow { color: #ffffff; background: var(--u-primary); }
 .home-uidai .u-service-soft { background: var(--u-lavender-2); border-color: var(--u-lavender-line); }
 .home-uidai .u-service-green { background: var(--u-mint); border-color: transparent; }
 .home-uidai .u-service-green .u-big { color: var(--u-primary); font: 600 clamp(28px, 3vw, 38px)/1.05 var(--title-font); }
@@ -229,8 +227,8 @@ html[data-theme="dark"] body.home-uidai .u-stat b { color: #ffffff; }
 .home-uidai .home-articles { width: min(100% - 52px, var(--frame)); max-width: none; margin: 18px auto 0; padding: clamp(22px, 3vw, 36px); border-radius: var(--u-radius-panel); background: var(--u-lavender); }
 .home-uidai .home-articles h2 { margin: 0 0 16px; color: var(--u-primary); font: 600 clamp(22px, 2.4vw, 30px)/1.2 var(--title-font); }
 .home-uidai .home-articles ul { gap: 8px 22px; }
-.home-uidai .home-articles a { padding: 5px 0; color: var(--u-primary); font-size: 13.5px; text-decoration-color: rgba(47, 43, 105, .32); }
-html[data-theme="dark"] body.home-uidai .home-articles a { text-decoration-color: rgba(203, 199, 255, .35); }
+.home-uidai .home-articles a { padding: 5px 0; color: var(--u-primary); font-size: 13.5px; text-decoration: none; }
+.home-uidai .home-articles a:hover { text-decoration: underline; text-decoration-color: rgba(47, 43, 105, .32); text-underline-offset: 3px; }
 
 /* ── footer: white, column headings in indigo, a lavender legal strip ────── */
 .home-uidai .site-footer { margin-top: 40px; border-top: 1px solid var(--u-line); background: #ffffff; backdrop-filter: none; }
@@ -246,7 +244,6 @@ html[data-theme="dark"] body.home-uidai .site-footer { background: var(--u-grey)
 /* dark theme: the same shapes, on the site's dark surfaces — the flat white
    fills that carry a light indigo text colour are swapped for the card colour */
 html[data-theme="dark"] body.home-uidai .topic-chip { background: var(--u-lavender); border-color: var(--u-lavender-line); }
-html[data-theme="dark"] body.home-uidai .u-service:hover .u-arrow { color: #191636; }
 html[data-theme="dark"] body.home-uidai .home-featured-link,
 html[data-theme="dark"] body.home-uidai .home-picture-source { background: #5c55c4; }
 html[data-theme="dark"] body.home-uidai .amigo-promo-mark { background: #5c55c4; }

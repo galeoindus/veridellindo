@@ -110,3 +110,21 @@ test('the Ayurveda reference no longer carries the mojibake', () => {
   assert.ok(!html.includes('Ãyurveda'), 'the mojibake is back');
   assert.ok(html.includes('Āyurveda Encyclopedia'));
 });
+
+test('the Explore list drops namespace pages in every language, not only English', () => {
+  /* mostRead filtered Special:/Wikipedia:/… with an English-only regex, so on
+   * every other language edition the top list carried Talk:/विशेष:/मुखपृष्ठ
+   * pages that open the "article unavailable" view. */
+  const api = read('assets/js/api.js');
+  assert.ok(api.includes('!/:(?! )/.test(a.article.replace(/_/g, \' \'))'), 'the namespace filter is English-only');
+});
+
+test('the home page has a light --im-accent default, so --accent never depends on JS', () => {
+  const brand = read('assets/css/brand-refresh.css');
+  assert.match(brand, /html\[data-theme="light"\]\s*\{\s*\n\s*--im-accent: #2f2b69;/);
+});
+
+test('the pastel corner tile on the shared cards is not suppressed', () => {
+  const css = read('assets/css/reconstruction.css');
+  assert.ok(!/::before \{\s*\n\s*content: none;/.test(css), 'the corner tile is turned off again');
+});

@@ -37,7 +37,12 @@ html[data-theme="dark"] {
   --sage: #1b1a3c; --sand: #1b1a3c;
   --shadow-sm: var(--im-shadow-sm); --shadow: var(--im-shadow); --shadow-lg: var(--im-shadow-lg);
 }
+/* The light defaults. Without them --im-accent was undefined until JS set
+   data-accent, so --accent resolved to nothing on the home page (which does
+   not load global-theme.js) and in any no-JS render: buttons went white on
+   white. The data-accent blocks below still override these. */
 html[data-theme="light"] {
+  --im-accent: #2f2b69; --im-accent-soft: #efeef8;
   --accent: var(--im-accent); --primary: var(--im-accent); --focus: var(--im-accent);
   --on-primary: #fff;
 }

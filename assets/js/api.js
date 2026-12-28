@@ -650,6 +650,11 @@ export async function mostRead(lang, { days = 4, signal } = {}) {
       const items = data.items?.[0]?.articles || [];
       const rows = items
         .filter((a) => !/^(Special:|Main_Page|Wikipedia:|Portal:|File:|Help:)/.test(a.article))
+        /* A namespace prefix in any language ("Special:Search", "विशेष:खोज",
+           "वार्ता:…") has no space after its colon; a real article title that
+           contains one does ("Avengers: Doomsday"). The English-only list above
+           let the localised ones through on every other language edition. */
+        .filter((a) => !/:(?! )/.test(a.article.replace(/_/g, ' ')))
         .map((a) => ({ title: a.article.replace(/_/g, ' '), views: a.views }))
         .slice(0, 10);
       if (rows.length) return rows;

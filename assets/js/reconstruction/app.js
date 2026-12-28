@@ -233,7 +233,7 @@ async function renderHome(token) {
 
     '<section class="u-panel" aria-labelledby="homePopularTitle">' +
       '<div class="u-panel-head"><h2 id="homePopularTitle">Popular right now</h2><a class="u-btn-outline" href="/articles/">Explore the article library <span aria-hidden="true">→</span></a></div>' +
-      '<div id="homePopular" class="article-grid-cards"><div class="topic-card"><strong>Finding popular articles…</strong><span>Recent Wikimedia reading trends</span></div></div>' +
+      '<div id="homePopular" class="article-grid-cards"><p class="loading-state">Finding popular articles…</p></div>' +
     '</section>' +
 
     '<section class="u-stats" aria-labelledby="homeStatsTitle">' +
@@ -854,7 +854,7 @@ async function renderExplore(token) {
     const node = document.getElementById('exploreResults');
     if (token !== renderToken || !node?.isConnected) return;
     node.innerHTML = rows.map((r) => `<a class="topic-card" href="${articleHref(r.title)}"><strong>${esc(r.title)}</strong><span>${Number(r.views || 0).toLocaleString()} page views</span></a>`).join('') || '<p class="empty-message">Popular article data is temporarily unavailable.</p>';
-  } catch { const node = document.getElementById('exploreResults'); if (node) node.textContent = 'Popular article data is temporarily unavailable.'; }
+  } catch { const node = document.getElementById('exploreResults'); if (node) node.innerHTML = '<p class="empty-message">Popular article data is temporarily unavailable.</p>'; }
 }
 function renderTopics() {
   updateMetadata('Topics', 'Browse encyclopaedia topics by subject and search Wikipedia.');

@@ -72,7 +72,6 @@ html[data-theme="dark"] body.home-uidai .site-header { background: var(--u-grey)
 .home-uidai .header-inner { width: min(100% - 52px, var(--frame)); height: auto; padding: 14px 0 12px; gap: 20px; }
 .home-uidai .brand { color: var(--u-ink); font-size: 22px; letter-spacing: -.5px; }
 .home-uidai .brand > span:last-child small { color: var(--u-muted); font-size: 11px; }
-.home-uidai .header-tools { margin-left: auto; }
 
 .home-uidai .primary-nav {
   display: flex; align-items: center; gap: 4px; width: 100%; margin: 0;
@@ -168,14 +167,10 @@ html[data-theme="dark"] body.home-uidai .u-service-icon { background: var(--u-la
 .home-uidai .u-service-green { background: var(--u-mint); border-color: transparent; }
 .home-uidai .u-service-green .u-big { color: var(--u-primary); font: 600 clamp(28px, 3vw, 38px)/1.05 var(--title-font); }
 .home-uidai .u-service-green .u-service-note { color: var(--u-ink); }
-.home-uidai .u-service .u-service-link { margin-top: auto; align-self: flex-start; }
 
 /* ── today: the two editorial panels, as 12px cards on a white panel ────── */
 .home-uidai .home-editorial-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin: 0; }
 .home-uidai .home-editorial-panel { padding: 20px; border: 1px solid var(--u-line); border-radius: var(--u-radius); background: var(--u-card); box-shadow: none; }
-/* The shared card system paints a pastel corner tile on these panels; the
-   UIDAI card is flat white, so the tile and its gradient face come off. */
-.home-uidai .home-editorial-panel::before { content: none; }
 .home-uidai .home-editorial-panel > .section-heading { margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--u-line); }
 .home-uidai .home-editorial-panel .section-heading h2 { font: 600 clamp(20px, 2vw, 26px)/1.2 var(--title-font); color: var(--u-primary); letter-spacing: 0; }
 .home-uidai .home-editorial-panel .section-heading small { color: var(--u-muted); }
@@ -187,9 +182,7 @@ html[data-theme="dark"] body.home-uidai .u-service-icon { background: var(--u-la
 
 /* ── explore by subject: serif-titled white cards in a lavender panel ────── */
 .home-uidai .topic-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.home-uidai .topic-card { display: flex; flex-direction: column; justify-content: flex-end; min-height: 132px; padding: 22px; border: 1px solid var(--u-lavender-line); border-radius: var(--u-radius); background: var(--u-card); box-shadow: none; backdrop-filter: none; isolation: auto; }
-.home-uidai .topic-card::before { content: none; }
-.home-uidai .topic-card::after { position: absolute; top: 16px; left: auto; right: 18px; color: var(--u-primary); font-size: 16px; opacity: .7; }
+.home-uidai .topic-card { display: flex; flex-direction: column; justify-content: flex-end; min-height: 132px; padding: 22px; border: 1px solid var(--u-lavender-line); border-radius: var(--u-radius); background: var(--u-card); box-shadow: none; backdrop-filter: none; }
 .home-uidai .topic-card strong { margin-bottom: 4px; color: var(--u-primary); font: 600 20px/1.2 var(--title-font); letter-spacing: 0; }
 .home-uidai .topic-card span { color: var(--u-muted); font-size: 13px; line-height: 1.5; }
 .home-uidai .topic-card:hover { transform: translateY(-2px); border-color: var(--u-primary); box-shadow: var(--u-shadow); color: var(--u-ink); }
@@ -278,3 +271,7 @@ html[data-theme="dark"] body.home-uidai .u-stats-head a:hover { color: #2b6440; 
   .home-uidai .footer-legal { padding: 14px 16px 18px; }
   .home-uidai .page-frame { margin: 14px auto 28px; }
 }
+
+/* A licence link inside the picture credit is a link in a block of text: it
+   must not rely on colour alone (axe link-in-text-block). */
+.home-uidai .home-picture-caption small a { text-decoration: underline; text-underline-offset: 2px; }

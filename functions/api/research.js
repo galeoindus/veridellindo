@@ -57,15 +57,6 @@ const PROJECTS = new Set([
   'wikivoyage', 'wikisource', 'wikibooks', 'wikiversity',
 ]);
 
-const PROPERTY_IDS = [
-  'P31', 'P17', 'P19', 'P20', 'P26', 'P36', 'P39', 'P50', 'P57', 'P69', 'P106',
-  'P112', 'P136', 'P144', 'P155', 'P156', 'P161', 'P166', 'P170', 'P175',
-  'P176', 'P179', 'P190', 'P2048', 'P2049', 'P2067', 'P2176', 'P264',
-  'P276', 'P279', 'P361', 'P366', 'P400', 'P407', 'P413', 'P449', 'P463',
-  'P495', 'P527', 'P571', 'P575', 'P577', 'P580', 'P582', 'P585', 'P569',
-  'P570', 'P1082', 'P1336', 'P1412', 'P1476', 'P1549', 'P162', 'P178',
-];
-
 const PROPERTY_PRIORITY = [
   'P31', 'P17', 'P19', 'P20', 'P106', 'P569', 'P570', 'P571', 'P112',
   'P36', 'P1082', 'P50', 'P57', 'P577', 'P495', 'P279', 'P361', 'P527',
@@ -473,7 +464,12 @@ async function wikidataEntities(ids, lang, timeoutMs = SEARCH_TIMEOUT) {
   const valid = [...new Set((ids || []).filter((id) => /^Q\d+$/.test(String(id))))].slice(0, 5);
   if (!valid.length) return [];
   // Wikidata documents small-group wbgetentities reads up to 50 IDs per call.
-  const requestIds = [...new Set(valid.concat(PROPERTY_IDS))].slice(0, 50);
+  // Request the labels of exactly the properties wikidataFacts() reads
+  // (PROPERTY_PRIORITY, 36) beside the entities (at most 5) — 41, inside the
+  // cap. The old code concatenated a wider 54-item list and sliced to 50, so
+  // the tail was dropped and P569 (date of birth), P570, P1082 and P1412 came
+  // back unlabelled: the evidence was written with the raw "P569" in it.
+  const requestIds = [...new Set(valid.concat(PROPERTY_PRIORITY))];
   const host = 'www.wikidata.org';
   const code = normaliseLang(lang);
   const data = await getJSON(apiURL(host, {
@@ -834,10 +830,12 @@ export async function onRequestPost({ request, env = {} }) {
   const detailedEntities = await wikidataEntities(entityIds, lang, withinBudget(SEARCH_TIMEOUT, deadline))
     .catch(() => { failedRequests += 1; return []; });
 
-  /* The lead extract for the strongest two Wikipedia matches is much more
-   * useful than a search-result fragment. Fetch both languages concurrently. */
-  const wikiHits = candidates.filter((item) => item.project === 'Wikipedia')
-    .sort((a, b) => (b.pageId ? 1 : 0) - (a.pageId ? 1 : 0));
+  /* The lead extract for the first two distinct Wikipedia matches is much more
+   * useful than a search-result fragment. Fetch both languages concurrently.
+   * The real ranking happens later, in rankSources() — every search hit carries
+   * a pageId, so the old sort on that field compared 0 with 0 and kept fetch
+   * order. */
+  const wikiHits = candidates.filter((item) => item.project === 'Wikipedia');
   const summaryTargets = [];
   const summarySeen = new Set();
   for (const hit of wikiHits) {

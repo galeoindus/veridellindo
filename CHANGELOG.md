@@ -16,6 +16,103 @@ entry is a commit list was written up from `git log` by
 history table at the top of that file predates this repository and is in
 [`HISTORY.md`](HISTORY.md).
 
+## 7.2.0 — 2026-12-28
+
+### Changed — the home page rebuilt in the UIDAI design language
+
+The front page was restyled from `uidai.gov.in`, read on 28 December 2026: its
+branding block (colours, fonts, radii, shadows) and a full-page screenshot,
+with the colours sampled from the screenshot to confirm them.
+
+- **The palette is UIDAI's**: primary `#2F2B69`, ink `#191636`, dark top bar
+  `#1C1B3A`, lavender panel `#EFEEF8` (nav strip `#F2F0FC`, line `#D6D6E8`),
+  mint `#EDF7F2`, green band `#398151`, grey hero `#F3F2F2`. Every text pair
+  was measured: ink on lavender 15.1:1, muted on white 6.9:1, white on the
+  green band 4.7:1, white on the primary button 12.6:1.
+- **The structure follows it too**: a dark utility bar (note left, theme toggle
+  and language select right) inside the `header` landmark; a white masthead
+  with the brand and a lavender nav strip whose active item is a white pill; a
+  grey rounded hero with a serif title and a pill search box; a **Start here**
+  lavender panel with four white 12px service cards (icon, title, one line,
+  round arrow) and a row of three — Amigo assistant, How it works, and a mint
+  "Need help? Help & FAQ" card; **Today**, **Explore by subject** and
+  **Popular right now** in the same card system; a green numbers band (22
+  published articles, 117 languages, 0 analytics scripts); **Go beyond the
+  article**; the crawlable article index; the footer.
+- **New sheet `assets/css/home-uidai.css`**, loaded by `index.html` only and
+  scoped to `body.home-uidai`, so no other page changes. `renderHome()` in
+  `assets/js/reconstruction/app.js` renders the same structure and the static
+  HTML carries it for a reader without JavaScript. The dark theme has its own
+  token block and was rendered and read.
+- `docs/DESIGN.md`'s stylesheet table and the README layout tree list the new
+  sheet; `scripts/stamp-build.mjs` classifies it (kept separate, after
+  `reconstruction.css`).
+
+### Fixed — the 28 December deep audit
+
+A fresh clone was read in four passes (Pages Functions, the Amigo frontend,
+the CI and the optional Worker, the shipped content and SEO files). The full
+record is `docs/AUDIT-2026-12-28.md`.
+
+- **The Workers AI stream had no deadline after its first byte.** Each read now
+  gets what is left of the same `STREAM_TIMEOUT_MS` budget the OpenRouter
+  stream is aborted on (`functions/api/chat.js`).
+- **Wikidata property labels were sliced off.** 54 property IDs were
+  concatenated with the entities and cut to 50, so P569 (date of birth), P570,
+  P1082 and P1412 came back unlabelled and the raw `P569` was written into the
+  evidence. `PROPERTY_PRIORITY` (36) is requested beside the entities (≤5)
+  now (`functions/api/research.js`).
+- **A 4 KiB body cap refused 1,800-character Devanagari image prompts** with
+  413 — the real ceiling was ~1,361 characters. `MAX_BODY_BYTES = MAX_PROMPT *
+  4 + 1024` (`functions/api/image.js`).
+- **`readJsonLimited` threw on a client abort** although its comment says it
+  never throws for a client's input; the rejection became a 500. The read loop
+  catches and the endpoint answers 400 (`functions/api/_http.js`). "Workers AI
+  is not bound" is an exposed configuration error on both paths.
+- **A reply that landed after the reader switched chats** was pushed and saved
+  into the chat that was current at the end — `openChat` has a `busy` guard
+  now (`amigo/app.js`).
+- **Read-aloud repeated the answer**: the stream hands over the whole answer so
+  far and the voice stream appends what it is given; only the new tail is
+  pushed now.
+- **`wantsImage` hijacked factual questions** ("Who took the photo of the Taj
+  Mahal?") into image generation, and **`routeSkill` matched `ui`/`ux` inside
+  ordinary words** (build, guide, quick) — both anchored.
+- **Citation markers, the tool menu, IME Enter, the attachment chip, the
+  attachment read, the no-model label, the auto-title order and a doubled
+  announcement** — the frontend's smaller defects, fixed together.
+- **1,802 image URLs on the 23 article files carried the Wikimedia API's
+  `?utm_source=…` query**, and 21 cards in `articles/index.html` were
+  double-escaped. Stripped in the pages and in `scripts/gen_articles.py`;
+  `test/seo-indexing.test.mjs` holds it.
+- **The site said the repository is private** (llms.txt, site-knowledge.js,
+  pages.js, README, CONTRIBUTING, SECURITY); it is public. Rewritten to name
+  `github.com/quietdune/veridellindo`, and the tests updated with it. Every
+  link to `github.com/galeoindus` is a 404 — the account was renamed to
+  `quietdune` — and now points there.
+- **The home language selector offered eleven languages** while
+  `CONTENT_LANGS` and the research desk offer twelve: Sanskrit was unreachable
+  from the front page. Added, with a test that compares the two lists.
+- **The sitemap's Chandrayaan-2 caption stopped at `Chandra,`** — `metaContent`
+  ended a single-quoted attribute at the double quote inside it. The reader is
+  attribute-aware and captions clip at a sentence or word boundary. The release
+  workflow's index job regenerates the sitemap now, so `<lastmod>` no longer
+  lags a release.
+- `CHANGELOG.md` carried a second copy of its own intro paragraph; `.assetsignore`
+  missed `.gitattributes` and `.nvmrc`; `Ãyurveda` in the Ayurveda references;
+  README said "452 tests"; `docs/QUALITY.md` named 7.1.48 as current.
+- The tooling's own statements: `release.mjs`'s usage omitted `--confirm`,
+  two browser checks said "not part of CI", `gen-sitemap.mjs` claimed
+  `<xhtml:link>` alternates it never emits, `weekly-audit.mjs` claimed an
+  orphan-page check it does not have, `axe-audit.mjs` said "every page" and
+  audits 16 of 31, two checks ignored `BASE`, `deploy.yml` cancelled an
+  in-flight publish and its create step ended in `|| true` (which
+  `scripts/deploy.mjs` documents as the bug it fixed), `indexnow.yml`'s header
+  said it never fails the build, and `health-check.mjs` read ids and
+  `rel="canonical"` in one quoting style only.
+- `test/runtime-policy.test.mjs` said `release.yml` never sets up Node — it
+  does, and the pin list now includes it.
+
 ## 7.1.50 — 2026-12-27
 
 ### Fixed — the red CI, the invalid release workflow and the blocked source logos
@@ -2029,15 +2126,6 @@ changed.
 ### Validation notes
 - New v7 regression tests: 7/7 passed.
 - 416/425 full-suite tests passed; nine browser-DOM test files could not load because `jsdom` is incomplete in the supplied environment. `npm run check` passed. The deep audit reports no blocking problems and three CSS-maintenance warnings. Headless browser visual verification was not available; see `docs/RELEASE-7.0.0.md`.
-
-Every release that changed the shipped site. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
-[semantic versioning](https://semver.org/): a major version means the reading
-model or the identity changed, a minor means a surface was added, a patch means
-something was fixed.
-
-The build id on every page is `<version>-<commit>`, written by
-`npm run stamp:build`. If the two disagree, the page was hand-edited.
 
 ## 6.12.57 — 2026-12-10
 

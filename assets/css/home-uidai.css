@@ -1,0 +1,283 @@
+/* Veridellindo — the home page, in the UIDAI design language (28 December 2026).
+ *
+ * The front page was rebuilt from uidai.gov.in: the palette was sampled from
+ * the live site (primary #2F2B69, ink #191636, lavender panel #EFEEF8, mint
+ * #EDF7F2, green band #398151, top bar #1C1B3A, grey hero #F3F2F2), and so
+ * were the shapes — 12px cards, 50px pill buttons, serif section headings, a
+ * dark utility bar above a white masthead with a lavender nav strip.
+ *
+ * Loaded only by index.html, after reconstruction.css. Everything is scoped to
+ * body.home-uidai so no other page changes. Contrast of every text/background
+ * pair here was measured: ink on lavender 15.1:1, muted on white 6.9:1, white
+ * on the green band 4.7:1, white on the primary button 12.6:1.
+ */
+
+body.home-uidai {
+  --u-ink: #191636;
+  --u-primary: #2F2B69;
+  --u-topbar: #1C1B3A;
+  --u-lavender: #EFEEF8;
+  --u-lavender-2: #F2F0FC;
+  --u-lavender-line: #D6D6E8;
+  --u-green: #398151;
+  --u-green-ink: #2f6b45;
+  --u-mint: #EDF7F2;
+  --u-grey: #F3F2F2;
+  --u-card: #FFFFFF;
+  --u-line: #E3E1F0;
+  --u-muted: #5A5776;
+  --u-shadow: 0 6px 20px rgba(25, 22, 54, .07);
+  --u-shadow-sm: 0 1px 3px rgba(25, 22, 54, .08);
+  --u-radius: 12px;
+  --u-radius-panel: 24px;
+  --u-pill: 50px;
+  background: #ffffff;
+  color: var(--u-ink);
+}
+
+html[data-theme="dark"] body.home-uidai {
+  --u-ink: #eef0ff;
+  --u-primary: #cbc7ff;
+  --u-topbar: #0b0a1f;
+  --u-lavender: #1b1a3c;
+  --u-lavender-2: #14132b;
+  --u-lavender-line: #33316a;
+  --u-green: #398151;
+  --u-green-ink: #8fd3a8;
+  --u-mint: #14251d;
+  --u-grey: #17163a;
+  --u-card: #1d1c40;
+  --u-line: #2c2a55;
+  --u-muted: #b9b7d8;
+  --u-shadow: 0 6px 20px rgba(0, 0, 0, .35);
+  --u-shadow-sm: 0 1px 3px rgba(0, 0, 0, .4);
+  background: #0c0b1d;
+  color: var(--u-ink);
+}
+
+/* ── utility bar (UIDAI's dark strip: skip link on the left, tools right) ── */
+.home-uidai .utility-bar { background: var(--u-topbar); color: #ffffff; }
+.home-uidai .utility-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: min(100% - 52px, var(--frame)); min-height: 46px; margin: auto; }
+.home-uidai .utility-note { font-size: 12px; font-weight: 600; letter-spacing: .01em; }
+.home-uidai .utility-tools { display: flex; align-items: center; gap: 10px; }
+.home-uidai .utility-tools .icon-button { width: 32px; height: 32px; border: 1px solid rgba(255, 255, 255, .34); border-radius: 50%; color: #ffffff; background: rgba(255, 255, 255, .08); box-shadow: none; font-size: 14px; }
+.home-uidai .utility-tools .icon-button:hover { background: rgba(255, 255, 255, .18); border-color: rgba(255, 255, 255, .6); }
+.home-uidai .utility-tools .language-control select { height: 32px; min-width: 70px; padding: 0 10px; border: 1px solid rgba(255, 255, 255, .34); border-radius: var(--u-pill); color: #ffffff; background: rgba(255, 255, 255, .08); box-shadow: none; }
+.home-uidai .utility-tools .language-control select option { color: #191636; }
+.home-uidai .utility-tools .language-control select:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+
+/* ── masthead: white, brand left, a lavender nav strip below ─────────────── */
+.home-uidai .site-header { position: static; height: auto; background: #ffffff; border-bottom: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+html[data-theme="dark"] body.home-uidai .site-header { background: var(--u-grey); }
+.home-uidai .header-inner { width: min(100% - 52px, var(--frame)); height: auto; padding: 14px 0 12px; gap: 20px; }
+.home-uidai .brand { color: var(--u-ink); font-size: 22px; letter-spacing: -.5px; }
+.home-uidai .brand > span:last-child small { color: var(--u-muted); font-size: 11px; }
+.home-uidai .header-tools { margin-left: auto; }
+
+.home-uidai .primary-nav {
+  display: flex; align-items: center; gap: 4px; width: 100%; margin: 0;
+  padding: 8px max(26px, calc((100% - 1440px) / 2));
+  border-top: 1px solid var(--u-lavender-line); border-bottom: 1px solid var(--u-lavender-line);
+  background: var(--u-lavender-2); overflow-x: auto; scrollbar-width: none;
+}
+.home-uidai .primary-nav::-webkit-scrollbar { display: none; }
+.home-uidai .primary-nav a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; border-radius: 10px; color: var(--u-primary); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.home-uidai .primary-nav a::after { content: none; }
+.home-uidai .primary-nav a:hover { background: #ffffff; color: var(--u-primary); }
+.home-uidai .primary-nav a[aria-current="page"] { background: #ffffff; box-shadow: var(--u-shadow-sm); color: var(--u-primary); }
+html[data-theme="dark"] body.home-uidai .primary-nav a:hover,
+html[data-theme="dark"] body.home-uidai .primary-nav a[aria-current="page"] { background: var(--u-lavender); }
+
+/* ── the page frame ──────────────────────────────────────────────────────── */
+.home-uidai .page-frame { margin: 20px auto 40px; }
+
+/* ── hero: a grey rounded banner, serif title, pill search ───────────────── */
+.home-uidai .u-hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  margin: 0 0 18px; padding: clamp(28px, 4.2vw, 60px);
+  border-radius: var(--u-radius-panel); background: var(--u-grey);
+}
+.home-uidai .u-hero::after {
+  position: absolute; z-index: -1; content: ""; top: -140px; right: -120px; width: 420px; height: 420px;
+  border-radius: 50%; background: radial-gradient(circle at 40% 40%, rgba(47, 43, 105, .10), transparent 68%);
+}
+.home-uidai .u-eyebrow { margin: 0; color: var(--u-green-ink); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.home-uidai .u-hero-title {
+  max-width: 860px; margin: 14px 0 14px;
+  font: 600 clamp(34px, 5vw, 62px)/1.06 var(--title-font); letter-spacing: -.02em; color: var(--u-primary);
+}
+.home-uidai .u-hero-title span { display: block; }
+.home-uidai .u-hero-lead { max-width: 700px; margin: 0 0 26px; color: var(--u-muted); font-size: clamp(15px, 1.5vw, 18px); line-height: 1.7; }
+.home-uidai .u-hero .search-box { max-width: 820px; }
+.home-uidai .u-hero .search-hints { margin: 16px 0 0; }
+.home-uidai .loading-state { margin: 18px 0 0; color: var(--u-muted); font-size: 13px; }
+
+.home-uidai .search-box {
+  display: flex; align-items: center; gap: 8px; min-height: 62px; padding: 6px;
+  border: 1px solid var(--u-lavender-line); border-radius: var(--u-pill);
+  background: #ffffff; box-shadow: var(--u-shadow); backdrop-filter: none;
+}
+.home-uidai .search-box:focus-within { border-color: var(--u-primary); box-shadow: 0 0 0 3px rgba(47, 43, 105, .14), var(--u-shadow); }
+.home-uidai .search-box input { flex: 1; min-width: 0; padding: 0 20px; border: 0; outline: 0; color: var(--u-ink); background: transparent; font-size: 15.5px; }
+.home-uidai .search-box input::placeholder { color: var(--u-muted); }
+.home-uidai .search-box button {
+  min-height: 50px; padding: 0 28px; border: 0; border-radius: var(--u-pill);
+  color: #ffffff; background: var(--u-primary); box-shadow: none; font-weight: 600; font-size: 15px;
+}
+.home-uidai .search-box button:hover { background: #3a3583; transform: none; box-shadow: none; }
+html[data-theme="dark"] body.home-uidai .search-box { background: var(--u-card); }
+html[data-theme="dark"] body.home-uidai .search-box button { background: #5c55c4; }
+
+.home-uidai .search-hints { gap: 8px; margin: 0; color: var(--u-muted); font-size: 12px; }
+.home-uidai .search-hints > span { color: var(--u-muted); font-weight: 600; letter-spacing: 0; }
+.home-uidai .topic-chip { min-height: 32px; padding: 6px 14px; border: 1px solid var(--u-lavender-line); border-radius: var(--u-pill); color: var(--u-primary); background: #ffffff; box-shadow: none; font-size: 12.5px; font-weight: 600; }
+.home-uidai .topic-chip:hover { border-color: var(--u-primary); color: var(--u-primary); background: var(--u-lavender); transform: none; }
+
+/* ── panels: the lavender / white / mint blocks the page is built from ──── */
+.home-uidai .u-panel { margin: 18px 0; padding: clamp(22px, 3vw, 40px); border: 1px solid var(--u-line); border-radius: var(--u-radius-panel); background: var(--u-card); }
+.home-uidai .u-panel-lavender { border-color: transparent; background: var(--u-lavender); }
+.home-uidai .u-panel-mint { border-color: transparent; background: var(--u-mint); }
+.home-uidai .u-panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 18px; margin-bottom: 22px; }
+.home-uidai .u-panel-head h2 { margin: 0; font: 600 clamp(24px, 2.8vw, 38px)/1.15 var(--title-font); letter-spacing: -.01em; color: var(--u-primary); }
+.home-uidai .u-panel-head small { color: var(--u-muted); font-size: 13px; }
+
+.home-uidai .u-btn-outline {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 22px;
+  border: 1px solid var(--u-primary); border-radius: var(--u-pill);
+  color: var(--u-primary); background: transparent; font-size: 13.5px; font-weight: 600; white-space: nowrap;
+}
+.home-uidai .u-btn-outline:hover { color: #ffffff; background: var(--u-primary); text-decoration: none; }
+html[data-theme="dark"] body.home-uidai .u-btn-outline:hover { color: #191636; }
+
+/* ── service cards: white 12px cards with a round arrow, UIDAI's main card ─ */
+.home-uidai .u-card-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.home-uidai .u-card-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.home-uidai .u-service {
+  display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 196px; padding: 22px;
+  border: 1px solid transparent; border-radius: var(--u-radius); background: var(--u-card); color: var(--u-ink);
+  box-shadow: var(--u-shadow-sm); text-decoration: none;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.home-uidai .u-service:hover { transform: translateY(-2px); box-shadow: var(--u-shadow); color: var(--u-ink); text-decoration: none; }
+.home-uidai .u-service-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; color: var(--u-primary); background: var(--u-lavender); }
+html[data-theme="dark"] body.home-uidai .u-service-icon { background: var(--u-lavender-2); }
+.home-uidai .u-service-icon svg { width: 22px; height: 22px; }
+.home-uidai .u-service strong { margin-top: 4px; color: var(--u-primary); font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+.home-uidai .u-service-note { color: var(--u-muted); font-size: 13.5px; line-height: 1.5; }
+.home-uidai .u-arrow { display: grid; place-items: center; width: 34px; height: 34px; margin-top: auto; border: 1px solid var(--u-primary); border-radius: 50%; color: var(--u-primary); font-size: 15px; line-height: 1; }
+.home-uidai .u-service:hover .u-arrow { color: #ffffff; background: var(--u-primary); }
+.home-uidai .u-service-soft { background: var(--u-lavender-2); border-color: var(--u-lavender-line); }
+.home-uidai .u-service-green { background: var(--u-mint); border-color: transparent; }
+.home-uidai .u-service-green .u-big { color: var(--u-primary); font: 600 clamp(28px, 3vw, 38px)/1.05 var(--title-font); }
+.home-uidai .u-service-green .u-service-note { color: var(--u-ink); }
+.home-uidai .u-service .u-service-link { margin-top: auto; align-self: flex-start; }
+
+/* ── today: the two editorial panels, as 12px cards on a white panel ────── */
+.home-uidai .home-editorial-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin: 0; }
+.home-uidai .home-editorial-panel { padding: 20px; border: 1px solid var(--u-line); border-radius: var(--u-radius); background: var(--u-card); box-shadow: none; }
+/* The shared card system paints a pastel corner tile on these panels; the
+   UIDAI card is flat white, so the tile and its gradient face come off. */
+.home-uidai .home-editorial-panel::before { content: none; }
+.home-uidai .home-editorial-panel > .section-heading { margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--u-line); }
+.home-uidai .home-editorial-panel .section-heading h2 { font: 600 clamp(20px, 2vw, 26px)/1.2 var(--title-font); color: var(--u-primary); letter-spacing: 0; }
+.home-uidai .home-editorial-panel .section-heading small { color: var(--u-muted); }
+.home-uidai .home-featured-link,
+.home-uidai .home-picture-source { border-radius: var(--u-pill); background: var(--u-primary); font-weight: 600; }
+.home-uidai .home-featured-kicker { color: var(--u-muted); }
+.home-uidai .home-feature-empty,
+.home-uidai .home-feature-skeleton { border-color: var(--u-lavender-line); }
+
+/* ── explore by subject: serif-titled white cards in a lavender panel ────── */
+.home-uidai .topic-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.home-uidai .topic-card { display: flex; flex-direction: column; justify-content: flex-end; min-height: 132px; padding: 22px; border: 1px solid var(--u-lavender-line); border-radius: var(--u-radius); background: var(--u-card); box-shadow: none; backdrop-filter: none; isolation: auto; }
+.home-uidai .topic-card::before { content: none; }
+.home-uidai .topic-card::after { position: absolute; top: 16px; left: auto; right: 18px; color: var(--u-primary); font-size: 16px; opacity: .7; }
+.home-uidai .topic-card strong { margin-bottom: 4px; color: var(--u-primary); font: 600 20px/1.2 var(--title-font); letter-spacing: 0; }
+.home-uidai .topic-card span { color: var(--u-muted); font-size: 13px; line-height: 1.5; }
+.home-uidai .topic-card:hover { transform: translateY(-2px); border-color: var(--u-primary); box-shadow: var(--u-shadow); color: var(--u-ink); }
+
+/* ── popular right now: the article cards, in the same 12px card system ──── */
+.home-uidai .article-grid-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.home-uidai .article-card { border: 1px solid var(--u-line); border-radius: var(--u-radius); background: var(--u-card); box-shadow: none; }
+.home-uidai .article-card:hover { transform: translateY(-2px); border-color: var(--u-primary); box-shadow: var(--u-shadow); }
+.home-uidai .article-card-body strong { color: var(--u-primary); font-size: 15.5px; }
+.home-uidai .article-card-extract { color: var(--u-muted); font-size: 12.5px; }
+.home-uidai .article-card-meta { color: var(--u-muted); }
+
+/* ── the green numbers band ──────────────────────────────────────────────── */
+.home-uidai .u-stats { margin: 18px 0; padding: clamp(26px, 3.4vw, 46px); border-radius: var(--u-radius-panel); background: var(--u-green); color: #ffffff; }
+.home-uidai .u-stats-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 18px; }
+.home-uidai .u-stats-head h2 { margin: 0; font: 600 clamp(22px, 2.4vw, 32px)/1.2 var(--title-font); color: #ffffff; }
+.home-uidai .u-stats-head a { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 20px; border: 1px solid #ffffff; border-radius: var(--u-pill); color: #ffffff; font-size: 13.5px; font-weight: 600; }
+.home-uidai .u-stats-head a:hover { background: #ffffff; color: #2b6440; text-decoration: none; }
+.home-uidai .u-stats-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 24px; }
+.home-uidai .u-stat { padding-left: 20px; border-left: 1px solid rgba(255, 255, 255, .38); }
+.home-uidai .u-stat:first-child { padding-left: 0; border-left: 0; }
+.home-uidai .u-stat b { display: block; font-size: clamp(32px, 4.2vw, 50px); font-weight: 700; letter-spacing: -.02em; line-height: 1.05; }
+.home-uidai .u-stat span { display: block; margin-top: 4px; font-size: 14px; }
+html[data-theme="dark"] body.home-uidai .u-stat b { color: #ffffff; }
+
+/* ── the Amigo band ──────────────────────────────────────────────────────── */
+.home-uidai .amigo-promo-card { grid-template-columns: 52px minmax(0, 1fr) auto; gap: 16px; margin: 0; padding: 20px 22px; border: 1px solid var(--u-lavender-line); border-radius: var(--u-radius); background: var(--u-card); box-shadow: none; }
+.home-uidai .amigo-promo-card:hover { border-color: var(--u-primary); box-shadow: var(--u-shadow); }
+.home-uidai .amigo-promo-mark { width: 52px; height: 52px; border-radius: 50%; background: var(--u-primary); box-shadow: none; font-size: 24px; }
+.home-uidai .amigo-promo-copy strong { color: var(--u-primary); font-size: 17px; }
+.home-uidai .amigo-promo-copy > span { color: var(--u-muted); font-size: 13.5px; }
+.home-uidai .amigo-promo-action { color: var(--u-primary); font-weight: 700; }
+
+/* ── the crawlable article index, as a lavender panel ────────────────────── */
+.home-uidai .home-articles { width: min(100% - 52px, var(--frame)); max-width: none; margin: 18px auto 0; padding: clamp(22px, 3vw, 36px); border-radius: var(--u-radius-panel); background: var(--u-lavender); }
+.home-uidai .home-articles h2 { margin: 0 0 16px; color: var(--u-primary); font: 600 clamp(22px, 2.4vw, 30px)/1.2 var(--title-font); }
+.home-uidai .home-articles ul { gap: 8px 22px; }
+.home-uidai .home-articles a { padding: 5px 0; color: var(--u-primary); font-size: 13.5px; text-decoration-color: rgba(47, 43, 105, .32); }
+html[data-theme="dark"] body.home-uidai .home-articles a { text-decoration-color: rgba(203, 199, 255, .35); }
+
+/* ── footer: white, column headings in indigo, a lavender legal strip ────── */
+.home-uidai .site-footer { margin-top: 40px; border-top: 1px solid var(--u-line); background: #ffffff; backdrop-filter: none; }
+html[data-theme="dark"] body.home-uidai .site-footer { background: var(--u-grey); }
+.home-uidai .footer-main { padding: 44px 0 30px; }
+.home-uidai .footer-main strong { color: var(--u-primary); font-size: 13px; font-weight: 700; }
+.home-uidai .footer-main a { color: var(--u-muted); font-size: 13px; }
+.home-uidai .footer-main a:hover { color: var(--u-primary); }
+.home-uidai .footer-brand p { color: var(--u-muted); }
+.home-uidai .footer-legal { padding: 16px 22px 22px; border-top: 1px solid var(--u-line); color: var(--u-muted); font-size: 11.5px; }
+.home-uidai .footer-legal p:first-child { margin-top: 0; }
+
+/* dark theme: the same shapes, on the site's dark surfaces — the flat white
+   fills that carry a light indigo text colour are swapped for the card colour */
+html[data-theme="dark"] body.home-uidai .topic-chip { background: var(--u-lavender); border-color: var(--u-lavender-line); }
+html[data-theme="dark"] body.home-uidai .u-service:hover .u-arrow { color: #191636; }
+html[data-theme="dark"] body.home-uidai .home-featured-link,
+html[data-theme="dark"] body.home-uidai .home-picture-source { background: #5c55c4; }
+html[data-theme="dark"] body.home-uidai .amigo-promo-mark { background: #5c55c4; }
+html[data-theme="dark"] body.home-uidai .u-stats-head a:hover { color: #2b6440; }
+
+/* ── responsive ──────────────────────────────────────────────────────────── */
+@media (max-width: 1080px) {
+  .home-uidai .u-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 820px) {
+  .home-uidai .u-card-row { grid-template-columns: minmax(0, 1fr); }
+  .home-uidai .topic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-uidai .article-grid-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-uidai .u-stats-row { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .home-uidai .u-stat { padding: 14px 0 0; border-left: 0; border-top: 1px solid rgba(255, 255, 255, .38); }
+  .home-uidai .u-stat:first-child { padding-top: 0; border-top: 0; }
+  .home-uidai .amigo-promo-card { grid-template-columns: 44px minmax(0, 1fr); }
+  .home-uidai .amigo-promo-action { grid-column: 1 / -1; }
+  .home-uidai .u-hero { padding: 24px 20px; }
+  .home-uidai .u-panel { padding: 20px 16px; }
+}
+@media (max-width: 560px) {
+  .home-uidai .utility-inner, .home-uidai .header-inner, .home-uidai .home-articles { width: calc(100% - 32px); }
+  .home-uidai .utility-note { font-size: 11px; }
+  .home-uidai .u-card-grid, .home-uidai .topic-grid, .home-uidai .article-grid-cards { grid-template-columns: minmax(0, 1fr); }
+  .home-uidai .u-service { min-height: 0; }
+  .home-uidai .u-panel-head h2 { font-size: 24px; }
+  .home-uidai .u-hero-title { font-size: clamp(30px, 9vw, 40px); }
+  .home-uidai .search-box { min-height: 54px; }
+  .home-uidai .search-box button { min-height: 44px; padding: 0 20px; }
+  .home-uidai .search-box input { font-size: 14.5px; padding: 0 14px; }
+  .home-uidai .footer-legal { padding: 14px 16px 18px; }
+  .home-uidai .page-frame { margin: 14px auto 28px; }
+}

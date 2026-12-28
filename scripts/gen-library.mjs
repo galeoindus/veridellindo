@@ -93,7 +93,7 @@ items.push({
     { k: 'Reading modes', v: 'Article breakdown (extractive, quoted from the source) and chat (an AI answer restricted to the selected source passages, with numbered citations).' },
     { k: 'Languages', v: 'Hindi and English interface, and questions can be asked in either.' },
     { k: 'Data', v: 'No account. Bookmarks, reading history and saved answers stay in your own browser. Questions go to the same-origin API, which calls the configured model; credentials are server-side only.' },
-    { k: 'Built by', v: 'Bhola Kumar (galeoindus on GitHub), as an independent project. Not part of, or endorsed by, the Wikimedia Foundation.' },
+    { k: 'Built by', v: 'Bhola Kumar (quietdune on GitHub), as an independent project. Not part of, or endorsed by, the Wikimedia Foundation.' },
     { k: 'Built with', v: 'Plain HTML, CSS and JavaScript with no framework; Cloudflare Pages and Pages Functions for the API; Wikimedia APIs for sources; Workers AI for the free answer path.' },
     { k: 'Contributions', v: 'Article text and images come from Wikipedia and Wikimedia Commons under their licences; the interface, code and design are the project’s own.' },
     { k: 'Cost', v: 'Free to read. The default answer path runs on the free Workers AI tier; a paid model is only used if the operator has explicitly enabled it.' },

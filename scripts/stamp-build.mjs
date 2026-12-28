@@ -303,6 +303,7 @@ const SHEET_LAYER = {
   'home-morph.css': 'pages',
   'research-chat.css': 'pages',
   'research-desk.css': 'pages',
+  'home-uidai.css': 'pages',
   'research-morph.css': 'pages',
 };
 
@@ -363,7 +364,7 @@ for (const file of await walk(ROOT)) {
   /* Sheets that must keep their own <link> rather than disappear into the
    * bundle: both are the override layer, loaded after everything else, and a
    * page that loses the link loses the brand system as far as the HTML shows. */
-  const KEEP_SEPARATE = new Set(['brand-refresh.css', 'experience.css', 'unslop.css', 'editorial-v7.css', 'reconstruction.css']);
+  const KEEP_SEPARATE = new Set(['brand-refresh.css', 'experience.css', 'unslop.css', 'editorial-v7.css', 'reconstruction.css', 'home-uidai.css']);
   const sheets = [...html.matchAll(LINK_RE)].map((m) => m[1]).filter((n) => !KEEP_SEPARATE.has(n));
   if (sheets.length < 2) continue;
 

@@ -143,7 +143,8 @@ test('no page competes with the PNG icons by linking the .ico', () => {
 test('the package and the deployment agree on one name', () => {
   const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
   assert.equal(pkg.name, 'veridellindo');
-  // The repository is private, so the package must not advertise a route to it.
+  // The repository is public at quietdune/veridellindo; the package must not
+  // still point at the old account name.
   assert.equal(pkg.repository, undefined, 'package.json still publishes a repository URL');
   assert.doesNotMatch(JSON.stringify(pkg), /galeoindus\/veridellindo/);
   assert.equal(pkg.homepage, 'https://veridellindo.pages.dev/');

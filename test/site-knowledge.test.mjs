@@ -26,15 +26,15 @@ function loadSite(meta = {}) {
 
 const site = loadSite({ 'veridell-version': '9.9.9', 'veridell-build': '9.9.9-abcdef0' });
 
-test('the record names the maker and licence, and carries no repository route', () => {
+test('the record names the maker and licence, and points at the public repository', () => {
   assert.equal(site.facts.name, 'Veridellindo');
   assert.equal(site.facts.maker, 'Bhola Kumar');
-  // The repository is private: the record must not offer a way to reach it.
-  assert.equal(site.facts.repo, undefined, 'the site record still carries a repository URL');
+  // The repository is public (github.com/quietdune/veridellindo, MIT): the
+  // record names it, and still carries no route under the old account name.
   assert.doesNotMatch(source, /galeoindus\/veridellindo/);
-  /* The repository is private, so an MIT grant on it conveys nothing a reader
-   * can act on. The record names the content licences instead — the same claim
-   * the Credits page makes. */
+  assert.match(source, /https:\/\/github\.com\/quietdune\/veridellindo/);
+  /* The licence record names the content licences a reader can reuse — the
+   * same claim the Credits page makes. */
   assert.match(site.facts.licence, /CC BY-SA 4\.0/);
   assert.match(site.facts.licence, /CC0/);
   assert.doesNotMatch(site.facts.licence, /\bMIT\b/);
@@ -54,7 +54,7 @@ test('maker, launch date, price model and source-code facts are answerable', () 
   const en = site.answer('Who developed this site?');
   assert.equal(en?.id, 'maker');
   assert.match(en.text, /Bhola Kumar/);
-  assert.match(en.text, /^[^\n]*https:\/\/github\.com\/galeoindus/);
+  assert.match(en.text, /^[^\n]*https:\/\/github\.com\/quietdune/);
   assert.match(site.answer('यह साइट किसने बनाई?')?.text || '', /भोला कुमार/);
   assert.equal(site.answer('When was this website launched?')?.id, 'started');
   assert.match(site.answer('When was this website launched?').text, /20 October 2026/);
@@ -63,10 +63,10 @@ test('maker, launch date, price model and source-code facts are answerable', () 
   assert.equal(site.answer('What licence is the code under?')?.id, 'licence');
   assert.equal(site.answer('Where is the source code?')?.id, 'code');
   const code = site.answer('Where is the source code?');
-  assert.match(code.text, /not published publicly/);
-  assert.doesNotMatch(code.text, /github\.com\/galeoindus\/veridellindo|is public/);
+  assert.match(code.text, /github\.com\/quietdune\/veridellindo/);
+  assert.doesNotMatch(code.text, /not published publicly|repository is private/);
   // The Hindi twin answers when the reader writes in Devanagari.
-  assert.match(site.answer('source code कहाँ है?')?.text || '', /सार्वजनिक रूप से उपलब्ध नहीं/);
+  assert.match(site.answer('source code कहाँ है?')?.text || '', /github\.com\/quietdune\/veridellindo/);
   assert.doesNotMatch(site.answer('Is this site free?').text, /open source/);
   assert.equal(site.answer('What does Amigo do?')?.id, 'amigo');
 });
@@ -109,7 +109,7 @@ test('long or ordinary questions are not answered by the exact-fact FAQ', () => 
 test('site prompt carries the live provider, sources, pages and licence facts', () => {
   const prompt = site.prompt();
   for (const needle of [
-    'Veridellindo', 'Bhola Kumar', 'MIT', 'not published publicly',
+    'Veridellindo', 'Bhola Kumar', 'MIT', 'github.com/quietdune/veridellindo',
     '9.9.9', '/help', '#/credits', '#/sources', '#/feedback', '#/support', 'OpenRouter', 'Workers AI',
     'Wikidata', 'Internet Archive', 'Transformers.js', 'Dependabot', 'Sarvam AI', 'axe-core', 'MPL-2.0', 'GitHub Actions', 'Python 3', 'Beautiful Soup 4', 'lxml', 'Chromium',
   ]) assert.ok(prompt.includes(needle), 'site prompt missing ' + needle);
@@ -117,7 +117,7 @@ test('site prompt carries the live provider, sources, pages and licence facts', 
   assert.doesNotMatch(prompt, /DuckDuckGo|GDELT|Open-Meteo/);
   // No route to a private repository may reach the model or the reader.
   assert.doesNotMatch(prompt, /galeoindus\/veridellindo|\/releases|\/blob\//);
-  assert.match(prompt, /Source code: not published publicly/);
+  assert.match(prompt, /Source code: public at https:\/\/github\.com\/quietdune\/veridellindo/);
   assert.ok(Array.isArray(site.contributors) && site.contributors.length >= 4);
   assert.ok(Array.isArray(site.openSoftware) && site.openSoftware.some((item) => /axe-core/.test(item)));
   assert.ok(Array.isArray(site.hostedServices) && site.hostedServices.some((item) => /OpenRouter/.test(item)));

@@ -61,3 +61,18 @@ test('the Hindi block contains no Latin-script placeholder copy', () => {
 test('the retired language claim is gone', () => {
   assert.ok(!/280\+/.test(source), 'the "280+ languages" claim should not appear anywhere');
 });
+
+test('the home language selector offers every content language the site declares', () => {
+  /* CONTENT_LANGS carries twelve editions (Sanskrit included) and the research
+   * desk's select offers all twelve, but the home header select was hand-written
+   * with eleven: Sanskrit was unreachable from the front page. */
+  const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
+  const select = html.match(/<select[^>]*id="contentLanguage"[^>]*>[\s\S]*?<\/select>/)?.[0] || '';
+  assert.ok(select, 'the home header has no contentLanguage select');
+  const offered = [...select.matchAll(/<option value="([a-z]{2})"/g)].map((m) => m[1]);
+  const config = readFileSync(join(here, '..', 'assets', 'js', 'config.js'), 'utf8');
+  const block = config.slice(config.indexOf('export const CONTENT_LANGS'), config.indexOf('export const UI_LANGS'));
+  const declared = [...block.matchAll(/code:\s*'([a-z]{2})'/g)].map((m) => m[1]);
+  assert.deepEqual(offered, declared, 'the home language selector and CONTENT_LANGS disagree');
+  assert.ok(offered.includes('sa'), 'Sanskrit is not offered from the home page');
+});

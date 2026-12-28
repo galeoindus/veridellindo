@@ -458,7 +458,10 @@ function routeSkill(t){
   if (has(/schema|warehouse|data dictionary|semantic|crawl|data source|sql table|डेटा सोर्स/)) return "schema-crawler";
   if (has(/organiz|folder|drive|file naming|taxonomy|फ़ाइल|फाइल सँभाल|फोल्डर/)) return "file-organizer";
   if (has(/skill (बनान|creat|improv)|new skill|नई skill|evals|eval set/)) return "skill-creator";
-  if (has(/ui|ux|screenshot|landing page|hig|interface|mockup|इंटरफ़ेस|डिज़ाइन समीक्षा|design critique/)) return "ui-critique";
+  /* `ui` and `ux` used to match inside ordinary words — build, guide, quick,
+     acquisition, require — so "build a dashboard for our weekly KPIs" was routed
+     to the UI critique skill instead of dashboard-design. Word boundaries only. */
+  if (has(/\bui\b|\bux\b|screenshot|landing page|\bhig\b|interface|mockup|इंटरफ़ेस|डिज़ाइन समीक्षा|design critique/)) return "ui-critique";
   if (has(/dashboard|kpi board|weekly digest|executive board|डैशबोर्ड/)) return "dashboard-design";
   if (has(/root cause|rca|क्यों गिर|क्यों हुआ|वजह|कारण पता/)) return "root-cause";
   if (has(/trend|baseline|anomaly|spike|कब से शुरू|time series|vs yesterday|wow|mom/)) return "time-series";
@@ -774,6 +777,7 @@ function copyToClipboard(text, btn){
 let activeSpeechButton = null;
 let listenMode = false;      // once a reader presses Listen, answers speak as they arrive
 let voiceStream = null;      // the writer for the answer that is streaming right now
+let voiceSpoken = 0;         // characters of this answer already handed to the engine
 let voiceWired = false;
 
 /* The voice engine lives in ES modules (assets/js/voice-engine.js), which this
@@ -872,18 +876,27 @@ function startVoiceStream(){
   if (!engine || !engine.supported) return;
   engine.stop();
   voiceStream = engine.stream();
+  voiceSpoken = 0;
   if (activeSpeechButton) setSpeechButton(activeSpeechButton, true);
 }
 
+/* The stream's onDelta hands over the whole answer so far, and engine.stream().
+   push() appends to its own buffer. Pushing that text every time repeated the
+   answer sentence by sentence, so only the new tail is sent. */
 function feedVoiceStream(text){
-  if (voiceStream) voiceStream.push(text);
+  if (!voiceStream) return;
+  const soFar = String(text == null ? '' : text);
+  if (soFar.length <= voiceSpoken) return;
+  voiceStream.push(soFar.slice(voiceSpoken));
+  voiceSpoken = soFar.length;
 }
 
 function endVoiceStream(finalText){
   if (!voiceStream) return;
-  if (finalText) voiceStream.push(finalText);
+  if (finalText) feedVoiceStream(finalText);
   voiceStream.end();
   voiceStream = null;
+  voiceSpoken = 0;
 }
 
 function addCopy(wrap, text, withSpeech){
@@ -1698,7 +1711,7 @@ function addResearchSources(bub, sources){
   /* A [n] marker in the text opens the list and points at its row. The markers
      are rendered by mdLite before this runs, so they are wired here. */
   bub.querySelectorAll("sup.cite").forEach(marker => {
-    marker.addEventListener("click", () => {
+    const openCite = () => {
       wrap.classList.add("open");
       btn.setAttribute("aria-expanded", "true");
       const row = panel.querySelector('.citeitem[data-n="' + marker.getAttribute("data-n") + '"]');
@@ -1707,6 +1720,12 @@ function addResearchSources(bub, sources){
         row.classList.add("hit");
         row.scrollIntoView({ block: "nearest", behavior: "smooth" });
       }
+    };
+    marker.addEventListener("click", openCite);
+    /* The marker is role="button" tabindex="0", so it must answer the keyboard
+       as a button does: Tab reached it and Enter/Space did nothing. */
+    marker.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " "){ e.preventDefault(); openCite(); }
     });
   });
 
@@ -2242,7 +2261,7 @@ const wantsImage = t => {
   const s = String(t);
   return /(generate|create|make|draw|design|paint|render|show me|bana|banao|बनाओ|बनाइए)\s+(me\s+)?(an?\s+|ek\s+)?(image|picture|photo|poster|logo|illustration|artwork|art|sketch|drawing|thumbnail|wallpaper|चित्र|तस्वीर|फ़ोटो|फोटो|पोस्टर|लोगो)/i.test(s)
     || /^(draw|paint|sketch|illustrate)\b/i.test(s)
-    || /\b(image|picture|photo|poster|logo|illustration|thumbnail|wallpaper)\b[^.]{0,40}\b(of|for|showing|with|that)\b/i.test(s)
+    || /^\s*(an?\s+)?(image|picture|photo|poster|logo|illustration|thumbnail|wallpaper)\b[^.]{0,40}\b(of|for|showing|with|that)\b/i.test(s)
     || /(चित्र|तस्वीर|फ़ोटो|फोटो|पोस्टर|लोगो)\s*(बनाओ|बना|बनाइए|चाहिए|चाहिये)/.test(s);
 };
 async function genImage(prompt, signal){
@@ -3117,6 +3136,11 @@ function closeDrawer(){
 }
 async function openChat(id){
   await historyReady;
+  /* A reply that lands after the reader switched chats used to be written into
+   * the chat that was current when the stream ended: the completion handler
+   * resolves curHistory()/histSave() at completion time. While a request is in
+   * flight the chat list stays put, as #btnNew already does. */
+  if (busy) return;
   if (!_histories[id]) return;
   curSkill = id; settings.skill = id; saveAllSettings();
   dataState = null; updateHeader(); renderAll(); chatListRender(); closeDrawer();

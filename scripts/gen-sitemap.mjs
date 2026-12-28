@@ -98,15 +98,34 @@ function discover() {
 }
 
 /** Read one meta tag's content by property or name. */
+function clipCaption(text, limit = 200) {
+  /* A caption cut at a fixed length can end mid-word or mid-sentence — the
+   * sitemap shipped one that stopped at "Chandra,". Cut at a sentence end when
+   * there is one inside the budget, otherwise at a word boundary, with an
+   * ellipsis saying the text continues. */
+  const t = String(text || '').trim();
+  if (t.length <= limit) return t;
+  const cut = t.slice(0, limit);
+  const stop = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
+  if (stop > limit * 0.4) return cut.slice(0, stop + 1);
+  const space = cut.lastIndexOf(' ');
+  return (space > 0 ? cut.slice(0, space) : cut).trimEnd() + '…';
+}
+
 function metaContent(html, key) {
-  const patterns = [
-    new RegExp(`<meta[^>]+property=["']${key}["'][^>]+content=["']([^"']+)["']`, 'i'),
-    new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]+property=["']${key}["']`, 'i'),
-    new RegExp(`<meta[^>]+name=["']${key}["'][^>]+content=["']([^"']+)["']`, 'i'),
-  ];
-  for (const re of patterns) {
-    const m = html.match(re);
-    if (m) return m[1].replace(/&amp;/g, '&').trim();
+  /* Read the attributes of each <meta> tag, honouring which quote opened the
+   * value. A single-quoted content attribute may contain a double quote —
+   * Chandrayaan-2's description does (`(from Sanskrit: Chandra, "Moon" and
+   * yāna, ...)`) — and the old `content=["']([^"']+)["']` stopped at that quote,
+   * so the sitemap caption ended mid-sentence at "Chandra,". */
+  for (const tag of html.match(/<meta\b[^>]*>/gi) || []) {
+    const attrs = {};
+    for (const m of tag.matchAll(/([a-zA-Z][\w:-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
+      attrs[m[1].toLowerCase()] = m[2] !== undefined ? m[2] : m[3];
+    }
+    if (attrs.property === key || attrs.name === key) {
+      return String(attrs.content || '').replace(/&amp;/g, '&').trim();
+    }
   }
   return '';
 }
@@ -176,7 +195,7 @@ const body = urls.map((u) => {
     lines.push('    <image:image>');
     lines.push(`      <image:loc>${esc(u.image.loc)}</image:loc>`);
     if (u.image.title) lines.push(`      <image:title>${esc(u.image.title)}</image:title>`);
-    if (u.image.caption) lines.push(`      <image:caption>${esc(u.image.caption.slice(0, 200))}</image:caption>`);
+    if (u.image.caption) lines.push(`      <image:caption>${esc(clipCaption(u.image.caption))}</image:caption>`);
     lines.push('    </image:image>');
   }
   lines.push('  </url>');

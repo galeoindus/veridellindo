@@ -165,15 +165,57 @@ function searchForm(value = '', placeholder = 'Search Wikipedia articles') {
   return `<form class="search-box" data-search-form><input name="q" value="${esc(value)}" type="search" autocomplete="off" aria-label="Search Wikipedia articles" placeholder="${esc(placeholder)}" required><button type="submit">Search</button></form>`;
 }
 
+/* The home page's service cards (the UIDAI card system: a white 12px card
+ * with an icon, a title, one line of copy and a round arrow button). The four
+ * icons are the same inline stroke drawings the static page carries. */
+const HOME_ICONS = {
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M8 7h8M8 11h6"/></svg>',
+  compass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>',
+  question: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.6 2.6 0 1 1 3.6 2.4c-.7.3-1.2.9-1.2 1.7"/><path d="M12 17h.01"/></svg>',
+  flask: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v5.5L5.2 17a2 2 0 0 0 1.8 3h10a2 2 0 0 0 1.8-3L14 8.5V3"/><path d="M8.5 14h7"/></svg>',
+};
+function homeServiceCard(href, icon, title, note, extraClass) {
+  return '<a class="u-service' + (extraClass ? ' ' + extraClass : '') + '" href="' + href + '">' +
+    '<span class="u-service-icon" aria-hidden="true">' + HOME_ICONS[icon] + '</span>' +
+    '<strong>' + esc(title) + '</strong>' +
+    '<span class="u-service-note">' + esc(note) + '</span>' +
+    '<span class="u-arrow" aria-hidden="true">→</span>' +
+  '</a>';
+}
+
 async function renderHome(token) {
   updateMetadata('', 'Explore and read source-linked articles, discover today’s featured knowledge and use Amigo for deeper research.');
   main.innerHTML =
-    '<section class="home-layout">' +
-      '<div class="home-kicker">A brighter way to explore knowledge</div>' +
-      '<h1 class="home-title">Ideas, stories and facts.<br><span>All in one place.</span></h1>' +
-      '<p class="home-intro">Explore complete, source-linked articles. Follow the references, discover connected topics and use Amigo when you want a deeper explanation.</p>' +
+    '<section class="u-hero" aria-label="Welcome to Veridellindo">' +
+      '<p class="u-eyebrow">A brighter way to explore knowledge</p>' +
+      '<h1 class="u-hero-title">Ideas, stories and facts. <span>All in one place.</span></h1>' +
+      '<p class="u-hero-lead">Explore complete, source-linked articles. Follow the references, discover connected topics and use Amigo when you want a deeper explanation.</p>' +
       searchForm('', 'Search a person, place, event, science or idea') +
       '<div class="search-hints"><span>Try exploring</span>' + QUICK_CHIPS.slice(0, 7).map((q) => '<a class="topic-chip" href="' + articleHref(q) + '">' + esc(q) + '</a>').join('') + '</div>' +
+    '</section>' +
+
+    '<section class="u-panel u-panel-lavender" aria-labelledby="homeStartTitle">' +
+      '<div class="u-panel-head"><h2 id="homeStartTitle">Start here</h2><a class="u-btn-outline" href="/articles/">View all articles <span aria-hidden="true">→</span></a></div>' +
+      '<div class="u-card-grid">' +
+        homeServiceCard('/articles/', 'book', 'Article library', '22 complete, source-linked articles, from the Himalayas to the Unified Payments Interface.') +
+        homeServiceCard('/topics/', 'compass', 'Topics', 'Science, history, geography, culture, mathematics and computing.') +
+        homeServiceCard('/questions/', 'question', 'Popular questions', 'What people ask most, answered from the sources.') +
+        homeServiceCard('/research/', 'flask', 'Research desk', 'Search a topic, read the original excerpts and compare references.') +
+      '</div>' +
+      '<div class="u-card-row">' +
+        homeServiceCard('/amigo/', 'question', 'Amigo assistant', 'Ask a question and get an explanation with the evidence beside it.', 'u-service-soft') +
+        homeServiceCard('/how-it-works/', 'compass', 'How it works', 'Where the answers come from, how sources are cited and what is stored.', 'u-service-soft') +
+        '<a class="u-service u-service-green" href="/help/">' +
+          '<strong>Need help?</strong>' +
+          '<span class="u-big">Help &amp; FAQ</span>' +
+          '<span class="u-service-note">Answers about reading, searching, translating, bookmarks and Amigo.</span>' +
+          '<span class="u-arrow" aria-hidden="true">→</span>' +
+        '</a>' +
+      '</div>' +
+    '</section>' +
+
+    '<section class="u-panel" aria-labelledby="homeTodayTitle">' +
+      '<div class="u-panel-head"><h2 id="homeTodayTitle">Today</h2><small>Fresh from Wikipedia and Wikimedia Commons</small></div>' +
       '<div class="home-editorial-grid" aria-label="Today’s editorial features">' +
         '<section class="home-editorial-panel" aria-labelledby="homeAotdTitle">' +
           '<div class="section-heading"><h2 id="homeAotdTitle">Article of the day</h2><small>Selected from Wikipedia</small></div>' +
@@ -184,11 +226,29 @@ async function renderHome(token) {
           '<div id="homePictureOfDay" class="home-feature-mount" aria-live="polite"><div class="home-feature-skeleton" role="status">Loading today’s picture…</div></div>' +
         '</section>' +
       '</div>' +
-      '<div class="section-heading"><h2>Explore by subject</h2><small>Choose a world to explore</small></div>' +
+    '</section>' +
+
+    '<section class="u-panel u-panel-lavender" aria-labelledby="homeSubjectsTitle">' +
+      '<div class="u-panel-head"><h2 id="homeSubjectsTitle">Explore by subject</h2><small>Choose a world to explore</small></div>' +
       '<div class="topic-grid">' + CATEGORIES.map((c) => '<a class="topic-card" href="#/search?q=' + encodeURIComponent(c.query) + '"><strong>' + esc(c.label) + '</strong><span>' + esc(c.note) + '</span></a>').join('') + '</div>' +
-      '<div class="section-heading"><h2>Popular right now</h2><a href="/articles/">Explore the article library ↗</a></div>' +
+    '</section>' +
+
+    '<section class="u-panel" aria-labelledby="homePopularTitle">' +
+      '<div class="u-panel-head"><h2 id="homePopularTitle">Popular right now</h2><a class="u-btn-outline" href="/articles/">Explore the article library <span aria-hidden="true">→</span></a></div>' +
       '<div id="homePopular" class="article-grid-cards"><div class="topic-card"><strong>Finding popular articles…</strong><span>Recent Wikimedia reading trends</span></div></div>' +
-      '<div class="section-heading"><h2>Go beyond the article</h2><small>Research, writing and ideas</small></div>' +
+    '</section>' +
+
+    '<section class="u-stats" aria-labelledby="homeStatsTitle">' +
+      '<div class="u-stats-head"><h2 id="homeStatsTitle">A knowledge reader, in numbers</h2><a href="/articles/">Browse the library <span aria-hidden="true">→</span></a></div>' +
+      '<div class="u-stats-row">' +
+        '<div class="u-stat"><b>22</b><span>published articles</span></div>' +
+        '<div class="u-stat"><b>117</b><span>languages to read in</span></div>' +
+        '<div class="u-stat"><b>0</b><span>analytics scripts</span></div>' +
+      '</div>' +
+    '</section>' +
+
+    '<section class="u-panel u-panel-mint" aria-labelledby="homeAmigoTitle">' +
+      '<div class="u-panel-head"><h2 id="homeAmigoTitle">Go beyond the article</h2><small>Research, writing and ideas</small></div>' +
       '<a class="amigo-promo-card" href="/amigo/">' +
         '<span class="amigo-promo-mark" aria-hidden="true">✦</span>' +
         '<span class="amigo-promo-copy"><strong>Ask a question. Follow the evidence.</strong><span>Research a topic, shape an idea or get a clear explanation with sources you can open.</span></span>' +

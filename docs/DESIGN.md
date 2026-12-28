@@ -105,19 +105,19 @@ The CI workflow is the release gate. The browser matrix must pass at phone, tabl
 
 ## Which stylesheets are live
 
-`assets/css/` holds eight sheets and the site links five of them. This table is
+`assets/css/` holds seven files and the site links five of them. This table is
 measured from the pages themselves, not from intent.
 
 | Sheet | Linked by |
 |---|---|
 | `brand-refresh.css` | all 31 pages |
 | `reconstruction.css` | all 31 pages — the 7.1 visual reference |
+| `home-uidai.css` | `index.html` only — the home page's UIDAI design language (28 December 2026) |
 | `bundle-e75b07654a.css` | `research/index.html` only (built from `research-desk.css` + `research-chat.css`) |
 | `design/tokens.css` | `amigo/index.html` only |
 
-The other three — `research-desk.css`, `research-chat.css` and
-`design/tokens.css` — are the sources of those two built files rather than
-sheets a page asks for by name.
+The other two — `research-desk.css` and `research-chat.css` — are the sources of
+that built file rather than sheets a page asks for by name.
 
 **Thirteen sheets used to sit here loaded by nothing**: `amigo-ui`,
 `article-layout`, `design-system`, `editorial-v7`, `experience`, `mobile`,
@@ -135,6 +135,7 @@ it loads everywhere is, and this table is what replaced those comments.
 
 - `assets/css/brand-refresh.css` — brand and semantic palette tokens.
 - `assets/css/reconstruction.css` — homepage reference layout and shared 7.1 presentation.
+- `assets/css/home-uidai.css` — the home page only: the UIDAI palette, cards and section panels.
 - `assets/js/reconstruction/app.js` — homepage enhancement and client-side routes.
 - `amigo/redesign.css` and `amigo/app.css` — Amigo workspace layout and controls.
 - `scripts/stamp-build.mjs` — consistent HTML, asset and build identifiers.

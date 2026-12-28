@@ -2,9 +2,8 @@
 
 Thanks for helping. A few things worth knowing before you start.
 
-The repository is private, and access is limited to its maintainers. These notes
-are for that group: there is no public clone, no public issue tracker and no
-public pull-request queue.
+The repository is public at <https://github.com/quietdune/veridellindo>. These
+notes apply to anyone working on it: open an issue or a pull request on GitHub.
 
 ## Ground rules
 

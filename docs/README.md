@@ -68,6 +68,7 @@ They are kept as written — a later release does not rewrite an earlier finding
 | [AUDIT-2026-12-25-DEEP.md](AUDIT-2026-12-25-DEEP.md) | Deep scan — the tree, the live deployment, Search Console and the release record, 25 December 2026, v7.1.48 |
 | [AUDIT-2026-12-25-HISTORY.md](AUDIT-2026-12-25-HISTORY.md) | History verification — every commit, tag, release and build stamp against the commit it names, 25 December 2026, v7.1.48 |
 | [AUDIT-2026-12-27.md](AUDIT-2026-12-27.md) | Deep audit — the red CI, the invalid release workflow and the blocked source logos, 27 December 2026, v7.1.50 |
+| [AUDIT-2026-12-28.md](AUDIT-2026-12-28.md) | Deep audit and the home page rebuilt in the UIDAI design language, 28 December 2026, v7.1.50 |
 
 ## How this folder is kept honest
 

@@ -467,7 +467,7 @@ const CREDIT_GROUPS = [
 ];
 
 const CREDIT_PEOPLE = [
-  { name: 'Bhola Kumar', role: 'Project creator and maintainer. Responsible for product direction, design, code, writing, review and releases.', kind: 'Human maintainer', href: 'https://github.com/galeoindus', avatar: 'https://github.com/galeoindus.png?size=128', initials: 'BK' },
+  { name: 'Bhola Kumar', role: 'Project creator and maintainer. Responsible for product direction, design, code, writing, review and releases.', kind: 'Human maintainer', href: 'https://github.com/quietdune', avatar: 'https://github.com/quietdune.png?size=128', initials: 'BK' },
   { name: 'Veridellindo project mark', role: 'The site’s own identity and visual system. This is the project mark, not a separate human contributor.', kind: 'Project identity', avatar: brandAsset('logo-96.png'), initials: 'IM' },
   { name: 'GitHub Actions', role: 'Automates build stamping and deployment workflows when changes are pushed to the repository.', kind: 'Repository automation', href: 'https://github.com/features/actions', avatar: '/assets/img/credits/githubactions.svg', mark: true, initials: 'GA' },
   { name: 'Dependabot', role: 'Keeps dependency update proposals visible so project dependencies can be reviewed and maintained.', kind: 'Dependency automation', href: 'https://github.com/dependabot', avatar: 'https://github.com/dependabot.png?size=128', initials: 'DB' },
@@ -563,7 +563,7 @@ export function renderCredits() {
   const identityTags = el('div', { class: 'credit-identity-tags' });
   identityTags.append(el('span', { class: 'credit-origin-chip', text: 'India-first knowledge project' }));
   identityTags.append(el('span', { class: 'credit-identity-chip', text: `Version ${SITE.version}` }));
-  identityTags.append(el('span', { class: 'credit-identity-chip', text: 'Code not published publicly' }));
+  identityTags.append(el('span', { class: 'credit-identity-chip', text: 'Code on GitHub' }));
   identity.append(identityTags);
   wrap.append(identity);
 
@@ -573,7 +573,7 @@ export function renderCredits() {
   const photo = el('img', { alt: '', width: '96', height: '96', loading: 'lazy', decoding: 'async' });
   watchCreditImage(
     photo,
-    'https://github.com/galeoindus.png?size=192',
+    'https://github.com/quietdune.png?size=192',
     () => { avatar.dataset.hasPhoto = 'true'; },
     () => { photo.remove(); delete avatar.dataset.hasPhoto; },
   );
@@ -582,7 +582,7 @@ export function renderCredits() {
   const who = el('div', { class: 'credit-who' });
   who.append(el('span', { class: 'kicker', text: 'Created and maintained by' }));
   who.append(el('h2', { class: 'credit-name', text: 'Bhola Kumar' }));
-  who.append(el('p', { text: 'The project is independently designed, written and maintained by its creator. The maintainer reviews and takes responsibility for the site’s code, content presentation and releases. The source code is not published publicly; the repository is private and access is limited to its maintainers.' }));
+  who.append(el('p', { text: 'The project is independently designed, written and maintained by its creator. The maintainer reviews and takes responsibility for the site’s code, content presentation and releases. The source code is public at github.com/quietdune/veridellindo.' }));
   const links = el('p', { class: 'credit-links' });
   links.append(el('a', { href: '#/feedback', text: 'Send a correction' }));
   who.append(links);
@@ -611,7 +611,7 @@ export function renderCredits() {
   const factCards = [
     { label: 'First public release', value: FIRST_RELEASE.version, detail: `${FIRST_RELEASE.date} · the first version published to the web.` },
     { label: 'Project founded', value: PROJECT_FOUNDED.date, detail: 'The first project files and the design system.' },
-    { label: 'Content licences', value: 'CC BY-SA 4.0 · CC0', detail: 'The Wikipedia text is CC BY-SA 4.0 and the Wikidata data is CC0. The site’s own code is not published: the repository is private.' },
+    { label: 'Content licences', value: 'CC BY-SA 4.0 · CC0', detail: 'The Wikipedia text is CC BY-SA 4.0 and the Wikidata data is CC0. The site’s own code is public at github.com/quietdune/veridellindo, under the MIT licence.' },
   ];
   for (const item of factCards) {
     const card = el('article', { class: 'credit-fact-card' });
@@ -701,7 +701,7 @@ export function renderCredits() {
       ? { class: 'credit-person-card', href: person.href, target: '_blank', rel: 'noopener noreferrer' }
       : { class: 'credit-person-card' };
     const card = el(tag, attrs);
-    const avatarKind = person.avatar?.includes('github.com/galeoindus') ? ' is-photo' : '';
+    const avatarKind = person.avatar?.includes('github.com/quietdune') ? ' is-photo' : '';
     /* A brand mark is not a photograph: it is contained inside the well with
        breathing room instead of being cropped edge to edge. */
     const markKind = person.mark ? ' is-mark' : '';

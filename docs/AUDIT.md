@@ -1,3 +1,32 @@
+# Deep audit — 28 December 2026 (v7.1.50)
+
+A four-pass audit of the Pages Functions, the Amigo frontend, the CI and the
+optional Worker, and the shipped content — every finding confirmed against the
+code. The same pass rebuilt the home page in the UIDAI design language.
+
+| # | Finding | Fix | Held by |
+|---|---|---|---|
+| A-01 | The Workers AI stream had no deadline after its first byte | each read gets the rest of `STREAM_TIMEOUT_MS` | `functions/api/chat.js` |
+| A-02 | Wikidata property labels were sliced off at 50 IDs — raw `P569` in the evidence | request `PROPERTY_PRIORITY` (36) beside the entities | `functions/api/research.js` |
+| A-03 | A 4 KiB body cap refused 1,800-character Devanagari image prompts | `MAX_PROMPT * 4 + 1024` | `functions/api/image.js` |
+| A-04 | `readJsonLimited` threw on a client abort, against its own contract | read loop catches, endpoint answers 400 | `functions/api/_http.js` |
+| F-01 | A reply that landed after switching chats was saved into the wrong chat | `if (busy) return;` in `openChat` | `amigo/app.js` |
+| F-02 | Read-aloud repeated the whole answer on every delta | only the new tail is pushed | `amigo/app.js` |
+| F-03 | "Who took the photo of the Taj Mahal?" started image generation | the noun branch is anchored to the start | `amigo/app.js` |
+| C-01 | 1,802 image URLs carried `?utm_source=…`; 21 cards were double-escaped | stripped in the pages and the generator | `test/seo-indexing.test.mjs` |
+| C-02 | The site said the repository is private; it is public | rewritten, with `github.com/quietdune/veridellindo` | `test/site-knowledge.test.mjs` |
+| C-03 | Links to `github.com/galeoindus` are 404 | `quietdune` everywhere | — |
+| C-05 | The home language selector missed Sanskrit | added; the test compares it with `CONTENT_LANGS` | `test/i18n.test.mjs` |
+| C-07 | The sitemap caption stopped at `Chandra,` | attribute-aware `metaContent` + boundary clip | `scripts/gen-sitemap.mjs` |
+| C-11 | `<lastmod>` lagged one release | the release workflow regenerates the sitemap | `.github/workflows/release.yml` |
+| T-01 | `release.mjs`'s usage omitted `--confirm` | usage rewritten | — |
+| T-10 | `deploy.yml`'s create step ended in `|| true` | it runs `scripts/deploy.mjs` | — |
+
+The full list — 35 findings, what was not fixed and why, and the home page
+rebuild — is in [AUDIT-2026-12-28.md](AUDIT-2026-12-28.md).
+
+---
+
 # Deep audit — 27 December 2026 (v7.1.50)
 
 Main had been red on three checks since the 7.1.49 merge and no GitHub Release

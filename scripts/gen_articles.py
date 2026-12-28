@@ -794,6 +794,18 @@ FOOT = """  </main>
 # picture.
 WIKIMEDIA_IMAGE_HOST = re.compile(r"^https://(?:upload|thumb)\.wikimedia\.org/")
 
+# Wikimedia's parser and PageImages APIs append their own analytics query to
+# every thumbnail URL — `?utm_source=en.wikipedia.org&utm_campaign=parser&…`.
+# That query is not part of the image's identity: it is the API telling
+# Wikimedia where the request came from. A published page should not carry it
+# (the sitemap already drops it), and it is stripped here wherever a Wikimedia
+# media URL is read, so a regeneration writes the plain address.
+_MEDIA_QUERY = re.compile(r"((?:https:)?//(?:upload|thumb)\.wikimedia\.org/[^\s\"'<>]*?)\?utm_source=[^\s\"'<>]*")
+
+
+def strip_media_query(text):
+    return _MEDIA_QUERY.sub(r"\1", text)
+
 
 def article_card_image(meta):
     """Return a useful Wikimedia image for a card, even if PageImages is empty.
@@ -838,7 +850,7 @@ def article_card_image(meta):
         elif source.startswith("/"):
             source = "https://upload.wikimedia.org" + source
         if WIKIMEDIA_IMAGE_HOST.match(source):
-            return source
+            return strip_media_query(source)
     return f"{ORIGIN}/assets/img/brand/logo-192.png?v={BUILD}"
 
 
@@ -1093,7 +1105,7 @@ def page_html(art, related, article_map=None):
                    f'<div class="pill-row">{pills}</div></div></div>\n')
 
     out.append(FOOT.format(wikiUrl=art["wikiUrl"], lang=LANG, version=VERSION, points=POINTS_SCRIPT))
-    return prune_broken_anchors(ensure_image_alt("".join(out), art["title"]))
+    return strip_media_query(prune_broken_anchors(ensure_image_alt("".join(out), art["title"])))
 
 
 # ── every picture says what it shows ──────────────────────────────────────

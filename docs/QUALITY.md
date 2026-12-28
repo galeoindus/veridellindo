@@ -1,12 +1,41 @@
 # Quality report — release verification history
 
 > **This is a historical snapshot, not a statement about the current tree.**
-> The newest run recorded here was made on **14 December 2026** against
-> **Veridellindo 7.1.30**. The version in `package.json` is 7.1.48, and
-> `RELEASES.md` lists eighteen releases between the two, so nothing below is
-> evidence about the code that ships today. Each section names the date and
-> version it describes; read it as a record of what was run then, not as a
-> current verdict.
+> The newest run recorded here was made on **28 December 2026** against
+> **Veridellindo 7.1.50**, the version in `package.json`. Each section names
+> the date and version it describes; read it as a record of what was run then,
+> not as a current verdict.
+
+## Snapshot — 28 December 2026 — Veridellindo 7.1.50
+
+The run below is the newest in this file. It was made on a fresh clone of `main`
+at commit `990cfedd` (v7.1.50), on Node 26.15.1, and is the evidence for the
+28 December audit (`docs/AUDIT-2026-12-28.md`).
+
+| Check | Command / evidence | Status |
+|---|---|---|
+| Project health | `npm run doctor` | **pass** — all 6 checks passed (modules, pages, deep, scan, health, drift) |
+| Module/import/site check | `npm run check` | **pass** — 146 modules parsed; 49 JavaScript files and 31 HTML pages checked; 22 article frames |
+| Full test suite | `node --test` | **pass** — 469 passed, 0 failed before the audit's changes; 471 after |
+| Release index | `npm run releases:check` | **pass** — RELEASES.md current, 179 versions |
+| Deep audit | `node scripts/deep-audit.mjs` | **pass** — no problems, 1 warning (146 `!important` in `reconstruction.css`) |
+| Dependencies | `npm audit` | **pass** — 0 vulnerabilities |
+| Accessibility | `node scripts/run-browser-check.mjs axe-audit.mjs` | **pass** — no violations on any page |
+| Browser regression | `back-nav`, `translate`, `interaction`, `site-smoke` | **pass** — 28 views, 0 problems |
+| Layout at six viewports | `node scripts/run-browser-check.mjs amigo-layout-check.mjs` | **pass** — 320×700 to 1280×800, no problems |
+| Site-wide sweep | `node scripts/run-browser-check.mjs site-sweep.mjs` | **pass** — 30 routes clean |
+| Live deployment | `live health` workflow run 52234575608 | **pass** — serving build `7.1.50-990cfed` |
+| Lighthouse / Core Web Vitals | — | **not run** — no Lighthouse in this environment |
+| Real-device Android / iOS | — | **not run** |
+
+Environment: Node.js 26.15.1, npm 10.8.2, Chromium headless. The browser suites
+ran against the files on disk, served on `127.0.0.1:4173` by
+`scripts/run-browser-check.mjs`. The sandbox ships Node 20, which `undici` 8 and
+therefore `jsdom` 31 refuse: six test files fail to load on it and the suite is
+not evidence there, so Node 26 — the version `ci.yml` pins — was installed from
+the npm registry for the run.
+
+---
 
 ## Snapshot — 14 December 2026 — Veridellindo 7.1.30
 

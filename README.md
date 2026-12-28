@@ -308,6 +308,7 @@ veridellindo/
 │   │   ├── design/tokens.css   design tokens (colour, type, spacing)
 │   │   ├── reconstruction.css  the shared stylesheet every page loads
 │   │   ├── brand-refresh.css   the brand palette layer
+│   │   ├── home-uidai.css      the home page only: the UIDAI design language
 │   │   ├── research-*.css      the research desk and chat surfaces
 │   │   └── bundle-*.css        generated: the stylesheets, bundled by the build
 │   ├── js/
@@ -383,7 +384,7 @@ Two ways to run it, and they differ in what works.
 
 ### Quick preview (static server)
 
-The repository is private, and access is limited to its maintainers. From a
+The repository is public at <https://github.com/quietdune/veridellindo>. From a
 checkout:
 
 ```bash
@@ -435,7 +436,7 @@ because `npx` downloads Wrangler.
 ### Checking the install
 
 ```bash
-npm test          # 452 tests over the behaviour that ships
+npm test          # 470 tests over the behaviour that ships
 npm run check     # module graph, asset paths, one build id, the article frame
 npm run doctor    # the six repository scans (add :full for the test suite too)
 ```
@@ -447,8 +448,7 @@ npm run doctor    # the six repository scans (add :full for the test suite too)
 - **Every version, with its date and commit:** `RELEASES.md` — generated from
   `git log` by `scripts/release-index.mjs`, so it cannot drift.
 
-Both files live in the repository, which is private, and access to it is limited
-to its maintainers.
+Both files live in the repository, and anyone can read them.
 
 The project is older than this repository: it was founded on 20 October 2026,
 first published as v3.0.0 on 23 October, and ran as **Encyclopaedia Mundi**
@@ -458,7 +458,7 @@ commit in this repository is a deliberate fresh start — so `RELEASES.md` recor
 that era from the project's own changelog, and says so.
 
 - **Releases:** the `release` workflow publishes one GitHub Release per version
-  on the private repository — a Release per version on the 7.x line, and one
+  in this repository — a Release per version on the 7.x line, and one
   grouped Release per 6.x minor line (6.2, 6.3, 6.4, 6.5, 6.6, 6.10, 6.11,
   6.12), each listing its patches.
 

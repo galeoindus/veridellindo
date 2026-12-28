@@ -74,6 +74,12 @@ export async function readJsonLimited(request, maxBytes) {
       }
       chunks.push(value);
     }
+  } catch {
+    /* The client went away mid-body (or the stream errored). This helper says
+     * it never throws for a client's input, and it did: the read rejection
+     * escaped to the caller's await and became a 500. An empty body lets the
+     * endpoint's own validation answer 400 instead. */
+    return { text: '' };
   } finally {
     reader.releaseLock();
   }

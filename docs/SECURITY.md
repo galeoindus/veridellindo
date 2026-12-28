@@ -18,9 +18,9 @@ When Amigo is used, the message context (and any attached content needed for the
 ## Reporting a problem
 
 Use the Feedback page in the app, which prepares an email draft for the
-maintainer, or write to the address on the GitHub profile. The repository is
-private, so there is no public issue tracker to file against; please do not post
-anything that would let someone else exploit a flaw before it is fixed.
+maintainer, or write to the address on the GitHub profile. Please report a flaw
+privately to the maintainer rather than in a public issue, so it is not exposed
+before it is fixed.
 
 ## What is deliberately not here
 

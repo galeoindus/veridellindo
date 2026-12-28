@@ -19,9 +19,10 @@ test('the project and GitHub Actions stay on maintained Node.js releases', async
       'no workflow should install an end-of-life Node 20 runtime');
   }
   /* Every workflow that installs a Node toolchain pins the current LTS.
-   * `release.yml` is deliberately absent: it runs `node -p` from the runner's
-   * own Node and never sets one up, so there is nothing there to pin. */
-  for (const name of ['ci.yml', 'version.yml', 'scheduled-health.yml', 'indexnow.yml']) {
+   * `release.yml` does set one up (the index job, which runs the release
+   * scripts), so it is pinned here too — the list used to leave it out with a
+   * comment saying it never installed Node, which stopped being true. */
+  for (const name of ['ci.yml', 'version.yml', 'scheduled-health.yml', 'indexnow.yml', 'release.yml']) {
     assert.match(await read('.github/workflows/' + name), /node-version:\s*['"]26['"]/, name + ' uses current Node LTS');
   }
 });

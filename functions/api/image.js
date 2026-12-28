@@ -15,7 +15,11 @@ import { json, clientMessage, sameOrigin, readJsonLimited } from './_http.js';
 
 const MODEL = '@cf/black-forest-labs/flux-1-schnell';
 const MAX_PROMPT = 1800;
-const MAX_BODY_BYTES = 4 * 1024;
+/* The body cap has to cover a prompt at the limit in the worst UTF-8 case (a
+ * 1800-character Devanagari prompt is ~5.4 kB) plus the JSON around it. A flat
+ * 4 KiB refused those prompts with 413 while the documented 1800-character
+ * limit said they were fine: ~1361 Devanagari characters was the real ceiling. */
+const MAX_BODY_BYTES = MAX_PROMPT * 4 + 1024;
 const MAX_IMAGE_BYTES = 6 * 1024 * 1024;
 // Base64 expands binary data by roughly 4/3; allow a small data-URI header.
 const MAX_IMAGE_BASE64_CHARS = Math.ceil(MAX_IMAGE_BYTES / 3) * 4 + 128;

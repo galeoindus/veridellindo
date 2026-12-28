@@ -122,6 +122,18 @@ test('the sitemap lists every published page, and no image URL carries a trackin
   for (const date of lastmods) assert.ok(date <= new Date().toISOString().slice(0, 10), `lastmod in the future: ${date}`);
 });
 
+test('no published article carries a Wikimedia tracking query in an image URL', () => {
+  /* The parser and PageImages APIs append `?utm_source=…&utm_campaign=…` to
+   * every thumbnail URL. It is the API's own analytics, not part of the image,
+   * and 7.1.50 left it on 1,802 image addresses across the 23 article files
+   * (the sitemap had already dropped it). gen_articles.py strips it on read;
+   * this holds the pages that ship to the same rule. */
+  for (const slug of slugs) {
+    assert.ok(!/utm_source/.test(article(slug)), `${slug}: image URL carries the API tracking query`);
+  }
+  assert.ok(!/utm_source/.test(read('articles/index.html')), 'articles/index.html carries the API tracking query');
+});
+
 test('the 404 page is noindex and the headers set no noindex anywhere', () => {
   assert.match(read('404.html'), /<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i);
   assert.ok(!/X-Robots-Tag:\s*(noindex|none)/i.test(read('_headers')));

@@ -97,7 +97,7 @@ export function pickModel(model, messages) {
 
 async function runWorkersAI(env, messages, model, maxTokens, temperature) {
   if (!env?.AI || typeof env.AI.run !== 'function') {
-    throw new Error('Workers AI is not bound to this deployment');
+    throw Object.assign(new Error('Workers AI is not bound to this deployment'), { expose: true });
   }
   const chosen = pickModel(model, messages);
   const result = await withTimeout(
@@ -117,7 +117,7 @@ async function runWorkersAI(env, messages, model, maxTokens, temperature) {
 
 async function streamWorkersAI(env, messages, model, maxTokens, temperature, send) {
   if (!env?.AI || typeof env.AI.run !== 'function') {
-    throw new Error('Workers AI is not bound to this deployment');
+    throw Object.assign(new Error('Workers AI is not bound to this deployment'), { expose: true });
   }
   const chosen = pickModel(model, messages);
   const stream = await withTimeout(
@@ -134,6 +134,12 @@ async function streamWorkersAI(env, messages, model, maxTokens, temperature, sen
   const reader = stream.getReader();
   const decoder = new TextDecoder();
   let buffer = '';
+  /* withTimeout above only bounded the call that returns the stream. The reads
+   * after it had no deadline at all: a Workers AI stream that stalled
+   * mid-answer held the Function and the reader's SSE connection open until
+   * the platform killed it. Each read now gets what is left of the same
+   * STREAM_TIMEOUT_MS budget the OpenRouter stream is aborted on. */
+  const deadline = Date.now() + STREAM_TIMEOUT_MS;
   const drain = (block, final) => {
     for (const line of block.split('\n')) {
       const trimmed = line.trim();
@@ -155,7 +161,12 @@ async function streamWorkersAI(env, messages, model, maxTokens, temperature, sen
     }
   };
   while (true) {
-    const { done, value } = await reader.read();
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) {
+      try { await reader.cancel(); } catch { /* the stream is already gone */ }
+      throw Object.assign(new Error('Workers AI stream timed out'), { status: 504 });
+    }
+    const { done, value } = await withTimeout(reader.read(), remaining, 'Workers AI stream');
     if (done) break;
     buffer += decoder.decode(value, { stream: true });
     const lines = buffer.split('\n');

@@ -35,8 +35,8 @@
     site: 'https://veridellindo.pages.dev',
     licence: 'CC BY-SA 4.0 for Wikipedia text and CC0 for Wikidata — the content, not the code',
     maker: 'Bhola Kumar',
-    makerHandle: 'galeoindus',
-    makerUrl: 'https://github.com/galeoindus',
+    makerHandle: 'quietdune',
+    makerUrl: 'https://github.com/quietdune',
     firstCommit: '20 October 2026',
     version: version,
     build: build,
@@ -45,7 +45,7 @@
     independence: 'An independent project. It is not part of, or endorsed by, the Wikimedia Foundation; it reads Wikipedia through its public API and links every answer back to the article it came from.',
     languages: 'The interface is in English. Article content can be read in 117 languages through the Translate panel, and questions can be asked in any of them — including हिन्दी.',
     privacy: 'No account or sign-in is required. Bookmarks, reading history and chat history are stored locally in this browser (Amigo uses IndexedDB with a localStorage fallback). General factual chat questions are researched through Wikimedia before answer generation. Site-specific questions use the published site guide. Chat messages and any attached content needed for an answer are sent to this site’s same-origin endpoint and then to the configured server-side AI provider (OpenRouter when its Secret is present, otherwise Workers AI). Provider credentials never reach the browser. Translation is a separate, user-initiated request to the selected translation service.',
-    free: 'The site has no reader subscription tier or advertising and its own code is not published publicly. Public APIs and free-tier services may have rate limits or change their terms; hosted AI model usage can incur costs for the site operator. No analytics or session replay runs on the site.',
+    free: 'The site has no reader subscription tier or advertising and its own code is published at github.com/quietdune/veridellindo. Public APIs and free-tier services may have rate limits or change their terms; hosted AI model usage can incur costs for the site operator. No analytics or session replay runs on the site.',
   };
 
   var pages = [
@@ -119,7 +119,7 @@
     'OpenRouter — preferred server-side text-model gateway when OPENROUTER_API_KEY is set as a Cloudflare Pages Secret; model pricing varies',
     'Cloudflare Workers AI — text provider when OpenRouter is not configured or is explicitly selected; image generation remains on Workers AI',
     'Google Translate and MyMemory — external translation services, invoked only when a reader starts translation',
-    'GitHub Actions — hosted repository automation for the project’s private repository; hosted quotas and terms apply',
+    'GitHub Actions — hosted repository automation for the project’s public repository; hosted quotas and terms apply',
   ];
 
   /* The exact-fact questions. Each pattern is deliberately narrow: a question
@@ -132,8 +132,8 @@
       // Order-independent on purpose: "who built this site" and "when was this
       // website launched" put the same three ideas in different orders.
       test: /(?=.*(?:who|whose|developer|creator|owner|maker|maintainer|founder|kisne|kaun|\u0915\u093f\u0938\u0928\u0947|\u0915\u094c\u0928))(?=.*(?:site|website|web ?page|app\b|project|veridellindo|veridell|\u0938\u093e\u0907\u091f|\u0935\u0947\u092c\u0938\u093e\u0907\u091f))(?=.*(?:made|built|develop|created|wrote|coded|designed|owns|runs|maintain|banaya|banai|\u092c\u0928\u093e\u092f\u093e|\u092c\u0928\u093e\u0908|\u092c\u0928\u093e))/i,
-      en: 'Veridellindo is built and maintained by **Bhola Kumar** ([@galeoindus on GitHub](https://github.com/galeoindus)), as an independent project. The source code is not published publicly, and the credits page (#/credits) lists the people, tools and open-knowledge projects behind it.',
-      hi: 'Veridellindo को **भोला कुमार** ([GitHub पर @galeoindus](https://github.com/galeoindus)) ने बनाया है और संभालते हैं — यह एक स्वतंत्र प्रोजेक्ट है। सोर्स कोड सार्वजनिक रूप से उपलब्ध नहीं है, और #/credits पेज पर साइट के पीछे के लोग, टूल और ओपन-नॉलेज प्रोजेक्ट्स दिए हैं।',
+      en: 'Veridellindo is built and maintained by **Bhola Kumar** ([@quietdune on GitHub](https://github.com/quietdune)), as an independent project. The source code is public at https://github.com/quietdune/veridellindo, and the credits page (#/credits) lists the people, tools and open-knowledge projects behind it.',
+      hi: 'Veridellindo को **भोला कुमार** ([GitHub पर @quietdune](https://github.com/quietdune)) ने बनाया है और संभालते हैं — यह एक स्वतंत्र प्रोजेक्ट है। सोर्स कोड https://github.com/quietdune/veridellindo पर सार्वजनिक है, और #/credits पेज पर साइट के पीछे के लोग, टूल और ओपन-नॉलेज प्रोजेक्ट्स दिए हैं।',
     },
     {
       id: 'started',
@@ -150,14 +150,14 @@
     {
       id: 'licence',
       test: /(?:\b(?:licence|license)\b[\s\S]{0,25}\b(?:site|this|project|code|veridellindo)\b)|(?:\bwhat (?:licence|license)\b)/i,
-      en: 'The site’s own code is **not published publicly** — the repository is private and access is limited to its maintainers. What a reader can actually reuse is the content: Wikipedia text is CC BY-SA 4.0 and Wikidata is CC0, and every article links back to its source. #/sources lists each source with its licence.',
-      hi: 'साइट का अपना कोड **सार्वजनिक रूप से उपलब्ध नहीं है** — रिपॉज़िटरी निजी है और उसकी पहुँच सिर्फ़ मेंटेनरों तक सीमित है। पाठक असल में जिस चीज़ का पुनः उपयोग कर सकते हैं वह सामग्री है: विकिपीडिया का टेक्स्ट CC BY-SA 4.0 है और विकिडेटा CC0, और हर आर्टिकल अपने सोर्स से जुड़ा है। #/sources पर हर सोर्स और उसका लाइसेंस दिया है।',
+      en: 'The site’s own code is **public** at https://github.com/quietdune/veridellindo, under the MIT licence. What a reader can also reuse is the content: Wikipedia text is CC BY-SA 4.0 and Wikidata is CC0, and every article links back to its source. #/sources lists each source with its licence.',
+      hi: 'साइट का अपना कोड https://github.com/quietdune/veridellindo पर **सार्वजनिक** है, MIT लाइसेंस के तहत। पाठक जिस सामग्री का भी पुनः उपयोग कर सकते हैं वह है: विकिपीडिया का टेक्स्ट CC BY-SA 4.0 है और विकिडेटा CC0, और हर आर्टिकल अपने सोर्स से जुड़ा है। #/sources पर हर सोर्स और उसका लाइसेंस दिया है।',
     },
     {
       id: 'code',
       test: /(?:\b(?:source code|open source|github|repository|repo)\b)/i,
-      en: 'The source code is not published publicly — the repository is private and access is limited to its maintainers. Veridellindo is an independent project by Bhola Kumar, written in plain HTML, CSS and JavaScript with no framework, plus a few Cloudflare Pages Functions for the AI endpoints.',
-      hi: 'सोर्स कोड सार्वजनिक रूप से उपलब्ध नहीं है — रिपॉज़िटरी निजी है और उसकी पहुँच सिर्फ़ मेंटेनरों तक सीमित है। Veridellindo भोला कुमार का एक स्वतंत्र प्रोजेक्ट है, जो सादा HTML, CSS और JavaScript में लिखा गया है — कोई फ्रेमवर्क नहीं — और AI एंडपॉइंट के लिए कुछ Cloudflare Pages Functions।',
+      en: 'The source code is public at https://github.com/quietdune/veridellindo. Veridellindo is an independent project by Bhola Kumar, written in plain HTML, CSS and JavaScript with no framework, plus a few Cloudflare Pages Functions for the AI endpoints.',
+      hi: 'सोर्स कोड https://github.com/quietdune/veridellindo पर सार्वजनिक है। Veridellindo भोला कुमार का एक स्वतंत्र प्रोजेक्ट है, जो सादा HTML, CSS और JavaScript में लिखा गया है — कोई फ्रेमवर्क नहीं — और AI एंडपॉइंट के लिए कुछ Cloudflare Pages Functions।',
     },
     {
       id: 'privacy',
@@ -169,13 +169,13 @@
       id: 'what',
       test: /(?:\bwhat (?:is|does) (?:this|the) (?:site|website|app|project)\b)|(?:\bwhat can (?:this|the) (?:site|website|app) do\b)|(?:yeh|yah|ye) site kya|(?:site kya hai)/i,
       en: 'Veridellindo turns a question into an answer you can check. Ask in your own words and you get a direct answer, the topics the source covers, facts from its infobox and links to the source — or open the same material as a structured article breakdown. The site also has search, topics, an on-this-day timeline, a cross-source library, 22 published articles, translation, bookmarks, reading history and Amigo, which can answer questions about the site itself.',
-      hi: 'Veridellindo सवाल को ऐसे जवाब में बदलता है जिसे आप जांच सकें। अपने शब्दों में पूछिए और आपको सीधा जवाब, सोर्स के विषय, इन्फोबॉक्स के तथ्य और मूल स्रोत के लिंक मिलते हैं — या वही सामग्री एक संरचित आर्टिकल ब्रेकडाउन के रूप में। साइट पर सर्च, टॉपिक्स, आज का दिन, cross-source लाइब्रेरी, 14 प्रकाशित आर्टिकल, अनुवाद, बुकमार्क, रीडिंग हिस्ट्री और Amigo भी हैं, जो साइट के बारे में सवालों का जवाब दे सकता है।',
+      hi: 'Veridellindo सवाल को ऐसे जवाब में बदलता है जिसे आप जांच सकें। अपने शब्दों में पूछिए और आपको सीधा जवाब, सोर्स के विषय, इन्फोबॉक्स के तथ्य और मूल स्रोत के लिंक मिलते हैं — या वही सामग्री एक संरचित आर्टिकल ब्रेकडाउन के रूप में। साइट पर सर्च, टॉपिक्स, आज का दिन, cross-source लाइब्रेरी, 22 प्रकाशित आर्टिकल, अनुवाद, बुकमार्क, रीडिंग हिस्ट्री और Amigo भी हैं, जो साइट के बारे में सवालों का जवाब दे सकता है।',
     },
     {
       id: 'free',
       test: /(?:\b(?:is|it|site)\b[\s\S]{0,15}\bfree\b)|(?:\bcost|price|paid|subscription\b)/i,
-      en: 'The site has no reader subscription tier or advertising, and its own code is not published publicly. Public APIs and free tiers may have rate limits or change their terms; hosted AI model usage can cost the site operator. No analytics or session replay runs.',
-      hi: 'साइट पर कोई reader subscription tier या विज्ञापन नहीं है और इसका अपना कोड सार्वजनिक रूप से उपलब्ध नहीं है। Public APIs और free tiers पर rate limits हो सकती हैं और उनकी शर्तें बदल सकती हैं; hosted AI model का खर्च साइट संचालक को हो सकता है। कोई analytics या session replay नहीं चलता।',
+      en: 'The site has no reader subscription tier or advertising, and its own code is published at github.com/quietdune/veridellindo. Public APIs and free tiers may have rate limits or change their terms; hosted AI model usage can cost the site operator. No analytics or session replay runs.',
+      hi: 'साइट पर कोई reader subscription tier या विज्ञापन नहीं है और इसका अपना कोड github.com/quietdune/veridellindo पर सार्वजनिक है। Public APIs और free tiers पर rate limits हो सकती हैं और उनकी शर्तें बदल सकती हैं; hosted AI model का खर्च साइट संचालक को हो सकता है। कोई analytics या session replay नहीं चलता।',
     },
     {
       id: 'languages',
@@ -239,7 +239,7 @@
     lines.push('- Made by: ' + facts.maker + ' (@' + facts.makerHandle + ' on GitHub), as an independent project.');
     lines.push('- First commit: ' + facts.firstCommit + '.');
     lines.push('- Version now: v' + facts.version + (facts.build ? ' (build ' + facts.build + ')' : '') + '.');
-    lines.push('- Source code: not published publicly — the repository is private and access is limited to its maintainers. Licences a reader can reuse: ' + facts.licence + '.');
+    lines.push('- Source code: public at https://github.com/quietdune/veridellindo (MIT). Licences a reader can reuse: ' + facts.licence + '.');
     lines.push('- Stack: ' + facts.stack);
     lines.push('- Languages: ' + facts.languages);
     lines.push('- Privacy: ' + facts.privacy);

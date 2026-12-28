@@ -11,6 +11,7 @@ kept in one folder so the repository root stays readable.
 | [MAINTENANCE.md](MAINTENANCE.md) | You want the runbook: what to run, how often, and what each failure means. |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | You are about to open a pull request. |
 | [QUALITY.md](QUALITY.md) | You need to know what was actually verified, on which commit, and what was not. |
+| [RELEASES-BY-DAY.md](RELEASES-BY-DAY.md) | You want the release record rolled up by day — 181 versions on 30 days. |
 | [SECURITY.md](SECURITY.md) | You found a vulnerability, or you are reviewing how secrets are handled. |
 | [AUTOMATION.md](AUTOMATION.md) | You are changing the scheduled maintenance run, or wondering what it is allowed to touch. |
 | [CONTENT-LICENSES.md](CONTENT-LICENSES.md) | You are reusing the code (MIT) or the Wikimedia content the site displays (CC BY-SA 4.0 / CC0). |

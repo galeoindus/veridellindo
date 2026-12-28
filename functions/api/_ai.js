@@ -17,12 +17,23 @@ const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
  * one and chat.js did not, so a stalled model held the request open until the
  * platform killed it, after the caller's rate-limit slot was already spent.
  */
-export function withTimeout(promise, ms, label = 'model call') {
+export function withTimeout(promise, ms, label = 'model call', signal) {
   let timer;
+  let onAbort;
   const timeout = new Promise((_, reject) => {
     timer = setTimeout(() => reject(Object.assign(new Error(`${label} timed out`), { status: 504 })), ms);
+    /* A reader who cancels the request is not waiting for the answer any more;
+     * the provider call used to run to its own timeout regardless. */
+    if (signal) {
+      const abort = () => reject(Object.assign(new Error(`${label} aborted`), { name: 'AbortError' }));
+      if (signal.aborted) abort();
+      else { onAbort = abort; signal.addEventListener('abort', abort, { once: true }); }
+    }
   });
-  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+  return Promise.race([promise, timeout]).finally(() => {
+    clearTimeout(timer);
+    if (signal && onAbort) signal.removeEventListener('abort', onAbort);
+  });
 }
 
 export function hasOpenRouter(env = {}) {
@@ -86,7 +97,7 @@ function contentText(content) {
   if (Array.isArray(content)) return content.filter(p => p && typeof p.text === 'string').map(p => p.text).join('');
   return '';
 }
-async function openRouterResponse(env, messages, { maxTokens = 2048, temperature = 0.6, stream = false, timeoutMs = COMPLETION_TIMEOUT_MS } = {}) {
+async function openRouterResponse(env, messages, { maxTokens = 2048, temperature = 0.6, stream = false, timeoutMs = COMPLETION_TIMEOUT_MS, signal } = {}) {
   const model = configuredOpenRouterModel(env);
   const fetcher = typeof env.OPENROUTER_FETCH === 'function' ? env.OPENROUTER_FETCH : fetch;
   const response = await fetcher(OPENROUTER_URL, {
@@ -99,41 +110,44 @@ async function openRouterResponse(env, messages, { maxTokens = 2048, temperature
       'X-Title': 'Veridellindo',
     },
     body: JSON.stringify({ model, messages, max_tokens: maxTokens, temperature, stream }),
-    signal: AbortSignal.timeout(timeoutMs),
+    /* The deadline and the caller's own abort together: a client that goes
+     * away cancels the outbound request as well as the deadline doing it. */
+    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]) : AbortSignal.timeout(timeoutMs),
   });
   if (!response.ok) throw new Error('OpenRouter request failed (' + response.status + ')');
   return { response, model };
 }
-async function runOpenRouterText(env, messages, { maxTokens, temperature }) {
-  const { response, model: actualModel } = await openRouterResponse(env, messages, { maxTokens, temperature });
+async function runOpenRouterText(env, messages, { maxTokens, temperature, signal }) {
+  const { response, model: actualModel } = await openRouterResponse(env, messages, { maxTokens, temperature, signal });
   const data = await response.json();
   const text = contentText(data?.choices?.[0]?.message?.content);
   if (!text.trim()) throw new Error('OpenRouter returned an empty answer');
   return { text, provider: 'openrouter', model: actualModel };
 }
 
-async function runWorkersText(env, messages, { model, maxTokens, temperature }) {
+async function runWorkersText(env, messages, { model, maxTokens, temperature, signal }) {
   if (!hasWorkersAI(env)) throw configError('Workers AI is not bound to this deployment');
   const chosen = model || '@cf/google/gemma-4-26b-a4b-it';
   const result = await withTimeout(
     env.AI.run(chosen, { messages, max_tokens: maxTokens, temperature, stream: false }),
     COMPLETION_TIMEOUT_MS,
     'Workers AI call',
+    signal,
   );
   const text = typeof result === 'string' ? result : (result?.response || result?.output_text || result?.choices?.[0]?.message?.content || '');
   if (!String(text).trim()) throw new Error('Workers AI returned an empty answer');
   return { text: String(text), provider: 'workers-ai', model: chosen };
 }
 
-export async function runTextCompletion(env, messages, { provider = 'auto', model = '', maxTokens = 2048, temperature = 0.6 } = {}) {
+export async function runTextCompletion(env, messages, { provider = 'auto', model = '', maxTokens = 2048, temperature = 0.6, signal } = {}) {
   const chain = textProviderChain(env, provider);
   let lastError;
   for (let i = 0; i < chain.length; i += 1) {
     const candidate = chain[i];
     try {
       const result = candidate === 'openrouter'
-        ? await runOpenRouterText(env, messages, { maxTokens, temperature })
-        : await runWorkersText(env, messages, { model, maxTokens, temperature });
+        ? await runOpenRouterText(env, messages, { maxTokens, temperature, signal })
+        : await runWorkersText(env, messages, { model, maxTokens, temperature, signal });
       return i > 0 ? { ...result, fallbackReason: 'OpenRouter did not answer; Workers AI answered instead.' } : result;
     } catch (error) {
       lastError = error;
@@ -141,8 +155,8 @@ export async function runTextCompletion(env, messages, { provider = 'auto', mode
   }
   throw lastError;
 }
-export async function streamOpenRouter(env, messages, { maxTokens = 2048, temperature = 0.6, send } = {}) {
-  const { response, model } = await openRouterResponse(env, messages, { maxTokens, temperature, stream: true, timeoutMs: STREAM_TIMEOUT_MS });
+export async function streamOpenRouter(env, messages, { maxTokens = 2048, temperature = 0.6, send, signal } = {}) {
+  const { response, model } = await openRouterResponse(env, messages, { maxTokens, temperature, stream: true, timeoutMs: STREAM_TIMEOUT_MS, signal });
   if (!response.body) throw new Error('OpenRouter did not return a response stream');
   const reader = response.body.getReader();
   const decoder = new TextDecoder();

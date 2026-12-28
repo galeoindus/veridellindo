@@ -23,7 +23,9 @@ permissions:
 
 concurrency:
   group: deploy-production
-  cancel-in-progress: true
+  # Never cancel a publish that is already uploading: this is the only workflow
+  # that writes to production.
+  cancel-in-progress: false
 
 jobs:
   pages:
@@ -81,7 +83,18 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          npx --yes wrangler pages project create veridellindo --production-branch=main || true
+          set -uo pipefail
+          # The step ended in `|| true`, which swallowed every failure — a bad
+          # token, the wrong account id, a registry error — and let the upload
+          # fail later with a message that named none of them. An existing
+          # project is the only success-shaped failure; anything else stops here.
+          out="$(npx --yes wrangler pages project create veridellindo --production-branch=main 2>&1)" && { printf '%s\n' "$out"; exit 0; }
+          printf '%s\n' "$out"
+          case "$out" in
+            *"already exists"*) echo "The Pages project already exists — continuing."; exit 0 ;;
+          esac
+          echo "::error::could not create the Pages project — check CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID."
+          exit 1
 
       - name: Publish to Cloudflare Pages
         if: steps.check.outputs.ready == 'true'
@@ -92,3 +105,21 @@ jobs:
           # --commit-dirty=true published uncommitted edits as production. The
           # checkout is clean, and the build is stamped from github.sha.
           command: pages deploy . --project-name=veridellindo --branch=main
+
+      # The deploy reported success while its publish step was skipped once, and
+      # nothing compared what was published with what was committed. This does:
+      # the live assets/version.json must name the commit that was pushed.
+      - name: The live site must report the commit that was pushed
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          set -uo pipefail
+          # Pages takes a moment to propagate, so the check is retried; exit 2
+          # from the script is "could not reach the site", exit 1 is a mismatch.
+          for attempt in 1 2 3 4 5 6; do
+            node scripts/post-deploy-check.mjs "${{ github.sha }}" && exit 0
+            code=$?
+            echo "attempt $attempt: post-deploy check exited $code"
+            sleep 15
+          done
+          echo "::error::the live site is not serving ${{ github.sha }} after six attempts"
+          exit 1

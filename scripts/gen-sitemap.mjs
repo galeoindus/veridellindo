@@ -12,7 +12,6 @@
  *     per-file history, and mtime only where there is no git at all;
  *   · <changefreq> and <priority> by page class, not by guesswork;
  *   · image entries for the article pages, so the thumbnails can be indexed;
- *   · <xhtml:link> alternates only where a real translation exists.
  *
  * Run: node scripts/gen-sitemap.mjs
  */
@@ -64,16 +63,35 @@ const gitState = (() => {
   } catch { return 'none'; }
 })();
 
-function gitDate(file) {
+/* A line that carries only the build stamp is not a change to the page: the
+ * release commit rewrites `?v=`, veridell-build, veridell-version and the
+ * footer version on every page at once, which is why `git log -1 -- <file>`
+ * dated all thirty URLs to the release day. */
+const STAMP_ONLY = /\?v=|veridell-build|veridell-version|id="appVersion"|id="appBuild"/;
+
+/* The last commit that changed the page's own content, not just its stamp. */
+function contentDate(rel) {
+  let log = '';
   try {
-    return execFileSync('git', ['log', '-1', '--format=%cs', '--', file], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    log = execFileSync('git', ['log', '--format=%H %cs', '--', rel], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
   } catch { return ''; }
+  const rows = log ? log.split('\n') : [];
+  for (const row of rows.slice(0, 40)) {
+    const [sha, date] = row.split(' ');
+    let diff = '';
+    try {
+      diff = execFileSync('git', ['show', '--format=', sha, '--', rel], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    } catch { continue; }
+    const changed = diff.split('\n').filter((l) => (l.startsWith('+') || l.startsWith('-')) && !l.startsWith('+++') && !l.startsWith('---'));
+    if (changed.some((l) => !STAMP_ONLY.test(l))) return date;
+  }
+  return rows.length ? rows[0].split(' ')[1] : '';
 }
 
 function fileDate(file) {
   if (gitState === 'shallow') return '';
   if (gitState === 'full') {
-    const iso = gitDate(relative(ROOT, file));
+    const iso = contentDate(relative(ROOT, file));
     if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
   }
   return statSync(file).mtime.toISOString().slice(0, 10);

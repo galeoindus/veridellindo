@@ -2,10 +2,10 @@
 /* Weekly repository audit, run by .github/workflows/scheduled-health.yml.
  *
  * Push-time CI answers "does this commit still work?". This script answers the
- * slower question "has the site drifted?" — a page nobody links to any more, an
- * article that never reached the sitemap, an internal link that resolves to a
- * file that was renamed months ago. None of those break a push, so nothing
- * catches them today.
+ * slower question "has the site drifted?" — an article that never reached the
+ * sitemap, an internal link that resolves to a file that was renamed months
+ * ago, a secret-shaped string in the tree. It does not check for a page nothing
+ * links to. None of these break a push, so nothing else catches them today.
  */
 
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';

@@ -95,7 +95,7 @@ export function pickModel(model, messages) {
   return WORKERS_MODELS.has(model) ? model : WORKERS_MODEL;
 }
 
-async function runWorkersAI(env, messages, model, maxTokens, temperature) {
+async function runWorkersAI(env, messages, model, maxTokens, temperature, signal) {
   if (!env?.AI || typeof env.AI.run !== 'function') {
     throw Object.assign(new Error('Workers AI is not bound to this deployment'), { expose: true });
   }
@@ -109,13 +109,14 @@ async function runWorkersAI(env, messages, model, maxTokens, temperature) {
     }),
     COMPLETION_TIMEOUT_MS,
     'Workers AI call',
+    signal,
   );
   const text = textOf(result);
   if (!String(text).trim()) throw new Error('Workers AI returned an empty answer');
   return { text: String(text), provider: 'workers-ai', model: chosen };
 }
 
-async function streamWorkersAI(env, messages, model, maxTokens, temperature, send) {
+async function streamWorkersAI(env, messages, model, maxTokens, temperature, send, signal) {
   if (!env?.AI || typeof env.AI.run !== 'function') {
     throw Object.assign(new Error('Workers AI is not bound to this deployment'), { expose: true });
   }
@@ -129,6 +130,7 @@ async function streamWorkersAI(env, messages, model, maxTokens, temperature, sen
     }),
     STREAM_TIMEOUT_MS,
     'Workers AI stream',
+    signal,
   );
   let full = '';
   const reader = stream.getReader();
@@ -166,7 +168,7 @@ async function streamWorkersAI(env, messages, model, maxTokens, temperature, sen
       try { await reader.cancel(); } catch { /* the stream is already gone */ }
       throw Object.assign(new Error('Workers AI stream timed out'), { status: 504 });
     }
-    const { done, value } = await withTimeout(reader.read(), remaining, 'Workers AI stream');
+    const { done, value } = await withTimeout(reader.read(), remaining, 'Workers AI stream', signal);
     if (done) break;
     buffer += decoder.decode(value, { stream: true });
     const lines = buffer.split('\n');
@@ -249,6 +251,9 @@ export async function onRequestPost({ request, env = {} }) {
    * reader cannot be restarted on the other provider, so a failure after the
    * first delta is reported as an error. */
   const runOnce = async (send) => {
+    /* The caller's own abort signal: a reader who stops the request should
+     * stop the outbound model call too, not leave it running to its timeout. */
+    const signal = request.signal;
     const chain = textProviderChain(env, provider);
     let lastError;
     for (let i = 0; i < chain.length; i += 1) {
@@ -256,11 +261,11 @@ export async function onRequestPost({ request, env = {} }) {
       try {
         const result = wantsStream && send
           ? (candidate === 'openrouter'
-            ? await streamOpenRouter(env, messages, { maxTokens, temperature, send })
-            : await streamWorkersAI(env, messages, model, maxTokens, temperature, send))
+            ? await streamOpenRouter(env, messages, { maxTokens, temperature, send, signal })
+            : await streamWorkersAI(env, messages, model, maxTokens, temperature, send, signal))
           : (candidate === 'openrouter'
-            ? await runTextCompletion(env, messages, { provider: 'openrouter', model, maxTokens, temperature })
-            : await runWorkersAI(env, messages, model, maxTokens, temperature));
+            ? await runTextCompletion(env, messages, { provider: 'openrouter', model, maxTokens, temperature, signal })
+            : await runWorkersAI(env, messages, model, maxTokens, temperature, signal));
         return i > 0
           ? { ...result, fallbackReason: 'OpenRouter did not answer; Workers AI answered instead.' }
           : result;

@@ -16,6 +16,66 @@ entry is a commit list was written up from `git log` by
 history table at the top of that file predates this repository and is in
 [`HISTORY.md`](HISTORY.md).
 
+## 7.2.1 — 2026-12-28
+
+### Fixed — the 7.2.0 notes named fixes the commit did not carry
+
+The 7.2.0 changelog and `docs/AUDIT-2026-12-28.md` listed seventeen fixes the
+commit did not actually contain — the code still had the old behaviour. They
+are made here, and `test/audit-2026-12-28.test.mjs` pins each one.
+
+**Amigo** (`amigo/app.js`):
+
+- **Every successful attachment open announced "your browser blocked the new
+  tab".** `window.open(url, "_blank", "noopener")` returns `null` by
+  specification, so `if (!win)` was always true. The check is gone.
+- **An attachment chip opened its `data:` URL directly**, which Chromium
+  refuses as a top-level document; it goes through `openDataUrlInTab` now.
+- **`handleFiles` left a FileReader error as an unhandled rejection** — the
+  read was awaited with no catch and the call was fire-and-forget.
+- **A no-model answer was labelled "Amigo · AI"**; `no-model` now reads
+  "Wikimedia sources · no model".
+- **`autoTitle` ran before the assistant message was pushed**, so it never saw
+  the reply it says it uses. All three call sites now follow the push.
+- **Escape did not close the tool menu**, and Enter confirming an IME
+  composition sent the message mid-word — both fixed in the same handlers.
+- **"Amigo is thinking" was announced twice per turn**; one announcement, from
+  the request state.
+
+**Tooling and workflows:**
+
+- `scripts/release.mjs`'s usage block omitted `--confirm` — the documented
+  commands exit 2. Rewritten.
+- `back-nav-check.mjs` and `translate-check.mjs` said "not part of CI";
+  `ci.yml` runs both. Corrected.
+- `gen-sitemap.mjs` claimed `<xhtml:link>` alternates it never emits;
+  `weekly-audit.mjs` claimed an orphan-page check it does not have;
+  `axe-audit.mjs` said "every page" and audits 16 of 31 — each docstring now
+  says what the script does.
+- `amigo-layout-check.mjs` and `site-sweep.mjs` ignored `BASE`, which the
+  runner sets — they read it.
+- `health-check.mjs` read ids and `rel="canonical"` in one quoting style only.
+- `deploy.yml` cancelled an in-flight production publish
+  (`cancel-in-progress: true`) and its create-project step ended in `|| true`,
+  which swallowed every failure. The step tolerates only "already exists" now.
+- `indexnow.yml`'s header said it never fails the build; the script exits 1 on
+  a rejected key. Corrected.
+
+**Content:** `Ãyurveda` in the Ayurveda reference list → `Āyurveda`.
+
+### Fixed — three items 7.2.0 had left open
+
+- **A cancelled request now cancels the outbound model call.**
+  `request.signal` is passed through `chat.js` into `withTimeout` and the
+  OpenRouter `fetch` (`AbortSignal.any([signal, AbortSignal.timeout(ms)])`),
+  and into the image endpoint's own race.
+- **`deploy.yml` runs `scripts/post-deploy-check.mjs` after it publishes** —
+  the live `assets/version.json` must name the commit that was pushed (six
+  attempts, 15 s apart).
+- **`<lastmod>` is dated by the last commit that changed a page's content**,
+  not by its build stamp: the release commit rewrites the stamp on every page,
+  which is why all thirty URLs used to carry the release date.
+
 ## 7.2.0 — 2026-12-28
 
 ### Changed — the home page rebuilt in the UIDAI design language

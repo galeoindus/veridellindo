@@ -11,7 +11,7 @@
  * the network happens to be doing today. The sandbox has no internet, and a
  * test that fails because of that would tell us nothing about the code.
  *
- * Run with: node scripts/back-nav-check.mjs  (development aid, not part of CI)
+ * Run with: node scripts/back-nav-check.mjs  (run by npm run check:browser in ci.yml)
  */
 import { spawn } from 'node:child_process';
 import WebSocket from 'ws';

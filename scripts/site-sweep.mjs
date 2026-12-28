@@ -16,7 +16,7 @@ import WebSocket from 'ws';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
-const BASE = process.argv[2] || 'http://127.0.0.1:4173';
+const BASE = process.argv[2] || process.env.BASE || 'http://127.0.0.1:4173';
 const PORT = 9371;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 

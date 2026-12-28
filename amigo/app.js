@@ -990,9 +990,12 @@ function openDataUrlInTab(src){
     const bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
     const url = URL.createObjectURL(new Blob([bytes], { type: type }));
-    const win = window.open(url, "_blank", "noopener");
+    /* `noopener` makes window.open return null by specification, so the old
+       `if (!win)` check fired on every success and told the reader the tab was
+       blocked. The popup blocker is not detectable this way; the Download
+       button beside the attachment is the fallback. */
+    window.open(url, "_blank", "noopener");
     setTimeout(() => { try { URL.revokeObjectURL(url); } catch(e){ /* gone */ } }, 60000);
-    if (!win) announce("Your browser blocked the new tab. Use Download instead.");
   } catch(e){ noteError(e, "open attachment"); }
 }
 
@@ -1519,6 +1522,7 @@ async function callAmigoAI(messages, overrides){
 function engineLabel(provider, model){
   const p = String(provider || "").toLowerCase(), m = String(model || "");
   if (p === "site-record") return "Veridellindo site guide";
+  if (p === "no-model") return "Wikimedia sources · no model";
   if (m.indexOf("flux") >= 0) return "Workers AI · FLUX image";
   if (p.indexOf("openrouter") >= 0) return "OpenRouter · " + (m || "configured model");
   if (p.indexOf("workers") >= 0 || m.indexOf("@cf/") === 0) return "Workers AI · " + (m.indexOf("gemma-4") >= 0 ? "Gemma 4" : m.indexOf("llama-4") >= 0 ? "Llama 4 Scout" : m.indexOf("llama-3.2") >= 0 ? "Llama 3.2" : "Llama 3.3");
@@ -1643,7 +1647,6 @@ async function renderComposed(bub, bubWrap, text, research, composed, sources){
     ? composed.followUps
     : (research && research.followUps) || [];
   if (follows.length) addFollowUps(bub, follows);
-  if (curHistory().length <= 3) autoTitle(curSkill);
   curHistory().push({
     role: "assistant", content: composed.markdown, sources: sources || null,
     provider: "no-model", model: "Wikimedia sources",
@@ -1655,6 +1658,7 @@ async function renderComposed(bub, bubWrap, text, research, composed, sources){
       followUps: follows
     }
   });
+  if (curHistory().length <= 3) autoTitle(curSkill);
   await histSave();
 }
 
@@ -1817,7 +1821,8 @@ async function send(){
   if (!isRetry){ _h.push({ role: "user", content: text || "Please look at what I attached.", attachments: atts.length ? atts : undefined }); addMsg("user", text || "Please look at what I attached.", atts.length ? { attachments: atts } : null); }
   await histSave(); setBusy(true); scrollDown(true);
 
-  announce("Amigo is thinking");
+  /* setRequestState("thinking") below announces this; calling announce here
+     too read the same line out twice per turn. */
   const bub = addMsg("assistant", "", { typing: true });
   const bubWrap = bub.parentElement;
   if (bubWrap) bubWrap.classList.add("answering");
@@ -1874,8 +1879,10 @@ async function send(){
     bub.innerHTML = mdLite(answerText);
     addAmigoSignature(bub, "site-record", "site-knowledge");
     if (bubWrap) addCopy(bubWrap, answerText, true);
-    if (curHistory().length <= 3) autoTitle(curSkill);
     curHistory().push({ role: "assistant", content: answerText, provider: "site-record", model: "site-knowledge" });
+    /* autoTitle reads the first message AND the reply; called before the push
+       it never saw the reply it says it uses. */
+    if (curHistory().length <= 3) autoTitle(curSkill);
     await histSave();
     if (bubWrap) bubWrap.classList.remove("answering");
     setBusy(false); setRequestState("idle"); inputEl.focus();
@@ -2023,7 +2030,6 @@ async function send(){
     addAmigoSignature(bub, usedProvider, usedModel);
     if (bubWrap) addCopy(bubWrap, reply, true);
     if (research && research.followUps && research.followUps.length) addFollowUps(bub, research.followUps);
-    if (curHistory().length <= 3) autoTitle(curSkill);
     curHistory().push({
       role: "assistant", content: reply, sources: sources || null, provider: usedProvider, model: usedModel,
       research: research ? {
@@ -2034,6 +2040,7 @@ async function send(){
         followUps: research.followUps || []
       } : null
     });
+    if (curHistory().length <= 3) autoTitle(curSkill);
     await histSave();
   } catch(err){
     if (err && err.name === "AbortError"){
@@ -2099,7 +2106,10 @@ function renderAttBar(){
     if (opener){
       chip.style.cursor = "pointer";
       chip.title = "Open " + a.name;
-      chip.addEventListener("click", (ev) => { if (!ev.target.classList.contains("x")) window.open(opener, "_blank"); });
+      /* `opener` is a data: URL, which Chromium refuses as a top-level
+         document — the chip opened a blank tab. openDataUrlInTab() turns it
+         into a Blob URL first. */
+      chip.addEventListener("click", (ev) => { if (!ev.target.classList.contains("x")) openDataUrlInTab(opener); });
     }
     const x = document.createElement("button"); x.type = "button"; x.className = "x"; x.textContent = "\u2715";
     x.title = "Remove " + a.name;
@@ -2210,6 +2220,7 @@ async function pdfTextWithLib(file){
 
 async function handleFiles(files){
   for (const file of files){
+    try {
     if (file.size > 8 * 1024 * 1024){ alert(file.name + " is too large — 8MB is the limit."); continue; }
     const isCsv = /\.(csv|tsv)$/i.test(file.name) || file.type === "text/csv";
     if (isCsv){ loadCSVFile(file); continue; }
@@ -2236,6 +2247,12 @@ async function handleFiles(files){
     }
     let _u2 = ""; try { _u2 = await readAsDataURL(file); } catch(e){ noteError(e, "silent path"); }
     _pending.push({ name: file.name, kind: "unsupported", url: _u2 });
+    } catch(e){
+      /* readAsDataURL / readAsText reject on a FileReader error; the rejection
+         escaped an awaited call nobody caught and the attachment vanished. */
+      noteError(e, "attachment");
+      announce("Could not read " + file.name + ". Try another file.");
+    }
   }
   renderAttBar();
 }
@@ -2788,7 +2805,11 @@ function computeFunnel(card){
 /* ---------------- ui wiring ---------------- */
 sendEl.addEventListener("click", send);
 $("#stop")?.addEventListener("click", () => stopActiveRequest());
-inputEl.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); send(); } });
+inputEl.addEventListener("keydown", e => {
+  /* Enter that confirms an IME composition (Devanagari, transliteration) is
+     not a send; isComposing and the legacy keyCode 229 both mark it. */
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229){ e.preventDefault(); send(); }
+});
 inputEl.addEventListener("input", () => { inputEl.style.height = "auto"; inputEl.style.height = Math.min(inputEl.scrollHeight, 130) + "px"; });
 $("#attach").addEventListener("click", () => $("#fileInput").click());
 /* Answer without a model. The switch is a setting, not a per-turn toggle:
@@ -2940,6 +2961,10 @@ $("#scrim").addEventListener("click", closeDrawer);
 // nothing and a keyboard user had to tab to the close button.
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape" && event.key !== "Esc") return;
+  /* The tool menu had no way out from the keyboard: the drawer handler below
+     returned early when the drawer was closed, so Escape did nothing for it. */
+  const tm = $("#toolMenu");
+  if (tm && tm.classList.contains("open")){ event.preventDefault(); setToolMenu(false); return; }
   const sd = $("#side");
   if (!sd || !sd.classList.contains("open")) return;
   event.preventDefault();
@@ -2969,7 +2994,7 @@ $("#btnImg").addEventListener("click", () => {
 $("#abBtn").addEventListener("click", abFormCard);
 $("#fileInput").addEventListener("change", e => {
   const fs = Array.from(e.target.files || []);
-  if (fs.length) handleFiles(fs);
+  if (fs.length) handleFiles(fs).catch(e => noteError(e, "attachment"));
   e.target.value = "";
 });
 document.addEventListener("click", e => {

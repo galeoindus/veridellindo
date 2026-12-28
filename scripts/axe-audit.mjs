@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-/* Accessibility audit with axe-core, in a real browser, on every page.
+/* Accessibility audit with axe-core, in a real browser, on the sixteen pages
+ * listed below (eight routes, seven article pages, the library and 404) — not
+ * all 31 HTML files in the repository.
  *
  *   npm run check:a11y        (starts a server and chromium itself)
  *

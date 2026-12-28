@@ -6,7 +6,7 @@
  * figures still in place, the layout untouched, and the original article left
  * exactly as it was.
  *
- * Run with: node scripts/translate-check.mjs   (development aid, not CI)
+ * Run with: node scripts/translate-check.mjs   (run by npm run check:browser in ci.yml)
  */
 import { spawn } from 'node:child_process';
 import WebSocket from 'ws';

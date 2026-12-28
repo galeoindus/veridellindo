@@ -144,9 +144,19 @@ export async function onRequestPost({ request, env = {} }) {
      * did not, so a slow model held the request to the platform limit after the
      * caller had already spent an allowance slot. */
     let timer;
+    const signal = request.signal;
     const result = await Promise.race([
       env.AI.run(MODEL, { prompt, steps: 4 }),
-      new Promise((_, reject) => { timer = setTimeout(() => reject(Object.assign(new Error('image model timed out'), { status: 504 })), IMAGE_TIMEOUT_MS); }),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(Object.assign(new Error('image model timed out'), { status: 504 })), IMAGE_TIMEOUT_MS);
+        /* The caller's own abort: a reader who cancels should not leave the
+           picture being generated after they have gone. */
+        if (signal) {
+          const abort = () => reject(Object.assign(new Error('the client went away'), { name: 'AbortError' }));
+          if (signal.aborted) abort();
+          else signal.addEventListener('abort', abort, { once: true });
+        }
+      }),
     ]).finally(() => clearTimeout(timer));
     let image = '';
     if (typeof result === 'string') image = result;

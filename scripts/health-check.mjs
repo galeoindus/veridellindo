@@ -42,7 +42,9 @@ for (const file of html) {
   const name = rel(file);
   const source = read(file);
 
-  const ids = [...source.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+  /* Quote-tolerant, like audit-site.mjs and deep-audit.mjs: a duplicate id
+     written id='x' was invisible to this check and caught by the other two. */
+  const ids = [...source.matchAll(/\bid=["']([^"']+)["']/gi)].map((m) => m[1]);
   const dupes = ids.filter((id, i) => ids.indexOf(id) !== i);
   if (dupes.length) problems.push(`${name}: duplicate id(s) ${[...new Set(dupes)].join(', ')}`);
 
@@ -86,13 +88,13 @@ for (const file of html) {
     else if (desc[1].length < 50 || desc[1].length > 165) {
       notes.push(`${name}: meta description is ${desc[1].length} characters (aim 50–160)`);
     }
-    if (!/rel="canonical"/.test(source)) problems.push(`${name}: no canonical`);
+    if (!/\brel=["']canonical["']/i.test(source)) problems.push(`${name}: no canonical`);
     if (!/property="og:image"/.test(source)) problems.push(`${name}: no og:image`);
     if (!/name="twitter:image"/.test(source)) problems.push(`${name}: no twitter:image`);
   }
 
   if (/<html[^>]*lang=""/.test(source)) problems.push(`${name}: empty lang attribute`);
-  if (!/<html[^>]*lang="[a-z-]+"/i.test(source)) problems.push(`${name}: <html> has no lang`);
+  if (!/<html[^>]*\blang=["'][a-z][a-z0-9-]*["']/i.test(source)) problems.push(`${name}: <html> has no lang`);
 
   // every local src/href must exist on disk
   for (const m of source.matchAll(/(?:src|href)="(\/[^"#?]+)"/g)) {

@@ -6,9 +6,12 @@
  * A release is now a command: it bumps the version, stamps every page and
  * asset URL with it, and prints the one line to put in the commit message.
  *
- *   npm run release           # 5.20.0 -> 5.20.1
- *   npm run release minor     # 5.20.0 -> 5.21.0
- *   npm run release major     # 5.20.0 -> 6.0.0
+ *   npm run release -- --confirm              # 5.20.0 -> 5.20.1
+ *   npm run release -- minor --confirm        # 5.20.0 -> 5.21.0
+ *   npm run release -- major --confirm        # 5.20.0 -> 6.0.0
+ *
+ * Without --confirm the script exits 2 (see below): the bare forms that used
+ * to be written here could never run.
  */
 import { readFile, writeFile, rename } from 'node:fs/promises';
 import { execFileSync, spawnSync } from 'node:child_process';

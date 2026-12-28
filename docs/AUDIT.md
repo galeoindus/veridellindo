@@ -25,6 +25,11 @@ code. The same pass rebuilt the home page in the UIDAI design language.
 The full list — 35 findings, what was not fixed and why, and the home page
 rebuild — is in [AUDIT-2026-12-28.md](AUDIT-2026-12-28.md).
 
+**Correction, v7.2.1:** the 7.2.0 commit did not carry F-06 to F-12 or T-01 to
+T-10 as the notes said; they were made in 7.2.1 with `request.signal` wiring,
+the post-deploy check in `deploy.yml` and a content-based `<lastmod>`, and are
+pinned by `test/audit-2026-12-28.test.mjs`.
+
 ---
 
 # Deep audit — 27 December 2026 (v7.1.50)

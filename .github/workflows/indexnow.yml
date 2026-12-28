@@ -4,9 +4,10 @@
 # sitemap, but not IndexNow: that needs a key file at the site root and a POST
 # naming the URLs. The key lives in `<key>.txt`, which is published as-is.
 #
-# It runs after a push to main, gives Cloudflare Pages a couple of minutes to
-# publish, and never fails the build: a search engine that is slow or refuses
-# the ping is not a broken release.
+# It runs after a push to main and gives Cloudflare Pages a couple of minutes
+# to publish. A search engine that is slow or busy does not fail the run; a
+# rejected key or a missing key file does — that is this repository being
+# wrong, and the script exits 1 for it.
 name: indexnow
 
 on:

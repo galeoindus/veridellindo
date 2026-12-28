@@ -10,7 +10,7 @@
 import { spawn } from 'node:child_process';
 import WebSocket from 'ws';
 
-const BASE = process.argv[2] || 'http://127.0.0.1:4173';
+const BASE = process.argv[2] || process.env.BASE || 'http://127.0.0.1:4173';
 const PORT = 9341;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 

@@ -14,14 +14,20 @@ test('the home header has no dark utility bar above the masthead', () => {
   assert.ok(!/--u-topbar/.test(css), 'the unused top-bar token is back in home-uidai.css');
 });
 
-test('the theme toggle and the language select sit in the nav strip', () => {
-  const nav = home.match(/<nav class="primary-nav"[\s\S]*?<\/nav>/)?.[0] || '';
-  assert.ok(nav, 'the primary nav is missing from index.html');
-  assert.ok(nav.includes('id="themeToggle"'), 'the theme toggle is not inside the nav strip');
-  assert.ok(nav.includes('id="contentLanguage"'), 'the language select is not inside the nav strip');
-  assert.ok(nav.includes('class="nav-tools"'), 'the nav tools group is missing');
-  assert.ok(css.includes('.home-uidai .primary-nav .nav-tools'), 'the nav-tools styles are missing');
-  /* The two controls must stay keyboard reachable and labelled. */
-  assert.ok(nav.includes('data-theme-toggle'), 'the theme toggle lost its data attribute');
-  assert.ok(/id="contentLanguage"[^>]*aria-label="Wikipedia language"/.test(nav), 'the language select lost its label');
+test('the home header is one row: brand, nav, and the two controls beside them', () => {
+  /* 29 December 2026: the nav sat on a lavender strip under the masthead.
+   * The options belong in the same bar as the name. */
+  const header = home.match(/<div class="header-inner">[\s\S]*?\n    <\/div>/)?.[0] || '';
+  assert.ok(header, 'the header-inner row is missing from index.html');
+  assert.ok(header.includes('class="brand"'), 'the brand is not in the header row');
+  assert.ok(header.includes('class="primary-nav"'), 'the nav is not in the header row');
+  assert.ok(header.includes('class="nav-tools"'), 'the nav tools are not in the header row');
+  assert.ok(header.includes('id="themeToggle"'), 'the theme toggle is not in the header row');
+  assert.ok(header.includes('id="contentLanguage"'), 'the language select is not in the header row');
+  assert.ok(/id="contentLanguage"[^>]*aria-label="Wikipedia language"/.test(header), 'the language select lost its label');
+  assert.ok(!home.includes('<nav class="primary-nav" aria-label="Main navigation">\n      <a href="/#/explore">Explore</a>\n      <a href="/articles/">Articles</a>\n      <a href="/topics/">Topics</a>\n      <a href="/research/">Research</a>\n      <a href="/amigo/">Amigo</a>\n      </nav>\n    </div>'), 'the nav is still a separate row under the masthead');
+  assert.ok(css.includes('.home-uidai .nav-tools {'), 'the nav-tools styles are missing');
+  /* The strip's own styling (lavender band, borders, full width) is gone. */
+  assert.ok(!/\.home-uidai \.primary-nav \{[^}]*background: var\(--u-lavender-2\)/.test(css), 'the lavender nav strip is back');
+  assert.ok(!/\.home-uidai \.primary-nav \{[^}]*border-top: 1px solid/.test(css), 'the nav strip border is back');
 });

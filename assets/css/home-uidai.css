@@ -53,41 +53,33 @@ html[data-theme="dark"] body.home-uidai {
   color: var(--u-ink);
 }
 
-/* ── the nav strip carries the two controls on its right ────────────────────
-   The dark utility bar above the masthead was removed on 28 December: it only
-   repeated the name the masthead prints, and its two controls — the theme
-   toggle and the Wikipedia language select — sit at the end of the lavender
-   nav strip now. */
-.home-uidai .primary-nav .nav-tools { display: flex; align-items: center; gap: 10px; margin-left: auto; padding-left: 12px; }
-.home-uidai .primary-nav .nav-tools .icon-button { width: 32px; height: 32px; border: 1px solid var(--u-lavender-line); border-radius: 50%; color: var(--u-primary); background: #ffffff; box-shadow: none; font-size: 14px; }
-.home-uidai .primary-nav .nav-tools .icon-button:hover { background: var(--u-lavender); border-color: var(--u-primary); }
-.home-uidai .primary-nav .nav-tools .language-control select { height: 32px; min-width: 70px; padding: 0 10px; border: 1px solid var(--u-lavender-line); border-radius: var(--u-pill); color: var(--u-primary); background: #ffffff; box-shadow: none; }
-.home-uidai .primary-nav .nav-tools .language-control select option { color: #191636; }
-.home-uidai .primary-nav .nav-tools .language-control select:focus-visible,
-.home-uidai .primary-nav .nav-tools .icon-button:focus-visible { outline: 2px solid var(--u-primary); outline-offset: 2px; }
-html[data-theme="dark"] body.home-uidai .primary-nav .nav-tools .icon-button,
-html[data-theme="dark"] body.home-uidai .primary-nav .nav-tools .language-control select { background: var(--u-lavender); border-color: var(--u-lavender-line); color: var(--u-ink); }
-
-/* ── masthead: white, brand left, a lavender nav strip below ─────────────── */
-.home-uidai .site-header { position: static; height: auto; background: #ffffff; border-bottom: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+/* ── one header row: brand on the left, the nav and its two controls on the
+   right, in the same bar ────────────────────────────────────────────────────
+   The lavender strip that sat under the masthead was removed on 29 December:
+   the options belong beside the name, not on a second row of their own. */
+.home-uidai .site-header { position: static; height: auto; background: #ffffff; border-bottom: 1px solid var(--u-line); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 html[data-theme="dark"] body.home-uidai .site-header { background: var(--u-grey); }
-.home-uidai .header-inner { width: min(100% - 52px, var(--frame)); height: auto; padding: 14px 0 12px; gap: 20px; }
+.home-uidai .header-inner { width: min(100% - 52px, var(--frame)); height: auto; padding: 12px 0; gap: 20px; }
 .home-uidai .brand { color: var(--u-ink); font-size: 22px; letter-spacing: -.5px; }
 .home-uidai .brand > span:last-child small { color: var(--u-muted); font-size: 11px; }
 
-.home-uidai .primary-nav {
-  display: flex; align-items: center; gap: 4px; width: 100%; margin: 0;
-  padding: 8px max(26px, calc((100% - 1440px) / 2));
-  border-top: 1px solid var(--u-lavender-line); border-bottom: 1px solid var(--u-lavender-line);
-  background: var(--u-lavender-2); overflow-x: auto; scrollbar-width: none;
-}
-.home-uidai .primary-nav::-webkit-scrollbar { display: none; }
-.home-uidai .primary-nav a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; border-radius: 10px; color: var(--u-primary); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.home-uidai .primary-nav { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+.home-uidai .primary-nav a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 13px; border-radius: 8px; color: var(--u-primary); font-size: 14px; font-weight: 600; white-space: nowrap; }
 .home-uidai .primary-nav a::after { content: none; }
-.home-uidai .primary-nav a:hover { background: #ffffff; color: var(--u-primary); }
-.home-uidai .primary-nav a[aria-current="page"] { background: #ffffff; box-shadow: var(--u-shadow-sm); color: var(--u-primary); }
+.home-uidai .primary-nav a:hover { background: var(--u-lavender); color: var(--u-primary); }
+.home-uidai .primary-nav a[aria-current="page"] { background: var(--u-lavender); color: var(--u-primary); }
 html[data-theme="dark"] body.home-uidai .primary-nav a:hover,
 html[data-theme="dark"] body.home-uidai .primary-nav a[aria-current="page"] { background: var(--u-lavender); }
+
+.home-uidai .nav-tools { display: flex; align-items: center; gap: 10px; }
+.home-uidai .nav-tools .icon-button { width: 32px; height: 32px; border: 1px solid var(--u-lavender-line); border-radius: 50%; color: var(--u-primary); background: #ffffff; box-shadow: none; font-size: 14px; }
+.home-uidai .nav-tools .icon-button:hover { background: var(--u-lavender); border-color: var(--u-primary); }
+.home-uidai .nav-tools .language-control select { height: 32px; min-width: 70px; padding: 0 10px; border: 1px solid var(--u-lavender-line); border-radius: var(--u-pill); color: var(--u-primary); background: #ffffff; box-shadow: none; }
+.home-uidai .nav-tools .language-control select option { color: #191636; }
+.home-uidai .nav-tools .language-control select:focus-visible,
+.home-uidai .nav-tools .icon-button:focus-visible { outline: 2px solid var(--u-primary); outline-offset: 2px; }
+html[data-theme="dark"] body.home-uidai .nav-tools .icon-button,
+html[data-theme="dark"] body.home-uidai .nav-tools .language-control select { background: var(--u-lavender); border-color: var(--u-lavender-line); color: var(--u-ink); }
 
 /* ── the page frame ──────────────────────────────────────────────────────── */
 .home-uidai .page-frame { margin: 20px auto 40px; }
@@ -249,7 +241,9 @@ html[data-theme="dark"] body.home-uidai .u-stats-head a:hover { color: #2b6440; 
   .home-uidai .u-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 820px) {
-  .home-uidai .primary-nav { flex-wrap: wrap; overflow-x: visible; }
+  .home-uidai .header-inner { gap: 12px; }
+  .home-uidai .primary-nav a { padding: 0 9px; font-size: 13px; }
+  .home-uidai .primary-nav a:nth-child(3), .home-uidai .primary-nav a:nth-child(4) { display: none; }
 
   .home-uidai .u-card-row { grid-template-columns: minmax(0, 1fr); }
   .home-uidai .topic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -264,6 +258,8 @@ html[data-theme="dark"] body.home-uidai .u-stats-head a:hover { color: #2b6440; 
 }
 @media (max-width: 560px) {
   .home-uidai .header-inner, .home-uidai .home-articles { width: calc(100% - 32px); }
+  .home-uidai .primary-nav { display: none; }
+  .home-uidai .nav-tools { margin-left: auto; }
   .home-uidai .u-card-grid, .home-uidai .topic-grid, .home-uidai .article-grid-cards { grid-template-columns: minmax(0, 1fr); }
   .home-uidai .u-service { min-height: 0; }
   .home-uidai .u-panel-head h2 { font-size: 24px; }

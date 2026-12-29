@@ -16,6 +16,15 @@ entry is a commit list was written up from `git log` by
 history table at the top of that file predates this repository and is in
 [`HISTORY.md`](HISTORY.md).
 
+## 7.2.5 — 2026-12-29
+
+### Changed — the home header is one row again
+
+- **The lavender nav strip under the masthead is gone.** The five nav links and the two controls — the theme toggle and the Wikipedia language select — now sit in the same bar as the logo and the name, on its right, the way every other page's header already works. The options were on a second strip of their own, below the name.
+- `index.html` moves the `<nav class="primary-nav">` and the `.nav-tools` group inside `.header-inner`; `home-uidai.css` drops the strip's band, borders, full-width padding and scroll box.
+- On a narrow screen the nav now follows the rest of the site: Topics and Research drop out under 820px, the nav hides under 560px (the mobile bottom bar carries Home, Explore, Articles and Amigo), and the two controls stay in the header row. No width overflows.
+- `test/home-header.test.mjs` pins the single-row header: brand, nav and tools in one row, no strip, labels intact.
+
 ## 7.2.4 — 2026-12-29
 
 ### Changed — Amigo conversation design and intent-aware research

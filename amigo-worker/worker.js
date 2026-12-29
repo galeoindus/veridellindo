@@ -355,7 +355,7 @@ export default {
     }
     if (request.method === "POST" && url.pathname === "/v1/chat/completions") return handleChat(request, env);
     if (request.method === "POST" && url.pathname === "/v1/images/generations") return handleImage(request, env);
-    if (request.method === "GET" && url.pathname === "/api/search") return json({ error: "External search providers are disabled. Use the Wikimedia-only research endpoint on the main site." }, 410, request, env);
+    if (request.method === "GET" && url.pathname === "/api/search") return json({ error: "Search is handled by the intent-aware multi-source research endpoint on the main Pages site." }, 410, request, env);
     return json({ error: "Not found" }, 404, request, env);
   }
 };

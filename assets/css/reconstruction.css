@@ -210,12 +210,9 @@ html[data-theme="dark"] .search-box button,html[data-theme="dark"] .primary-butt
 .topic-card:hover,.result-row:hover { transform:translateY(-4px); border-color:rgba(85,109,220,.38); box-shadow:var(--shadow-md); color:var(--text); text-decoration:none; }
 .topic-card strong { display:block; margin-bottom:6px; font-size:16px; font-weight:760; letter-spacing:-.02em; }
 .topic-card span { color:var(--muted); font-size:12px; line-height:1.55; }
-/* The subject tiles carried a small ✳ in the corner; it read as decoration
-   rather than information and has been removed. The arrow on the popular
-   article tiles below is kept, because it says the card is a link. */
-.topic-card::after { position:absolute; top:17px; left:19px; content:none; color:var(--accent-2); font-size:16px; opacity:.72; }.topic-card{display:flex;min-height:138px;flex-direction:column;justify-content:flex-end;padding:22px;color:var(--text);isolation:isolate;backdrop-filter:blur(14px);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;padding-top:50px;}
+/* Topic and article cards are direct click targets; no detached arrow control. */
+.topic-card{display:flex;min-height:138px;flex-direction:column;justify-content:flex-end;padding:22px;color:var(--text);isolation:isolate;backdrop-filter:blur(14px);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;padding-top:50px;}
 .article-grid-cards .topic-card { min-height:116px; }
-.article-grid-cards .topic-card::after { content:"↗"; font-size:18px; }
 
 .result-heading { margin:0 0 9px; font-size:17px; font-weight:720; }
 .result-row { display:block; margin:0 0 12px; padding:18px 20px; color:var(--text); }
@@ -283,30 +280,26 @@ html[data-theme="dark"] .article-header { background:linear-gradient(112deg,rgba
    alone (WCAG 1.4.1). The prose rule did that; the links inside the article's
    tables did not, and axe found 223 of them on the periodic table page — a
    link in a table cell sits in a text block exactly like one in a paragraph. */
-/* The underline is the *whole* non-colour cue, so it has to be visible. It was
-   drawn at 24% opacity, which axe reads — correctly — as colour-only: 223
-   links in the periodic table failed 1.4.1 with an underline nobody can see.
-   At full colour the cue is real; the offset keeps it clear of the descenders. */
-/* Every link that sits inside a sentence is underlined, wherever the sentence
-   is. The rule above covered `.wiki-prose` and its tables; the published
-   article pages carry their body in `.article-page`, so 223 links in the
-   periodic table's prose were colour-only and axe was right to fail them.
-   Nav, toolbar, chips and cards are excluded by scope — this is prose only,
-   which is what the design note "a link inside a sentence keeps an underline"
-   always meant. */
+/* A link inside a sentence keeps its underline (WCAG 1.4.1). The 7.2.4 archive
+   dropped it; axe then failed every article page that carries prose — 3,416
+   links across seven pages — because the indigo link (#2f2b69) and the ink
+   text (#191636) are 1.38:1 apart, so the colour is the only cue. The underline
+   is drawn at full colour; the offset keeps it clear of the descenders. */
 .wiki-prose a,
-.article-page a { text-decoration:underline; text-decoration-color:currentColor; text-decoration-thickness:1px; text-underline-offset:3px; }
+.article-page a { color: var(--link, #315ed8); text-decoration: underline; text-decoration-color: currentColor; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.wiki-prose a:hover,
+.article-page a:hover { color: var(--accent, #2447b8); text-decoration-color: currentColor; }
+.wiki-prose a:focus-visible,
+.article-page a:focus-visible { outline: 2px solid var(--focus, #315ed8); outline-offset: 2px; border-radius: 2px; }
 
-/* …except the article's own chrome, which is a button or a rail, not a link in
-   a sentence. */
+/* Article chrome, navigation and tool links are controls rather than prose. */
 .article-page .article-toolbar a,
 .article-page .article-tabs a,
 .article-page .toc-list a,
 .article-page .toc-rail a,
 .article-page nav a,
 .article-page .article-source a,
-.article-page .reference-back a { text-decoration:none; }
-.wiki-prose a:hover { text-decoration-color:currentColor; }
+.article-page .reference-back a { text-decoration: none; }
 .wiki-prose sup { font-size:.72em; line-height:0; }
 .wiki-prose .cite,.wiki-prose .note-ref { white-space:nowrap; }
 .wiki-prose .cite a,.wiki-prose .note-ref a { color:var(--accent); font-weight:700; }
@@ -458,7 +451,6 @@ body.page-article .article-grid + .sec { margin-top:42px; }
   .topic-grid,.article-grid-cards { grid-template-columns:1fr; gap:11px; }
   .topic-card { min-height:110px; padding:44px 18px 18px; border-radius:18px; }
   .topic-card::before { width:120px; height:120px; }
-  .topic-card::after { top:13px; left:16px; }
   .article-grid-cards .topic-card { min-height:92px; }
   .page-heading { padding:22px 20px; border-radius:19px; }
   .page-heading h1 { font-size:31px; }

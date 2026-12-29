@@ -20,7 +20,8 @@ test('legacy third-party search credentials are discarded during settings migrat
 
 test('chat settings no longer accept third-party search provider keys', () => {
   assert.doesNotMatch(app, /SERPAPI_KEY|googleSearch|serpSearch|ghSearch|gdeltSearch/);
-  assert.match(app, /For general factual questions, the application performs Wikimedia-only research/);
+  assert.match(app, /application selects sources according to the request/);
+  assert.match(app, /research\.skipped/);
   assert.match(app, /SITE GUIDE MODE/);
   assert.match(app, /siteQuestion/);
 });

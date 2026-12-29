@@ -36,8 +36,11 @@ test('a factual question about a photo is not turned into image generation', () 
   assert.match(app, /\^\\s\*\(an\?\\s\+\)\?\(image\|picture\|photo/);
 });
 
-test('the UI skill is matched on whole words, not inside build/guide/quick', () => {
-  assert.match(app, /if \(has\(\/\\bui\\b\|\\bux\\b\|screenshot/);
+test('the design-critique skill is entered only by an explicit review request', () => {
+  /* 7.2.4 narrowed the routing: “interface”, “design” or “build” on their own
+   * belong to the assistant, not to the critique skill. */
+  assert.ok(app.includes('if (has(/critique (?:my |this |the )?(?:ui|ux|design|interface)|review (?:my |this |the )?(?:ui|ux|design|interface)|(?:ui|ux) audit'));
+  assert.ok(!app.includes('if (has(/\\bui\\b|\\bux\\b|screenshot'), 'the broad ui word match is back');
 });
 
 test('a citation marker answers the keyboard as a button does', () => {
@@ -54,8 +57,8 @@ test('an attachment read failure is caught, not left as an unhandled rejection',
   assert.match(app, /noteError\(e, "attachment"\)/);
 });
 
-test('a no-model answer is labelled as Wikimedia sources, not AI', () => {
-  assert.match(app, /if \(p === "no-model"\) return "Wikimedia sources · no model";/);
+test('a no-model answer is labelled as retrieved sources, not AI', () => {
+  assert.match(app, /if \(p === "no-model"\) return "Retrieved sources · no model";/);
 });
 
 test('the auto-title reads the reply it says it uses', () => {

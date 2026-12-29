@@ -12,6 +12,8 @@ const css = readFileSync(new URL('../amigo/app.css', import.meta.url), 'utf8');
 const html = readFileSync(new URL('../amigo/index.html', import.meta.url), 'utf8');
 const boot = readFileSync(new URL('../amigo/boot.js', import.meta.url), 'utf8');
 const app = readFileSync(new URL('../amigo/app.js', import.meta.url), 'utf8');
+const redesign = readFileSync(new URL('../amigo/redesign.css', import.meta.url), 'utf8');
+const articleCss = readFileSync(new URL('../assets/css/reconstruction.css', import.meta.url), 'utf8');
 
 test('the geometry tokens are declared once, in the tokens layer', () => {
   for (const token of ['--amigo-shell-max', '--amigo-sidebar-width', '--amigo-drawer-width',
@@ -67,4 +69,50 @@ test('the data-card table scrolls inside its own region', () => {
   const restore = app.slice(app.indexOf('function renderDataCard'), app.indexOf('function renderMsg'));
   assert.ok(restore.length > 200, 'renderDataCard not found');
   assert.ok(!/\.innerHTML\s*=/.test(restore), 'renderDataCard still assigns HTML');
+});
+
+
+test('the Amigo welcome state offers three examples, not a repeated feature catalogue', () => {
+  const hero = app.slice(app.indexOf('function showHero()'), app.indexOf('function renderAll()'));
+  assert.equal((hero.match(/class=\"gcard\"/g) || []).length, 3);
+  assert.match(hero, /Example questions/);
+  assert.doesNotMatch(hero, /Analyse my data|Build a presentation|A\/B test result/);
+});
+
+test('the composer is in normal flow and replies never force focus back to it', () => {
+  assert.match(redesign, /body\.amigo-chat \.composer \{[^}]*position: relative/s);
+  assert.doesNotMatch(redesign, /body\.amigo-chat \.composer \{[^}]*position: fixed/s);
+  assert.equal((app.match(/inputEl\.focus\(\)/g) || []).length, 1, "only the explicit voice-input path may focus the composer");
+  assert.match(app.slice(app.indexOf("rec.onresult ="), app.indexOf("/* One control, one behaviour.")), /inputEl\.focus\(\)/);
+  assert.doesNotMatch(boot, /box\.focus\(\)/);
+});
+
+test('fetched article links stay distinguishable without colour alone', () => {
+  /* The 7.2.4 archive dropped the underline; axe (link-in-text-block) failed
+   * 3,416 links on seven article pages, because the indigo link and the ink
+   * text are 1.38:1 apart. The underline is the cue, at full colour. */
+  const prose = articleCss.slice(articleCss.indexOf('.wiki-prose a,'), articleCss.indexOf('/* Article chrome'));
+  assert.match(prose, /color: var\(--link/);
+  assert.match(prose, /text-decoration: underline/);
+  assert.match(prose, /:focus-visible/);
+});
+
+
+test('the initial screen and runtime welcome use the same example prompts', () => {
+  const prompts = [
+    'What causes the Northern Lights?',
+    'Compare solar and wind energy.',
+    'What has changed in AI research this week?',
+  ];
+  for (const prompt of prompts) {
+    assert.ok(html.includes(`data-prompt="${prompt}"`), `static welcome misses ${prompt}`);
+    assert.ok(app.includes(`data-prompt="${prompt}"`), `runtime welcome misses ${prompt}`);
+  }
+  assert.equal((html.match(/class="gcard"/g) || []).length, 3);
+});
+
+test('article-card actions are direct click targets without detached arrow glyphs', () => {
+  assert.doesNotMatch(articleCss, /\.topic-card::after/);
+  const appSource = readFileSync(new URL('../assets/js/reconstruction/app.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(appSource, /round arrow button/);
 });

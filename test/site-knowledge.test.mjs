@@ -145,13 +145,15 @@ test('Amigo loads the site guide before app.js and sends the published library a
   assert.match(app, /loadSiteGuideContext/);
   assert.match(app, /assets\/data\/library\.json/);
   assert.match(app, /SITE-GUIDE TURN: No external research was run/);
-  assert.match(chatPage, /Wikimedia research for general questions · site guide for site questions/);
+  assert.match(chatPage, /Relevant sources are selected when useful · site guide for site questions/);
 });
 
-test('general factual turns retain Wikimedia evidence and avoid arbitrary search fallbacks', () => {
+test('factual turns use source-aware retrieval while ordinary tasks skip it', () => {
   assert.match(app, /await amigoResearch\(text/);
   assert.match(app, /researchBlockFromEvidence\(research/);
-  assert.match(app, /For general factual questions, the application performs Wikimedia-only research/);
+  assert.match(app, /application selects sources according to the request/);
+  assert.match(app, /SOURCE LOOKUP: NOT NEEDED FOR THIS TASK/);
+  assert.match(app, /research\.skipped/);
   assert.doesNotMatch(app, /runConnectors|serpSearch|googleSearch|ddg\(|gdeltSearch|weatherFor|readUrl/);
 });
 

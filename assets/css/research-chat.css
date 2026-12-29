@@ -276,13 +276,11 @@ a.skip-link {
 #research-app .search-footnote { color: #5c6259; }
 #research-app .welcome-kicker { color: #0a6f83; }
 #research-app .suggestion-label,
-#research-app .suggestion-arrow { color: #5c6259; }
 #research-app .compare-button,
 #research-app .selected-head h2 span,
 #research-app .segmented-options button { color: #0a6f83; }
 [data-theme=dark] #research-app .search-footnote,
 [data-theme=dark] #research-app .suggestion-label,
-[data-theme=dark] #research-app .suggestion-arrow { color: #b9bfb4; }
 [data-theme=dark] #research-app .welcome-kicker,
 [data-theme=dark] #research-app .compare-button,
 [data-theme=dark] #research-app .selected-head h2 span,

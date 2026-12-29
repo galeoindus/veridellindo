@@ -295,7 +295,7 @@ export function renderTopics(ctx) {
     topicHead.append(el('span', { html: `<strong>${esc(cat.label)}</strong>` }));
     a.append(topicHead);
     a.append(el('p', { text: t('exploreBlurb') }));
-    a.append(el('span', { class: 'topic-goto', text: `${t('viewAll')} →` }));
+    a.append(el('span', { class: 'topic-goto', text: t('viewAll') }));
     grid.append(a);
   });
   wrap.append(grid);
@@ -530,7 +530,7 @@ function creditGroupCard(item) {
   body.append(el('h3', { class: 'credit-stack-name', text: item.name }));
   body.append(el('p', { class: 'credit-stack-description', text: item.what }));
   body.append(el('span', { class: 'credit-stack-licence', text: item.licence }));
-  body.append(el('span', { class: 'credit-stack-open', text: 'Visit official website ↗', 'aria-hidden': 'true' }));
+  body.append(el('span', { class: 'credit-stack-open', text: 'Visit official website', 'aria-hidden': 'true' }));
   card.append(body);
   return card;
 }
@@ -685,7 +685,7 @@ export function renderCredits() {
   sarvamCopy.append(el('span', { class: 'credit-role-chip credit-role-chip-featured', text: 'AI development contributor' }));
   sarvamCopy.append(el('h3', { text: 'Sarvam AI' }));
   sarvamCopy.append(el('p', { text: 'Acknowledged for AI-assisted work on parts of the code, writing and project audits. Sarvam AI is an Indic-language AI company building AI from India; this credit recognises development assistance, not authorship of the site.' }));
-  sarvamCopy.append(el('a', { class: 'credit-official-link', href: 'https://www.sarvam.ai/brand-guidelines', target: '_blank', rel: 'noopener noreferrer', text: 'Official brand and logo guidelines ↗' }));
+  sarvamCopy.append(el('a', { class: 'credit-official-link', href: 'https://www.sarvam.ai/brand-guidelines', target: '_blank', rel: 'noopener noreferrer', text: 'Official brand and logo guidelines' }));
   sarvam.append(sarvamCopy);
   ai.append(sarvam);
   ai.append(el('p', { class: 'credit-disclosure-note', text: 'Attribution note: this acknowledgement does not mean the website is “powered by Sarvam AI”, sponsored by Sarvam, or endorsed by the company. Text chat uses OpenRouter when its Cloudflare Pages Secret is configured and otherwise can use Cloudflare Workers AI; image generation remains on Workers AI. Sarvam AI is credited for development assistance only, not as the live AI provider. The wordmark is shown unaltered to identify the contributor.' }));
@@ -727,7 +727,7 @@ export function renderCredits() {
     personBody.append(el('span', { class: 'credit-person-kind', text: person.kind }));
     personBody.append(el('h3', { class: 'credit-person-name', text: person.name }));
     personBody.append(el('p', { class: 'credit-person-role', text: person.role }));
-    if (person.href) personBody.append(el('span', { class: 'credit-person-open', text: 'Profile / project ↗', 'aria-hidden': 'true' }));
+    if (person.href) personBody.append(el('span', { class: 'credit-person-open', text: 'Profile / project', 'aria-hidden': 'true' }));
     card.append(personBody);
     peopleGrid.append(card);
   }

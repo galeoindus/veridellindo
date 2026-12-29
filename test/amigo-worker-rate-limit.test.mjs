@@ -20,5 +20,5 @@ test('legacy Worker search endpoint is permanently disabled', async () => {
   }), { ALLOWED_ORIGINS: 'https://veridellindo.pages.dev' });
   assert.equal(response.status, 410);
   const body = await response.json();
-  assert.match(body.error, /External search providers are disabled/);
+  assert.match(body.error, /intent-aware multi-source research endpoint/);
 });

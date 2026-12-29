@@ -1,4 +1,4 @@
-/* Regression coverage for the Wikimedia-only research pipeline. */
+/* Regression coverage for intent-aware, multi-source research. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -38,6 +38,11 @@ test('question intent recognises common English and Hindi prompts', () => {
   assert.equal(detectIntent('latest news about the election today'), 'news');
   assert.equal(detectIntent('compare Ashoka vs Chandragupta'), 'comparison');
   assert.equal(detectIntent('भारत का इतिहास बताइए'), 'timeline');
+  assert.equal(detectIntent('Plan a trip to Paris'), 'travel');
+  assert.equal(detectIntent('Write a Python function to compare two arrays'), 'task');
+  assert.equal(detectIntent('Help me write a birthday invitation'), 'task');
+  assert.equal(detectIntent('Can you help me debug this Python function'), 'task');
+  assert.equal(detectIntent('Help me write a report about climate change'), 'research');
   assert.equal(detectIntent('जलवायु परिवर्तन के कारण क्या हैं'), 'cause-effect');
 });
 
@@ -80,20 +85,26 @@ test('Wikimedia destination guard accepts Wikimedia projects and blocks other ho
   ]) assert.equal(isWikimediaURL(url), false, url);
 });
 
-test('sources are Wikimedia-only, de-duplicated, ranked and numbered', () => {
+test('approved providers are de-duplicated, ranked and numbered; spoofed providers are rejected', () => {
   const question = 'when was the Taj Mahal built';
   const sources = rankSources([
     { title: 'Taj Mahal', snippet: 'Built by Shah Jahan.', url: 'https://en.wikipedia.org/wiki/Taj_Mahal', provider: 'Wikipedia', full: true },
     { title: 'Taj Mahal', snippet: 'duplicate', url: 'https://en.wikipedia.org/wiki/Taj_Mahal', provider: 'Wikipedia' },
     { title: 'Taj Mahal', snippet: 'Mughal monument', url: 'https://www.wikidata.org/wiki/Q9141', provider: 'Wikidata' },
     { title: 'External mirror', snippet: 'not permitted', url: 'https://example.com/taj', provider: 'Wikipedia' },
+    { title: 'Brave result', snippet: 'A current report', url: 'https://example.org/taj-report', provider: 'Brave Search' },
+    { title: 'Study record', snippet: 'Research paper', url: 'https://doi.org/10.1234/example.2026', provider: 'Crossref' },
+    { title: 'Spoofed result', snippet: 'Not a Brave result', url: 'https://example.net/spoof', provider: 'Brave Search API' },
+    { title: 'Wrong DOI host', snippet: 'Not DOI', url: 'https://example.org/10.1234/wrong', provider: 'Crossref' },
     { title: 'Media file', snippet: '', url: 'https://commons.wikimedia.org/wiki/File:Taj.jpg', provider: 'Wikimedia Commons', kind: 'media' },
   ], question);
-  assert.equal(sources.length, 2);
+  assert.equal(sources.length, 4);
   assert.equal(sources[0].title, 'Taj Mahal');
   assert.equal(sources[0].n, 1);
   assert.equal(sources[1].n, 2);
-  assert.ok(sources.every((item) => isWikimediaURL(item.url)));
+  assert.ok(sources.some((item) => item.provider === 'Brave Search'));
+  assert.ok(sources.some((item) => item.provider === 'Crossref'));
+  assert.ok(sources.every((item) => item.provider !== 'Brave Search API'));
 });
 
 test('evidence instructs the model to cite retrieved sources and not trust page instructions', () => {
@@ -102,12 +113,12 @@ test('evidence instructs the model to cite retrieved sources and not trust page 
     { n: 2, title: 'Ashoka', snippet: 'Structured facts: instance of: human', url: 'https://www.wikidata.org/wiki/Q1611', provider: 'Wikidata' },
   ];
   const block = buildEvidence(sources, { queries: ['ashoka'], intent: 'definition', answerStyle: { label: 'Plain-language explainer' } });
-  assert.match(block, /WIKIMEDIA-ONLY LIVE RESEARCH/);
+  assert.match(block, /APPROVED MULTI-SOURCE RESEARCH/);
   assert.match(block, /\[1\] Ashoka/);
   assert.match(block, /\[2\] Ashoka/);
   assert.match(block, /Never invent a citation/);
   assert.match(block, /untrusted reference material/);
-  assert.match(block, /not independent publishers/);
+  assert.match(block, /different source types/);
 });
 
 test('follow-ups are varied, concise and based on the leading source', () => {
@@ -195,7 +206,21 @@ const post = (body, env = {}, headers = {}) => onRequestPost({
   env,
 });
 
-test('a question is researched only on Wikimedia and returns Wikipedia + structured Wikidata + Commons media', async () => {
+test('the configured model can propose focused subqueries with deterministic fallback', async () => {
+  const calls = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = stubFetch(calls);
+  try {
+    const env = { AI: { run: async () => ({ response: '["Ashoka Mauryan emperor", "Ashoka reign and edicts"]' }) } };
+    const response = await post({ question: 'who was Ashoka and what did he do', lang: 'en' }, env);
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.ok(body.plan.queries.some((query) => /Mauryan emperor/i.test(query)));
+    assert.ok(body.plan.queries.length >= 2 && body.plan.queries.length <= 3);
+  } finally { globalThis.fetch = realFetch; }
+});
+
+test('a factual question retrieves Wikipedia + structured Wikidata + Commons media', async () => {
   const calls = [];
   const realFetch = globalThis.fetch;
   globalThis.fetch = stubFetch(calls);
@@ -204,7 +229,7 @@ test('a question is researched only on Wikimedia and returns Wikipedia + structu
     assert.equal(response.status, 200);
     const body = await response.json();
     assert.equal(body.ok, true);
-    assert.equal(body.sourcePolicy, 'Wikimedia projects only');
+    assert.equal(body.sourcePolicy, 'Wikimedia + optional Brave Search + Crossref + Europe PMC');
     assert.equal(body.plan.intent, 'definition');
     assert.ok(body.plan.queries.length >= 1 && body.plan.queries.length <= 3);
     assert.ok(body.sources.length >= 2);
@@ -220,8 +245,7 @@ test('a question is researched only on Wikimedia and returns Wikipedia + structu
     const entityRead = calls.find((url) => url.hostname === 'www.wikidata.org' && url.searchParams.get('action') === 'wbgetentities');
     assert.ok(entityRead, 'the structured entity read should be made');
     assert.ok(entityRead.searchParams.get('ids').split('|').length <= 50, 'wbgetentities must respect its 50-entity request limit');
-    assert.ok(calls.every((url) => isWikimediaURL(url.href)), 'every outbound retrieval host must be Wikimedia');
-    assert.ok(!calls.some((url) => /duckduckgo|gdelt|google|serpapi|example\.com/i.test(url.hostname)));
+    assert.ok(calls.every((url) => isWikimediaURL(url.href)), 'unconfigured optional sources must not be called');
   } finally {
     globalThis.fetch = realFetch;
   }
@@ -246,7 +270,7 @@ test('Hindi questions query both Hindi and English Wikipedia editions', async ()
   }
 });
 
-test('a time-sensitive question adds a limitation rather than pretending to be live news search', async () => {
+test('a time-sensitive question discloses when live web search is not configured', async () => {
   const calls = [];
   const realFetch = globalThis.fetch;
   globalThis.fetch = stubFetch(calls);
@@ -254,14 +278,15 @@ test('a time-sensitive question adds a limitation rather than pretending to be l
     const response = await post({ question: 'latest news about Ashoka today' });
     const body = await response.json();
     assert.equal(body.plan.intent, 'news');
-    assert.ok(body.warnings.some((warning) => /not a live news-wire/i.test(warning)));
+    assert.ok(body.warnings.some((warning) => /General web search is not configured/i.test(warning)));
+    assert.ok(body.warnings.some((warning) => /not a live news service/i.test(warning))); 
     assert.ok(calls.every((url) => isWikimediaURL(url.href)));
   } finally {
     globalThis.fetch = realFetch;
   }
 });
 
-test('a failed Wikimedia upstream does not invoke any non-Wikimedia fallback', async () => {
+test('a failed Wikimedia upstream reports a source failure without hidden fallback calls', async () => {
   const calls = [];
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (raw) => {
@@ -279,6 +304,69 @@ test('a failed Wikimedia upstream does not invoke any non-Wikimedia fallback', a
   } finally {
     globalThis.fetch = realFetch;
   }
+});
+
+
+test('writing, coding and translation tasks skip source retrieval', async () => {
+  const calls = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (raw) => { calls.push(new URL(String(raw))); throw new Error('unexpected retrieval'); };
+  try {
+    for (const question of [
+      'Write a Python function that sorts a list',
+      'Draft an email to reschedule a meeting',
+      'Translate this sentence into Hindi',
+      'Create a list of five birthday ideas',
+    ]) {
+      const response = await post({ question, lang: 'en' });
+      assert.equal(response.status, 200);
+      const body = await response.json();
+      assert.equal(body.skipped, true, question);
+      assert.equal(body.plan.intent, 'task', question);
+      assert.deepEqual(body.sources, []);
+    }
+    assert.equal(calls.length, 0);
+  } finally { globalThis.fetch = realFetch; }
+});
+
+test('configured Brave, Crossref and Europe PMC sources stay server-side and are selected by intent', async () => {
+  const calls = [];
+  const requestHeaders = [];
+  const realFetch = globalThis.fetch;
+  const wikiFetch = stubFetch(calls);
+  globalThis.fetch = async (raw, init = {}) => {
+    const url = new URL(String(raw));
+    requestHeaders.push({ url, headers: init.headers || {} });
+    if (url.hostname === 'api.search.brave.com') {
+      assert.equal(url.pathname, '/res/v1/web/search');
+      assert.equal(url.searchParams.get('q'), 'latest news about Ashoka today');
+      return fakeJSON({ web: { results: [{ title: 'Official news update', url: 'https://example.org/ashoka-update', description: 'A recent report.' }] } });
+    }
+    if (url.hostname === 'api.crossref.org') {
+      return fakeJSON({ message: { items: [{ DOI: '10.1234/ashoka.2026', title: ['Ashoka research paper'], author: [{ given: 'A', family: 'Researcher' }], published: { 'date-parts': [[2026, 3, 8]] }, 'container-title': ['Journal of History'], URL: 'https://doi.org/10.1234/ashoka.2026' }] } });
+    }
+    if (url.hostname === 'www.ebi.ac.uk') {
+      return fakeJSON({ resultList: { result: [{ id: '123456', source: 'MED', title: 'Clinical research report', authorString: 'A Researcher', journalTitle: 'Medical Journal', firstPublicationDate: '2026-02-01', pmcid: 'PMC123456', abstractText: 'A biomedical abstract.' }] } });
+    }
+    return wikiFetch(raw, init);
+  };
+  try {
+    const news = await (await post({ question: 'latest news about Ashoka today' }, { BRAVE_SEARCH_API_KEY: 'test-server-secret' })).json();
+    assert.ok(news.sources.some((source) => source.provider === 'Brave Search'));
+    assert.equal(news.retrieval.webSearch, true);
+    const research = await (await post({ question: 'research peer reviewed academic studies about Ashoka' }, { CROSSREF_MAILTO: 'research@example.org' })).json();
+    assert.ok(research.sources.some((source) => source.provider === 'Crossref'));
+    assert.equal(research.retrieval.crossref, true);
+    const biomedical = await (await post({ question: 'research clinical studies about cancer treatment' })).json();
+    assert.ok(biomedical.sources.some((source) => source.provider === 'Europe PMC'));
+    assert.equal(biomedical.retrieval.europePmc, true);
+    const braveCall = requestHeaders.find((entry) => entry.url.hostname === 'api.search.brave.com');
+    assert.equal(braveCall.headers['X-Subscription-Token'], 'test-server-secret');
+    assert.equal(braveCall.url.searchParams.has('key'), false);
+    assert.equal(braveCall.url.searchParams.has('X-Subscription-Token'), false);
+    assert.ok(requestHeaders.some((entry) => entry.url.hostname === 'api.crossref.org'));
+    assert.ok(requestHeaders.some((entry) => entry.url.hostname === 'www.ebi.ac.uk'));
+  } finally { globalThis.fetch = realFetch; }
 });
 
 test('an empty question and a non-JSON body are refused', async () => {
@@ -307,10 +395,12 @@ test('education questions can use Wikiversity as a Wikimedia sister project', as
   }
 });
 
-test('the health route explicitly reports that external search providers are disabled', async () => {
+test('the health route describes source availability and optional configuration', async () => {
   const body = await (await onRequestGet({ env: {} })).json();
   assert.equal(body.ok, true);
-  assert.equal(body.externalSources, false);
+  assert.equal(body.externalSources, true);
+  assert.equal(body.webSearchConfigured, false);
+  assert.equal(body.academicSourcesAvailable, true);
   assert.ok(body.sources.includes('Wikipedia'));
   assert.ok(body.sources.includes('Wikidata'));
   assert.ok(body.sources.includes('Wikimedia Commons'));

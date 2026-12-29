@@ -1,500 +1,505 @@
-/* Veridellindo / Amigo — refreshed chat surface.
-   Loaded after the shared stylesheet so it can theme the chat without changing
-   component IDs, document order, history storage or provider behaviour. */
+/* Amigo conversation surface — one coherent set of rules.
+   Base behaviour and component structure remain in app.css; this file owns
+   the page-level visual system only. */
+
+@layer overrides {
 :root {
-  color-scheme: light;
-  --amigo-accent: #2f2b69;
-  --amigo-accent-2: #12aec8;
-  --amigo-warm: #398151;
-  --amigo-page: #f3f2f2;
-  --amigo-panel: rgba(255,255,255,.88);
-  --amigo-card: #fff;
-  --amigo-ink: #191636;
-  --amigo-muted: #5a5776;
-  --amigo-line: rgba(18,32,74,.12);
-  --amigo-shadow: 0 18px 48px rgba(18,32,74,.09);
+  --amigo-accent: #315fc7;
+  --amigo-accent-strong: #244ba6;
+  --amigo-accent-soft: rgba(49, 95, 199, .09);
+  --amigo-cyan: #0b879c;
+  --amigo-page: #f5f7fb;
+  --amigo-panel: #ffffff;
+  --amigo-card: #ffffff;
+  --amigo-ink: #18243a;
+  --amigo-muted: #68758b;
+  --amigo-line: #dfe6f0;
+  --amigo-shadow: 0 16px 42px rgba(25, 46, 87, .08);
+  --amigo-radius: 18px;
 }
+
 body.dark {
   color-scheme: dark;
-  /* The accent is a link colour and a label colour, and #2f2b69 on a #111a2e
-     card is 2.58:1 — a serious WCAG AA failure that axe found on the chat
-     label. This is the same hue, lightened until it clears the bar at 6.18:1,
-     so the dark theme keeps the identity and stops being unreadable. */
-  --amigo-accent: #8fa3ff;
-  --amigo-page: #070d1a;
-  --amigo-panel: rgba(12,20,38,.93);
-  --amigo-card: #111a2e;
-  --amigo-ink: #eef2fb;
-  --amigo-muted: #a7b3cd;
-  --amigo-line: rgba(160,185,230,.16);
-  --amigo-shadow: 0 20px 54px rgba(0,0,0,.28);
+  --amigo-accent: #9ab5ff;
+  --amigo-accent-strong: #c1d1ff;
+  --amigo-accent-soft: rgba(138, 169, 255, .13);
+  --amigo-cyan: #71c9d7;
+  --amigo-page: #0c1423;
+  --amigo-panel: #111c2e;
+  --amigo-card: #152238;
+  --amigo-ink: #edf3ff;
+  --amigo-muted: #a8b6cc;
+  --amigo-line: rgba(167, 188, 222, .17);
+  --amigo-shadow: 0 18px 48px rgba(0, 0, 0, .28);
 }
+
 body.amigo-chat {
   color: var(--amigo-ink);
-  background:
-    radial-gradient(ellipse at 83% 3%, rgba(26,99,216,.10), transparent 32rem),
-    radial-gradient(ellipse at 6% 85%, rgba(18,174,200,.10), transparent 34rem),
-    var(--amigo-page);
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Devanagari", sans-serif;
+  background: var(--amigo-page);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", "Noto Sans Devanagari", sans-serif;
 }
-body.dark.amigo-chat {
-  background:
-    radial-gradient(ellipse at 82% 2%, rgba(26,99,216,.14), transparent 32rem),
-    radial-gradient(ellipse at 2% 90%, rgba(18,174,200,.12), transparent 34rem),
-    var(--amigo-page);
+body.amigo-chat .shell {
+  width: 100%;
+  max-width: 1580px;
+  min-height: 100dvh;
+  background: transparent;
 }
-body.amigo-chat .shell { max-width: 1580px; }
 body.amigo-chat #side {
   width: 286px;
-  padding: 22px 16px 18px;
+  flex: 0 0 286px;
   gap: 12px;
-  background: var(--amigo-panel);
+  padding: 22px 16px 18px;
   border-right: 1px solid var(--amigo-line);
-  box-shadow: 10px 0 40px rgba(18,32,74,.035);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+  background: var(--amigo-panel);
+  box-shadow: 8px 0 28px rgba(24, 42, 80, .035);
 }
-body.amigo-chat .sTop { padding: 0 4px 12px; }
-body.amigo-chat .sBrand { gap: 10px; color: var(--amigo-ink); font-weight: 760; letter-spacing: -.035em; }
-body.amigo-chat .sBrand img { width: 34px; height: 34px; object-fit: contain; }
-body.amigo-chat #sideClose { border-radius: 12px; }
+body.amigo-chat .sTop { padding: 0 4px 10px; }
+body.amigo-chat .sBrand {
+  gap: 10px;
+  color: var(--amigo-ink);
+  font-size: 1.02rem;
+  font-weight: 760;
+  letter-spacing: -.03em;
+}
+body.amigo-chat .sBrand img { width: 32px; height: 32px; object-fit: contain; }
 body.amigo-chat .sSearch {
-  min-height: 44px; padding: 10px 14px; border: 1px solid var(--amigo-line);
-  border-radius: 14px; background: var(--amigo-card); color: var(--amigo-ink);
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 13px;
+  border: 1px solid var(--amigo-line);
+  border-radius: 12px;
+  background: var(--amigo-page);
+  color: var(--amigo-ink);
+  font: inherit;
+  font-size: .86rem;
 }
-body.amigo-chat .sSearch:focus { border-color: color-mix(in srgb, var(--amigo-ink) 32%, var(--amigo-line)); box-shadow: none; outline: none; }
 body.amigo-chat .sNew {
-  min-height: 46px; padding: 11px 14px; border: 1px solid transparent; border-radius: 14px;
-  background: linear-gradient(110deg, rgba(47,75,216,.10), rgba(18,174,200,.10));
-  color: var(--amigo-ink); font-weight: 700;
+  min-height: 44px;
+  padding: 10px 13px;
+  border: 1px solid var(--amigo-line);
+  border-radius: 12px;
+  background: var(--amigo-accent-soft);
+  color: var(--amigo-ink);
+  font-weight: 680;
 }
-body.amigo-chat .sNew:hover { border-color: var(--amigo-line); filter: brightness(1.02); }
-body.amigo-chat .srow { border-radius: 12px; color: var(--amigo-muted); }
-body.amigo-chat .srow:hover, body.amigo-chat .srow.on { background: rgba(47,75,216,.09); color: var(--amigo-ink); }
-body.amigo-chat .app { padding-inline: clamp(18px, 3vw, 44px); }
+body.amigo-chat .sNew:hover,
+body.amigo-chat .srow:hover,
+body.amigo-chat .srow.on { background: var(--amigo-accent-soft); color: var(--amigo-ink); }
+body.amigo-chat .srow { border-radius: 11px; color: var(--amigo-muted); }
+body.amigo-chat .app {
+  min-width: 0;
+  max-width: none;
+  padding-inline: clamp(16px, 3vw, 42px);
+}
 body.amigo-chat .app > header {
-  min-height: 70px; padding: 10px 0 12px; border-bottom: 1px solid var(--amigo-line);
+  min-height: 68px;
+  gap: 10px;
+  padding: 10px 2px;
+  border-bottom: 1px solid var(--amigo-line);
 }
-body.amigo-chat .brand { gap: 11px; }
-body.amigo-chat .brand .star {
-  width: 40px; height: 40px; display: grid; place-items: center; padding: 2px;
-  border-radius: 13px; background: linear-gradient(135deg, rgba(47,75,216,.12), rgba(18,174,200,.12));
-  filter: drop-shadow(0 5px 13px rgba(47,75,216,.13));
-}
-body.amigo-chat .brand .star img { width: 100%; height: 100%; object-fit: contain; animation: none; }
-body.amigo-chat .brand h1 {
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 1.24rem; font-weight: 780;
-  letter-spacing: -.045em; color: var(--amigo-ink);
-}
-body.amigo-chat .engine-status {
-  max-width: 240px; overflow: hidden; text-overflow: ellipsis; padding: 7px 11px;
-  border: 1px solid var(--amigo-line); border-radius: 999px; background: var(--amigo-panel);
-  color: var(--amigo-muted); font-size: .72rem;
-}
-body.amigo-chat .hbtns { gap: 6px; }
-body.amigo-chat .hbtn {
-  width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid transparent;
-  border-radius: 13px; background: transparent; color: var(--amigo-muted); transition: background .16s, color .16s, border-color .16s;
-}
-body.amigo-chat .hbtn:hover { background: rgba(47,75,216,.09); border-color: var(--amigo-line); color: var(--amigo-ink); }
-body.amigo-chat #chat { padding: clamp(22px,4vh,48px) 8px 30px; }
-body.amigo-chat #chatMessages { width: 100%; }
-body.amigo-chat .hero { padding: clamp(30px,7vh,82px) 8px 30px; }
-body.amigo-chat .hero .hstar {
-  width: 112px; height: 112px; margin: 0 auto 24px; display: grid; place-items: center;
-  border: 1px solid rgba(47,75,216,.12); border-radius: 34px;
-  background: linear-gradient(145deg, rgba(255,255,255,.8), rgba(255,255,255,.44));
-  box-shadow: 0 20px 56px rgba(18,32,74,.13), inset 0 1px 0 rgba(255,255,255,.9);
-}
-body.dark.amigo-chat .hero .hstar { background: linear-gradient(145deg, rgba(17,26,46,.88), rgba(9,16,32,.85)); box-shadow: 0 20px 56px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.05); }
-body.amigo-chat .hero .hstar .lgimg { width: 90px; height: 90px; object-fit: contain; position: relative; z-index: 2; }
-body.amigo-chat .hero h2 { margin: 0 0 10px; color: var(--amigo-ink); font-size: clamp(1.7rem,3.4vw,2.55rem); line-height: 1.15; font-weight: 780; letter-spacing: -.055em; }
-body.amigo-chat .hero h2 .g { background: linear-gradient(105deg,var(--amigo-warm),var(--amigo-accent-2) 48%,var(--amigo-accent)); background-clip: text; -webkit-background-clip: text; color: transparent; }
-body.amigo-chat .hero p { color: var(--amigo-muted); font-size: .98rem; line-height: 1.65; }
-body.amigo-chat .gcards { max-width: 720px; gap: 12px; }
-body.amigo-chat .gcard {
-  min-height: 76px; display: flex; align-items: center; gap: 12px; padding: 15px 17px;
-  border: 1px solid var(--amigo-line); border-radius: 18px; background: var(--amigo-panel);
-  box-shadow: 0 7px 24px rgba(18,32,74,.035); text-align: left; backdrop-filter: blur(12px);
-  transition: transform .17s ease, border-color .17s ease, box-shadow .17s ease;
-}
-body.amigo-chat .gcard:hover { transform: translateY(-2px); border-color: rgba(47,75,216,.32); box-shadow: 0 12px 28px rgba(18,32,74,.09); }
-body.amigo-chat .gcard .gi { width: 34px; height: 34px; flex: 0 0 34px; display: grid; place-items: center; border-radius: 11px; background: linear-gradient(135deg,rgba(47,75,216,.13),rgba(18,174,200,.13)); font-size: 17px; }
-body.amigo-chat .gcard .gt { color: var(--amigo-muted); font-size: .82rem; line-height: 1.5; }
-body.amigo-chat .msg { margin-bottom: 28px; gap: 12px; }
-body.amigo-chat .msg.ai .bubble {
-  max-width: 100%; padding: 19px 21px; border: 1px solid var(--amigo-line); border-radius: 8px 21px 21px 21px;
-  background: var(--amigo-card); color: var(--amigo-ink); box-shadow: 0 9px 26px rgba(18,32,74,.045);
-}
-body.dark.amigo-chat .msg.ai .bubble { box-shadow: 0 12px 32px rgba(0,0,0,.18); }
-body.amigo-chat .msg.me .bubble {
-  max-width: min(82%, 720px); padding: 13px 18px; border: 1px solid rgba(255,255,255,.15);
-  border-radius: 21px 8px 21px 21px; background: linear-gradient(120deg,#2f2b69 0%,#2f2b69 52%,#2f2b69 100%);
-  color: #fff; box-shadow: 0 9px 24px rgba(47,75,216,.17);
-}
-body.amigo-chat .msg.me .bubble a { color: #fff; }
-body.amigo-chat .msg.ai .copyrow, body.amigo-chat .msg.me .copyrow { padding-inline: 0; gap: 6px; }
-body.amigo-chat .copyrow { margin-top: 10px; opacity: .82; }
-body.amigo-chat .copybtn {
-  min-height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px;
-  border: 1px solid var(--amigo-line); border-radius: 10px; background: var(--amigo-panel);
-  color: var(--amigo-muted); font-size: .72rem; transition: background .15s, color .15s, border-color .15s;
-}
-body.amigo-chat .copybtn:hover { background: rgba(47,75,216,.09); color: var(--amigo-ink); border-color: rgba(47,75,216,.25); transform: none; }
-body.amigo-chat .copybtn:disabled { opacity: .45; cursor: not-allowed; }
-body.amigo-chat .copybtn.speaking { color: var(--amigo-accent); border-color: rgba(47,75,216,.35); background: rgba(47,75,216,.1); }
-body.amigo-chat .composer {
-  display: flex; align-items: flex-end; gap: 8px; margin: 14px auto 8px; padding: 9px 10px;
-  border: 1px solid var(--amigo-line); border-radius: 25px; background: var(--amigo-panel);
-  box-shadow: var(--amigo-shadow), inset 0 1px 0 rgba(255,255,255,.65); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
-}
-body.dark.amigo-chat .composer { box-shadow: 0 15px 38px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.04); }
-body.amigo-chat .composer:focus-within { border-color: rgba(47,75,216,.45); box-shadow: 0 0 0 4px rgba(47,75,216,.08), var(--amigo-shadow); }
-body.amigo-chat .composer textarea { min-height: 44px; max-height: min(190px, 28dvh); padding: 11px 7px; border: 0; background: transparent; color: var(--amigo-ink); font: inherit; font-size: .96rem; line-height: 1.55; resize: none; outline: none; box-shadow: none; }
-body.amigo-chat .composer textarea::placeholder { color: var(--amigo-muted); opacity: .78; }
-body.amigo-chat .toolbtn {
-  width: 42px; height: 42px; flex: 0 0 42px; display: grid; place-items: center; border: 1px solid transparent;
-  border-radius: 14px; background: transparent; color: var(--amigo-muted); transition: background .15s,color .15s;
-}
-body.amigo-chat .toolbtn:hover { background: rgba(47,75,216,.09); color: var(--amigo-ink); }
-body.amigo-chat #plusBtn { border: 1px solid var(--amigo-line); background: rgba(47,75,216,.045); }
-body.amigo-chat #micBtn.on { background: rgba(220,38,38,.12); color: #dc2626; box-shadow: 0 0 0 4px rgba(220,38,38,.08); animation: amigoMicPulse 1.35s ease-in-out infinite; }
-body.amigo-chat #send { width: 44px; height: 44px; flex: 0 0 44px; border: 0; border-radius: 15px; background: linear-gradient(135deg,#2f2b69 0%,#2f2b69 52%,#2f2b69 100%); color: #fff; box-shadow: 0 7px 17px rgba(47,75,216,.26); }
-body.amigo-chat #send:disabled { background: var(--amigo-line); box-shadow: none; color: var(--amigo-muted); }
-body.amigo-chat #send:not(:disabled):hover { filter: brightness(1.06); transform: translateY(-1px); }
-body.amigo-chat .menu { border: 1px solid var(--amigo-line); border-radius: 18px; background: var(--amigo-card); box-shadow: var(--amigo-shadow); overflow: hidden; }
-body.amigo-chat .mitem { color: var(--amigo-ink); }
-body.amigo-chat .mitem:hover { background: rgba(47,75,216,.08); }
-body.amigo-chat .attbar { padding-inline: 8px; }
-body.amigo-chat .helpline { color: var(--amigo-muted); font-size: .68rem; }
-body.amigo-chat .sarvline { color: var(--amigo-muted); padding-bottom: max(10px,env(safe-area-inset-bottom)); }
-body.amigo-chat .sarvline b { color: var(--amigo-ink); }
-body.amigo-chat .overlay { background: rgba(6,12,26,.54); backdrop-filter: blur(8px); }
-body.amigo-chat .modal { border: 1px solid var(--amigo-line); border-radius: 24px; background: var(--amigo-card); color: var(--amigo-ink); box-shadow: 0 28px 90px rgba(6,12,26,.30); }
-body.amigo-chat .modal h2 { color: var(--amigo-ink); }
-body.amigo-chat .modal .sub, body.amigo-chat .field .hint { color: var(--amigo-muted); }
-body.amigo-chat .field input[type=text], body.amigo-chat .field input[type=password], body.amigo-chat .field select { border-color: var(--amigo-line); border-radius: 12px; background: var(--amigo-page); color: var(--amigo-ink); }
-body.amigo-chat .field input:focus, body.amigo-chat .field select:focus { border-color: color-mix(in srgb, var(--amigo-ink) 32%, var(--amigo-line)); box-shadow: none; }
-body.amigo-chat .btn.primary { background: linear-gradient(115deg,#2f2b69,#2f2b69 52%,#2f2b69); color: #fff; }
-body.amigo-chat .btn.ghost { background: var(--amigo-page); color: var(--amigo-ink); border-color: var(--amigo-line); }
-body.amigo-chat .chatrow { border-color: var(--amigo-line); border-radius: 13px; background: var(--amigo-page); }
-body.amigo-chat .scrim { background: rgba(6,12,26,.46); backdrop-filter: blur(3px); }
-/* A 55%-alpha accent ring measured 2.6:1 on white — below the 3:1 a focus
-   indicator needs. Solid accent is 6.7:1 and costs nothing, so the ring stays
-   and is drawn in ink instead: clicking the field used to paint a blue line
-   around the text, which is the complaint this surface answers. */
-body.amigo-chat :focus-visible { outline: 3px solid color-mix(in srgb, var(--amigo-ink) 62%, transparent); outline-offset: 3px; }
-body.amigo-chat .composer :focus-visible { outline-offset: 1px; }
-/* The composer field itself draws nothing in any state: the card is the shape,
-   exactly as on the site's own search card. */
-body.amigo-chat .composer :is(textarea, input):focus,
-body.amigo-chat .composer :is(textarea, input):focus-visible {
-  outline: 0;
-  box-shadow: none;
-  border-color: transparent;
-}
-@keyframes amigoMicPulse { 0%,100% { box-shadow: 0 0 0 3px rgba(219,55,86,.07); } 50% { box-shadow: 0 0 0 7px rgba(219,55,86,.03); } }
-@media (max-width: 1024px) {
-  body.amigo-chat .app { padding-inline: 22px; }
-}
-@media (max-width: 860px) {
-  body.amigo-chat #side { padding-top: max(18px,env(safe-area-inset-top)); }
-  body.amigo-chat .app { padding-inline: 16px; }
-  body.amigo-chat .app > header { min-height: 64px; }
-  body.amigo-chat .engine-status { display: none; }
-}
-@media (max-width: 560px) {
-  body.amigo-chat .app { padding-inline: 12px; }
-  body.amigo-chat .app > header { min-height: 58px; gap: 4px; }
-  body.amigo-chat .brand .star { width: 34px; height: 34px; border-radius: 11px; }
-  body.amigo-chat .brand h1 { font-size: 1.08rem; }
-  body.amigo-chat .hbtns { gap: 0; }
-  body.amigo-chat .hbtn { width: 36px; height: 38px; }
-  body.amigo-chat #chat { padding: 22px 0 20px; }
-  body.amigo-chat .hero { padding: 5vh 2px 22px; }
-  body.amigo-chat .hero .hstar { width: 88px; height: 88px; border-radius: 27px; margin-bottom: 19px; }
-  body.amigo-chat .hero .hstar .lgimg { width: 72px; height: 72px; }
-  body.amigo-chat .hero p { font-size: .9rem; }
-  body.amigo-chat .gcards { grid-template-columns: 1fr; gap: 9px; }
-  body.amigo-chat .gcard { min-height: 62px; padding: 11px 13px; }
-  body.amigo-chat .msg { gap: 8px; margin-bottom: 21px; }
-  body.amigo-chat .msg.ai .bubble { padding: 15px; border-radius: 7px 17px 17px 17px; }
-  body.amigo-chat .msg.me .bubble { max-width: 90%; padding: 11px 14px; }
-  body.amigo-chat .composer { gap: 5px; margin: 8px auto 6px; padding: 6px; border-radius: 21px; }
-  body.amigo-chat .toolbtn { width: 38px; height: 40px; flex-basis: 38px; border-radius: 12px; }
-  body.amigo-chat #send { width: 40px; height: 40px; flex-basis: 40px; border-radius: 13px; }
-  body.amigo-chat .composer textarea { padding: 9px 2px; font-size: .91rem; }
-  body.amigo-chat .helpline { font-size: .61rem; line-height: 1.5; }
-  body.amigo-chat .sarvline { font-size: .6rem; }
-  body.amigo-chat .copyrow { opacity: 1; }
-}
-@media (hover:none) { body.amigo-chat .copyrow { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) {
-  body.amigo-chat *, body.amigo-chat *::before, body.amigo-chat *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
-}
-
-/* Image tools use the same brand ramp as the primary composer action. */
-body.amigo-chat .dlbtn { background: linear-gradient(115deg,#2f2b69 0%,#2f2b69 52%,#2f2b69 100%); box-shadow: 0 7px 18px -9px rgba(47,75,216,.45); }
-/* White on the brand ramp, in both themes. The dark-theme link colour is more
-   specific than `.dlbtn`, so it has to be answered here. */
-body.amigo-chat .bubble .dlbtn,
-body.amigo-chat .bubble .dlbtn span,
-body.amigo-chat .bubble .dlbtn:hover,
-body.amigo-chat .bubble .dlbtn:focus-visible { color: #fff; text-decoration: none; }
-body.amigo-chat .bubble .tick.on { background: linear-gradient(135deg,#2f2b69 0%,#2f2b69 52%,#2f2b69 100%); }
-body.amigo-chat .fgo, body.amigo-chat #setupBtn { background: linear-gradient(115deg,#2f2b69 0%,#2f2b69 52%,#2f2b69 100%); color: #fff; }
-
-
-/* Composer finish: a stable, theme-aware glass surface shared with the main search. */
-body.amigo-chat .composer {
-  border-color: color-mix(in srgb, var(--amigo-line) 82%, transparent);
-  background: linear-gradient(145deg,
-    color-mix(in srgb, var(--amigo-panel) 94%, white 6%),
-    color-mix(in srgb, var(--amigo-page) 78%, transparent));
-  box-shadow: 0 18px 42px -26px rgba(18,32,74,.32),
-    inset 0 1px 0 rgba(255,255,255,.72);
-  -webkit-backdrop-filter: saturate(155%) blur(22px);
-  backdrop-filter: saturate(155%) blur(22px);
-  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
-}
-body.dark.amigo-chat .composer {
-  background: linear-gradient(145deg, rgba(17,26,46,.94), rgba(9,16,32,.96));
-  border-color: rgba(160,185,230,.16);
-  box-shadow: 0 18px 46px -22px rgba(0,0,0,.72),
-    inset 0 1px 0 rgba(255,255,255,.055);
-}
-body.amigo-chat .composer:focus-within {
-  border-color: var(--amigo-accent);
-  box-shadow: 0 0 0 2px var(--amigo-accent),
-    0 20px 48px -24px rgba(18,32,74,.34), inset 0 1px 0 rgba(255,255,255,.7);
-}
-body.dark.amigo-chat .composer:focus-within {
-  box-shadow: 0 0 0 3px rgba(126,166,255,.16),
-    0 20px 48px -24px rgba(0,0,0,.78), inset 0 1px 0 rgba(255,255,255,.06);
-}
-body.amigo-chat .composer textarea { min-width: 0; caret-color: var(--amigo-accent); }
-body.amigo-chat .composer textarea::placeholder { opacity: .86; }
-body.amigo-chat .toolbtn { transition: background .16s ease, color .16s ease, transform .16s ease; }
-body.amigo-chat .toolbtn:focus-visible,
-body.amigo-chat #send:focus-visible { outline: 3px solid color-mix(in srgb, var(--amigo-accent) 60%, white); outline-offset: 3px; }
-@media (prefers-reduced-transparency: reduce) {
-  body.amigo-chat .composer { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--amigo-card); }
-}
-
-
-/* ------------------------------------------------------------------ icons --
-   The icon set is one family drawn on a 24 grid with a 1.75 stroke, so every
-   slot that holds one gets the same box and the same optical weight. Sizing
-   lives here rather than inline so a rule change reaches every use. */
-body.amigo-chat .ic { display: block; flex: none; }
-body.amigo-chat .copybtn svg { width: 14px; height: 14px; flex: none; }
-body.amigo-chat .skillchip .scicon svg { width: 15px; height: 15px; display: block; }
-body.amigo-chat .gcard .gi svg { width: 19px; height: 19px; display: block; }
-body.amigo-chat .mitem svg { width: 17px; height: 17px; flex: none; }
-body.amigo-chat .mitem .chk { display: inline-flex; align-items: center; }
-body.amigo-chat .mitem .chk svg { width: 15px; height: 15px; }
-body.amigo-chat .imgcap > svg,
-body.amigo-chat .imgcap .imgic svg { width: 14px; height: 14px; flex: none; }
-body.amigo-chat .chatrow .cdel { display: inline-grid; place-items: center; }
-body.amigo-chat .chatrow .cdel svg { width: 16px; height: 16px; }
-body.amigo-chat .modal h2 { display: flex; align-items: center; gap: 9px; }
-body.amigo-chat .modal h2 .modal-ic { width: 20px; height: 20px; flex: none; color: var(--amigo-accent); }
-body.amigo-chat .side-close svg, body.amigo-chat .hbtn svg { width: 19px; height: 19px; }
-
-/* ----------------------------------------------------------------- motion --
-   One easing curve and two durations for the whole surface: a message rises
-   into place, the tool menu and the settings sheet scale in from where they
-   were opened, and the drawer slides. Every one of them is a transform and an
-   opacity only, so nothing re-lays-out mid-animation. */
-:root { --amigo-ease: cubic-bezier(.22,.61,.36,1); --amigo-quick: .16s; --amigo-calm: .26s; }
-
-@keyframes amigoRise { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: none; } }
-@keyframes amigoPop  { from { opacity: 0; transform: translateY(6px) scale(.985); } to { opacity: 1; transform: none; } }
-@keyframes amigoFade { from { opacity: 0; } to { opacity: 1; } }
-
-body.amigo-chat .msg { animation: amigoRise var(--amigo-calm) var(--amigo-ease) both; }
-body.amigo-chat .msg .bubble { transition: box-shadow var(--amigo-quick) ease, border-color var(--amigo-quick) ease; }
-body.amigo-chat .copyrow { transition: opacity var(--amigo-quick) ease, transform var(--amigo-quick) ease; }
-body.amigo-chat .menu { animation: amigoPop var(--amigo-quick) var(--amigo-ease) both; }
-body.amigo-chat .overlay .modal { animation: amigoPop var(--amigo-calm) var(--amigo-ease) both; }
-body.amigo-chat .overlay { animation: amigoFade var(--amigo-quick) ease both; }
-body.amigo-chat #side { transition: transform var(--amigo-calm) var(--amigo-ease); }
-body.amigo-chat .scrim { transition: opacity var(--amigo-calm) ease; }
-body.amigo-chat .gcard, body.amigo-chat .copybtn, body.amigo-chat .hbtn, body.amigo-chat .srow { transition-duration: var(--amigo-quick); }
-body.amigo-chat .hero .gcard { animation: amigoRise .32s var(--amigo-ease) both; }
-body.amigo-chat .hero .gcard:nth-child(2) { animation-delay: .04s; }
-body.amigo-chat .hero .gcard:nth-child(3) { animation-delay: .08s; }
-body.amigo-chat .hero .gcard:nth-child(4) { animation-delay: .12s; }
-
-/* Message actions stay out of the way until the message is hovered or has
-   focus, and stay permanently visible where there is no hover (touch). */
-@media (hover: hover) and (pointer: fine) {
-  body.amigo-chat .msg .copyrow { opacity: 0; transform: translateY(-3px); }
-  body.amigo-chat .msg:hover .copyrow,
-  body.amigo-chat .msg:focus-within .copyrow { opacity: .92; transform: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body.amigo-chat .msg, body.amigo-chat .menu, body.amigo-chat .overlay .modal,
-  body.amigo-chat .hero .gcard { animation: none !important; }
-  body.amigo-chat #side, body.amigo-chat .scrim { transition: none !important; }
-}
-
-/* The welcome cards are a grid, not a centred wrap: four shortcuts of different
-   text lengths used to end up at four different widths, and the last one sat
-   alone in the middle of the row. */
-body.amigo-chat .gcards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-body.amigo-chat .gcard { display: flex; width: 100%; }
-@media (max-width: 560px) { body.amigo-chat .gcards { grid-template-columns: 1fr; } }
-
-/* The drawer covers the conversation on a phone; the page behind it must not
-   scroll under the finger while it is open. */
-body.amigo-chat.drawer-open { overflow: hidden; }
-body.amigo-chat .sSearch { -webkit-appearance: none; appearance: none; }
-body.amigo-chat .sSearch::-webkit-search-cancel-button { -webkit-appearance: none; }
-
-/* The one-line note under an answer the site produced from its own records,
-   rather than from the model. It is the same note as the provider fallback,
-   in the same place, so a reader learns to read it as provenance. */
-body.amigo-chat .sitenote {
-  margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--amigo-line);
-  color: var(--amigo-muted); font-size: .72rem; letter-spacing: .01em;
-}
-
-/* ── the brand mark in the chat header ──────────────────────────────────────
-   The fox used to sit here at 40–44px. The owner asked for it gone and for the
-   mark to be small, so the header carries the site's knot at 26px on the
-   same 40–44px disc it always had — the disc is the touch target, the mark
-   inside it is small. */
+body.amigo-chat .brand { gap: 10px; }
 body.amigo-chat .brand .star {
   width: 34px;
   height: 34px;
   padding: 0;
-  border-radius: 0;
   overflow: visible;
-  background: none;
+  border-radius: 0;
+  background: transparent;
   filter: none;
 }
 body.amigo-chat .brand .star img {
+  display: block;
   width: 26px;
   height: 26px;
+  object-fit: contain;
   border-radius: 50%;
   animation: none;
 }
-@media (max-width: 480px) {
-  body.amigo-chat .brand .star { width: 30px; height: 30px; }
-  body.amigo-chat .brand .star img { width: 24px; height: 24px; }
+body.amigo-chat .brand h1 {
+  color: var(--amigo-ink);
+  font-family: inherit;
+  font-size: 1.18rem;
+  font-weight: 760;
+  letter-spacing: -.035em;
+}
+body.amigo-chat .engine-status {
+  max-width: 230px;
+  overflow: hidden;
+  padding: 6px 10px;
+  border: 1px solid var(--amigo-line);
+  border-radius: 999px;
+  background: var(--amigo-panel);
+  color: var(--amigo-muted);
+  font-size: .72rem;
+  text-overflow: ellipsis;
+}
+body.amigo-chat .hbtns { gap: 4px; }
+body.amigo-chat .hbtn {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--amigo-muted);
+}
+body.amigo-chat .hbtn svg { width: 19px; height: 19px; }
+body.amigo-chat .hbtn:hover {
+  border-color: var(--amigo-line);
+  background: var(--amigo-accent-soft);
+  color: var(--amigo-ink);
 }
 
-
-/* ── Amigo welcome canvas ───────────────────────────────────────────────── */
-body.amigo-chat .app { min-width:0; }
+/* Conversation and empty state */
 body.amigo-chat #chat {
-  display:flex;
-  min-height:0;
-  flex:1 1 auto;
-  flex-direction:column;
-  width:100%;
-  padding:10px clamp(14px,3vw,32px) 18px;
+  display: flex;
+  width: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  padding: 18px clamp(2px, 1vw, 12px) 24px;
+  scroll-padding-bottom: 24px;
 }
 body.amigo-chat #chatMessages {
-  display:flex;
-  width:100%;
-  min-height:0;
-  flex:1 1 auto;
-  flex-direction:column;
-  align-items:stretch;
-  max-width:900px;
-  margin:0 auto;
+  display: flex;
+  width: min(100%, 920px);
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: stretch;
+  margin: 0 auto;
 }
 body.amigo-chat .hero {
-  width:100%;
-  max-width:850px;
-  margin:auto;
-  padding:clamp(24px,6vh,64px) 0 28px;
-  text-align:center;
+  width: 100%;
+  max-width: 860px;
+  margin: auto;
+  padding: clamp(22px, 6vh, 62px) 0 26px;
+  text-align: center;
 }
-body.amigo-chat .amigo-static-welcome { animation:amigoRise .32s ease both; }
+body.amigo-chat .amigo-static-welcome { animation: amigoFadeIn .24s ease both; }
 body.amigo-chat .amigo-chat-welcome {
-  display:flex;
-  justify-content:center;
-  width:100%;
-  padding:clamp(20px,4vw,36px);
-  border:1px solid var(--amigo-line);
-  border-radius:26px;
-  background:linear-gradient(135deg,rgba(255,255,255,.84),rgba(239,244,255,.7));
-  box-shadow:var(--amigo-shadow);
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: clamp(24px, 4vw, 42px);
+  border: 1px solid var(--amigo-line);
+  border-radius: 24px;
+  background: var(--amigo-panel);
+  box-shadow: var(--amigo-shadow);
 }
-body.dark.amigo-chat .amigo-chat-welcome {
-  background:linear-gradient(135deg,rgba(20,31,55,.9),rgba(12,23,42,.82));
-}
-body.amigo-chat .amigo-chat-copy { width:100%; max-width:650px; margin:0 auto; }
+body.amigo-chat .amigo-chat-copy { width: 100%; max-width: 660px; margin: 0 auto; }
 body.amigo-chat .amigo-chat-label {
-  display:inline-flex;
-  padding:7px 11px;
-  border:1px solid var(--amigo-line);
-  border-radius:99px;
-  color:var(--amigo-accent);
-  background:var(--amigo-card);
-  font-size:.7rem;
-  font-weight:800;
-  letter-spacing:.09em;
-  text-transform:uppercase;
+  display: inline-flex;
+  padding: 6px 10px;
+  border: 1px solid var(--amigo-line);
+  border-radius: 999px;
+  background: var(--amigo-accent-soft);
+  color: var(--amigo-accent-strong);
+  font-size: .68rem;
+  font-weight: 750;
+  letter-spacing: .08em;
+  text-transform: uppercase;
 }
 body.amigo-chat .amigo-chat-copy h2 {
-  margin:14px 0 10px;
-  color:var(--amigo-ink);
-  font-size:clamp(1.8rem,4vw,2.6rem);
-  line-height:1.1;
-  letter-spacing:-.045em;
+  margin: 15px 0 11px;
+  color: var(--amigo-ink);
+  font-size: clamp(1.65rem, 3.8vw, 2.45rem);
+  font-weight: 780;
+  line-height: 1.14;
+  letter-spacing: -.05em;
 }
-body.amigo-chat .amigo-chat-copy p { max-width:56ch; margin:0 auto 12px; color:var(--amigo-muted); line-height:1.7; }
-body.amigo-chat .amigo-chat-copy .amigo-chat-note { display:block; color:var(--amigo-muted); font-size:.77rem; line-height:1.55; }
+body.amigo-chat .amigo-chat-copy p {
+  max-width: 58ch;
+  margin: 0 auto 12px;
+  color: var(--amigo-muted);
+  font-size: .96rem;
+  line-height: 1.7;
+}
+body.amigo-chat .amigo-chat-copy .amigo-chat-note {
+  display: block;
+  color: var(--amigo-muted);
+  font-size: .78rem;
+  line-height: 1.55;
+}
+body.amigo-chat .gcard-heading {
+  width: min(100%, 780px);
+  margin: 20px auto 9px;
+  color: var(--amigo-muted);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-align: left;
+  text-transform: uppercase;
+}
 body.amigo-chat .gcards {
-  display:grid;
-  width:100%;
-  max-width:780px;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:12px;
-  margin:18px auto 0;
+  display: grid;
+  width: min(100%, 780px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 auto;
 }
 body.amigo-chat .gcard {
-  display:flex;
-  width:100%;
-  min-width:0;
-  min-height:88px;
-  flex-direction:row;
-  align-items:center;
-  gap:13px;
-  padding:17px 18px;
-  border:1px solid var(--amigo-line);
-  border-radius:18px;
-  background:var(--amigo-panel);
-  color:var(--amigo-ink);
-  box-shadow:0 5px 18px rgba(24,42,88,.045);
-  text-align:left;
-  overflow-wrap:anywhere;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 72px;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 15px 16px;
+  border: 1px solid var(--amigo-line);
+  border-radius: 15px;
+  background: var(--amigo-panel);
+  color: var(--amigo-ink);
+  box-shadow: 0 4px 14px rgba(25, 46, 87, .035);
+  font: inherit;
+  font-size: .82rem;
+  line-height: 1.45;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, transform .16s ease;
 }
-body.amigo-chat .gcard .gi {
-  display:grid;
-  width:38px;
-  height:38px;
-  min-width:38px;
-  place-items:center;
-  border-radius:12px;
-  background:linear-gradient(135deg,rgba(47,75,216,.12),rgba(18,174,200,.12));
-  font-size:18px;
+body.amigo-chat .gcard .gt { color: inherit; font-size: inherit; line-height: inherit; }
+body.amigo-chat .gcard:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--amigo-accent) 48%, var(--amigo-line));
+  background: var(--amigo-accent-soft);
 }
-body.amigo-chat .gcard .gt { color:var(--amigo-muted); font-size:.82rem; line-height:1.45; }
-body.amigo-chat .gcard:hover { transform:translateY(-2px); border-color:rgba(80,105,220,.4); box-shadow:var(--amigo-shadow); }
-@media (max-width:760px) {
-  body.amigo-chat #side { width:min(84vw,320px); }
-  body.amigo-chat .shell { height:100dvh; min-height:0; }
+
+/* Message surfaces and actions */
+body.amigo-chat .msg { width: 100%; margin-bottom: 22px; gap: 10px; }
+body.amigo-chat .msg.ai .bubble {
+  max-width: 100%;
+  padding: clamp(15px, 2vw, 22px);
+  border: 1px solid var(--amigo-line);
+  border-radius: 8px 19px 19px 19px;
+  background: var(--amigo-card);
+  color: var(--amigo-ink);
+  box-shadow: 0 7px 22px rgba(25, 46, 87, .045);
 }
-@media (max-width:560px) {
-  body.amigo-chat #chat { padding:8px 10px 14px; }
-  body.amigo-chat .hero { padding:4vh 0 18px; }
-  body.amigo-chat .amigo-chat-welcome { padding:22px 16px; border-radius:20px; }
-  body.amigo-chat .gcards { grid-template-columns:minmax(0,1fr); gap:9px; margin-top:12px; }
-  body.amigo-chat .gcard { min-height:70px; padding:13px 14px; }
+body.amigo-chat .msg.me .bubble {
+  max-width: min(82%, 720px);
+  padding: 12px 16px;
+  border: 1px solid rgba(49, 95, 199, .14);
+  border-radius: 18px 8px 18px 18px;
+  background: var(--amigo-accent-soft);
+  color: var(--amigo-ink);
+}
+body.amigo-chat .msg .bubble a { color: var(--amigo-accent-strong); }
+body.amigo-chat .copyrow { margin-top: 9px; gap: 6px; opacity: .9; }
+body.amigo-chat .copybtn {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--amigo-line);
+  border-radius: 10px;
+  background: var(--amigo-panel);
+  color: var(--amigo-muted);
+  font-size: .73rem;
+}
+body.amigo-chat .copybtn:hover { background: var(--amigo-accent-soft); color: var(--amigo-ink); }
+body.amigo-chat .followup {
+  min-height: 34px;
+  padding: 7px 10px;
+  border: 1px solid var(--amigo-line);
+  border-radius: 10px;
+  background: var(--amigo-panel);
+  color: var(--amigo-ink);
+  font-size: .76rem;
+}
+body.amigo-chat .followup:hover { border-color: var(--amigo-accent); background: var(--amigo-accent-soft); }
+
+/* Composer stays in document flow; no sticky overlay or focus-driven jump. */
+body.amigo-chat .composer {
+  position: relative;
+  display: flex;
+  width: min(100%, 920px);
+  align-items: flex-end;
+  gap: 7px;
+  margin: 12px auto 8px;
+  padding: 7px 8px;
+  border: 1px solid var(--amigo-line);
+  border-radius: 20px;
+  background: var(--amigo-panel);
+  box-shadow: 0 8px 24px rgba(25, 46, 87, .065);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+body.amigo-chat .composer:focus-within {
+  border-color: var(--amigo-accent);
+  box-shadow: 0 0 0 3px var(--amigo-accent-soft), 0 8px 24px rgba(25, 46, 87, .06);
+}
+body.amigo-chat .composer textarea {
+  min-width: 0;
+  min-height: 44px;
+  max-height: min(190px, 28dvh);
+  padding: 10px 6px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+  color: var(--amigo-ink);
+  caret-color: var(--amigo-accent);
+  font: inherit;
+  font-size: .94rem;
+  line-height: 1.55;
+  resize: none;
+}
+body.amigo-chat .composer textarea::placeholder { color: var(--amigo-muted); opacity: .8; }
+body.amigo-chat .toolbtn {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--amigo-muted);
+}
+body.amigo-chat .toolbtn:hover { background: var(--amigo-accent-soft); color: var(--amigo-ink); }
+body.amigo-chat .toolbtn svg { width: 19px; height: 19px; }
+body.amigo-chat #plusBtn { border-color: var(--amigo-line); background: var(--amigo-page); }
+body.amigo-chat #send {
+  width: 43px;
+  height: 43px;
+  flex: 0 0 43px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--amigo-accent);
+  color: #fff;
+  box-shadow: none;
+}
+body.amigo-chat #send:disabled { background: var(--amigo-line); color: var(--amigo-muted); }
+body.amigo-chat #send:not(:disabled):hover { background: var(--amigo-accent-strong); transform: none; }
+body.amigo-chat #micBtn.on { background: rgba(220, 38, 38, .1); color: #dc2626; }
+
+/* Menus, dialogs and footer */
+body.amigo-chat .menu {
+  border: 1px solid var(--amigo-line);
+  border-radius: 15px;
+  background: var(--amigo-panel);
+  box-shadow: var(--amigo-shadow);
+}
+body.amigo-chat .mitem { min-height: 42px; color: var(--amigo-ink); }
+body.amigo-chat .mitem:hover { background: var(--amigo-accent-soft); }
+body.amigo-chat .mitem svg { width: 18px; height: 18px; }
+body.amigo-chat .mdiv { background: var(--amigo-line); }
+body.amigo-chat .overlay { background: rgba(8, 15, 29, .54); }
+body.amigo-chat .modal {
+  border: 1px solid var(--amigo-line);
+  border-radius: 20px;
+  background: var(--amigo-card);
+  color: var(--amigo-ink);
+  box-shadow: 0 24px 72px rgba(0, 0, 0, .24);
+}
+body.amigo-chat .modal h2 { color: var(--amigo-ink); }
+body.amigo-chat .modal .sub,
+body.amigo-chat .field .hint { color: var(--amigo-muted); }
+body.amigo-chat .field input[type="text"],
+body.amigo-chat .field input[type="password"],
+body.amigo-chat .field select {
+  border-color: var(--amigo-line);
+  border-radius: 11px;
+  background: var(--amigo-page);
+  color: var(--amigo-ink);
+}
+body.amigo-chat .btn.primary { background: var(--amigo-accent); color: #fff; }
+body.amigo-chat .btn.ghost { border-color: var(--amigo-line); background: var(--amigo-page); color: var(--amigo-ink); }
+body.amigo-chat .chatrow { border-color: var(--amigo-line); background: var(--amigo-page); }
+body.amigo-chat .attbar { width: min(100%, 920px); margin-inline: auto; padding-inline: 6px; }
+body.amigo-chat .helpline { width: min(100%, 920px); margin-inline: auto; color: var(--amigo-muted); font-size: .68rem; }
+body.amigo-chat .sarvline { width: min(100%, 920px); margin-inline: auto; color: var(--amigo-muted); }
+body.amigo-chat .sarvline b,
+body.amigo-chat .sarvline .site-version { color: var(--amigo-ink); }
+body.amigo-chat .sitenote { color: var(--amigo-muted); border-color: var(--amigo-line); }
+body.amigo-chat .scrim { background: rgba(8, 15, 29, .48); }
+body.amigo-chat .dlbtn,
+body.amigo-chat .fgo,
+body.amigo-chat #setupBtn { background: var(--amigo-accent); color: #fff; }
+body.amigo-chat .bubble .dlbtn,
+body.amigo-chat .bubble .dlbtn span,
+body.amigo-chat .bubble .dlbtn:hover,
+body.amigo-chat .bubble .dlbtn:focus-visible { color: #fff; text-decoration: none; }
+
+body.amigo-chat :focus-visible {
+  outline: 2px solid var(--amigo-accent);
+  outline-offset: 3px;
+}
+body.amigo-chat .composer textarea:focus,
+body.amigo-chat .composer textarea:focus-visible { outline: 0; box-shadow: none; }
+body.amigo-chat .composer :focus-visible { outline-offset: 1px; }
+body.amigo-chat .sSearch:focus { border-color: var(--amigo-accent); outline: 0; box-shadow: 0 0 0 3px var(--amigo-accent-soft); }
+
+@keyframes amigoFadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@media (max-width: 1024px) {
+  body.amigo-chat .app { padding-inline: 20px; }
+}
+@media (max-width: 860px) {
+  body.amigo-chat #side {
+    position: fixed;
+    z-index: var(--z-drawer, 50);
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(84vw, 320px);
+    padding-top: max(18px, env(safe-area-inset-top));
+    transform: translateX(-103%);
+    transition: transform .22s ease;
+  }
+  body.amigo-chat #side.open { transform: none; }
+  body.amigo-chat #btnMenu { display: grid; }
+  body.amigo-chat .scrim.show { display: block; }
+  body.amigo-chat .engine-status { display: none; }
+  body.amigo-chat .app { padding-inline: 16px; }
+}
+@media (max-width: 700px) {
+  body.amigo-chat .gcards { grid-template-columns: 1fr; gap: 8px; }
+  body.amigo-chat .gcard { min-height: 58px; padding: 12px 14px; }
+}
+@media (max-width: 560px) {
+  body.amigo-chat .app { padding-inline: 11px; }
+  body.amigo-chat .app > header { min-height: 58px; gap: 4px; }
+  body.amigo-chat .brand .star { width: 30px; height: 30px; }
+  body.amigo-chat .brand .star img { width: 24px; height: 24px; }
+  body.amigo-chat .brand h1 { font-size: 1.08rem; }
+  body.amigo-chat .hbtns { gap: 0; }
+  body.amigo-chat .hbtn { width: 36px; height: 38px; }
+  body.amigo-chat #chat { padding: 8px 0 14px; }
+  body.amigo-chat .hero { padding: 3vh 0 15px; }
+  body.amigo-chat .amigo-chat-welcome { padding: 22px 16px; border-radius: 19px; }
+  body.amigo-chat .amigo-chat-copy h2 { font-size: clamp(1.55rem, 7vw, 2rem); }
+  body.amigo-chat .amigo-chat-copy p { font-size: .9rem; }
+  body.amigo-chat .gcard-heading { margin-top: 16px; }
+  body.amigo-chat .msg { margin-bottom: 18px; gap: 8px; }
+  body.amigo-chat .msg.ai .bubble { padding: 14px; border-radius: 7px 16px 16px 16px; }
+  body.amigo-chat .msg.me .bubble { max-width: 90%; padding: 10px 13px; }
+  body.amigo-chat .composer { gap: 4px; margin: 8px auto 6px; padding: 6px; border-radius: 17px; }
+  body.amigo-chat .toolbtn { width: 38px; height: 40px; flex-basis: 38px; }
+  body.amigo-chat #send { width: 40px; height: 40px; flex-basis: 40px; }
+  body.amigo-chat .composer textarea { max-height: min(150px, 23dvh); padding: 9px 2px; font-size: .9rem; }
+  body.amigo-chat .helpline { font-size: .62rem; line-height: 1.5; }
+  body.amigo-chat .sarvline { font-size: .62rem; padding-bottom: max(9px, env(safe-area-inset-bottom)); }
+  body.amigo-chat .copyrow { opacity: 1; }
+}
+@media (hover: none) { body.amigo-chat .copyrow { opacity: 1; } }
+@media (prefers-reduced-transparency: reduce) {
+  body.amigo-chat .composer,
+  body.amigo-chat .modal { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.amigo-chat *,
+  body.amigo-chat *::before,
+  body.amigo-chat *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
 }

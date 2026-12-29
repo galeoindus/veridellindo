@@ -1034,7 +1034,7 @@ body.dark .msg.me .bubble{background:linear-gradient(140deg,rgba(72,76,140,.38),
   .amigo-chat .sarvline .site-version .is-stale { color: var(--red); }
 }
 
-/* Wikimedia-only research context */
+/* Retrieved multi-source research context */
 @layer components {
   .wiki-media{margin-top:12px; max-width:100%;}
   .wiki-media-title{font-size:.65rem; color:var(--muted); font-weight:650; letter-spacing:.035em; margin:0 0 7px;}

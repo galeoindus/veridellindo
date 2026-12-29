@@ -2,8 +2,7 @@
 
 ## What this site holds
 
-Nothing about you. There is no account, no sign-in and no server-side history.
-Chat threads, saved answers and memory notes live in your browser's own storage.
+There is no account or sign-in, and the application does not keep a server-side chat-history database. Chat threads, saved answers and memory notes live in this browser profile. When Amigo answers a factual question, the query is sent to the selected public research providers; when it generates an answer, the submitted conversation context is sent to the configured AI provider. Those providers process requests under their own terms and privacy policies.
 
 **No analytics script runs on any page.** Microsoft Clarity, which used to
 record page views, clicks and a text-masked session replay, was removed in
@@ -13,7 +12,7 @@ allowances and the build step that re-injected it are all gone, and
 The site therefore sets no analytics cookie and sends no page-view data to a
 third party.
 
-When Amigo is used, the message context (and any attached content needed for the request) is sent to this site's `/api/chat` Pages Function, which forwards it to the configured model runtime. The Function does not persist chat history; the browser stores the conversation locally. The model provider receives the submitted content and handles it under its own terms. Search and article requests are separate and go directly to Wikimedia APIs.
+When Amigo is used, the message context (and any attached content needed for the request) is sent to this site's `/api/chat` Pages Function, which forwards it to the configured model runtime. The Function does not persist chat history; the browser stores the conversation locally. The model provider receives the submitted content and handles it under its own terms. Article-reader requests go directly to Wikimedia APIs. Amigo factual retrieval goes through `/api/research`; the question is sent to Wikimedia APIs and, when configured, Brave Search for general/current web results, Crossref for scholarly metadata, and Europe PMC for biomedical records. Brave requires the server-side `BRAVE_SEARCH_API_KEY` secret. Crossref and Europe PMC use public endpoints. The application does not write submitted research queries or chat history to a durable application database. Research API responses are edge-cached for up to four minutes to reduce repeat provider requests; the query is part of the provider request URL where that API requires it. Each selected provider receives the query needed to produce results and may process request metadata under its own privacy policy.
 
 ## Reporting a problem
 
@@ -33,25 +32,25 @@ before it is fixed.
 - No `innerHTML` with model output: markdown is escaped first, then our own tags
   are introduced, and links are limited to http(s).
 
-## connect-src after the Wikimedia-only change
+## Server-side research provider boundary
 
-The chat stopped using external search providers, but `connect-src` kept their
-hosts. A policy that allows a host the code no longer calls is not harmless: it
-is permission waiting for a reason. Two of the entries were public CORS
-proxies — `api.allorigins.win` and `corsproxy.io` — and a proxy in `connect-src`
-lets anything that ever runs on the page relay a request off-site with no
-preflight and no origin check.
+The browser calls only the same-origin `/api/research` endpoint. Wikimedia,
+Brave Search, Crossref and Europe PMC requests are made by the Pages Function,
+not from the browser; their hosts therefore do not belong in browser
+`connect-src`. Brave is enabled only by the server-side
+`BRAVE_SEARCH_API_KEY` secret. The Function uses fixed provider API endpoints,
+never fetches a result URL, and treats retrieved text as untrusted evidence.
 
-Removed: `api.duckduckgo.com`, `api.gdeltproject.org`, `api.stackexchange.com`,
-`hn.algolia.com`, `api.open-meteo.com`, `geocoding-api.open-meteo.com`,
-`api.allorigins.win`, `corsproxy.io`. None of them appears anywhere in
-`assets/js/`, `amigo/` or `functions/`; the libraries the site still reads
-(`cdn.jsdelivr.net`, `cdnjs.cloudflare.com` for pdf.js), translation
-(`translate.googleapis.com`, `api.mymemory.translated.net`), the open-library
-and archive hosts the Research Desk uses, and the Wikimedia families all stay.
+The browser still needs the hosts it actually calls: Wikimedia families for
+article/search/translation features; the libraries the site reads
+(`cdn.jsdelivr.net`, `cdnjs.cloudflare.com` for pdf.js); translation
+(`translate.googleapis.com`, `api.mymemory.translated.net`); and the
+open-library/archive hosts the Research Desk uses. A server-side provider must
+not be added to browser `connect-src` simply because it appears in the research
+stack.
 
-`test/security-headers.test.mjs` now holds the line: the retired providers and
-the public proxies must not return, `script-src` may not regain
-`'unsafe-inline'`, `'unsafe-eval'` or a wildcard, and the transport, framing and
-permissions headers must stay set. A future feature that needs a new host adds
-it deliberately, with a test change, rather than by re-widening the policy.
+`test/security-headers.test.mjs` and `test/csp-connect-src.test.mjs` hold this
+boundary: retired browser-side providers and public CORS proxies must not return,
+`script-src` may not regain `'unsafe-inline'`, `'unsafe-eval'` or a wildcard,
+and transport, framing and permissions headers must remain set. A future
+feature that needs a new browser host must add it deliberately, with a test.

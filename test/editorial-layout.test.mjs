@@ -125,7 +125,7 @@ test('Amigo loads one deliberate stylesheet stack and shows its welcome', async 
   const html = await read('amigo', 'index.html');
   const css = await read('amigo', 'redesign.css');
   assert.equal((html.match(/rel="stylesheet"/g) || []).length, 5);
-  assert.match(html, /Hi, I’m Amigo\./);
+  assert.match(html, /What would you like to understand\?/);
   assert.match(html, /id="chatMessages"/);
   assert.match(html, /assets\/js\/global-theme\.js/);
   assert.match(html, /data-theme-toggle/);

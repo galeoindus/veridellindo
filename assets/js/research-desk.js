@@ -213,7 +213,7 @@ import { answerFor, toMarkdown } from './research-answer.js';
     $('[data-selection-toolbar]').hidden = selected.size === 0;
     const countNode = $('[data-selected-count]'); if (countNode) countNode.textContent = String(selected.size);
     if (!currentResults.length) {
-      resultsList.innerHTML = `<div class="no-results"><span class="no-results-icon">${icons.search}</span><h3>No matching articles found</h3><p>Wikipedia did not return results for this search in ${esc(langName(prefs.language))}. Try a shorter topic, a person's full name, or switch the article language.</p><button type="button" data-action="retry">Try this search again ↗</button></div>`;
+      resultsList.innerHTML = `<div class="no-results"><span class="no-results-icon">${icons.search}</span><h3>No matching articles found</h3><p>Wikipedia did not return results for this search in ${esc(langName(prefs.language))}. Try a shorter topic, a person's full name, or switch the article language.</p><button type="button" data-action="retry">Try this search again</button></div>`;
     } else {
       resultsList.innerHTML = currentResults.map((source, i) => resultCard(source, i, { compact: resultView === 'compact' })).join('');
     }
@@ -278,10 +278,10 @@ import { answerFor, toMarkdown } from './research-answer.js';
         // request's abort replaced the new panel with "Search cancelled".
         if (requestController !== controller) return;
         if (error?.name === 'AbortError') {
-          resultsList.innerHTML = `<div class="no-results"><span class="no-results-icon">${icons.search}</span><h3>Search cancelled</h3><p>Your search was stopped. No answer was generated and no request is still running.</p><button type="button" data-action="retry">Try again ↗</button></div>`;
+          resultsList.innerHTML = `<div class="no-results"><span class="no-results-icon">${icons.search}</span><h3>Search cancelled</h3><p>Your search was stopped. No answer was generated and no request is still running.</p><button type="button" data-action="retry">Try again</button></div>`;
           $('[data-results-count]').textContent = 'Cancelled';
         } else {
-          resultsList.innerHTML = `<div class="no-results"><span class="no-results-icon">!</span><h3>Could not reach Wikipedia</h3><p>${esc(error?.message || 'A network error interrupted this search.')} This browser-only tool needs an internet connection to reach the public source API. No API key is needed.</p><button type="button" data-action="retry">Retry search ↗</button></div>`;
+          resultsList.innerHTML = `<div class="no-results"><span class="no-results-icon">!</span><h3>Could not reach Wikipedia</h3><p>${esc(error?.message || 'A network error interrupted this search.')} This browser-only tool needs an internet connection to reach the public source API. No API key is needed.</p><button type="button" data-action="retry">Retry search</button></div>`;
           $('[data-results-count]').textContent = 'Connection error';
         }
         return;
@@ -358,7 +358,7 @@ import { answerFor, toMarkdown } from './research-answer.js';
   }
   function renderHistoryPage() {
     const box = $('[data-history-full]');
-    box.innerHTML = savedSearches.searches.length ? savedSearches.searches.map((s) => `<article class="history-row"><span class="history-row-icon">${icons.search}</span><div class="history-row-copy"><strong>${esc(s.query)}</strong><small>${esc(langName(s.language))} · ${Number(s.count) || 0} sources · ${esc(relativeDate(s.timestamp))}</small></div><div class="history-row-actions"><button type="button" data-repeat-search="${esc(s.query)}" data-repeat-language="${esc(s.language)}">Search again ↗</button><button type="button" data-delete-history="${esc(s.query)}" data-delete-language="${esc(s.language)}" aria-label="Delete search">×</button></div></article>`).join('') : '<div class="library-empty"><h3>No recent searches</h3><p>Your recent search queries will appear here after you search.</p></div>';
+    box.innerHTML = savedSearches.searches.length ? savedSearches.searches.map((s) => `<article class="history-row"><span class="history-row-icon">${icons.search}</span><div class="history-row-copy"><strong>${esc(s.query)}</strong><small>${esc(langName(s.language))} · ${Number(s.count) || 0} sources · ${esc(relativeDate(s.timestamp))}</small></div><div class="history-row-actions"><button type="button" data-repeat-search="${esc(s.query)}" data-repeat-language="${esc(s.language)}">Search again</button><button type="button" data-delete-history="${esc(s.query)}" data-delete-language="${esc(s.language)}" aria-label="Delete search">×</button></div></article>`).join('') : '<div class="library-empty"><h3>No recent searches</h3><p>Your recent search queries will appear here after you search.</p></div>';
   }
   function showModal(title, kicker, body, footnote = 'Source excerpts are quoted, not synthesized.') {
     lastFocus = document.activeElement;
@@ -370,7 +370,7 @@ import { answerFor, toMarkdown } from './research-answer.js';
   function compareSelected() {
     const items = currentResults.filter((s) => selected.has(idFor(s)));
     if (items.length < 2) { toastMessage('Select at least two sources to compare them.'); return; }
-    const body = `<div class="compare-grid">${items.map((s, i) => `<article class="compare-source"><header><span>${String(i + 1).padStart(2, '0')}</span><h3>${esc(s.title)}</h3></header><p>${esc(s.extract || s.snippet || 'No excerpt available.')}</p><a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener noreferrer">Open original article ↗</a></article>`).join('')}</div>`;
+    const body = `<div class="compare-grid">${items.map((s, i) => `<article class="compare-source"><header><span>${String(i + 1).padStart(2, '0')}</span><h3>${esc(s.title)}</h3></header><p>${esc(s.extract || s.snippet || 'No excerpt available.')}</p><a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener noreferrer">Open original article</a></article>`).join('')}</div>`;
     showModal('Compare source excerpts', 'SIDE-BY-SIDE READING', body, 'This comparison shows original excerpts side by side. It does not infer which source is correct.');
   }
   function showShortcuts() {

@@ -51,7 +51,7 @@ One answer, in one place, so the docs stop disagreeing:
 | Dashboard secrets | `OPENROUTER_API_KEY` (optional). `functions/api/_ai.js` reads it, and when it is set `textProviderChain` puts `openrouter` **first** — see the file, not this table, for the order. Optional companions: `OPENROUTER_MODEL`, `OPENROUTER_ALLOWED_MODELS` |
 | Default request path | Auto tries OpenRouter when `OPENROUTER_API_KEY` is a Pages Secret, then Workers AI. The client may ask for a model; the Function checks it against a server-owned allowlist |
 | Fallback | Workers AI answers when OpenRouter fails or is not configured (`textProviderChain` in `functions/api/_ai.js`), and the response carries `fallbackReason`. With neither provider the turn reports that it could not answer |
-| Research | `/api/research` runs before every ordinary text answer: query fan-out plus Wikipedia, Wikidata, Wikimedia Commons and relevant Wikimedia sister projects only; third-party search providers are disabled |
+| Research | Intent-aware `/api/research`: writing/code/translation tasks skip lookup; factual requests use Wikimedia, optional Brave Search, Crossref and Europe PMC as appropriate. All provider calls are server-side. |
 | Google Gemini | Not integrated in this checkout; add a dedicated server-side adapter only after the API, budget, grounding and citation contracts are approved |
 
 The active Pages Functions do not read `AI_PROVIDER`, `WORKERS_AI_MODEL`,

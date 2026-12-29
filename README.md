@@ -2,9 +2,9 @@
 
 **Every answer, with its source.**
 
-Veridellindo is a Wikimedia knowledge research and discovery platform. Ask a question, or open a topic, and get a direct answer in question-by-question lines, a topic-wise breakdown, the facts from the infobox, and every source with a link back to Wikipedia.
+Veridellindo is a source-first knowledge and discovery platform. Ask a question, or open a topic, and get a direct answer in question-by-question lines, a topic-wise breakdown, the facts from the infobox, and traceable references.
 
-It is a **static single-page application** — plain HTML, CSS and ES modules with no frontend bundler — plus Cloudflare Pages Functions for Amigo chat and image generation. Before every ordinary text answer, Amigo calls the same-origin Wikimedia-only research endpoint; it does not run a browser-side multi-provider search stack. Cloudflare Pages runs a small Node build step to stamp each deployment and bundle the stylesheets. The reader also fetches Wikipedia and Wikidata content from public Wikimedia APIs. Text generation can use an optional OpenRouter secret or the Cloudflare Workers AI binding declared by the Pages project.
+It is a **static single-page application** — plain HTML, CSS and ES modules with no frontend bundler — plus Cloudflare Pages Functions for Amigo chat and image generation. Amigo classifies the request before retrieval: writing, coding, translation and other transformation tasks are handled directly; factual questions use the same-origin research endpoint, which selects relevant Wikimedia references, optional Brave web search, Crossref scholarly metadata and Europe PMC biomedical records. Provider calls run server-side; the browser does not hold search credentials. Cloudflare Pages runs a small Node build step to stamp each deployment and bundle the stylesheets. The reader also fetches Wikipedia and Wikidata content from public Wikimedia APIs. Text generation can use an optional OpenRouter secret or the Cloudflare Workers AI binding declared by the Pages project.
 
 ### A note on the 6.11.0 mascot
 
@@ -156,7 +156,7 @@ shows which level is active.
 
 The default ranker is keyword overlap with a rough IDF weighting. The optional **Understand meaning** switch loads a small open sentence-embedding model (`Xenova/all-MiniLM-L6-v2`, about 23 MB, once) via transformers.js and re-orders the same sentences by cosine similarity. In this extractive mode nothing is generated — every sentence is quoted from the article, and the ranking only chooses the order.
 
-The Pages Function at `/api/chat` answers through a server-side provider gateway: OpenRouter is preferred when its Cloudflare Pages Secret is configured; otherwise the Cloudflare Workers AI binding is used. The provider credential never reaches the browser. Before every ordinary text reply, `/api/research` classifies the question, plans up to three focused sub-queries, and retrieves numbered evidence only from Wikipedia, Wikidata, Wikimedia Commons and contextually relevant Wikimedia sister projects (Wiktionary, Wikinews, Wikivoyage, Wikisource, Wikibooks and Wikiversity). No Google, DuckDuckGo, GDELT, third-party search engine, aggregator, arbitrary URL reader or non-Wikimedia research provider is part of the chat path. Replies cite the numbered Wikimedia evidence; the page shows sources, available Commons media with author/licence details, retrieval limitations and varied follow-up prompts. This is a Wikimedia-grounded workflow inspired by publicly documented search-answer principles, not Google AI Mode or Gemini Search grounding. Amigo keeps conversation history in IndexedDB on the reader's device.
+The Pages Function at `/api/chat` answers through a server-side provider gateway: OpenRouter is preferred when its Cloudflare Pages Secret is configured; otherwise the Cloudflare Workers AI binding is used. The provider credential never reaches the browser. Before answering, `/api/research` classifies the request: routine writing, coding, translation and formatting tasks skip retrieval; factual requests plan up to three focused sub-queries and select sources by intent. Wikimedia projects provide reference material; optional Brave Search supports general/current web queries when `BRAVE_SEARCH_API_KEY` is configured; Crossref provides scholarly metadata; and Europe PMC adds biomedical records when relevant. Provider calls run server-side and only approved numbered evidence is passed to answer generation. Replies cite available sources, identify snippet limitations, show Commons media with author/licence details where available, and offer concise follow-up prompts. Amigo keeps conversation history in IndexedDB on the reader's device.
 
 ### Reading progress in the contents
 
@@ -544,3 +544,16 @@ Veridellindo is an independent reader and is **not affiliated with or endorsed b
 Amigo now stores multi-turn conversations as local sessions with resumable checkpoints. Follow-up context is scoped to the selected chat and sent in a bounded window; research answers still require support from the fresh Wikipedia passages for that turn. Sessions are stored in the current browser profile only and do not sync across devices. Avoid entering sensitive personal data or credentials.
 
 The shared preferences panel offers system/light/dark appearance, Balanced/Glass/Soft/Clay surface styles, compact/comfortable/wide reading width and standard/large/extra-large article text. Glass and clay effects are intentionally limited to interface chrome and focal cards; reading content stays opaque for legibility.
+
+### Optional research providers
+
+General web and current-event search uses Brave Search only when the Pages Secret
+`BRAVE_SEARCH_API_KEY` is configured. Add it under Cloudflare Pages → Settings
+→ Variables and Secrets; never put it in client-side code or a tracked `.env`
+file. Brave Search is a commercial API and account/plan limits apply.
+Scholarly metadata is queried from Crossref, and biomedical records from Europe
+PMC, without an API key. Optionally set `CROSSREF_MAILTO` to a monitored contact
+address for polite API identification. These providers receive the search query
+that is needed for the lookup; `/api/research` does not persist the question or
+chat history. Without the Brave secret, the app must disclose that live general
+web verification is unavailable rather than presenting Wikimedia as live news.

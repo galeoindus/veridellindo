@@ -16,6 +16,58 @@ entry is a commit list was written up from `git log` by
 history table at the top of that file predates this repository and is in
 [`HISTORY.md`](HISTORY.md).
 
+## 7.2.4 — 2026-12-29
+
+### Changed — Amigo conversation design and intent-aware research
+
+- Rebuilt the Amigo workspace surface around one page-level design system,
+  with a calmer hierarchy, consistent spacing, responsive message layout and
+  a composer that remains in normal document flow.
+- Removed the duplicate capability catalogue from the welcome screen. Three
+  example questions now act as direct prompt buttons and match the first-load
+  fallback markup.
+- Stopped the app from forcing focus back to the message textarea after a
+  reply or at page load; mobile users no longer get pulled back to the composer
+  by an unsolicited focus call. Explicit voice transcription still places the
+  transcript in the input.
+- Tightened automatic skill routing so generic terms such as “trend”, “data”,
+  “analysis” and “interface” do not hijack ordinary questions.
+- Made research intent-aware: transformation tasks skip lookup; factual
+  questions use relevant Wikimedia references; current/general web research
+  can use optional server-side Brave Search; scholarly and biomedical prompts
+  can also use Crossref and Europe PMC. Added constrained query planning with
+  deterministic fallback and source-grounded follow-up prompts.
+- Removed detached decorative arrow glyphs from clickable navigation and
+  article-card actions.
+- Clarified privacy copy about external provider processing and the four-minute
+  edge response cache.
+
+### Fixed
+
+- Implemented missing research query-planner and follow-up helpers that the
+  retrieval endpoint already referenced.
+- Made travel requests resolve as research rather than being swallowed by
+  generic task classification.
+- Expanded intent tests for natural lead-ins such as “help me write” and
+  “help me debug”.
+- **The article-link underline stays.** The 7.2.4 archive had removed it; axe
+  then failed every article page that carries prose — 3,416 links across seven
+  pages — because the indigo link (#2f2b69) and the ink text (#191636) are
+  1.38:1 apart, so colour was the only cue (WCAG 1.4.1). Restored at full
+  colour, and `test/amigo-layout.test.mjs` pins it.
+- The tests that pinned the old worker message, the old welcome copy, the old
+  privacy wording and the old skill-routing regex were updated to the new
+  behaviour, and the new audit record is listed in `docs/README.md`.
+
+### Validation
+
+- `node --test` — 501 passed, 0 failed (Node 26.15.1).
+- `npm run check` — 149 JavaScript modules, 31 HTML routes, 22 article frames.
+- `npm run doctor` — 6 of 6; `node scripts/deep-audit.mjs` — no errors, the one
+  existing warning (173 `!important` rules in `reconstruction.css`).
+- Browser checks — axe: no violations on any page; site sweep: 30 routes clean;
+  layout check: all viewports pass.
+
 ## 7.2.3 — 2026-12-28
 
 ### Changed — the home header, without the dark strip

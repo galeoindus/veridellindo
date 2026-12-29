@@ -2,7 +2,7 @@
  *
  * _headers is not code, so nothing else in the suite would notice if the CSP
  * quietly regained a host that the client no longer uses. It did: after the
- * chat became Wikimedia-only, connect-src still named DuckDuckGo, GDELT,
+ * chat research moved server-side, connect-src still named retired providers,
  * Stack Exchange, Hacker News, two weather APIs and — the ones that matter —
  * two public CORS proxies, api.allorigins.win and corsproxy.io. A proxy in
  * connect-src is an exfiltration path for anything that ever runs on the page,

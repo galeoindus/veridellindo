@@ -38,7 +38,7 @@ export function sectionHead({ title, iconName = '', more, moreLabel = t('viewAll
   const wrap = el('div', { class: className });
   wrap.append(left);
   if (more) {
-    wrap.append(el('a', { class: 'rail-more', href: more, html: `${esc(moreLabel)} →` }));
+    wrap.append(el('a', { class: 'rail-more', href: more, text: moreLabel }));
   }
   return wrap;
 }
@@ -52,7 +52,7 @@ export function bandHead({ title, iconName = '', blurb = '', more, moreLabel = t
   }));
   if (blurb) left.append(el('p', { text: blurb }));
   head.append(left);
-  if (more) head.append(el('a', { class: 'rail-more', href: more, html: `${esc(moreLabel)} →` }));
+  if (more) head.append(el('a', { class: 'rail-more', href: more, text: moreLabel }));
   return head;
 }
 
@@ -247,7 +247,7 @@ export function rowCta({ title, lang, wikiUrl }) {
   if (wikiUrl) {
     row.append(el('a', {
       class: 'btn btn-ghost', href: wikiUrl, target: '_blank', rel: 'noopener noreferrer',
-      html: `${esc(t('readOnWikipedia'))} ↗`,
+      html: `${esc(t('readOnWikipedia'))}`,
     }));
   }
   return row;

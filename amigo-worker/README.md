@@ -42,7 +42,7 @@ recommended path and needs no separate deployment.
 | `GET /health` | Which bindings this Worker can see. |
 | `POST /v1/chat/completions` | Workers AI. Vision when an image is attached. |
 | `POST /v1/images/generations` | FLUX.1 schnell on Workers AI. |
-| `GET /api/search` | Retired; returns HTTP 410. External search providers are disabled. |
+| `GET /api/search` | Retired; returns HTTP 410. Use the main Pages site `/api/research` endpoint for intent-aware server-side source retrieval. |
 
 ## Deploy
 
@@ -71,7 +71,7 @@ page calls it.
 
 ## Secrets
 
-The Worker uses Cloudflare Workers AI through the `AI` binding in `wrangler.jsonc`. It does not accept or store any search-provider API keys. The main Pages deployment performs evidence retrieval through its Wikimedia-only `/api/research` route.
+The Worker uses Cloudflare Workers AI through the `AI` binding in `wrangler.jsonc`. It does not accept or store any search-provider API keys. The main Pages deployment performs intent-aware evidence retrieval through `/api/research`: Wikimedia, optional Brave Search, Crossref and Europe PMC are queried server-side as appropriate. The Worker itself does not hold search-provider keys.
 
 An earlier version of this Worker also carried a fallback to a second provider
 across twelve numbered key slots. That structure is gone from the Worker, from

@@ -70,6 +70,7 @@ They are kept as written — a later release does not rewrite an earlier finding
 | [AUDIT-2026-12-25-HISTORY.md](AUDIT-2026-12-25-HISTORY.md) | History verification — every commit, tag, release and build stamp against the commit it names, 25 December 2026, v7.1.48 |
 | [AUDIT-2026-12-27.md](AUDIT-2026-12-27.md) | Deep audit — the red CI, the invalid release workflow and the blocked source logos, 27 December 2026, v7.1.50 |
 | [AUDIT-2026-12-28.md](AUDIT-2026-12-28.md) | Deep audit and the home page rebuilt in the UIDAI design language, 28 December 2026, v7.1.50 |
+| [AUDIT-2026-12-29-AMIGO-RESEARCH-REDESIGN.md](AUDIT-2026-12-29-AMIGO-RESEARCH-REDESIGN.md) | Amigo conversation design and intent-aware research, 29 December 2026, v7.2.4 |
 
 ## How this folder is kept honest
 

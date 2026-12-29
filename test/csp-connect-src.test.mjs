@@ -1,5 +1,5 @@
 /* Every host the browser actually fetches must be in the page's own CSP.
- * Research retrieval now runs server-side through the Wikimedia-only Pages
+ * Research retrieval now runs server-side through the multi-source Pages
  * Function. This test still checks remaining client integrations, while the
  * source-boundary test below prevents old third-party search connectors from
  * returning to the chat bundle. */
@@ -137,7 +137,7 @@ test('every host the client fetches is allowed by connect-src', () => {
   assert.deepEqual(missing, [], `these fetch targets are blocked by the site's own CSP: ${missing.join(', ')}`);
 });
 
-test('the chat bundle no longer contains third-party search providers', () => {
+test('the browser bundle never embeds server-side search providers or credentials', () => {
   const app = readFileSync(join(ROOT, 'amigo', 'app.js'), 'utf8');
   /* One anchored pattern rather than ten loose ones. An unanchored host
      pattern matched the same name inside a longer host, and the failure said

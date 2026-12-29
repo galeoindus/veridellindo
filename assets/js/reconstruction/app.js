@@ -165,9 +165,8 @@ function searchForm(value = '', placeholder = 'Search Wikipedia articles') {
   return `<form class="search-box" data-search-form><input name="q" value="${esc(value)}" type="search" autocomplete="off" aria-label="Search Wikipedia articles" placeholder="${esc(placeholder)}" required><button type="submit">Search</button></form>`;
 }
 
-/* The home page's service cards (the UIDAI card system: a white 12px card
- * with an icon, a title, one line of copy and a round arrow button). The four
- * icons are the same inline stroke drawings the static page carries. */
+/* The home page's service cards are whole-card links with one icon, a title
+ * and one line of supporting copy. No detached arrow control is needed. */
 const HOME_ICONS = {
   book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M8 7h8M8 11h6"/></svg>',
   compass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>',
@@ -194,7 +193,7 @@ async function renderHome(token) {
     '</section>' +
 
     '<section class="u-panel u-panel-lavender" aria-labelledby="homeStartTitle">' +
-      '<div class="u-panel-head"><h2 id="homeStartTitle">Start here</h2><a class="u-btn-outline" href="/articles/">View all articles <span aria-hidden="true">→</span></a></div>' +
+      '<div class="u-panel-head"><h2 id="homeStartTitle">Start here</h2><a class="u-btn-outline" href="/articles/">View all articles</a></div>' +
       '<div class="u-card-grid">' +
         homeServiceCard('/articles/', 'book', 'Article library', '22 complete, source-linked articles, from the Himalayas to the Unified Payments Interface.') +
         homeServiceCard('/topics/', 'compass', 'Topics', 'Science, history, geography, culture, mathematics and computing.') +
@@ -232,12 +231,12 @@ async function renderHome(token) {
     '</section>' +
 
     '<section class="u-panel" aria-labelledby="homePopularTitle">' +
-      '<div class="u-panel-head"><h2 id="homePopularTitle">Popular right now</h2><a class="u-btn-outline" href="/articles/">Explore the article library <span aria-hidden="true">→</span></a></div>' +
+      '<div class="u-panel-head"><h2 id="homePopularTitle">Popular right now</h2><a class="u-btn-outline" href="/articles/">Explore the article library</a></div>' +
       '<div id="homePopular" class="article-grid-cards"><p class="loading-state">Finding popular articles…</p></div>' +
     '</section>' +
 
     '<section class="u-stats" aria-labelledby="homeStatsTitle">' +
-      '<div class="u-stats-head"><h2 id="homeStatsTitle">A knowledge reader, in numbers</h2><a href="/articles/">Browse the library <span aria-hidden="true">→</span></a></div>' +
+      '<div class="u-stats-head"><h2 id="homeStatsTitle">A knowledge reader, in numbers</h2><a href="/articles/">Browse the library</a></div>' +
       '<div class="u-stats-row">' +
         '<div class="u-stat"><b>22</b><span>published articles</span></div>' +
         '<div class="u-stat"><b>117</b><span>languages to read in</span></div>' +
@@ -250,7 +249,7 @@ async function renderHome(token) {
       '<a class="amigo-promo-card" href="/amigo/">' +
         '<span class="amigo-promo-mark" aria-hidden="true">✦</span>' +
         '<span class="amigo-promo-copy"><strong>Ask a question. Follow the evidence.</strong><span>Research a topic, shape an idea or get a clear explanation with sources you can open.</span></span>' +
-        '<span class="amigo-promo-action">Start a chat ↗</span>' +
+        '<span class="amigo-promo-action">Start a chat</span>' +
       '</a>' +
     '</section>';
   const popular = document.getElementById('homePopular');
@@ -309,7 +308,7 @@ async function renderHomeArticleOfDay(mount, token) {
     const article = await resolveAotdArticle({ api: wiki }, language);
     if (token !== renderToken || !mount.isConnected) return;
     if (!article?.title || !article.thumb?.src) {
-      mount.innerHTML = '<div class="home-feature-empty"><img class="home-feature-fallback" src="' + brandImageFallback() + '" alt="Veridellindo logo" width="76" height="76"><strong>Today’s featured article is temporarily unavailable.</strong><p>Explore the complete curated collection in the article library.</p><a href="/articles/">Browse all articles ↗</a></div>';
+      mount.innerHTML = '<div class="home-feature-empty"><img class="home-feature-fallback" src="' + brandImageFallback() + '" alt="Veridellindo logo" width="76" height="76"><strong>Today’s featured article is temporarily unavailable.</strong><p>Explore the complete curated collection in the article library.</p><a href="/articles/">Browse all articles</a></div>';
       return;
     }
     const href = articleHref(article.title);
@@ -326,7 +325,7 @@ async function renderHomeArticleOfDay(mount, token) {
           '<h3><a href="' + href + '">' + esc(article.title) + '</a></h3>' +
           (article.description ? '<p class="home-featured-description">' + esc(article.description) + '</p>' : '') +
           '<p class="home-featured-extract">' + esc((article.extract || '').replace(/\s+/g, ' ').trim().slice(0, 230)) + '</p>' +
-          '<a class="home-featured-link" href="' + href + '">Read the article <span aria-hidden="true">↗</span></a>' +
+          '<a class="home-featured-link" href="' + href + '">Read the article </a>' +
           '<p class="home-featured-credit">Source: Wikipedia · ' + esc(language) + ' edition</p>' +
         '</div>' +
       '</article>';
@@ -343,7 +342,7 @@ async function renderHomeArticleOfDay(mount, token) {
     /* The failure path is image-fallback.js's; see the note above. */
   } catch {
     if (token === renderToken && mount.isConnected) {
-      mount.innerHTML = '<div class="home-feature-empty"><img class="home-feature-fallback" src="' + brandImageFallback() + '" alt="Veridellindo logo" width="76" height="76"><strong>Today’s article could not be loaded.</strong><p>Please visit the article library while the featured feed is unavailable.</p><a href="/articles/">Browse all articles ↗</a></div>';
+      mount.innerHTML = '<div class="home-feature-empty"><img class="home-feature-fallback" src="' + brandImageFallback() + '" alt="Veridellindo logo" width="76" height="76"><strong>Today’s article could not be loaded.</strong><p>Please visit the article library while the featured feed is unavailable.</p><a href="/articles/">Browse all articles</a></div>';
     }
   }
 }
@@ -354,7 +353,7 @@ async function renderHomePictureOfDay(mount, token) {
     const picture = await wiki.pictureOfDay(language, new Date());
     if (token !== renderToken || !mount.isConnected) return;
     if (!picture?.src) {
-      mount.innerHTML = '<div class="home-feature-empty"><img class="home-feature-fallback" src="' + brandImageFallback() + '" alt="Veridellindo logo" width="76" height="76"><strong>Today’s picture is temporarily unavailable.</strong><p>The Commons picture feed can be checked again later.</p><a href="https://commons.wikimedia.org/wiki/Main_Page" target="_blank" rel="noopener noreferrer">Explore Wikimedia Commons ↗</a></div>';
+      mount.innerHTML = '<div class="home-feature-empty"><img class="home-feature-fallback" src="' + brandImageFallback() + '" alt="Veridellindo logo" width="76" height="76"><strong>Today’s picture is temporarily unavailable.</strong><p>The Commons picture feed can be checked again later.</p><a href="https://commons.wikimedia.org/wiki/Main_Page" target="_blank" rel="noopener noreferrer">Explore Wikimedia Commons</a></div>';
       return;
     }
     /* The Commons payload is data, not markup: an escaped `javascript:` URL is
@@ -377,13 +376,13 @@ async function renderHomePictureOfDay(mount, token) {
           '<strong>' + esc(picture.title || 'Picture of the day') + '</strong>' +
           (picture.description ? '<span>' + esc(picture.description.slice(0, 180)) + '</span>' : '') +
           (credit || licence?.type ? '<small>' + (credit ? 'Photo: ' + esc(credit) : '') + (credit && licence?.type ? ' · ' : '') + (licence?.type ? '<a href="' + esc(licence.url || page) + '" target="_blank" rel="license noopener noreferrer">' + esc(licence.type) + '</a>' : '') + '</small>' : '') +
-          '<a class="home-picture-source" href="' + esc(page) + '" target="_blank" rel="noopener noreferrer">View image &amp; attribution ↗</a>' +
+          '<a class="home-picture-source" href="' + esc(page) + '" target="_blank" rel="noopener noreferrer">View image &amp; attribution</a>' +
         '</figcaption>' +
       '</figure>';
     /* The failure path is image-fallback.js's; see the note above. */
   } catch {
     if (token === renderToken && mount.isConnected) {
-      mount.innerHTML = '<div class="home-feature-empty"><img class="home-feature-fallback" src="' + brandImageFallback() + '" alt="Veridellindo logo" width="76" height="76"><strong>Picture of the day could not be loaded.</strong><p>Wikimedia Commons remains available to browse.</p><a href="https://commons.wikimedia.org/wiki/Main_Page" target="_blank" rel="noopener noreferrer">Browse Commons ↗</a></div>';
+      mount.innerHTML = '<div class="home-feature-empty"><img class="home-feature-fallback" src="' + brandImageFallback() + '" alt="Veridellindo logo" width="76" height="76"><strong>Picture of the day could not be loaded.</strong><p>Wikimedia Commons remains available to browse.</p><a href="https://commons.wikimedia.org/wiki/Main_Page" target="_blank" rel="noopener noreferrer">Browse Commons</a></div>';
     }
   }
 }
@@ -523,7 +522,7 @@ function makeEndmatter(refs, notes, wikiUrl) {
   const attribution = document.createElement('section');
   attribution.className = 'article-attribution';
   attribution.id = 'article-sources';
-  attribution.innerHTML = `<p>Article text and reference markers are taken from the Wikimedia source listed below. Article text is available under the Creative Commons Attribution-ShareAlike licence (CC BY-SA 4.0).</p><p><a href="${esc(wikiUrl)}" target="_blank" rel="noopener noreferrer">Open the original Wikipedia article ↗</a></p><p>Veridellindo is an independent reader and is not affiliated with or endorsed by the Wikimedia Foundation.</p>`;
+  attribution.innerHTML = `<p>Article text and reference markers are taken from the Wikimedia source listed below. Article text is available under the Creative Commons Attribution-ShareAlike licence (CC BY-SA 4.0).</p><p><a href="${esc(wikiUrl)}" target="_blank" rel="noopener noreferrer">Open the original Wikipedia article</a></p><p>Veridellindo is an independent reader and is not affiliated with or endorsed by the Wikimedia Foundation.</p>`;
   end.append(attribution);
   return end;
 }
@@ -758,7 +757,7 @@ async function renderArticle(route, token) {
   page.append(tabs);
   const toolbar = document.createElement('div');
   toolbar.className = 'article-toolbar article-actions';
-  toolbar.innerHTML = `<button type="button" data-bookmark="${esc(title)}" data-lang="${esc(lang)}">☆ Save</button><a href="${esc(wikiUrl)}" target="_blank" rel="noopener noreferrer">Read on Wikipedia ↗</a><a href="/amigo/?q=${encodeURIComponent(title)}">Ask Amigo</a><button type="button" data-translate-toggle aria-expanded="false" aria-controls="article-translate">Translate</button><span class="article-meta-line" id="articleMeta">Loading complete article…</span>`;
+  toolbar.innerHTML = `<button type="button" data-bookmark="${esc(title)}" data-lang="${esc(lang)}">☆ Save</button><a href="${esc(wikiUrl)}" target="_blank" rel="noopener noreferrer">Read on Wikipedia</a><a href="/amigo/?q=${encodeURIComponent(title)}">Ask Amigo</a><button type="button" data-translate-toggle aria-expanded="false" aria-controls="article-translate">Translate</button><span class="article-meta-line" id="articleMeta">Loading complete article…</span>`;
   page.append(toolbar);
   const translatePanel = document.createElement('section');
   translatePanel.id = 'article-translate';
@@ -841,7 +840,7 @@ async function renderArticle(route, token) {
     documentNode.style.overflow = 'visible';
   } catch (err) {
     if (token !== renderToken || err?.name === 'AbortError') return;
-    layout.innerHTML = `<div class="article-error"><strong>Article unavailable.</strong><p>${esc(errorMessage(err))}</p><p>Try again, or open the original source directly.</p><p><a href="${esc(wikiUrl)}" target="_blank" rel="noopener noreferrer">Open ${esc(lang)}.wikipedia.org ↗</a></p><button class="primary-button" type="button" data-retry-article>Try again</button></div>`;
+    layout.innerHTML = `<div class="article-error"><strong>Article unavailable.</strong><p>${esc(errorMessage(err))}</p><p>Try again, or open the original source directly.</p><p><a href="${esc(wikiUrl)}" target="_blank" rel="noopener noreferrer">Open ${esc(lang)}.wikipedia.org</a></p><button class="primary-button" type="button" data-retry-article>Try again</button></div>`;
   }
 }
 
@@ -1073,7 +1072,7 @@ function renderAsk(route) {
   const q = route.query.get('q') || '';
   updateMetadata('Ask Amigo', 'Ask Amigo to research a question and provide a source-linked explanation.');
   shellPage('Research assistant', 'Ask Amigo', 'For an explanation or multi-step research, continue to the Amigo assistant. The article reader remains focused on the complete source document.');
-  main.insertAdjacentHTML('beforeend', `${searchForm(q, 'Write your question')}<p style="margin-top:14px"><a class="primary-button" href="/amigo/${q ? `?q=${encodeURIComponent(q)}` : ''}">Continue with Amigo ↗</a></p>`);
+  main.insertAdjacentHTML('beforeend', `${searchForm(q, 'Write your question')}<p style="margin-top:14px"><a class="primary-button" href="/amigo/${q ? `?q=${encodeURIComponent(q)}` : ''}">Continue with Amigo</a></p>`);
 }
 /* The four legal pages carry their real text, not a one-line summary. These
  * paragraphs are the ones the site published before this frontend: the same
@@ -1086,7 +1085,7 @@ const LEGAL_PAGES = {
     body: [
       'Veridellindo is an independent, source-led knowledge reader. It brings together Wikimedia projects, public book and archive catalogues, and scholarly metadata, then links readers back to the original records. Its own source code is published under the MIT licence. The project is not endorsed by the Wikimedia Foundation or the other services it links to.',
       'The article reader presents source material and should be distinguished from Amigo responses, which may be AI-generated. A model-generated explanation is not itself a primary source: open the linked evidence and check important claims against it.',
-      'Amigo at /amigo/ is the site’s conversational assistant. General factual questions are researched through Wikimedia before answer generation; questions about Veridellindo itself use the built-in site guide and published article catalogue. Text requests go to this site’s same-origin /api/chat endpoint and then to the configured provider: OpenRouter when OPENROUTER_API_KEY is set as a Cloudflare Pages Secret, otherwise Workers AI. Image generation remains on Workers AI. Chat history is stored locally in your browser. Translation is separate and user-initiated. Do not send passwords, payment details or other sensitive information to Amigo.',
+      'Amigo at /amigo/ is the site’s conversational assistant. Factual questions use intent-aware retrieval through Wikimedia and, when configured or relevant, Brave Search, Crossref and Europe PMC. Writing and transformation tasks skip lookup; questions about Veridellindo itself use the built-in site guide and published article catalogue. Text requests go to this site’s same-origin /api/chat endpoint and then to the configured provider: OpenRouter when OPENROUTER_API_KEY is set as a Cloudflare Pages Secret, otherwise Workers AI. Image generation remains on Workers AI. Chat history is stored locally in your browser. Translation is separate and user-initiated. Do not send passwords, payment details or other sensitive information to Amigo.',
     ],
   },
   privacy: {
@@ -1094,7 +1093,7 @@ const LEGAL_PAGES = {
     body: [
       'No account is required for reading or for using Amigo. Search and article requests use this site’s same-origin /api/wiki endpoint to access public Wikimedia APIs. Wikimedia may process requests under its own privacy policy.',
       'Bookmarks, reading history and preferences are stored in your browser. Amigo conversation history is stored locally in IndexedDB on your device. Clearing this site’s browser data removes those local records.',
-      'When you send a message to Amigo, the message, relevant conversation context and any attachment needed for the answer are sent to this site’s same-origin /api/chat endpoint. General factual questions are researched through Wikimedia; site-specific questions use the built-in site guide and do not trigger external research. The endpoint sends the required content to OpenRouter when OPENROUTER_API_KEY is configured as a Cloudflare Pages Secret, otherwise to Workers AI. Image generation remains on Workers AI. The selected provider processes submitted content under its own terms and privacy policy. Provider credentials are never exposed to the browser. Do not submit passwords, payment details or other sensitive information.',
+      'When you send a message to Amigo, the message, relevant conversation context and any attachment needed for the answer are sent to this site’s same-origin /api/chat endpoint. Factual questions use intent-aware source retrieval: Wikimedia, optional Brave Search, Crossref and Europe PMC as relevant; routine writing and transformation tasks skip lookup. Site-specific questions use the built-in site guide and do not trigger external research. The endpoint sends the required content to OpenRouter when OPENROUTER_API_KEY is configured as a Cloudflare Pages Secret, otherwise to Workers AI. Image generation remains on Workers AI. The selected provider processes submitted content under its own terms and privacy policy. Provider credentials are never exposed to the browser. Do not submit passwords, payment details or other sensitive information.',
       'Translation is a separate, user-initiated feature. When you press Translate, the selected article text is sent to the configured machine-translation service, which processes it under its own terms. The original article is not modified.',
       'The optional “Understand meaning” feature downloads a small model from a public CDN the first time you switch it on. It runs entirely on your device; your questions are not sent anywhere for it.',
       'No analytics and no session replay runs on this site. Nothing records which pages you open or what you click, and no page-view data is sent to a third party.',

@@ -31,6 +31,6 @@ document.addEventListener('click', (event) => {
   /* app.js sizes the textarea from its own input listener; a value set in
    * script fires nothing, so replay the event it listens for. */
   box.dispatchEvent(new Event('input', { bubbles: true }));
-  box.focus();
-  box.setSelectionRange(box.value.length, box.value.length);
+  /* Keep the conversation in view on mobile. Focus is left to the reader so
+   * opening a prefilled question does not summon the keyboard unexpectedly. */
 })();

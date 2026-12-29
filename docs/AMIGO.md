@@ -9,13 +9,16 @@ No Worker URL, no key in the browser.
    (`role="log"`), and short status text goes into `#chatStatus`
    (`role="status"`, `aria-live="polite"`). The two are separate on purpose: a
    log would otherwise announce every streamed token.
-2. `amigo/app.js` calls `/api/research` first. `functions/api/research.js`
-   understands the question, plans up to three focused queries, and gathers
-   numbered evidence only from Wikipedia (in the reader's language and in
-   English), Wikidata, Wikimedia Commons and contextually relevant Wikimedia
-   sister projects. No third-party search engine, news aggregator, arbitrary
-   URL or non-Wikimedia website is queried. The reply is written from those
-   numbered rows and cites them as `[1]`, `[2]`.
+2. `amigo/app.js` classifies the request before source retrieval. Writing, coding,
+   translation and formatting tasks skip lookup; factual questions plan up to
+   three focused queries and retrieve Wikipedia (in the reader's language and
+   English), Wikidata, Wikimedia Commons and relevant sister projects. When
+   `BRAVE_SEARCH_API_KEY` is configured, Brave Search adds general/current web
+   results. Academic prompts use Crossref metadata; biomedical research prompts
+   can also use Europe PMC. Calls run server-side against fixed API origins; the
+   function never fetches a user-supplied URL or search-result destination.
+   Numbered references are cited as `[1]`, `[2]`, with snippets identified as
+   excerpts rather than full-page reading.
 3. `amigo/app.js` then calls `/api/chat`. `functions/api/chat.js` uses the
    shared server-side text gateway in `functions/api/_ai.js`. In **Auto** mode,
    OpenRouter is tried first when the Pages Secret `OPENROUTER_API_KEY` is set;
@@ -83,9 +86,9 @@ animation.
 ## Answers with no model in them
 
 `Answer without AI · quotes the sources` in the composer menu switches the
-answer path from generation to selection. The turn is unchanged up to the
-research step: `/api/research` still plans the question and retrieves
-Wikimedia evidence. What changes is what happens next.
+answer path from generation to selection. Factual turns use the same intent-aware
+retrieval step and the non-model composer selects only from the returned
+numbered evidence. Creative and transformation turns deliberately skip lookup.
 
 `assets/js/answer-compose.js` reads the numbered evidence and composes the
 reply from it:
@@ -110,3 +113,13 @@ composer says so and cites nothing rather than filling the gap.
 
 The same composer is the fallback when the model call fails: a reader who asked
 a question gets the evidence that was found, quoted, instead of a dead end.
+
+## Welcome and composer behaviour
+
+The welcome state presents a small set of example questions, not a duplicate
+feature catalogue. The same actions are not repeated in both the welcome cards
+and the composer menu. Replies remain in the chat log; the application does not
+force focus back to the textarea after a response or on initial page load. The
+reader chooses when to focus the composer, avoiding mobile keyboard/viewport
+jumps. The chat redesign is in `amigo/redesign.css`; existing IDs and event
+contracts remain owned by `amigo/index.html` and `amigo/app.js`.

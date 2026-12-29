@@ -1,6 +1,6 @@
 # Releases
 
-Every version this project has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 185 versions between 2026-11-14 and 2026-12-29. Do not edit by hand; run the script.
+Every version this project has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 186 versions between 2026-11-14 and 2026-12-29. Do not edit by hand; run the script.
 
 ## Before this repository — 20 October to 14 November 2026
 
@@ -24,6 +24,7 @@ The full lineage, with what is verifiable from this repository and what is the o
 
 | Version | Date | Commit | Notes |
 |---|---|---|---|
+| [v7.2.6](https://github.com/quietdune/veridellindo/releases/tag/v7.2.6) | 2026-12-29 | `43486828` | The 3px read-progress bar is gone. |
 | [v7.2.5](https://github.com/quietdune/veridellindo/releases/tag/v7.2.5) | 2026-12-29 | `130ec893` | **The lavender nav strip under the masthead is gone.** The five nav links and the two controls — the theme toggle and the Wikipedia language select —  |
 | [v7.2.4](https://github.com/quietdune/veridellindo/releases/tag/v7.2.4) | 2026-12-29 | `ed27a901` | Rebuilt the Amigo workspace surface around one page-level design system, with a calmer hierarchy, consistent spacing, responsive message layout and a  |
 | [v7.2.3](https://github.com/quietdune/veridellindo/releases/tag/v7.2.3) | 2026-12-28 | `5c6a7d28` | **The dark utility bar above the masthead is gone.** It printed "Veridellindo — an independent knowledge reader" over a masthead that already says Ver |

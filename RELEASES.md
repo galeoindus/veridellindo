@@ -1,6 +1,6 @@
 # Releases
 
-Every version this project has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 183 versions between 2026-11-14 and 2026-12-28. Do not edit by hand; run the script.
+Every version this project has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 184 versions between 2026-11-14 and 2026-12-29. Do not edit by hand; run the script.
 
 ## Before this repository — 20 October to 14 November 2026
 
@@ -24,6 +24,7 @@ The full lineage, with what is verifiable from this repository and what is the o
 
 | Version | Date | Commit | Notes |
 |---|---|---|---|
+| [v7.2.4](https://github.com/quietdune/veridellindo/releases/tag/v7.2.4) | 2026-12-29 | `ed27a901` | Rebuilt the Amigo workspace surface around one page-level design system, with a calmer hierarchy, consistent spacing, responsive message layout and a  |
 | [v7.2.3](https://github.com/quietdune/veridellindo/releases/tag/v7.2.3) | 2026-12-28 | `5c6a7d28` | **The dark utility bar above the masthead is gone.** It printed "Veridellindo — an independent knowledge reader" over a masthead that already says Ver |
 | [v7.2.2](https://github.com/quietdune/veridellindo/releases/tag/v7.2.2) | 2026-12-28 | `c7e7176e` | **`v3.0.0`, 23 October 2026, is a tag now.** The Credits page and `HISTORY.md` name v3.0.0 as the first public release, and the tag list began at v6.0 |
 | [v7.2.1](https://github.com/quietdune/veridellindo/releases/tag/v7.2.1) | 2026-12-28 | `d97b51f3` | The 7.2.0 changelog and `docs/AUDIT-2026-12-28.md` listed seventeen fixes the commit did not actually contain — the code still had the old behaviour. |

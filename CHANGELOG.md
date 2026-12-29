@@ -16,6 +16,12 @@ entry is a commit list was written up from `git log` by
 history table at the top of that file predates this repository and is in
 [`HISTORY.md`](HISTORY.md).
 
+## 7.2.6 — 2026-12-29
+
+### Removed — the floating reading-progress line
+
+- The 3px read-progress bar is gone. It was fixed 62px from the top of the viewport; on a phone the header scrolls away, so it floated in the middle of the text as a thin indigo line that grew as you scrolled. The article view no longer creates it, the scroll listener and `updateReadProgress()` are removed from `app.js`, and the `.read-progress` rules are gone from `reconstruction.css`.
+
 ## 7.2.5 — 2026-12-29
 
 ### Changed — the home header is one row again

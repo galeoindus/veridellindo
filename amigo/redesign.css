@@ -8,11 +8,11 @@
   --amigo-accent-strong: #1d5a86;
   --amigo-accent-soft: rgba(20,20,19,.09);
   --amigo-cyan: #2f6b45;
-  --amigo-page: #f0eee6;
-  --amigo-panel: #ffffff;
-  --amigo-card: #ffffff;
+  --amigo-page: #faf9f5;
+  --amigo-panel: #f5f4ed;
+  --amigo-card: #f5f4ed;
   --amigo-ink: #141413;
-  --amigo-muted: #68758b;
+  --amigo-muted: #5e5d59;
   --amigo-line: #dedcd1;
   --amigo-shadow: 0 16px 42px rgba(20,20,19,.08);
   --amigo-radius: 18px;
@@ -25,10 +25,10 @@ body.dark {
   --amigo-accent-soft: rgba(20,20,19,.13);
   --amigo-cyan: #9fd4b2;
   --amigo-page: #141413;
-  --amigo-panel: #141413;
-  --amigo-card: #1a1917;
-  --amigo-ink: #f0eee6;
-  --amigo-muted: #a8b6cc;
+  --amigo-panel: #1f1e1c;
+  --amigo-card: #1f1e1c;
+  --amigo-ink: #faf9f5;
+  --amigo-muted: #bcbab0;
   --amigo-line: rgba(20,20,19,.17);
   --amigo-shadow: 0 18px 48px rgba(0, 0, 0, .28);
 }

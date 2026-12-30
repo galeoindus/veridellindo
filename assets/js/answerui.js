@@ -107,29 +107,33 @@ export function sourcesGroup({ lang = 'en', title = '', wikiUrl = '', citations 
  * The reference list, numbered, with ids the inline markers point at.
  * Wikipedia's own list is reused — nothing is invented.
  */
-export function referencesBlock(references = []) {
-  if (!references.length) return null;
-  const section = el('section', { class: 'sec', id: 'references' });
-  section.append(el('div', { class: 'sec-head', html: `<h2>${esc(t('references'))}</h2><span class="more">${references.length}</span>` }));
-  const ol = el('ol', { class: 'reference-list' });
-  references.forEach((text, i) => {
-    const li = el('li', { id: `ref-${i + 1}`, text: clamp(text, 400) });
+function numberedList(items, prefix, extraClass) {
+  const ol = el('ol', { class: `reference-list${extraClass ? ' ' + extraClass : ''}`, role: 'list' });
+  items.forEach((text, i) => {
+    const li = el('li', { id: `${prefix}-${i + 1}`, role: 'listitem' });
+    /* The number is real text. A CSS counter is not announced by a screen
+       reader and silently reads 0 when its reset selector misses. */
+    li.append(el('span', { class: 'ref-num', text: String(i + 1) }));
+    li.append(el('span', { class: 'ref-text', text: clamp(text, 400) }));
     ol.append(li);
   });
-  section.append(ol);
+  return ol;
+}
+
+export function referencesBlock(references = []) {
+  if (!references.length) return null;
+  const section = el('section', { class: 'sec', id: 'references', 'aria-labelledby': 'references-heading' });
+  section.append(el('div', { class: 'sec-head', html: `<h2 id="references-heading">${esc(t('references'))}</h2><span class="more">${references.length}</span>` }));
+  section.append(numberedList(references, 'ref'));
   return section;
 }
 
 /** Explicit pronunciation annotations are notes, not bibliographic sources. */
 export function notesBlock(notes = []) {
   if (!notes.length) return null;
-  const section = el('section', { class: 'sec', id: 'notes' });
-  section.append(el('div', { class: 'sec-head', html: `<h2>Notes</h2><span class="more">${notes.length}</span>` }));
-  const ol = el('ol', { class: 'reference-list note-list' });
-  notes.forEach((text, i) => {
-    ol.append(el('li', { id: `note-${i + 1}`, text: clamp(text, 400) }));
-  });
-  section.append(ol);
+  const section = el('section', { class: 'sec', id: 'notes', 'aria-labelledby': 'notes-heading' });
+  section.append(el('div', { class: 'sec-head', html: `<h2 id="notes-heading">${esc(t('notes'))}</h2><span class="more">${notes.length}</span>` }));
+  section.append(numberedList(notes, 'note', 'note-list'));
   return section;
 }
 

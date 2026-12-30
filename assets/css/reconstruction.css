@@ -341,9 +341,6 @@ html[data-theme="dark"] .article-page .article-document a:hover { color: #c3d2ff
 .wiki-prose hr { clear:both; border:0; border-top:1px solid var(--line); margin:27px 0; }
 .article-endmatter { clear:both; margin-top:48px; padding-top:17px; border-top:1px solid var(--line-strong); }
 .article-endmatter h2 { margin:25px 0 13px; color:var(--text); font:750 24px/1.25 var(--reader-font); letter-spacing:-.04em; }
-.reference-list { padding-left:32px; color:var(--muted); font-size:12px; line-height:1.65; }
-.reference-list li { padding:6px 6px 6px 5px; border-bottom:1px solid var(--line); scroll-margin-top:100px; overflow-wrap:anywhere; }
-.reference-list li::marker { color:var(--accent-2); font-weight:800; }
 .article-attribution { clear:both; margin-top:28px; padding:17px 18px; border:1px solid var(--line); border-radius:16px; color:var(--faint); background:var(--surface-glass); font-size:11px; }
 .article-attribution p { margin:5px 0; }
 .article-loading { padding:36px 0; color:var(--muted); }
@@ -563,42 +560,83 @@ body.page-article .article-grid + .sec { margin-top:42px; }
 .credits-page .credit-disclosure-note,
 .support-page p { max-width: 72ch; color: var(--muted); }
 
-/* ── Reference list: the number gets its own column ────────────────────────
-   The markers were drawn at the edge of the list padding, so on a phone the
-   "[118]" sat on top of the first letter of the entry ("[1]You Tube CEO…").
-   The number is a column of its own now, right-aligned, and the entry starts
-   after it — nothing can overlap however wide the number gets. */
-.wiki-prose .reference-list {
+/* ── Reference list ────────────────────────────────────────────────────────
+   The number is real text in the item (span.ref-num), not a CSS counter.
+   The counter was declared under `.wiki-prose .reference-list`, but the list
+   is rendered in .article-endmatter (a sibling of .wiki-prose) and inside
+   Amigo answer bubbles, so the reset never applied and every badge read "0".
+   A number in the markup cannot fall out of scope, and a screen reader
+   announces it — generated content is not part of the accessible name.
+   Each item is a two-column grid: the badge column sizes to its own content,
+   so a three-digit number never overflows the circle, and the entry starts in
+   the second column, so nothing can overlap at any width. */
+.reference-list {
+  margin: 14px 0 0;
   padding-left: 0;
   list-style: none;
-  counter-reset: ref;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.62;
 }
-.wiki-prose .reference-list > li {
+.reference-list > li {
   display: grid;
-  grid-template-columns: 2.9em minmax(0, 1fr);
-  column-gap: .55em;
-  padding-left: 0;
-  counter-increment: ref;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: .6em;
+  align-items: start;
+  padding: 7px 2px 7px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
 }
-.reference-list > li::before {
-  content: counter(ref);
+.reference-list > li:target,
+.reference-list > li:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+}
+.reference-list .ref-num {
   display: inline-grid;
   place-items: center;
-  align-self: start;
-  width: 2.15em;
-  height: 2.15em;
-  margin-top: .12em;
-  border: 1px solid var(--line-strong);
-  border-radius: 50%;
-  color: var(--accent);
+  min-width: 1.9em;
+  height: 1.9em;
+  padding: 0 .38em;
+  border: 1px solid #8a85b0;            /* 3.01:1 on --accent-soft (light) */
+  border-radius: 999px;
+  color: var(--accent);                 /* 10.93:1 on --accent-soft (light) */
   background: var(--accent-soft);
-  font-size: .9em;
+  font-size: .92em;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 1;
-  text-align: center;
+  white-space: nowrap;
 }
+html[data-theme="dark"] .reference-list .ref-num { border-color: #77739f; } /* 3.24:1 on #26254f */
+.reference-list .ref-text { min-width: 0; }
+.reference-list .ref-back {
+  margin-left: .3em;
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+.reference-list .ref-back:hover { text-decoration: underline; }
 .reference-list > li::marker { content: ""; }
+
+/* Printed articles drop background colours, so the badge keeps a visible ring
+   and the entry keeps its number on paper. */
+@media print {
+  .article-endmatter { margin-top: 20pt; padding-top: 8pt; }
+  .article-endmatter h2 { margin: 14pt 0 8pt; font-size: 14pt; }
+  .reference-list { color: #222; font-size: 9.5pt; line-height: 1.45; }
+  .reference-list > li { padding: 3pt 0; border-bottom: 1px solid #ddd; break-inside: avoid; }
+  .reference-list .ref-num {
+    border-color: #666;
+    color: #000;
+    background: none;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .reference-list a { color: #000; text-decoration: underline; }
+}
 
 /* Related topics under an article use the same card as the home page. */
 

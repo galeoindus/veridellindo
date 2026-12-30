@@ -442,6 +442,9 @@ def clean_document(html_text):
     # that only listed 117 references and land nowhere. There is nothing to show
     # for such a marker, so it is removed rather than made into a dead link.
     dropped = 0
+    # The first marker that cites each entry gets an id (cite-ref-N /
+    # cite-note-N) so the reference row can link back to the sentence.
+    cited_ids = set()
     for sup in sups:
         target = target_of(sup)
         mapped = target_number.get(target)
@@ -450,8 +453,12 @@ def clean_document(html_text):
             sup.decompose()
             continue
         kind, n = mapped
+        prefix = "note" if kind == "note" else "ref"
         new = soup.new_tag("sup", **{"class": "note-ref" if kind == "note" else "cite"})
-        a = soup.new_tag("a", href=f"#{'note' if kind == 'note' else 'ref'}-{n}")
+        a = soup.new_tag("a", href=f"#{prefix}-{n}")
+        if (prefix, n) not in cited_ids:
+            cited_ids.add((prefix, n))
+            a["id"] = f"cite-{prefix}-{n}"
         a.string = f"[note {n}]" if kind == "note" else f"[{n}]"
         new.append(a)
         sup.replace_with(new)
@@ -519,7 +526,7 @@ def clean_document(html_text):
                 box.append(child.extract())
             dl.replace_with(box)
 
-    return soup, refs, notes
+    return soup, refs, notes, cited_ids
 
 
 def revision_dates(title):
@@ -556,7 +563,7 @@ def build(title):
                    "pithumbsize": 800, "inprop": "url"})
     page = (summary.get("query", {}).get("pages") or [{}])[0]
 
-    soup, refs, notes = clean_document(p["text"])
+    soup, refs, notes, cited_ids = clean_document(p["text"])
 
     # Sections: level-2 and level-3 headings, with Wikipedia's own numbers.
     sections = [s for s in p.get("sections", []) if s.get("level") in ("2", "3") and not SKIP_SECTIONS.match(s.get("line", ""))]
@@ -687,6 +694,8 @@ def build(title):
         "leadHtml": "".join(lead_html),
         "refs": refs,
         "notes": notes,
+        # (kind, n) of every entry a marker cites — decides the back link.
+        "cited": cited_ids,
         "langlinks": [l for l in (p.get("langlinks") or []) if l.get("lang") in
                       ("hi", "bn", "ta", "te", "mr", "gu", "kn", "ml", "pa", "ur")][:8],
         "wikiUrl": f"https://{LANG}.wikipedia.org/wiki/{urllib.parse.quote(slug(p['title']))}",
@@ -1021,6 +1030,8 @@ def page_html(art, related, article_map=None):
 
     out.append('        </div>\n')
 
+    cited_ids = art.get("cited") or set()
+
     def reference_markup(record, element_id):
         # Only the resolver links this script builds from an identifier that is
         # explicitly present in the record: DOI, PubMed, PubMed Central. The
@@ -1034,7 +1045,17 @@ def page_html(art, related, article_map=None):
             for link in record.get("links", []) if link.get("label") in resolver
         )
         suffix = f' <span class="reference-links">{links}</span>' if links else ""
-        return f'          <li id="{element_id}">{html.escape(record["text"])}{suffix}</li>'
+        # The number is real text, not a CSS counter: a counter scoped to the
+        # wrong ancestor printed 0 on every entry and a screen reader never
+        # hears generated content. The badge is span.ref-num in the list CSS.
+        prefix, _, number = element_id.partition("-")
+        back = ""
+        if (prefix, int(number)) in cited_ids:
+            back = (f' <a class="ref-back" href="#cite-{prefix}-{number}" '
+                    f'aria-label="Back to citation {number}">\u21a9</a>')
+        return (f'          <li id="{html.escape(element_id, quote=True)}" role="listitem">'
+                f'<span class="ref-num">{number}</span>'
+                f'<span class="ref-text">{html.escape(record["text"])}{suffix}{back}</span></li>')
 
     if art["refs"]:
         shown = art["refs"][:MAX_REFS]
@@ -1043,9 +1064,9 @@ def page_html(art, related, article_map=None):
         if len(art["refs"]) > MAX_REFS:
             more = (f'          <p class="src-credit">Showing the first {MAX_REFS} of {len(art["refs"])} references. '
                     f'The complete list is at <a href="{art["wikiUrl"]}" target="_blank" rel="noopener noreferrer">{LANG}.wikipedia.org</a>.</p>\n')
-        out.append(f'        <section class="sec" id="references">\n'
-                   f'          <div class="sec-head"><h2>References</h2><span class="more">{len(art["refs"])}</span></div>\n'
-                   f'          <ol class="reference-list">\n{lis}\n          </ol>\n{more}        </section>\n')
+        out.append(f'        <section class="sec" id="references" aria-labelledby="references-heading">\n'
+                   f'          <div class="sec-head"><h2 id="references-heading">References</h2><span class="more">{len(art["refs"])}</span></div>\n'
+                   f'          <ol class="reference-list" role="list">\n{lis}\n          </ol>\n{more}        </section>\n')
     else:
         out.append('        <section class="sec" id="references">\n'
                    '          <div class="sec-head"><h2>References</h2><span class="more">0</span></div>\n'
@@ -1055,9 +1076,9 @@ def page_html(art, related, article_map=None):
 
     if art.get("notes"):
         note_items = "\n".join(reference_markup(record, f"note-{i+1}") for i, record in enumerate(art["notes"]))
-        out.append(f'        <section class="sec" id="notes">\n'
-                   f'          <div class="sec-head"><h2>Notes</h2><span class="more">{len(art["notes"])}</span></div>\n'
-                   f'          <ol class="reference-list note-list">\n{note_items}\n          </ol>\n'
+        out.append(f'        <section class="sec" id="notes" aria-labelledby="notes-heading">\n'
+                   f'          <div class="sec-head"><h2 id="notes-heading">Notes</h2><span class="more">{len(art["notes"])}</span></div>\n'
+                   f'          <ol class="reference-list note-list" role="list">\n{note_items}\n          </ol>\n'
                    f'        </section>\n')
 
     out.append('        <section class="sec" id="article-sources">\n'

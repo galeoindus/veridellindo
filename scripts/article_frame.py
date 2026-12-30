@@ -251,8 +251,11 @@ def build_main(source: str, slug: str = "") -> str | None:
 
     endmatter_html = ""
     for section_id, label, count, list_html in endmatter:
+        # The heading names the section (aria-labelledby) and can be linked;
+        # the list keeps the generator's own markup, including role="list".
         endmatter_html += (
-            f'<section id="{section_id}"><h2>{label}</h2>'
+            f'<section id="{section_id}" aria-labelledby="{section_id}-heading">'
+            f'<h2 id="{section_id}-heading">{label}</h2>'
             + (list_html or f"<p>No structured {label.lower()} were returned. See the original Wikipedia page for the complete source record.</p>")
             + "</section>"
         )

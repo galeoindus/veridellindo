@@ -487,26 +487,52 @@ function makeToc(headings) {
   details.append(nav);
   return { details, nav };
 }
-function makeEndmatter(refs, notes, wikiUrl) {
+function makeEndmatter(refs, notes, wikiUrl, prose) {
   const end = document.createElement('div');
   end.className = 'article-endmatter';
   const addList = (id, title, records) => {
     const section = document.createElement('section');
     section.id = id;
     const h = document.createElement('h2');
+    h.id = `${id}-heading`;
     h.textContent = title;
+    section.setAttribute('aria-labelledby', h.id);
     section.append(h);
     if (!records.length) {
       const p = document.createElement('p');
-      p.textContent = `No structured ${title.toLowerCase()} were returned. See the original Wikipedia page for the complete source record.`;
+      p.textContent = `This article has no ${title.toLowerCase()} to list here. Open the original Wikipedia article for its complete source list.`;
       section.append(p);
     } else {
+      const prefix = id === 'notes' ? 'note' : 'ref';
       const list = document.createElement('ol');
-      list.className = 'reference-list';
+      list.className = id === 'notes' ? 'reference-list note-list' : 'reference-list';
+      list.setAttribute('role', 'list');
       records.forEach((record, index) => {
+        const n = index + 1;
         const li = document.createElement('li');
-        li.id = `${id === 'notes' ? 'note' : 'ref'}-${index + 1}`;
-        li.textContent = typeof record === 'string' ? record : String(record?.text || record || '');
+        li.id = `${prefix}-${n}`;
+        li.setAttribute('role', 'listitem');
+        /* The number is real text, not a CSS counter. A counter scoped to the
+           wrong ancestor printed 0 on every entry and a screen reader never
+           hears generated content. */
+        const num = document.createElement('span');
+        num.className = 'ref-num';
+        num.textContent = String(n);
+        const text = document.createElement('span');
+        text.className = 'ref-text';
+        text.textContent = typeof record === 'string' ? record : String(record?.text || record || '');
+        /* parse.js gives the first marker that cites this entry the id
+           cite-ref-N (or cite-note-N). Link back to it when it is in the text;
+           an entry no marker points at gets no back link. */
+        if (prose && prose.querySelector(`#cite-${prefix}-${n}`)) {
+          const back = document.createElement('a');
+          back.className = 'ref-back';
+          back.href = `#cite-${prefix}-${n}`;
+          back.setAttribute('aria-label', `Back to citation ${n}`);
+          back.textContent = '\u21a9';
+          text.append(' ', back);
+        }
+        li.append(num, text);
         list.append(li);
       });
       section.append(list);
@@ -785,7 +811,7 @@ async function renderArticle(route, token) {
     prose.id = 'article-content';
     while (root.firstChild) prose.append(root.firstChild);
     documentNode.append(prose);
-    documentNode.append(makeEndmatter(references, notes, wikiUrl));
+    documentNode.append(makeEndmatter(references, notes, wikiUrl, prose));
     layout.innerHTML = '';
     layout.append(toc, documentNode);
     // Match the static article-title hook once the source content is ready.

@@ -292,7 +292,10 @@ function collectReferenceTexts(root) {
  */
 function numberCitations(root, texts) {
   const targetOf = (sup) => {
-    const link = sup.querySelector('a[href^="#cite_note"], a[href^="#cite_ref"]');
+    /* Only cite_note targets exist in the reference list. A cite_ref href
+       (Wikipedia's back-link direction) never resolves, and following it
+       used to mint a blank numbered entry that shifted every later number. */
+    const link = sup.querySelector('a[href^="#cite_note"]');
     if (!link) return '';
     /* Every other decode in this file is guarded; this one was not, and a
      * malformed % in a cite href threw a URIError out of clean(), which
@@ -326,17 +329,30 @@ function numberCitations(root, texts) {
   const references = [];
   const notes = [];
   const number = new Map();
+  const seenText = new Map();
   const addTarget = (target) => {
     if (number.has(target)) return;
     const text = texts.get(target) || '';
+    /* A marker pointing at a reference item with no readable text used to get
+       a numbered, empty row, and every later citation was off by one. Leave
+       such a marker untouched rather than invent a blank entry. */
+    if (!text.trim()) return;
+    /* The same source cited through two templates is one entry, not two rows
+       with the same text and two numbers. */
+    const key = text.replace(/\s+/g, ' ').trim();
+    const same = seenText.get(key);
+    if (same) { number.set(target, same); return; }
     const isNote = isPronunciationNote(text);
     const bucket = isNote ? notes : references;
     bucket.push(text);
-    number.set(target, { kind: isNote ? 'note' : 'reference', value: bucket.length });
+    const entry = { kind: isNote ? 'note' : 'reference', value: bucket.length };
+    number.set(target, entry);
+    seenText.set(key, entry);
   };
   for (const target of sequence) addTarget(target);
   for (const [id] of texts) addTarget(id);
 
+  const markerSeen = new Map();
   for (const sup of sups) {
     const target = targetOf(sup);
     const mapped = number.get(target);
@@ -346,7 +362,14 @@ function numberCitations(root, texts) {
     const marker = root.ownerDocument.createElement('sup');
     marker.className = mapped.kind === 'note' ? 'note-ref' : 'cite';
     const a = root.ownerDocument.createElement('a');
-    a.setAttribute('href', `#${mapped.kind === 'note' ? 'note' : 'ref'}-${mapped.value}`);
+    const key = `${mapped.kind === 'note' ? 'note' : 'ref'}-${mapped.value}`;
+    a.setAttribute('href', `#${key}`);
+    /* The first marker for each entry gets an id the reference row can link
+       back to (cite-ref-N / cite-note-N). A source cited more than once gets
+       one id per marker, so ids stay unique. */
+    const nth = (markerSeen.get(key) || 0) + 1;
+    markerSeen.set(key, nth);
+    a.id = nth === 1 ? `cite-${key}` : `cite-${key}-${nth}`;
     a.textContent = mapped.kind === 'note' ? `[note ${mapped.value}]` : `[${mapped.value}]`;
     marker.append(a);
     sup.replaceWith(marker);
@@ -710,6 +733,9 @@ export function splitArticle(root, sectionMeta = []) {
     images,
     citations,
     references: root.references || [],
+    /* clean() already separates pronunciation notes from references and the
+       markers point at #note-N; without this key every note link was dead. */
+    notes: root.notes || [],
   };
 }
 

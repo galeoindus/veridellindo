@@ -16,6 +16,46 @@ entry is a commit list was written up from `git log` by
 history table at the top of that file predates this repository and is in
 [`HISTORY.md`](HISTORY.md).
 
+## 7.2.8 — 2026-12-30
+
+### Fixed — the reference list showed "0" on every entry
+
+- **The reference numbers were CSS generated content whose counter never
+  existed.** `.wiki-prose .reference-list { counter-reset: ref }` and its
+  `counter-increment` were scoped to `.wiki-prose`, but the list renders in
+  `.article-endmatter` — a sibling of `.wiki-prose` — so the reset never
+  matched, `counter(ref)` resolved to 0 and every badge on all 22 article pages
+  read "0". The unscoped `li::before` rule also printed 0 in Amigo's answer
+  view. A screen reader never heard the number at all: generated content is not
+  in the accessible name.
+- The number is now real text in the item (`span.ref-num`) in the live reader
+  (`makeEndmatter`), the 22 published articles, the generator and Amigo's
+  answer view — it cannot fall out of scope again. Each item is a two-column
+  grid with an auto-sized badge column, so a three-digit number stays inside
+  its pill.
+- Added a back link: the first marker that cites an entry carries
+  `id="cite-ref-N"` (`cite-note-N` for notes) and the row links back to it;
+  an entry no marker cites gets no link. Applied to the 22 pages, the reader
+  and `scripts/gen_articles.py`.
+- The sections are named (`aria-labelledby`) and the list carries
+  `role="list"` / `role="listitem"`, which `list-style: none` and the grid
+  layout had silently taken away.
+- The badge ring now clears 3:1 in both themes (`#8a85b0` light, `#77739f`
+  dark — it was 1.25:1 and 1.36:1), the badge type is larger, the list steps
+  up to 13px, the jump target gets a focus ring, the double scroll offset
+  (`scroll-margin-top` on the item plus `scroll-padding-top` on `html`) is
+  gone, and a print stylesheet keeps the number and its ring on paper.
+- `parse.js`: a marker pointing at a reference with no text no longer mints an
+  empty numbered row; a `#cite_ref` href (which never resolves) is no longer
+  treated as a target; identical citation texts collapse to one entry;
+  `splitArticle()` now returns `notes`, so the `[note N]` links are no longer
+  dead.
+- Amigo: the notes heading is translated (`t('notes')`) instead of hard-coded
+  English, and the references/notes lists use the same numbered markup.
+- `test/reference-badges.test.mjs` now checks the markup contract on all 22
+  pages (number matches its id, roles, back links resolve, no `counter(ref)`
+  in the stylesheet) instead of asserting that a counter rule exists.
+
 ## 7.2.7 — 2026-12-30
 
 ### Integrated maintenance release (based on the uploaded v7.2.6 source)

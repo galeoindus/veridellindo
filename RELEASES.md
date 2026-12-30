@@ -1,6 +1,6 @@
 # Releases
 
-Every version this project has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 187 versions between 2026-11-14 and 2026-12-30. Do not edit by hand; run the script.
+Every version this project has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 188 versions between 2026-11-14 and 2026-12-30. Do not edit by hand; run the script.
 
 ## Before this repository — 20 October to 14 November 2026
 
@@ -24,6 +24,7 @@ The full lineage, with what is verifiable from this repository and what is the o
 
 | Version | Date | Commit | Notes |
 |---|---|---|---|
+| [v7.2.8](https://github.com/quietdune/veridellindo/releases/tag/v7.2.8) | 2026-12-30 | `ca2c1779` | **The reference numbers were CSS generated content whose counter never existed.** `.wiki-prose .reference-list { counter-reset: ref }` and its `counte |
 | [v7.2.7](https://github.com/quietdune/veridellindo/releases/tag/v7.2.7) | 2026-12-30 | `aa86de21` | **The settings dialog icon was a 310px graphic.** The heading's inline SVG (`svg.modal-ic`) had no width or height rule anywhere, so a viewBox-only SV |
 | [v7.2.6](https://github.com/quietdune/veridellindo/releases/tag/v7.2.6) | 2026-12-29 | `43486828` | The 3px read-progress bar is gone. |
 | [v7.2.5](https://github.com/quietdune/veridellindo/releases/tag/v7.2.5) | 2026-12-29 | `130ec893` | **The lavender nav strip under the masthead is gone.** The five nav links and the two controls — the theme toggle and the Wikipedia language select —  |

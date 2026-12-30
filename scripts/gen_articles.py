@@ -762,7 +762,7 @@ HEAD = """<!doctype html>
     </div>
     <div class="article-actions">
       <a class="btn btn-primary" href="/#/article/{slug_enc}">Open in Veridellindo</a>
-      <a class="btn btn-ghost" href="{wikiUrl}" target="_blank" rel="noopener noreferrer">Read on Wikipedia ↗</a>
+      <a class="btn btn-ghost" href="{wikiUrl}" target="_blank" rel="noopener noreferrer">Read on Wikipedia</a>
     </div>
 """
 
@@ -872,7 +872,7 @@ def related_card(title, article_map=None):
         f'alt="{html.escape(title, quote=True)}" width="640" height="360" loading="lazy" decoding="async"></span>'
         f'<span class="article-card-body"><strong>{html.escape(title)}</strong>'
         f'<span class="article-card-extract">{html.escape(summary)}</span>'
-        f'<span class="article-card-meta">{html.escape(details or "Read the full article")} ↗</span>'
+        f'<span class="article-card-meta">{html.escape(details or "Read the full article")}</span>'
         f'</span></a>\n'
     )
 
@@ -1030,7 +1030,7 @@ def page_html(art, related, article_map=None):
         # resolver links are the ones that belong here.
         resolver = {"DOI", "PubMed", "PubMed Central"}
         links = " ".join(
-            f'<a href="{html.escape(link["url"], quote=True)}" target="_blank" rel="noopener noreferrer">{html.escape(link["label"])} ↗</a>'
+            f'<a href="{html.escape(link["url"], quote=True)}" target="_blank" rel="noopener noreferrer">{html.escape(link["label"])}</a>'
             for link in record.get("links", []) if link.get("label") in resolver
         )
         suffix = f' <span class="reference-links">{links}</span>' if links else ""
@@ -1050,7 +1050,7 @@ def page_html(art, related, article_map=None):
         out.append('        <section class="sec" id="references">\n'
                    '          <div class="sec-head"><h2>References</h2><span class="more">0</span></div>\n'
                    '          <p class="src-credit">No structured reference records were returned for this page. See the original article for its complete reference list.</p>\n'
-                   f'          <p><a href="{html.escape(art["wikiUrl"], quote=True)}" target="_blank" rel="noopener noreferrer">Open the original reference list ↗</a></p>\n'
+                   f'          <p><a href="{html.escape(art["wikiUrl"], quote=True)}" target="_blank" rel="noopener noreferrer">Open the original reference list</a></p>\n'
                    '        </section>\n')
 
     if art.get("notes"):
@@ -1403,7 +1403,7 @@ def main():
             f'<span class="article-card-body"><span class="article-card-category">{html.escape(category_label)}</span>'
             f'<strong>{html.escape(title)}</strong>'
             f'<span class="article-card-extract">{html.escape(summary[:170])}</span>'
-            f'<span class="article-card-meta">{len(article["sections"])} sections · {len(article["refs"])} references ↗</span>'
+            f'<span class="article-card-meta">{len(article["sections"])} sections · {len(article["refs"])} references</span>'
             f'</span></a>' + chr(10)
         )
 
@@ -1449,7 +1449,7 @@ def main():
         <a href="/#/explore">Explore</a><a href="/articles/" aria-current="page">Articles</a>
         <a href="/#/topics">Topics</a><a href="/research/">Research</a><a href="/amigo/">Amigo</a>
       </nav>
-      <div class="header-tools"><a class="header-tool-link" href="/amigo/">Ask Amigo ↗</a></div>
+      <div class="header-tools"><a class="header-tool-link" href="/amigo/">Ask Amigo</a></div>
     </div>
   </header>
   <main id="main" class="page-frame article-library-layout" tabindex="-1">
@@ -1458,7 +1458,7 @@ def main():
       <h1 class="home-title">The article library.<br><span>Knowledge, beautifully organised.</span></h1>
       <p class="home-intro">Browse a growing collection across science, history, technology and culture. Every article opens in Veridellindo's complete reading experience, with references and related topics.</p>
       <div class="article-library-actions">
-        <a class="primary-button" href="/#/search">Search all Wikipedia articles ↗</a>
+        <a class="primary-button" href="/#/search">Search all Wikipedia articles</a>
         <a class="secondary-button" href="/#/explore">Back to explore</a>
       </div>
     </section>

@@ -302,7 +302,7 @@ def build_main(source: str, slug: str = "") -> str | None:
         # References, and the two-item bar was a second, non-functional copy.
         '    <div class="article-toolbar article-actions">\n'
         f'      <button type="button" data-bookmark="{html.escape(title)}" data-lang="{html.escape(lang)}">☆ Save</button>\n'
-        f'      <a href="{html.escape(wiki_url)}" target="_blank" rel="noopener noreferrer">Read on Wikipedia ↗</a>\n'
+        f'      <a href="{html.escape(wiki_url)}" target="_blank" rel="noopener noreferrer">Read on Wikipedia</a>\n'
         # No "Ask Amigo" here: the header already carries one, the floating
         # launcher carries another, and a third in the toolbar made every
         # article page offer the same action three times.

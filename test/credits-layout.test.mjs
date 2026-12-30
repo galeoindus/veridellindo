@@ -19,16 +19,16 @@ test('logo load listeners are registered before src and cached success is detect
 test('loaded project logos hide fallback text, failed logos keep it', () => {
   assert.match(pages, /\(\) => frame\.classList\.add\('has-image'\)/);
   assert.match(pages, /\(\) => \{ image\.remove\(\); frame\.classList\.remove\('has-image'\); \}/);
-  assert.match(css, /\.credit-logo-frame\.has-image > \.credit-logo-fallback[\s\S]*?display:\s*none\s*!important/);
-  assert.match(css, /\.credit-person-card\[data-has-avatar="true"\] \.credit-person-initials[\s\S]*?display:\s*none\s*!important/);
+  assert.match(css, /\.credit-logo-frame\.has-image > \.credit-logo-fallback[\s\S]*?display:\s*none\s*;/);
+  assert.match(css, /\.credit-person-card\[data-has-avatar="true"\] \.credit-person-initials[\s\S]*?display:\s*none\s*;/);
   assert.match(css, /\.credit-logo-frame > \.credit-logo-image[\s\S]*?z-index:\s*2/);
 });
 
 test('Credits section and group wrappers are transparent; each provider/person keeps one card', () => {
-  assert.match(css, /\.credits-page \.credit-section,\s*\.credits-page \.credit-stack-group\s*\{[\s\S]*?border:\s*0\s*!important[\s\S]*?background:\s*transparent\s*!important[\s\S]*?box-shadow:\s*none\s*!important/);
+  assert.match(css, /\.credits-page \.credit-section,\s*\.credits-page \.credit-stack-group\s*\{[\s\S]*?border:\s*0[\s\S]*?background:\s*transparent[\s\S]*?box-shadow:\s*none/);
   assert.match(css, /\.credits-page \.credit-stack-card/);
   assert.match(css, /\.credits-page \.credit-people-grid/);
-  assert.match(css, /\.credits-page \.credit-stack-grid,[\s\S]*?gap:\s*clamp\(16px, 2vw, 22px\)\s*!important/);
+  assert.match(css, /\.credits-page \.credit-stack-grid,[\s\S]*?gap:\s*clamp\(16px, 2vw, 22px\)/);
 });
 
 test('Sources & attribution renders separated catalogue cards with a real grid gutter', () => {

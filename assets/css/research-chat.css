@@ -237,7 +237,7 @@ a.skip-link {
 #research-app .results-title-row p { line-height: 1.65; }
 #research-app .results-title-row .eyebrow { color: var(--accent-deep); }
 #research-app .results-title-row .outline-button { border-radius: 12px; }
-#research-app .query-summary { display: none !important; }
+#research-app .query-summary { display: none; }
 #research-app .results-list { max-width: 850px; margin: 0 auto; gap: 13px; }
 #research-app .result-toolbar,
 #research-app .selection-toolbar,

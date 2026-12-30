@@ -1062,7 +1062,7 @@ export async function onRequestPost({ request, env = {} }) {
       ? 'Wikimedia APIs did not respond. No source verification was completed.'
       : 'No relevant approved source was found for these queries.');
   } else if (failedRequests > 0) {
-    warnings.push(`${failedRequests} source lookup(s) failed; the answer may be incomplete.`);
+    warnings.push(`${failedRequests} source ${failedRequests === 1 ? 'lookup' : 'lookups'} failed; the answer may be incomplete.`);
   }
   if (timeSensitive && !hasBrave) {
     warnings.push('General web search is not configured. Wikimedia is not a live news service, so current developments cannot be reliably verified in this deployment.');

@@ -87,13 +87,11 @@ test('the composer is in normal flow and replies never force focus back to it', 
   assert.doesNotMatch(boot, /box\.focus\(\)/);
 });
 
-test('fetched article links stay distinguishable without colour alone', () => {
-  /* The 7.2.4 archive dropped the underline; axe (link-in-text-block) failed
-   * 3,416 links on seven article pages, because the indigo link and the ink
-   * text are 1.38:1 apart. The underline is the cue, at full colour. */
-  const prose = articleCss.slice(articleCss.indexOf('.wiki-prose a,'), articleCss.indexOf('/* Article chrome'));
-  assert.match(prose, /color: var\(--link/);
-  assert.match(prose, /text-decoration: underline/);
+test('fetched article links stay blue and clickable without underlines', () => {
+  const prose = articleCss.slice(articleCss.indexOf('/* Fetched article links'), articleCss.indexOf('.wiki-prose sup'));
+  assert.match(prose, /color: #4267db/);
+  assert.match(prose, /font-weight: 650/);
+  assert.match(prose, /text-decoration: none/);
   assert.match(prose, /:focus-visible/);
 });
 
@@ -115,4 +113,15 @@ test('article-card actions are direct click targets without detached arrow glyph
   assert.doesNotMatch(articleCss, /\.topic-card::after/);
   const appSource = readFileSync(new URL('../assets/js/reconstruction/app.js', import.meta.url), 'utf8');
   assert.doesNotMatch(appSource, /round arrow button/);
+});
+
+test('the settings heading icon has a size of its own', () => {
+  /* The heading carries an inline SVG with only a viewBox. With no width or
+     height rule the browser stretched it to the full dialog width — a 310px
+     sliders graphic above "Settings" — which pushed the rest of the dialog
+     off the screen. */
+  assert.match(html, /<svg class="modal-ic"/);
+  const rule = redesign.slice(redesign.indexOf('.modal-ic'), redesign.indexOf('.modal-ic') + 220);
+  assert.match(rule, /width: 20px/);
+  assert.match(rule, /height: 20px/);
 });

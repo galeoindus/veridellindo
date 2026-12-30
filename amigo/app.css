@@ -674,7 +674,6 @@ body.dark .msg.me .bubble{background:linear-gradient(140deg,rgba(72,76,140,.38),
 #attBar{width:min(100%,900px);margin-inline:auto;}
 @media(max-width:860px){.engine-status{display:none}.shell .app{padding-inline:clamp(11px,3vw,20px)}#side{background:var(--panel);backdrop-filter:blur(25px);-webkit-backdrop-filter:blur(25px)}}
 @media(max-width:560px){.hero{padding-top:3vh}.hero .hstar{width:108px;height:108px}.msg.ai .bubble{max-width:100%;padding:15px;border-radius:19px}.msg.me .bubble{max-width:86%}.amigo-signature img{width:26px;height:26px}.composer{margin-top:9px;border-radius:22px}.sarvline{padding-bottom:8px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 /* The site mark beside the product name, so this interface is recognisably part
    of Veridellindo rather than a separate app. */
 .sBrand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: inherit; }
@@ -910,7 +909,7 @@ body.dark .msg.me .bubble{background:linear-gradient(140deg,rgba(72,76,140,.38),
   /* Visible to assistive technology, out of the visual design. Used for the
      status region, the composer label and the input help text. */
   .sr-only {
-    position: absolute !important;
+    position: absolute;
     width: 1px; height: 1px;
     padding: 0; margin: -1px;
     overflow: hidden;
@@ -970,16 +969,16 @@ body.dark .msg.me .bubble{background:linear-gradient(140deg,rgba(72,76,140,.38),
    close button inside it closes the drawer, which is the only way out when the
    drawer covers the header. */
 @media (min-width: 861px) {
-  body.amigo-chat #sideClose { display: none !important; }
-  body.amigo-chat #btnMenu { display: grid !important; }
-  body.amigo-chat.rail-hidden #side { display: none !important; }
+  body.amigo-chat #sideClose { display: none; }
+  body.amigo-chat #btnMenu { display: grid; }
+  body.amigo-chat.rail-hidden #side { display: none; }
   body.amigo-chat.rail-hidden .app { max-width: 100%; }
 }
 @media (max-width: 860px) {
-  body.amigo-chat #btnMenu { display: grid !important; }
-  body.amigo-chat #sideClose { display: grid !important; }
+  body.amigo-chat #btnMenu { display: grid; }
+  body.amigo-chat #sideClose { display: grid; }
   /* the saved choice is a desktop preference; a phone always starts closed */
-  body.amigo-chat.rail-hidden #side { display: flex !important; }
+  body.amigo-chat.rail-hidden #side { display: flex; }
 }
 }
 
@@ -1045,4 +1044,10 @@ body.dark .msg.me .bubble{background:linear-gradient(140deg,rgba(72,76,140,.38),
   .wiki-media-item span{font-size:.66rem; line-height:1.3; overflow-wrap:anywhere;}
   .wiki-media-item small{font-size:.58rem; color:var(--muted); line-height:1.3; overflow-wrap:anywhere;}
   .wiki-research-note{margin-top:10px; padding:8px 10px; border-left:2px solid var(--line2); color:var(--muted); font-size:.69rem; line-height:1.45;}
+}
+
+
+@layer overrides {
+  /* Stop is a grid control while streaming, and hidden before the first token. */
+  body.amigo-chat #stop[hidden] { display: none; }
 }

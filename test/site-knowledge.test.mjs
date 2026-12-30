@@ -134,6 +134,21 @@ test('the article matcher requires a meaningful hit rather than one shared word'
   assert.equal(site.matchArticle('', items), null);
 });
 
+test('the published site library describes the reader, Research Desk and Amigo separately', () => {
+  const library = JSON.parse(read('assets/data/library.json'));
+  const about = library.items.find((item) => item.slug === 'about-this-site');
+  assert.ok(about);
+  assert.match(about.summary, /Wikimedia knowledge reader/);
+  assert.match(about.summary, /Research Desk/);
+  assert.match(about.summary, /Amigo/);
+  const data = about.facts.find((fact) => fact.k === 'Data')?.v || '';
+  assert.match(data, /four minutes/);
+  assert.match(data, /source providers/);
+  const providers = about.sections.find((section) => section.h === 'How an answer is made')?.p || '';
+  for (const provider of ['Brave Search', 'Crossref', 'Europe PMC', '/api/research']) assert.ok(providers.includes(provider), provider);
+  assert.doesNotMatch(about.summary + about.lead, /every answer carries the source|answer taken from a published encyclopaedia entry/i);
+});
+
 test('Amigo loads the site guide before app.js and sends the published library as context', () => {
   const siteScript = chatPage.indexOf('/assets/js/site-knowledge.js');
   const appScript = chatPage.indexOf('/amigo/app.js');

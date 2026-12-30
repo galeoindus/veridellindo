@@ -1775,7 +1775,7 @@ function addResearchMedia(bub, media){
 
 function addResearchWarnings(bub, warnings, failed){
   const list = (Array.isArray(warnings) ? warnings : []).filter(Boolean).slice(0, 3);
-  if (failed && !list.length) list.push("Wikimedia retrieval did not complete; factual claims could not be source-verified.");
+  if (failed && !list.length) list.push("Source retrieval did not complete; factual claims could not be source-verified.");
   if (!list.length) return;
   const note = document.createElement("div"); note.className = "wiki-research-note";
   note.setAttribute("role", "note");

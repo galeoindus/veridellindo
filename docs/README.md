@@ -62,7 +62,7 @@ They are kept as written — a later release does not rewrite an earlier finding
 | [REVIEW-2026-12-06.md](REVIEW-2026-12-06.md) | Detailed review and improvement report (Hindi), 6 December 2026 |
 | [AUDIT-2026-12-07.md](AUDIT-2026-12-07.md) | Audit and card-system pass, 7 December 2026, v6.12.39 |
 | [REVIEW-2026-12-07.md](REVIEW-2026-12-07.md) | Multimorphism and the reference frame, 7 December 2026 |
-| [EMIKO_WIKIMEDIA_CHAT_AUDIT_REPORT_EN.md](EMIKO_WIKIMEDIA_CHAT_AUDIT_REPORT_EN.md) | Wikimedia-only Amigo research and source-code audit, 8 December 2026, v6.12.40 |
+| [EMIKO_WIKIMEDIA_CHAT_AUDIT_REPORT_EN.md](EMIKO_WIKIMEDIA_CHAT_AUDIT_REPORT_EN.md) | Historical Wikimedia-only Amigo research audit, 8 December 2026, v6.12.40 (archived policy; not current) |
 | [IMPROVEMENT-REPORT-2026-12-10.md](IMPROVEMENT-REPORT-2026-12-10.md) | Source review and visual consistency report, 10 December 2026 |
 | [AUDIT-2026-12-12.md](AUDIT-2026-12-12.md) | Repository audit, 12 December 2026 |
 | [AUDIT-2026-12-14-DEEP.md](AUDIT-2026-12-14-DEEP.md) | Deep audit — code, stylesheets and the release record, 14 December 2026, v7.1.26 |
@@ -71,6 +71,8 @@ They are kept as written — a later release does not rewrite an earlier finding
 | [AUDIT-2026-12-27.md](AUDIT-2026-12-27.md) | Deep audit — the red CI, the invalid release workflow and the blocked source logos, 27 December 2026, v7.1.50 |
 | [AUDIT-2026-12-28.md](AUDIT-2026-12-28.md) | Deep audit and the home page rebuilt in the UIDAI design language, 28 December 2026, v7.1.50 |
 | [AUDIT-2026-12-29-AMIGO-RESEARCH-REDESIGN.md](AUDIT-2026-12-29-AMIGO-RESEARCH-REDESIGN.md) | Amigo conversation design and intent-aware research, 29 December 2026, v7.2.4 |
+| [AUDIT-2026-12-30-V7.2.7-INTEGRATED.md](AUDIT-2026-12-30-V7.2.7-INTEGRATED.md) | Integration of the full chat-history improvements into the uploaded v7.2.6 source, CSS priority cleanup, content consistency and validation, 30 December 2026, v7.2.7 |
+| [AUDIT-2026-12-30-V7.2.7-INTEGRATED.md](AUDIT-2026-12-30-V7.2.7-INTEGRATED.md) | Integration of the complete chat history improvements into the uploaded v7.2.6 repository, CSS cleanup, content consistency, and validation, 30 December 2026, v7.2.7 |
 
 ## How this folder is kept honest
 

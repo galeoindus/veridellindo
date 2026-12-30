@@ -82,11 +82,16 @@ for (const file of html) {
       problems.push(`${name}: title missing or not between 10 and 70 characters`);
     }
     // attributes appear in either order, and this tree uses both quote styles
-    const desc = source.match(/<meta[^>]*name=["']description["'][^>]*content=["']([^"']*)["']/)
-      || source.match(/<meta[^>]*content=["']([^"']*)["'][^>]*name=["']description["']/);
-    if (!desc) problems.push(`${name}: no meta description`);
-    else if (desc[1].length < 50 || desc[1].length > 165) {
-      notes.push(`${name}: meta description is ${desc[1].length} characters (aim 50–160)`);
+    const metaTags = [...source.matchAll(/<meta\b[^>]*>/gi)].map((match) => match[0]);
+    const readAttribute = (tag, attribute) => {
+      const match = tag.match(new RegExp(`\\b${attribute}\\s*=\\s*(["'])(.*?)\\1`, 'i'));
+      return match ? match[2] : null;
+    };
+    const descriptionTag = metaTags.find((tag) => String(readAttribute(tag, 'name') || '').toLowerCase() === 'description');
+    const description = descriptionTag ? readAttribute(descriptionTag, 'content') : null;
+    if (description === null) problems.push(`${name}: no meta description`);
+    else if (description.length < 50 || description.length > 165) {
+      notes.push(`${name}: meta description is ${description.length} characters (aim 50–160)`);
     }
     if (!/\brel=["']canonical["']/i.test(source)) problems.push(`${name}: no canonical`);
     if (!/property="og:image"/.test(source)) problems.push(`${name}: no og:image`);
@@ -115,8 +120,9 @@ for (const file of css) {
   const open = (source.match(/{/g) || []).length;
   const close = (source.match(/}/g) || []).length;
   if (open !== close) problems.push(`${name}: ${open} { but ${close} }`);
-  if (/!\s*important/.test(source)) {
-    const count = (source.match(/!\s*important/g) || []).length;
+  const cssCode = source.replace(/\/\*[\s\S]*?\*\//g, '');
+  if (/!\s*important/.test(cssCode)) {
+    const count = (cssCode.match(/!\s*important/g) || []).length;
     notes.push(`${name}: ${count} !important declaration(s)`);
   }
 }

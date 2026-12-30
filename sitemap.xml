@@ -4,31 +4,26 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://veridellindo.pages.dev/</loc>
-    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://veridellindo.pages.dev/amigo/</loc>
-    <lastmod>2026-12-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://veridellindo.pages.dev/articles/</loc>
-    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://veridellindo.pages.dev/articles/Artificial_intelligence/</loc>
-    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://veridellindo.pages.dev/articles/Ashoka/</loc>
-    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -39,7 +34,6 @@
   </url>
   <url>
     <loc>https://veridellindo.pages.dev/articles/Ayurveda/</loc>
-    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -50,7 +44,6 @@
   </url>
   <url>
     <loc>https://veridellindo.pages.dev/articles/Black_hole/</loc>
-    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -61,7 +54,6 @@
   </url>
   <url>
     <loc>https://veridellindo.pages.dev/articles/Chandrayaan-2/</loc>
-    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -72,7 +64,6 @@
   </url>
   <url>
     <loc>https://veridellindo.pages.dev/articles/Chandrayaan-3/</loc>
-    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -83,7 +74,6 @@
   </url>
   <url>
     <loc>https://veridellindo.pages.dev/articles/Chess/</loc>
-    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -94,7 +84,6 @@
   </url>
   <url>
     <loc>https://veridellindo.pages.dev/articles/Climate_change/</loc>
-    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -105,7 +94,6 @@
   </url>
   <url>
     <loc>https://veridellindo.pages.dev/articles/Cricket/</loc>
-    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -116,7 +104,6 @@
   </url>
   <url>
     <loc>https://veridellindo.pages.dev/articles/DNA/</loc>
-    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -127,7 +114,6 @@
   </url>
   <url>
     <loc>https://veridellindo.pages.dev/articles/Himalayas/</loc>
-    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -138,7 +124,6 @@
   </url>
   <url>
     <loc>https://veridellindo.pages.dev/articles/Indian_independence_movement/</loc>
-    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -149,7 +134,6 @@
   </url>
   <url>
     <loc>https://veridellindo.pages.dev/articles/ISRO/</loc>
-    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -160,7 +144,6 @@
   </url>
   <url>
     <loc>https://veridellindo.pages.dev/articles/Mahatma_Gandhi/</loc>
-    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -171,7 +154,6 @@
   </url>
   <url>
     <loc>https://veridellindo.pages.dev/articles/Periodic_table/</loc>
-    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -182,7 +164,6 @@
   </url>
   <url>
     <loc>https://veridellindo.pages.dev/articles/Photosynthesis/</loc>
-    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -193,7 +174,6 @@
   </url>
   <url>
     <loc>https://veridellindo.pages.dev/articles/Solar_System/</loc>
-    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -204,7 +184,6 @@
   </url>
   <url>
     <loc>https://veridellindo.pages.dev/articles/Taj_Mahal/</loc>
-    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -215,7 +194,6 @@
   </url>
   <url>
     <loc>https://veridellindo.pages.dev/articles/Unified_Payments_Interface/</loc>
-    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -226,7 +204,6 @@
   </url>
   <url>
     <loc>https://veridellindo.pages.dev/articles/Vedas/</loc>
-    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -237,7 +214,6 @@
   </url>
   <url>
     <loc>https://veridellindo.pages.dev/articles/World_Wide_Web/</loc>
-    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -248,7 +224,6 @@
   </url>
   <url>
     <loc>https://veridellindo.pages.dev/articles/Yoga/</loc>
-    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -259,31 +234,26 @@
   </url>
   <url>
     <loc>https://veridellindo.pages.dev/help/</loc>
-    <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://veridellindo.pages.dev/how-it-works/</loc>
-    <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://veridellindo.pages.dev/questions/</loc>
-    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://veridellindo.pages.dev/research/</loc>
-    <lastmod>2026-12-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://veridellindo.pages.dev/topics/</loc>
-    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>

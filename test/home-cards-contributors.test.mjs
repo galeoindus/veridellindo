@@ -28,7 +28,8 @@ test('open-source dependencies and hosted providers are clearly separated', () =
 });
 
 test('credit cards do not nest section or group cards around each contributor card', () => {
-  assert.match(css, /\.credits-page \.credit-section,\s*\.credits-page \.credit-stack-group\s*\{[\s\S]*?background:\s*transparent\s*!important/);
+  assert.match(css, /\.credits-page \.credit-section,\s*\.credits-page \.credit-stack-group\s*\{[\s\S]*?background:\s*transparent/);
+  assert.doesNotMatch(css, /\.credits-page \.credit-section,\s*\.credits-page \.credit-stack-group\s*\{[^}]*!important/);
   assert.match(css, /\.credits-page \.credit-stack-card/);
   assert.match(pages, /class: 'credit-stack-card'/);
   assert.match(pages, /class: 'credit-person-card'/);
@@ -38,8 +39,8 @@ test('logo fallbacks are hidden only after a successful image load', () => {
   assert.match(pages, /image\.complete && image\.naturalWidth > 0/);
   assert.match(pages, /frame\.classList\.add\('has-image'\)/);
   assert.match(pages, /card\.dataset\.hasAvatar = 'true'/);
-  assert.match(css, /\.credit-logo-frame\.has-image > \.credit-logo-fallback[\s\S]*?display:\s*none\s*!important/);
-  assert.match(css, /data-has-avatar="true"\] \.credit-person-initials[\s\S]*?visibility:\s*hidden\s*!important/);
+  assert.match(css, /\.credit-logo-frame\.has-image > \.credit-logo-fallback[\s\S]*?display:\s*none\s*;/);
+  assert.match(css, /data-has-avatar="true"\] \.credit-person-initials[\s\S]*?visibility:\s*hidden\s*;/);
 });
 
 test('source cards have a measurable gap and collapse safely on phones', () => {

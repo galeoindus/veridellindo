@@ -40,3 +40,14 @@ test('a late frame from a superseded request is dropped', () => {
   assert.match(app, /await reader\.cancel\(\)/);
   assert.match(app, /REQUEST\.id \+= 1;\s+\/\/ invalidate/);
 });
+
+
+test('public privacy copy distinguishes the AI provider from source retrieval providers', () => {
+  const pages = readFileSync(new URL('../assets/js/views/pages.js', import.meta.url), 'utf8');
+  assert.match(pages, /OpenRouter when a server-side key is configured, otherwise Cloudflare Workers AI/);
+  assert.match(pages, /BRAVE_SEARCH_API_KEY/);
+  assert.match(pages, /Crossref for scholarly metadata/);
+  assert.match(pages, /Europe PMC for biomedical research/);
+  assert.match(pages, /edge-cached for up to four minutes/);
+  assert.doesNotMatch(pages, /Cloudflare Workers AI is the only provider: it searches the web/);
+});

@@ -524,7 +524,7 @@ Targets WCAG 2.2 AA. Keyboard-navigable throughout, a skip link, visible focus r
 
 ## Privacy
 
-No accounts, no cookies, no tracking of readers. No analytics or session-replay script runs on any page — Microsoft Clarity was removed in 6.12.0, along with its CSP allowances and its build-time injection. Bookmarks, reading preferences and saved answers live in `localStorage`; Amigo conversation history lives in IndexedDB, on the device. Search and article requests go from your browser directly to Wikimedia. When you use Amigo, your message is sent to this site's own `/api/chat` function and on to the configured AI provider; nothing else about you is sent, and no provider credential is ever exposed to the page.
+No accounts, no cookies, no tracking of readers. No analytics or session-replay script runs on any page — Microsoft Clarity was removed in 6.12.0, along with its CSP allowances and its build-time injection. Bookmarks, reading preferences and saved answers live in `localStorage`; Amigo conversation history lives in IndexedDB, on the device. Reader and Research Desk requests go from your browser directly to Wikimedia. When you use Amigo, the message and bounded conversation context are sent to this site's `/api/chat` function and forwarded to the configured AI provider. Factual research questions are sent only to the source providers selected for that question (Wikimedia, optional Brave Search, Crossref or Europe PMC). The app does not write chat history or research queries to a durable server-side database; research responses may be edge-cached for up to four minutes. Each selected provider processes requests under its own privacy policy, and provider credentials are never exposed to the browser.
 
 ## Licences
 
@@ -541,7 +541,7 @@ Veridellindo is an independent reader and is **not affiliated with or endorsed b
 
 ### Conversation continuity and reader preferences
 
-Amigo now stores multi-turn conversations as local sessions with resumable checkpoints. Follow-up context is scoped to the selected chat and sent in a bounded window; research answers still require support from the fresh Wikipedia passages for that turn. Sessions are stored in the current browser profile only and do not sync across devices. Avoid entering sensitive personal data or credentials.
+Amigo now stores multi-turn conversations as local sessions with resumable checkpoints. Follow-up context is scoped to the selected chat and sent in a bounded window; research answers still require support from the fresh numbered source evidence returned for that turn. Sessions are stored in the current browser profile only and do not sync across devices. Avoid entering sensitive personal data or credentials.
 
 The shared preferences panel offers system/light/dark appearance, Balanced/Glass/Soft/Clay surface styles, compact/comfortable/wide reading width and standard/large/extra-large article text. Glass and clay effects are intentionally limited to interface chrome and focal cards; reading content stays opaque for legibility.
 

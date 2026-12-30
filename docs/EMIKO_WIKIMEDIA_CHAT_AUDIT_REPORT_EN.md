@@ -5,6 +5,9 @@
 **Input package:** `veridellindo-main.zip`  
 **Chat branding found in source:** **Amigo** (`/amigo/`). The uploaded repository does not use the name Emiko for this interface; the implementation keeps the repository's existing Amigo identity rather than performing an unrelated rebrand.
 
+> **Historical audit — not the current source policy.** This document records the earlier v6.12.40 Wikimedia-only implementation as it existed on 8 December 2026. The current v7.2.x Amigo architecture is intent-aware and can use Wikimedia, optional Brave Search, Crossref and Europe PMC. See [AMIGO.md](AMIGO.md), the root [README](../README.md), and the current Help/How-it-works pages for the present behavior. This archived report is intentionally preserved as a dated record.
+
+
 ## 1. Executive summary
 
 The chat path has been changed so that every ordinary text turn attempts a same-origin `/api/research` request before answer generation. That research endpoint retrieves evidence only from Wikimedia project hosts: Wikipedia, Wikidata, Wikimedia Commons, and a contextually selected Wikimedia sister project. A server-side hostname allowlist is checked immediately before every research fetch. The prior multi-provider connector stack and its non-Wikimedia fallbacks have been removed from the Amigo chat path.

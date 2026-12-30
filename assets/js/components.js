@@ -247,7 +247,7 @@ export function rowCta({ title, lang, wikiUrl }) {
   if (wikiUrl) {
     row.append(el('a', {
       class: 'btn btn-ghost', href: wikiUrl, target: '_blank', rel: 'noopener noreferrer',
-      html: `${esc(t('readOnWikipedia'))}`,
+      text: t('readOnWikipedia'),
     }));
   }
   return row;

@@ -32,11 +32,20 @@ or as guaranteed source-verified claims unless the response displays evidence.
   this site's own `/api/wiki` Pages Function, which makes the call server-side
   and caches the answer at the edge. The second call is a fallback, not a
   reroute: an ordinary reader's browser never uses it.
-- Amigo messages and the conversation context needed for a reply are sent to
-  the site's `/api/chat` Pages Function and then to the AI provider configured
-  for that deployment. Provider processing is governed by that provider's terms.
+- Amigo messages and bounded conversation context are sent to the site's
+  `/api/chat` Pages Function and then to the AI provider configured for that
+  deployment (OpenRouter when its server-side key is configured, otherwise
+  Cloudflare Workers AI). Provider processing is governed by that provider's terms.
+- Factual Amigo questions are separately sent to `/api/research`, which selects
+  sources by intent: Wikimedia references, Brave Search when the server-side
+  `BRAVE_SEARCH_API_KEY` is configured, Crossref for scholarly metadata, and
+  Europe PMC for biomedical records. Writing, coding, translation and routine
+  formatting tasks skip unnecessary research lookup. Provider calls are made
+  server-side against fixed API endpoints; result URLs are not fetched.
 - Amigo chat history, bookmarks, reading history and preferences are stored in
-  the visitor's own browser storage. No provider key is exposed to the browser.
+  the visitor's own browser storage. The application does not keep a durable
+  server-side chat-history database; research responses may be edge-cached for
+  up to four minutes. No provider key is exposed to the browser.
 - No analytics or session-replay script runs on any page. Microsoft Clarity was
   removed in 6.12.0, so the site sets no analytics cookie and sends no
   page-view data to a third party. The Privacy page states this in the reader's

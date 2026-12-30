@@ -16,6 +16,47 @@ entry is a commit list was written up from `git log` by
 history table at the top of that file predates this repository and is in
 [`HISTORY.md`](HISTORY.md).
 
+## 7.2.7 — 2026-12-30
+
+### Integrated maintenance release (based on the uploaded v7.2.6 source)
+
+- **The settings dialog icon was a 310px graphic.** The heading's inline SVG
+  (`svg.modal-ic`) had no width or height rule anywhere, so a viewBox-only SVG
+  stretched to the full width of the dialog and pushed the AI engine, voice and
+  saved-chat fields off a phone screen. It is now 20px beside the "Settings"
+  heading (`amigo/redesign.css`), and `test/amigo-layout.test.mjs` pins the size.
+- The settings dialog's four action buttons now wrap on a phone: without
+  `flex-wrap` the row's `justify-content: flex-end` pushed "Clear all history"
+  past the left edge of the dialog and cut it off.
+- The research warning no longer prints "1 source lookup(s) failed": the count
+  is now pluralised ("1 source lookup failed", "2 source lookups failed").
+- Carried forward the conversation's Amigo welcome, composer, routing,
+  multi-source research, source validation and privacy improvements while
+  preserving the newer v7.2.6 source tree.
+- Reworked the article-link treatment: Wikipedia links are blue and clickable
+  without underlines, and generated article/source actions use direct text
+  labels without detached outbound-arrow glyphs.
+- Consolidated legacy global CSS overrides and removed 186 unnecessary
+  `!important` declarations from the uploaded v7.2.6 source. Six remain for MediaWiki thumbnail sizing, the
+  global hidden state and reduced-motion enforcement. Amigo, Research Desk,
+  Research Chat and Amigo redesign stylesheets now contain no `!important`.
+- Removed the unreferenced Cloudflare provider PNG; the active SVG attribution
+  asset and dynamically loaded Amigo skills remain in the repository.
+- Updated Help, How-it-works, README and privacy language so the Wikimedia
+  reader, Wikipedia-focused Research Desk and multi-source Amigo are described
+  accurately as separate tools.
+- Fixed the SEO health checker so apostrophes inside quoted meta descriptions
+  do not truncate character counts; CSS priority counts ignore comments.
+- Added regression coverage for CSS cascade, dead assets, generated direct
+  labels, no-underline article links and SEO meta parsing.
+
+### Validation
+
+- `npm run check`, repository health check and audit scripts are run on this
+  integrated source archive before packaging.
+- Browser screenshot/geometry tests require the project's browser tooling and
+  are not claimed as passed unless the runtime is available.
+
 ## 7.2.6 — 2026-12-29
 
 ### Removed — the floating reading-progress line

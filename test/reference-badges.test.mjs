@@ -39,8 +39,8 @@ test('the reference badge is text in the item, not a CSS counter', () => {
   assert.match(code, /\.reference-list \.ref-num\s*\{[^}]*border-radius:\s*999px/s, 'the number span carries the badge style');
   assert.match(code, /\.reference-list > li\s*\{[^}]*grid-template-columns:\s*auto minmax\(0,\s*1fr\)/s,
     'the badge column sizes to its content so 3-digit numbers never overflow');
-  assert.match(code, /\.reference-list \.ref-num\s*\{[^}]*border:\s*1px solid #8a85b0/s, 'badge ring has 3:1 contrast');
-  assert.match(code, /html\[data-theme="dark"\] \.reference-list \.ref-num\s*\{[^}]*border-color:\s*#77739f/s);
+  assert.match(code, /\.reference-list \.ref-num\s*\{[^}]*border:\s*1px solid #8a8580/s, 'badge ring has 3:1 contrast');
+  assert.match(code, /html\[data-theme="dark"\] \.reference-list \.ref-num\s*\{[^}]*border-color:\s*#77746a/s);
   assert.match(code, /\.reference-list > li:target,\s*\.reference-list > li:focus\s*\{/);
   assert.match(code, /@media print\s*\{[\s\S]*?\.reference-list \.ref-num/s, 'printed articles keep a visible badge ring');
 });

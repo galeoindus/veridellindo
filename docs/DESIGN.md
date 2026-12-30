@@ -1,6 +1,6 @@
 # Veridellindo design system
 
-Version: 7.1.0  
+Version: 8.0.0  
 Product: Veridellindo — a source-led knowledge library  
 Assistant: Amigo
 
@@ -36,22 +36,25 @@ every text role still clears 4.5:1. Amigo is a first-party workspace within the 
 
 ## Visual system
 
-The live homepage and `assets/css/reconstruction.css` define the current 7.1 visual reference. `assets/css/design/tokens.css` carries its light and dark palette, typography and shared geometry to articles, Research Desk, Amigo and the other static routes.
+The live homepage and `assets/css/reconstruction.css` define the current 8.0 **Paper Editorial** visual reference. `assets/css/design/tokens.css` carries its light and dark palette, typography and shared geometry to articles, Research Desk, Amigo and the other static routes. `DESIGN.md` at the repository root is the same system in the agent-readable DESIGN.md format.
 
 | Role | Light | Dark |
 |---|---|---|
-| Page | `#f4f6fc` | `#111827` |
-| Secondary page | `#edf1fb` | `#172136` |
-| Surface | `#ffffff` | `#1b263a` |
-| Soft surface | `#f5f7ff` | `#222f48` |
-| Main text | `#18233a` | `#eef3ff` |
-| Secondary text | `#5c6880` | `#c0cbe0` |
-| Primary accent | `#315ed8` | `#8ba7ff` |
-| Secondary accent | `#7653e8` | `#b09aff` |
-| Teal accent | `#16b7b2` | `#55d6ce` |
-| Border | `rgba(99,116,157,.18)` | `rgba(173,190,231,.14)` |
+| Page (ivory) | `#faf9f5` | `#141413` |
+| Band (second paper tone) | `#f2f0e8` | `#1a1917` |
+| Surface (oat card) | `#f5f4ed` | `#1f1e1c` |
+| Soft surface | `#efede4` | `#262624` |
+| Main text (ink) | `#141413` | `#faf9f5` |
+| Secondary text | `#5e5d59` | `#bcbab0` |
+| Faint text | `#6e6d66` | `#9c9a90` |
+| Link / terracotta | `#9a4a1f` | `#f0c27a` |
+| Accent (buttons) | `#141413` | `#faf9f5` |
+| Terracotta accent | `#b45309` | `#e6a15c` |
+| Forest accent | `#2f6b45` | `#9fd4b2` |
+| Border (hairline) | `#dedcd1` | `#34332f` |
+| Ink band (stats, footer) | `#141413` | `#0d0d0c` |
 
-Use Inter first, followed by a platform sans-serif stack. Display headings are bold and compact; long-form article text uses comfortable line height and a constrained measure. Cards and controls use softly rounded corners, fine borders and restrained shadows. Gradients are reserved for the brand mark, small accents and selected emphasis. Glass effects belong on persistent navigation and floating controls, never behind long passages of reading text.
+Use Inter first, followed by a platform sans-serif stack, for the interface. Display headings, section headings and long-form article paragraphs use the serif stack (`--title-font`: Iowan Old Style, Palatino, Georgia). Surfaces are flat: oat cards with 1px hairlines and no shadow, sections separated by hairline rules, two ink bands (the numbers band and the footer). There are no gradient buttons, no gradient headings and no aurora behind the hero. Motion is GSAP + ScrollTrigger, self-hosted in `assets/js/vendor/gsap` and driven by `assets/js/motion.js`; it does nothing when the reader prefers reduced motion.
 
 The main frame is capped at 1440px. Keep gutters fluid and preserve readable measure on wide screens. Test the 320px, 360px, 390px, 768px, 1024px and 1280px viewport widths used by the browser gate. Amigo is a full-height workspace and must not inherit the site's mobile-dock body padding.
 
@@ -111,8 +114,8 @@ measured from the pages themselves, not from intent.
 | Sheet | Linked by |
 |---|---|
 | `brand-refresh.css` | all 31 pages |
-| `reconstruction.css` | all 31 pages — the 7.1 visual reference |
-| `home-uidai.css` | `index.html` only — the home page's UIDAI design language (28 December 2026) |
+| `reconstruction.css` | all 31 pages — the 8.0 Paper Editorial visual reference |
+| `home-uidai.css` | `index.html` only — the home page's Paper Editorial layout (30 December 2026) |
 | `bundle-e75b07654a.css` | `research/index.html` only (built from `research-desk.css` + `research-chat.css`) |
 | `design/tokens.css` | `amigo/index.html` only |
 
@@ -133,9 +136,10 @@ it loads everywhere is, and this table is what replaced those comments.
 
 ## Source files of the shared visual language
 
-- `assets/css/brand-refresh.css` — brand and semantic palette tokens.
-- `assets/css/reconstruction.css` — homepage reference layout and shared 7.1 presentation.
-- `assets/css/home-uidai.css` — the home page only: the UIDAI palette, cards and section panels.
+- `assets/css/brand-refresh.css` — brand and semantic palette tokens, accent families, the Amigo launcher.
+- `assets/css/reconstruction.css` — shared 8.0 Paper Editorial tokens, components and the reader.
+- `assets/css/home-uidai.css` — the home page only: the paper hero, hairline sections and ink bands.
+- `assets/js/motion.js` + `assets/js/vendor/gsap/` — the GSAP entrance, scroll reveal and count-up.
 - `assets/js/reconstruction/app.js` — homepage enhancement and client-side routes.
 - `amigo/redesign.css` and `amigo/app.css` — Amigo workspace layout and controls.
 - `scripts/stamp-build.mjs` — consistent HTML, asset and build identifiers.

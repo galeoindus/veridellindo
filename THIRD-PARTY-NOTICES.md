@@ -1,9 +1,9 @@
 # Third-party notices
 
-This site ships no third-party CSS framework, icon set or animation library.
-Every stylesheet under `assets/css/design/`, every component rule and every icon
-drawn into the interface chrome is authored for this project and lives in this
-repository.
+This site ships no third-party CSS framework or icon set. Every stylesheet
+under `assets/css/design/`, every component rule and every icon drawn into the
+interface chrome is authored for this project and lives in this repository.
+The one third-party animation library, GSAP, is self-hosted and listed below.
 
 Brand marks are the exception, and they are not interface icons: the Credits
 and Sources & attribution pages show other owners' logos to identify the
@@ -15,6 +15,12 @@ package, CC0 1.0.
 Two JavaScript libraries are loaded at runtime, on demand, and are listed below:
 they are fetched from a public CDN only when the feature that needs them is
 used, never on page load.
+
+## Shipped with the site
+
+| Package | Version | Licence | Files |
+| --- | --- | --- | --- |
+| GSAP (gsap.min.js, ScrollTrigger.min.js) | 3.15.1 | GreenSock standard "no charge" licence — https://gsap.com/standard-license | `assets/js/vendor/gsap/`, loaded by every page for `assets/js/motion.js` |
 
 ## Loaded at runtime, on demand
 

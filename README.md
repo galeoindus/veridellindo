@@ -308,18 +308,21 @@ veridellindo/
 │   │   ├── design/tokens.css   design tokens (colour, type, spacing)
 │   │   ├── reconstruction.css  the shared stylesheet every page loads
 │   │   ├── brand-refresh.css   the brand palette layer
-│   │   ├── home-uidai.css      the home page only: the UIDAI design language
+│   │   ├── home-uidai.css      the home page only: the Paper Editorial layout
 │   │   ├── research-*.css      the research desk and chat surfaces
 │   │   └── bundle-*.css        generated: the stylesheets, bundled by the build
 │   ├── js/
 │   │   ├── reconstruction/     active browser app shell
+│   │   ├── vendor/gsap/        self-hosted GSAP 3.15.1 + ScrollTrigger
 │   │   ├── views/              home, search, article and project pages
+│   │   ├── motion.js           hero entrance, scroll reveal and count-up
 │   │   └── *.js                shared modules, APIs, routing and state
 │   ├── data/                   generated source and library data
 │   ├── img/                    brand, provider, credit and partner imagery
 │   └── version.json            version and build stamp
 ├── scripts/                    build, generation, audit and release tools
 ├── test/                       Node.js regression, integration and QA tests
+├── DESIGN.md                   the Paper Editorial design system (agent-readable)
 ├── docs/                       design, quality, audit and contribution guides
 ├── .github/                    issue templates and automation workflows
 ├── CHANGELOG.md                release history

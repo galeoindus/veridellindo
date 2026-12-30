@@ -124,7 +124,7 @@ test('the Explore list drops namespace pages in every language, not only English
 
 test('the home page has a light --im-accent default, so --accent never depends on JS', () => {
   const brand = read('assets/css/brand-refresh.css');
-  assert.match(brand, /html\[data-theme="light"\]\s*\{\s*\n\s*--im-accent: #2f2b69;/);
+  assert.match(brand, /html\[data-theme="light"\]\s*\{\s*\n\s*--im-accent: #141413;/);
 });
 
 test('the pastel corner tile on the shared cards is not suppressed', () => {

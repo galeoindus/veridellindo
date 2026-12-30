@@ -116,6 +116,9 @@ export function readTarget(raw) {
      * `edit`. The allowlist has to read the same value the target will. */
     const actions = url.searchParams.getAll('action').map((value) => value.toLowerCase());
     if (!actions.length || actions.some((value) => !READ_ACTIONS.has(value))) return '';
+    for (const name of url.searchParams.keys()) {
+      if (/intoken/i.test(name)) return '';
+    }
     for (const name of WRITE_PARAMS) {
       const values = url.searchParams.getAll(name);
       if (!values.length) continue;

@@ -11,7 +11,7 @@ import { QUICK_CHIPS, CATEGORIES } from '../config.js';
 import { resolveAotdArticle } from '../views/home.js';
 import { SOURCE_LIST } from '../sources.js';
 import { translateFragment } from '../article-translate.js';
-import { WORLD_LANGS, INDIA_LANG_COUNT, isRtlLang } from '../world-langs.js';
+import { WORLD_LANGS, INDIA_LANG_COUNT, isRtlLang, langRecord } from '../world-langs.js';
 
 const ORIGIN = 'https://veridellindo.pages.dev';
 const LANG_KEY = 'veridell:contentLang';
@@ -158,7 +158,7 @@ function toggleBookmark(title, lang) {
   return index < 0;
 }
 function searchForm(value = '', placeholder = 'Search Wikipedia articles') {
-  return `<form class="search-box" data-search-form><input name="q" value="${esc(value)}" type="search" autocomplete="off" aria-label="Search Wikipedia articles" placeholder="${esc(placeholder)}" required><button type="submit">Search</button></form>`;
+  return `<form class="search-box" data-search-form><input name="q" value="${esc(value)}" type="search" autocomplete="off" aria-label="Search Wikipedia" placeholder="${esc(placeholder)}" required><button type="submit">Search</button></form>`;
 }
 
 /* The home page's service cards are whole-card links with one icon, a title
@@ -181,9 +181,9 @@ async function renderHome(token) {
   updateMetadata('', 'Explore and read source-linked articles, discover today’s featured knowledge and use Amigo for deeper research.');
   main.innerHTML =
     '<section class="u-hero" aria-label="Welcome to Veridellindo">' +
-      '<p class="u-eyebrow">A brighter way to explore knowledge</p>' +
-      '<h1 class="u-hero-title">Ideas, stories and facts. <span>All in one place.</span></h1>' +
-      '<p class="u-hero-lead">Explore complete, source-linked articles. Follow the references, discover connected topics and use Amigo when you want a deeper explanation.</p>' +
+      '<p class="u-eyebrow">Wikipedia articles with their sources attached</p>' +
+      '<h1 class="u-hero-title">Read Wikipedia articles, <span>with every sentence sourced.</span></h1>' +
+      '<p class="u-hero-lead">Every article keeps its original text, pictures and references. Follow a source, open a connected topic, or ask Amigo when you want a deeper explanation.</p>' +
       searchForm('', 'Search a person, place, event, science or idea') +
       '<div class="search-hints"><span>Try exploring</span>' + QUICK_CHIPS.slice(0, 7).map((q) => '<a class="topic-chip" href="' + articleHref(q) + '">' + esc(q) + '</a>').join('') + '</div>' +
     '</section>' +
@@ -209,13 +209,13 @@ async function renderHome(token) {
 
     '<section class="u-panel" aria-labelledby="homeTodayTitle">' +
       '<div class="u-panel-head"><h2 id="homeTodayTitle">Today</h2><small>Fresh from Wikipedia and Wikimedia Commons</small></div>' +
-      '<div class="home-editorial-grid" aria-label="Today’s editorial features">' +
+      '<div class="home-editorial-grid" role="group" aria-label="Today’s editorial features">' +
         '<section class="home-editorial-panel" aria-labelledby="homeAotdTitle">' +
-          '<div class="section-heading"><h2 id="homeAotdTitle">Article of the day</h2><small>Selected from Wikipedia</small></div>' +
+          '<div class="section-heading"><h3 id="homeAotdTitle">Article of the day</h3><small>Selected from Wikipedia</small></div>' +
           '<div id="homeArticleOfDay" class="home-feature-mount" aria-live="polite"><div class="home-feature-skeleton" role="status">Finding today’s featured article…</div></div>' +
         '</section>' +
         '<section class="home-editorial-panel" aria-labelledby="homePotdTitle">' +
-          '<div class="section-heading"><h2 id="homePotdTitle">Picture of the day</h2><small>Wikimedia Commons</small></div>' +
+          '<div class="section-heading"><h3 id="homePotdTitle">Picture of the day</h3><small>Wikimedia Commons</small></div>' +
           '<div id="homePictureOfDay" class="home-feature-mount" aria-live="polite"><div class="home-feature-skeleton" role="status">Loading today’s picture…</div></div>' +
         '</section>' +
       '</div>' +
@@ -243,7 +243,7 @@ async function renderHome(token) {
     '<section class="u-panel u-panel-mint" aria-labelledby="homeAmigoTitle">' +
       '<div class="u-panel-head"><h2 id="homeAmigoTitle">Go beyond the article</h2><small>Research, writing and ideas</small></div>' +
       '<a class="amigo-promo-card" href="/amigo/">' +
-        '<span class="amigo-promo-mark" aria-hidden="true">✦</span>' +
+        '<span class="amigo-promo-mark" aria-hidden="true"><img src="/assets/img/brand/amigo-mascot.svg" alt="" width="46" height="46" loading="lazy" decoding="async"></span>' +
         '<span class="amigo-promo-copy"><strong>Ask a question. Follow the evidence.</strong><span>Research a topic, shape an idea or get a clear explanation with sources you can open.</span></span>' +
         '<span class="amigo-promo-action">Start a chat</span>' +
       '</a>' +
@@ -322,7 +322,7 @@ async function renderHomeArticleOfDay(mount, token) {
           (article.description ? '<p class="home-featured-description">' + esc(article.description) + '</p>' : '') +
           '<p class="home-featured-extract">' + esc((article.extract || '').replace(/\s+/g, ' ').trim().slice(0, 230)) + '</p>' +
           '<a class="home-featured-link" href="' + href + '">Read the article </a>' +
-          '<p class="home-featured-credit">Source: Wikipedia · ' + esc(language) + ' edition</p>' +
+          '<p class="home-featured-credit">Source: Wikipedia · ' + esc(langRecord(language).name) + ' edition</p>' +
         '</div>' +
       '</article>';
     const image = mount.querySelector('img');
@@ -1211,6 +1211,12 @@ async function renderLegacyPage(name, token) {
 
 async function renderCurrent() {
   const route = routeNow();
+  /* The home page's styles and its crawlable article index belong to the home
+     route only: the shell is never reloaded on a hash change, so without this
+     the home header layout and the 22-link index stayed on every route. */
+  document.body.classList.toggle('home-uidai', route.name === 'home');
+  const homeIndex = document.querySelector('.home-articles');
+  if (homeIndex) homeIndex.hidden = route.name !== 'home';
   const previousArticleKey = activeArticleViewKey;
   const sameArticle = route.name === 'article'
     && Boolean(previousArticleKey)

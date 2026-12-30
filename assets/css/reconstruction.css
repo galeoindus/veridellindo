@@ -35,7 +35,7 @@
   --header-height: 76px;
   --frame: 1440px;
   --reader-font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --title-font: Iowan Old Style, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --title-font: "Newsreader", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
@@ -65,6 +65,43 @@ html[data-theme="dark"] {
   --shadow-md: 0 18px 44px rgba(0,0,0,.28);
   --shadow-inset: inset 2px 2px 5px rgba(0,0,0,.18), inset -2px -2px 5px rgba(255,255,255,.025);
 }
+
+/* Newsreader — the reading and display serif (SIL Open Font License 1.1),
+   self-hosted as Latin woff2 subsets so the CSP stays 'self' and no request
+   leaves the site. 400/600/700 upright plus 400 italic, swap on load. */
+@font-face {
+  font-family: "Newsreader";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/fonts/newsreader-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Newsreader";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/fonts/newsreader-latin-400-italic.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Newsreader";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/assets/fonts/newsreader-latin-600-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Newsreader";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/assets/fonts/newsreader-latin-700-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 * { box-sizing: border-box; }
 html { min-width: 320px; scroll-behavior: smooth; scroll-padding-top: 100px; }
 body {
@@ -267,7 +304,7 @@ html[data-theme="dark"] .article-header { background:linear-gradient(112deg,rgba
 .article-document { min-width:0; width:100%; max-width:none; height:auto; min-height:0; max-height:none; overflow:visible; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; }
 .wiki-prose { display:flow-root; width:100%; max-width:none; min-width:0; height:auto; min-height:0; max-height:none; overflow:visible; color:var(--text); font-size:16px; line-height:1.82; overflow-wrap:break-word; }
 .wiki-prose > :first-child { margin-top:0; }
-.wiki-prose p { max-width:100%; margin:0 0 18px; }
+.wiki-prose p { max-width:100%; margin:0 0 18px; font-family:var(--title-font); font-size:1.06em; }
 .wiki-prose h2 { clear:both; position:relative; margin:43px 0 15px; padding:0 0 10px; border-bottom:1px solid var(--line); color:var(--text); font:750 clamp(23px,2.6vw,29px)/1.22 var(--reader-font); letter-spacing:-.045em; scroll-margin-top:100px; }
 .wiki-prose h2::after { position:absolute; content:""; left:0; bottom:-1px; width:64px; height:3px; border-radius:4px; background:linear-gradient(90deg,var(--accent),var(--teal)); }
 .wiki-prose h3 { clear:both; margin:31px 0 12px; padding:0; color:var(--text); font:720 20px/1.3 var(--reader-font); letter-spacing:-.025em; scroll-margin-top:100px; }
@@ -314,7 +351,7 @@ html[data-theme="dark"] .article-page .article-document a:hover { color: #c3d2ff
 .article-page .toc-rail a,
 .article-page nav a,
 .article-page .article-source a,
-.article-page .reference-back a { text-decoration: none; }
+.article-page .ref-back { text-decoration: none; }
 .wiki-prose sup { font-size:.72em; line-height:0; }
 .wiki-prose .cite,.wiki-prose .note-ref { white-space:nowrap; }
 .wiki-prose .cite a,.wiki-prose .note-ref a { color:var(--accent); font-weight:700; }
@@ -996,7 +1033,8 @@ html[data-theme="dark"] .credits-page .credit-identity-chip {
 /* The Amigo destination is a clear, full-width action, not a thin empty strip. */
 .amigo-promo-card { display:grid; grid-template-columns:58px minmax(0,1fr) auto; align-items:center; gap:18px; min-width:0; margin:10px 0 14px; padding:22px 24px; border:1px solid rgba(91,112,218,.2); border-radius:24px; color:var(--text); background:linear-gradient(120deg,rgba(103,127,236,.12),rgba(68,194,191,.09)),var(--surface-glass); box-shadow:var(--shadow-sm); text-decoration:none; transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease; }
 .amigo-promo-card:hover { transform:translateY(-3px); border-color:rgba(85,109,220,.46); box-shadow:var(--shadow-md); text-decoration:none; }
-.amigo-promo-mark { display:grid; width:58px; height:58px; place-items:center; border-radius:19px; color:#fff; background:linear-gradient(135deg,#315ed8,#6950d7 62%,#139d9d); box-shadow:0 9px 22px rgba(60,82,186,.22); font-size:29px; }
+.amigo-promo-mark { display:grid; width:58px; height:58px; place-items:center; border-radius:19px; background:var(--accent-soft); overflow:hidden; }
+.amigo-promo-mark img { display:block; width:46px; height:46px; object-fit:contain; }
 .amigo-promo-copy { display:flex; min-width:0; flex-direction:column; gap:5px; }
 .amigo-promo-copy strong { font-size:17px; line-height:1.3; }
 .amigo-promo-copy > span { color:var(--muted); font-size:13px; line-height:1.55; }

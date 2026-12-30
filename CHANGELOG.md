@@ -16,6 +16,76 @@ entry is a commit list was written up from `git log` by
 history table at the top of that file predates this repository and is in
 [`HISTORY.md`](HISTORY.md).
 
+## 7.3.0 — 2026-12-30
+
+### Reverted — the 8.0.0 Paper Editorial repaint
+
+The 8.0.0 redesign (warm ivory "Paper Editorial", the Anthropic-style DESIGN.md
+direction) is reverted in full: the indigo/UIDAI design the owner built on
+28 December is the site's look again. `git revert` of 7f0a6d7 and 734acd5, then
+the polish below on top of it.
+
+### Added — Amigo's mascot
+
+- `assets/img/brand/amigo-mascot.svg` — Amigo's face: the brand's blue body,
+  the amber loop of the knot as a halo, a small amber sprout. Self-contained
+  SVG, two CSS animations (bob, blink) that stop under `prefers-reduced-motion`.
+- Shown in the Amigo welcome panel (static markup in `amigo/index.html` and the
+  JS-rendered hero in `amigo/app.js`) and on the home page's Amigo promo card
+  (it replaces the ✦ glyph). Decorative, so `alt=""` + `aria-hidden="true"`.
+
+### Added — motion layer and reading serif
+
+- GSAP 3.15.1 + ScrollTrigger, self-hosted in `assets/js/vendor/gsap/` (no CDN
+  request), and `assets/js/motion.js`: hero entrance stagger, a scroll reveal
+  for sections, a count-up for the numbers band, a MutationObserver for the
+  blocks the home page renders after boot. Bails out without GSAP or with
+  reduced motion; the Amigo workspace is excluded. Loaded by 30 pages.
+- Newsreader (SIL OFL 1.1), self-hosted Latin woff2 subsets in
+  `assets/fonts/` with `font-display: swap`, used for display headings and
+  article paragraphs through `--title-font`; the UI stays in the system sans.
+  Listed in `THIRD-PARTY-NOTICES.md` together with GSAP.
+
+### Fixed — from the audits
+
+- **The home page's styles and its 22-link article index stayed on every SPA
+  route** (`app.js` `renderCurrent` never removed `body.home-uidai` and never
+  hid `.home-articles`). Both now follow the home route; `.home-articles[hidden]`
+  is `display:none`.
+- **Duplicate navigation at 768px on the home page**: `.home-uidai .primary-nav`
+  beat the shared `display:none` below 820px; the positional nth-child hack is
+  gone.
+- **Language `<select>` options were `#191636` on `#1b1a3c` in dark mode**
+  (1.04:1) — now `var(--u-ink)`.
+- **`--u-lavender-line` `#D6D6E8` was 1.43:1 on white** and was the only border
+  of the search box, the language select, the theme button and the topic chips
+  (WCAG 1.4.11) — now `#8F8DAE` (3.2:1).
+- **The brand-mark circle never rendered**: `brand-refresh.css` loads before
+  `reconstruction.css`, so its `border-radius: 50%` lost to the square rule;
+  raised with `html body` specificity and the stale comment corrected.
+- The featured article credit printed the raw language code ("en edition") —
+  now `langRecord(language).name`.
+- `.home-featured-link` / `.home-picture-source` had no hover or focus state —
+  added, plus a dark-mode hover.
+- The search input was 15.5px / 14.5px, which makes iOS Safari zoom on focus —
+  now 16px.
+- `aria-label` on the generic `.home-editorial-grid` div → `role="group"`; the
+  nested "Article of the day" / "Picture of the day" headings are `h3`; the
+  brand logo in the header link is `alt="" aria-hidden="true"` (the wordmark
+  names the link).
+- The home `.page-frame` width now matches the header gutter at every breakpoint.
+- Copy: the title, the home eyebrow and the hero headline now say what the site
+  does ("Read Wikipedia articles, with every sentence sourced"), the Amigo
+  footer line and the 404 description were corrected, and the topics index no
+  longer claims a Wikidata search it does not run.
+
+### Added — tests
+
+- `test/mascot-motion.test.mjs`: the mascot SVG (size, viewBox, no raster, no
+  external href, reduced-motion guard), its three usages and attributes, the
+  Newsreader faces and token, the motion script's guards, and the load order on
+  every page.
+
 ## 7.2.8 — 2026-12-30
 
 ### Fixed — the reference list showed "0" on every entry

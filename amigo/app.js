@@ -919,12 +919,12 @@ function addCopy(wrap, text, withSpeech){
   }
 
   const thumbs = '<path d="M7 21V10.5l4.4-6.9A1.7 1.7 0 0 1 14.3 4.5V10h4.1a1.8 1.8 0 0 1 1.8 2.2l-1.2 6.2A2 2 0 0 1 17 21H7Z"/><path d="M7 10.5H4.6A1.6 1.6 0 0 0 3 12.1v7.3A1.6 1.6 0 0 0 4.6 21H7"/>';
-  const up = document.createElement("button"); up.className = "copybtn vote"; up.type = "button"; up.title = "Good answer";
+  const up = document.createElement("button"); up.className = "copybtn vote"; up.type = "button"; up.title = "Good answer"; up.setAttribute("aria-pressed", "false"); up.setAttribute("aria-label", "Good answer");
   up.innerHTML = svgIcon('thumb', thumbs);
-  const dn = document.createElement("button"); dn.className = "copybtn vote"; dn.type = "button"; dn.title = "Not helpful";
+  const dn = document.createElement("button"); dn.className = "copybtn vote"; dn.type = "button"; dn.title = "Not helpful"; dn.setAttribute("aria-pressed", "false"); dn.setAttribute("aria-label", "Not helpful");
   dn.innerHTML = svgIcon('thumb', '<g transform="rotate(180 12 12)">' + thumbs + '</g>');
-  up.addEventListener("click", () => { up.classList.toggle("on"); dn.classList.remove("on"); });
-  dn.addEventListener("click", () => { dn.classList.toggle("on"); up.classList.remove("on"); });
+  up.addEventListener("click", () => { up.classList.toggle("on"); dn.classList.remove("on"); up.setAttribute("aria-pressed", String(up.classList.contains("on"))); dn.setAttribute("aria-pressed", "false"); });
+  dn.addEventListener("click", () => { dn.classList.toggle("on"); up.classList.remove("on"); dn.setAttribute("aria-pressed", String(dn.classList.contains("on"))); up.setAttribute("aria-pressed", "false"); });
 
   row.insertBefore(btn, row.firstChild);
   row.append(up, dn);
@@ -1206,6 +1206,7 @@ function showHero(){
   const d = document.createElement("div"); d.className = "hero";
   d.innerHTML =
     '<section class="amigo-chat-welcome" aria-labelledby="amigoChatGreeting">' +
+      '<img class="amigo-mascot" src="/assets/img/brand/amigo-mascot.svg" alt="" width="92" height="92" decoding="async" aria-hidden="true" aria-hidden="true">' +
       '<div class="amigo-chat-copy"><span class="amigo-chat-label">Ask · understand · explore</span>' +
         '<h2 id="amigoChatGreeting">What would you like to understand?</h2>' +
         '<p>Ask in your own words. I’ll answer directly and bring in reference material or current web sources when they add value.</p>' +
@@ -1371,7 +1372,7 @@ async function workerRequest(path, options){
     const raw = await response.text();
     let data = {};
     try { data = raw ? JSON.parse(raw) : {}; } catch(e){ data = { error: raw.slice(0, 400) }; }
-    if (!response.ok) throw new Error((data && (data.error || data.message)) || ("Worker request failed (" + response.status + ")"));
+    if (!response.ok) throw new Error((data && (data.message || data.error)) || ("Worker request failed (" + response.status + ")"));
     return data;
   } catch(err){
     if (err && err.name === "AbortError") throw new Error("AI request timed out. Please try again.");

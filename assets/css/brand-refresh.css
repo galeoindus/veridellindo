@@ -45,6 +45,10 @@ html[data-theme="light"] {
   --im-accent: #2f2b69; --im-accent-soft: #efeef8;
   --accent: var(--im-accent); --primary: var(--im-accent); --focus: var(--im-accent);
   --on-primary: #fff;
+  /* These three were declared only in the dark block, so the article-paper
+     rules below resolved var(--border) to nothing in the light theme. */
+  --im-border: #e3e1f0; --im-border-strong: #d6d6e8;
+  --border: var(--im-border); --border-2: var(--im-border-strong);
 }
 
 /* User-selected accent families. The mark itself never changes; the accent
@@ -86,7 +90,7 @@ html[data-theme="dark"][data-accent="amber"] { --im-accent: #ffb979; --im-accent
 /* In ink, from the theme's own token: this was a literal #5b8cff, the one blue
    focus ring left on the site and the only one that ignored `data-accent`. */
 .amigo-launcher:focus-visible { outline: 3px solid var(--focus, var(--im-text)); outline-offset: 3px; }
-.brand-mark { background: linear-gradient(140deg,rgba(67,56,202,.12),rgba(47,107,240,.10),rgba(180,83,9,.12)); }
+html body .brand-mark { background: none; }
 .brand-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .btn-primary, .search-submit, .primary-new {
   background: linear-gradient(115deg,#4338ca 0%,#2f4bd8 52%,#1a63d8 100%);
@@ -94,7 +98,7 @@ html[data-theme="dark"][data-accent="amber"] { --im-accent: #ffb979; --im-accent
 }
 .btn-primary:hover, .search-submit:hover, .primary-new:hover { filter: brightness(1.05); }
 @media (prefers-reduced-motion: reduce) {
-  .amigo-launcher, .amigo-launcher:hover { transition: none; transform: none; }
+  .amigo-launcher, .amigo-launcher:hover { transition: none; transform: translateY(var(--launcher-y, 0px)); }
 }
 
 
@@ -103,8 +107,11 @@ html[data-theme="dark"][data-accent="amber"] { --im-accent: #ffb979; --im-accent
  * styles.css (unlayered, first sheet on the page) beat this sheet even though
  * this one loads last. The circular mark never rendered. Unlayered here too,
  * which is where the rest of the cascade lives. */
-.brand-mark, .brand-mark img, img.brand-mark { border-radius: 50%; }
-.brand-mark { overflow: hidden; }
+/* This sheet loads BEFORE reconstruction.css (index.html links brand-refresh
+   first), so an equal-specificity rule here loses. `html body` raises it above
+   the square `.brand-mark { border-radius: 0 }` there. */
+html body .brand-mark, html body .brand-mark img, html body img.brand-mark { border-radius: 50%; }
+html body .brand-mark { overflow: hidden; }
 .brand-mark img { object-fit: contain; }
 
 /* ══════════════════════════════════════════════════════════════════════════

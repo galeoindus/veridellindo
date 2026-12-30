@@ -21,11 +21,11 @@
     try { return decodeURIComponent(segment); } catch { return segment; }
   };
 
-  /* The sticky header's height, from tokens.css (--vd-header-h). One number for
-   * both jobs below: the anchor offset and the scrollspy's top band used to be
-   * written as 76 and 72, so the heading the contents highlighted and the
-   * heading the anchor landed on were never quite the same line. */
-  const HEADER_H = 76;
+  /* The sticky header's height, read from the stylesheet's own
+   * `--header-height` token (76px desktop, 66px at <=820, 62px at <=560) so the
+   * anchor offset and the scrollspy's top band follow the responsive header
+   * instead of a hard-coded 76. */
+  const headerH = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-height')) || 76;
 
   const tocLinks = [...document.querySelectorAll('.toc a[href^="#"], .toc-list a[href^="#"]')];
   const targets = tocLinks
@@ -40,11 +40,11 @@
     const setActive = (link) => {
       if (link === active) return;
       active = link;
-      tocLinks.forEach((a) => a.classList.toggle('is-active', a === link));
-      if (link) {
-        link.setAttribute('aria-current', 'true');
-        tocLinks.forEach((a) => { if (a !== link) a.removeAttribute('aria-current'); });
-      }
+      tocLinks.forEach((a) => {
+        a.classList.toggle('is-current', a === link);
+        if (a === link) a.setAttribute('aria-current', 'location');
+        else a.removeAttribute('aria-current');
+      });
     };
     const visible = new Map();
     const io = new IntersectionObserver((entries) => {
@@ -57,19 +57,20 @@
         if (visible.get(targets[i].el.id)) { hit = targets[i]; break; }
       }
       setActive(hit ? hit.link : null);
-    }, { rootMargin: `-${HEADER_H}px 0px -70% 0px`, threshold: 0 });
+    }, { rootMargin: `-${headerH()}px 0px -70% 0px`, threshold: 0 });
     targets.forEach((t) => io.observe(t.el));
   }
 
   /* Anchors land below the sticky header instead of under it. */
   document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const a = event.target.closest('a[href^="#"]');
     if (!a) return;
     const id = safeDecode(a.hash.slice(1));
     const el = id && document.getElementById(id);
     if (!el) return;
     event.preventDefault();
-    const top = el.getBoundingClientRect().top + window.scrollY - HEADER_H;
+    const top = el.getBoundingClientRect().top + window.scrollY - headerH();
     window.scrollTo({ top, behavior: 'smooth' });
     history.replaceState(null, '', `#${id}`);
     el.setAttribute('tabindex', '-1');

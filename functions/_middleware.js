@@ -45,7 +45,7 @@ export async function onRequest(context) {
    * nothing personal in it, so it is the one API route the edge may keep. Every
    * other /api/ route is a per-caller answer and must never be cached. */
   const isSharedRead = pathname === '/api/wiki';
-  const isHtml = type.includes('text/html');
+  const isHtml = !isApi && type.includes('text/html');
   if (!isApi && !isHtml) return response;
 
   const headers = new Headers(response.headers);

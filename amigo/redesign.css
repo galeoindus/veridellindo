@@ -12,7 +12,7 @@
   --amigo-panel: #ffffff;
   --amigo-card: #ffffff;
   --amigo-ink: #18243a;
-  --amigo-muted: #68758b;
+  --amigo-muted: #5f6b81;
   --amigo-line: #dfe6f0;
   --amigo-shadow: 0 16px 42px rgba(25, 46, 87, .08);
   --amigo-radius: 18px;
@@ -181,13 +181,28 @@ body.amigo-chat .hero {
 body.amigo-chat .amigo-static-welcome { animation: amigoFadeIn .24s ease both; }
 body.amigo-chat .amigo-chat-welcome {
   display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
+  gap: 14px;
   width: 100%;
   padding: clamp(24px, 4vw, 42px);
   border: 1px solid var(--amigo-line);
   border-radius: 24px;
   background: var(--amigo-panel);
   box-shadow: var(--amigo-shadow);
+}
+/* Amigo's mascot: the brand's blue and amber knot as a small face, in the
+   welcome panel only — never over the conversation text. */
+body.amigo-chat .amigo-mascot {
+  display: block;
+  width: 92px;
+  height: 92px;
+  flex: 0 0 auto;
+  filter: drop-shadow(0 8px 16px rgba(30, 59, 176, .18));
+}
+@media (max-width: 560px) {
+  body.amigo-chat .amigo-mascot { width: 72px; height: 72px; }
 }
 body.amigo-chat .amigo-chat-copy { width: 100%; max-width: 660px; margin: 0 auto; }
 body.amigo-chat .amigo-chat-label {
@@ -350,7 +365,7 @@ body.amigo-chat .composer textarea {
   line-height: 1.55;
   resize: none;
 }
-body.amigo-chat .composer textarea::placeholder { color: var(--amigo-muted); opacity: .8; }
+body.amigo-chat .composer textarea::placeholder { color: var(--amigo-muted); opacity: 1; }
 body.amigo-chat .toolbtn {
   display: grid;
   width: 42px;

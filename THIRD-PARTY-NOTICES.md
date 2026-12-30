@@ -1,9 +1,10 @@
 # Third-party notices
 
-This site ships no third-party CSS framework, icon set or animation library.
-Every stylesheet under `assets/css/design/`, every component rule and every icon
-drawn into the interface chrome is authored for this project and lives in this
-repository.
+This site ships no third-party CSS framework or icon set. Every stylesheet
+under `assets/css/design/`, every component rule and every icon drawn into the
+interface chrome is authored for this project and lives in this repository.
+Two third-party assets ship with it and are listed below: GSAP (motion) and the
+Newsreader typeface (self-hosted woff2 subsets).
 
 Brand marks are the exception, and they are not interface icons: the Credits
 and Sources & attribution pages show other owners' logos to identify the
@@ -15,6 +16,16 @@ package, CC0 1.0.
 Two JavaScript libraries are loaded at runtime, on demand, and are listed below:
 they are fetched from a public CDN only when the feature that needs them is
 used, never on page load.
+
+## Shipped with the site
+
+| Asset | Version | Licence | Files |
+| --- | --- | --- | --- |
+| GSAP + ScrollTrigger | 3.15.1 | GreenSock standard "no charge" licence — https://gsap.com/standard-license | `assets/js/vendor/gsap/`, loaded by every page for `assets/js/motion.js` |
+| Newsreader (Latin woff2 subsets: 400, 600, 700 upright and 400 italic) | 6.0.2 (Fontsource) | SIL Open Font License 1.1 | `assets/fonts/newsreader-latin-*.woff2`, declared in `assets/css/reconstruction.css` |
+
+Amigo's mascot (`assets/img/brand/amigo-mascot.svg`) is drawn for this project
+from the site's own blue and amber knot; it is not a third-party asset.
 
 ## Loaded at runtime, on demand
 

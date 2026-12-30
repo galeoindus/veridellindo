@@ -134,9 +134,36 @@ it loads everywhere is, and this table is what replaced those comments.
 ## Source files of the shared visual language
 
 - `assets/css/brand-refresh.css` — brand and semantic palette tokens.
-- `assets/css/reconstruction.css` — homepage reference layout and shared 7.1 presentation.
+- `assets/css/reconstruction.css` — homepage reference layout and shared presentation, plus the `@font-face` rules for the reading serif.
 - `assets/css/home-uidai.css` — the home page only: the UIDAI palette, cards and section panels.
 - `assets/js/reconstruction/app.js` — homepage enhancement and client-side routes.
 - `amigo/redesign.css` and `amigo/app.css` — Amigo workspace layout and controls.
 - `scripts/stamp-build.mjs` — consistent HTML, asset and build identifiers.
 - `scripts/doctor.mjs` — consolidated code, metadata, health and drift checks.
+
+## Amigo's mascot
+
+`assets/img/brand/amigo-mascot.svg` is Amigo's face: the brand's blue body with
+the amber loop of the knot behind it as a halo and a small amber sprout on top.
+It is a self-contained SVG (no raster image, no external request) with two CSS
+animations — a slow bob and a blink — that stop under
+`prefers-reduced-motion: reduce`. It appears in exactly three places: the Amigo
+welcome panel (static markup and the JS-rendered hero), the home page's Amigo
+promo card, and nowhere else. Where it is decorative it carries `alt=""` and
+`aria-hidden="true"`; it is never the only thing that names Amigo. The
+launcher keeps the brand mark, as `test/brand-redesign.test.mjs` requires.
+
+## Motion and the reading serif
+
+- **Motion.** `assets/js/motion.js` (GSAP 3.15.1 + ScrollTrigger, self-hosted in
+  `assets/js/vendor/gsap/`) gives the hero a short entrance stagger, the
+  sections a 18px rise-and-fade as they scroll in (`ScrollTrigger.batch`, once),
+  and the numbers band a count-up. It returns before touching the page when
+  GSAP is missing or the reader prefers reduced motion, and it leaves the Amigo
+  workspace alone. Every page except `amigo/index.html` loads it after the two
+  GSAP scripts.
+- **Reading serif.** Newsreader (SIL OFL 1.1), self-hosted as Latin woff2
+  subsets in `assets/fonts/`, declared with `font-display: swap` and used for
+  display headings and article paragraphs via `--title-font`. The UI stays in
+  the system sans stack, so the CSP stays `'self'` and no font request leaves
+  the site.

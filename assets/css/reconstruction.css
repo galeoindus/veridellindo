@@ -1049,7 +1049,7 @@ html[data-theme="dark"] .credits-page .credit-identity-chip {
 .static-info-layout .page p,
 .static-info-layout .page li { color:var(--muted); font-size:14px; line-height:1.75; }
 .static-info-layout .page li { margin:0 0 6px; }
-.static-info-layout .page a { color:var(--link); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; }
+.static-info-layout .page a { color:var(--accent); text-underline-offset:3px; }
 .static-info-layout .page .btn,
 .static-info-layout .btn {
   display:inline-flex; align-items:center; justify-content:center; min-height:40px;

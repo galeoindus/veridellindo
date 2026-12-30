@@ -81,7 +81,7 @@ test('article fragments stay inside the article route and scroll to their target
   assert.match(render, /target\.scrollIntoView\(/);
   assert.match(render, /target\.focus\(\{ preventScroll: true \}\)/);
   assert.match(app, /refs\.href = '#references'/);
-  assert.match(app, /li\.id = `\$\{id === 'notes' \? 'note' : 'ref'\}-\$\{index \+ 1\}`/);
+  assert.match(app, /li\.id = `\$\{prefix\}-\$\{n\}`/);
 });
 
 test('daily featured media preserves source dimensions and uses the site logo when missing', async () => {

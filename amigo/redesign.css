@@ -4,32 +4,32 @@
 
 @layer overrides {
 :root {
-  --amigo-accent: #1d5a86;
-  --amigo-accent-strong: #1d5a86;
-  --amigo-accent-soft: rgba(20,20,19,.09);
-  --amigo-cyan: #2f6b45;
-  --amigo-page: #f0eee6;
+  --amigo-accent: #315fc7;
+  --amigo-accent-strong: #244ba6;
+  --amigo-accent-soft: rgba(49, 95, 199, .09);
+  --amigo-cyan: #0b879c;
+  --amigo-page: #f5f7fb;
   --amigo-panel: #ffffff;
   --amigo-card: #ffffff;
-  --amigo-ink: #141413;
+  --amigo-ink: #18243a;
   --amigo-muted: #68758b;
-  --amigo-line: #dedcd1;
-  --amigo-shadow: 0 16px 42px rgba(20,20,19,.08);
+  --amigo-line: #dfe6f0;
+  --amigo-shadow: 0 16px 42px rgba(25, 46, 87, .08);
   --amigo-radius: 18px;
 }
 
 body.dark {
   color-scheme: dark;
-  --amigo-accent: #f0c27a;
-  --amigo-accent-strong: #f0c27a;
-  --amigo-accent-soft: rgba(20,20,19,.13);
-  --amigo-cyan: #9fd4b2;
-  --amigo-page: #141413;
-  --amigo-panel: #141413;
-  --amigo-card: #1a1917;
-  --amigo-ink: #f0eee6;
+  --amigo-accent: #9ab5ff;
+  --amigo-accent-strong: #c1d1ff;
+  --amigo-accent-soft: rgba(138, 169, 255, .13);
+  --amigo-cyan: #71c9d7;
+  --amigo-page: #0c1423;
+  --amigo-panel: #111c2e;
+  --amigo-card: #152238;
+  --amigo-ink: #edf3ff;
   --amigo-muted: #a8b6cc;
-  --amigo-line: rgba(20,20,19,.17);
+  --amigo-line: rgba(167, 188, 222, .17);
   --amigo-shadow: 0 18px 48px rgba(0, 0, 0, .28);
 }
 
@@ -52,7 +52,7 @@ body.amigo-chat #side {
   padding: 22px 16px 18px;
   border-right: 1px solid var(--amigo-line);
   background: var(--amigo-panel);
-  box-shadow: 8px 0 28px rgba(20,20,19,.035);
+  box-shadow: 8px 0 28px rgba(24, 42, 80, .035);
 }
 body.amigo-chat .sTop { padding: 0 4px 10px; }
 body.amigo-chat .sBrand {
@@ -252,7 +252,7 @@ body.amigo-chat .gcard {
   border-radius: 15px;
   background: var(--amigo-panel);
   color: var(--amigo-ink);
-  box-shadow: 0 4px 14px rgba(20,20,19,.035);
+  box-shadow: 0 4px 14px rgba(25, 46, 87, .035);
   font: inherit;
   font-size: .82rem;
   line-height: 1.45;
@@ -277,12 +277,12 @@ body.amigo-chat .msg.ai .bubble {
   border-radius: 8px 19px 19px 19px;
   background: var(--amigo-card);
   color: var(--amigo-ink);
-  box-shadow: 0 7px 22px rgba(20,20,19,.045);
+  box-shadow: 0 7px 22px rgba(25, 46, 87, .045);
 }
 body.amigo-chat .msg.me .bubble {
   max-width: min(82%, 720px);
   padding: 12px 16px;
-  border: 1px solid rgba(20,20,19,.14);
+  border: 1px solid rgba(49, 95, 199, .14);
   border-radius: 18px 8px 18px 18px;
   background: var(--amigo-accent-soft);
   color: var(--amigo-ink);
@@ -325,14 +325,14 @@ body.amigo-chat .composer {
   border: 1px solid var(--amigo-line);
   border-radius: 20px;
   background: var(--amigo-panel);
-  box-shadow: 0 8px 24px rgba(20,20,19,.065);
+  box-shadow: 0 8px 24px rgba(25, 46, 87, .065);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   transition: border-color .16s ease, box-shadow .16s ease;
 }
 body.amigo-chat .composer:focus-within {
   border-color: var(--amigo-accent);
-  box-shadow: 0 0 0 3px var(--amigo-accent-soft), 0 8px 24px rgba(20,20,19,.06);
+  box-shadow: 0 0 0 3px var(--amigo-accent-soft), 0 8px 24px rgba(25, 46, 87, .06);
 }
 body.amigo-chat .composer textarea {
   min-width: 0;
@@ -390,7 +390,7 @@ body.amigo-chat .mitem { min-height: 42px; color: var(--amigo-ink); }
 body.amigo-chat .mitem:hover { background: var(--amigo-accent-soft); }
 body.amigo-chat .mitem svg { width: 18px; height: 18px; }
 body.amigo-chat .mdiv { background: var(--amigo-line); }
-body.amigo-chat .overlay { background: rgba(20,20,19,.54); }
+body.amigo-chat .overlay { background: rgba(8, 15, 29, .54); }
 body.amigo-chat .modal {
   border: 1px solid var(--amigo-line);
   border-radius: 20px;
@@ -436,7 +436,7 @@ body.amigo-chat .sarvline { width: min(100%, 920px); margin-inline: auto; color:
 body.amigo-chat .sarvline b,
 body.amigo-chat .sarvline .site-version { color: var(--amigo-ink); }
 body.amigo-chat .sitenote { color: var(--amigo-muted); border-color: var(--amigo-line); }
-body.amigo-chat .scrim { background: rgba(20,20,19,.48); }
+body.amigo-chat .scrim { background: rgba(8, 15, 29, .48); }
 body.amigo-chat .dlbtn,
 body.amigo-chat .fgo,
 body.amigo-chat #setupBtn { background: var(--amigo-accent); color: #fff; }

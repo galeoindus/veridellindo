@@ -15,7 +15,7 @@ async function articleFiles() {
   return files.sort();
 }
 
-test('the current release registers the Paper Editorial reconstruction layer', async () => {
+test('the current release registers the Aurora Editorial reconstruction layer', async () => {
   const pkg = JSON.parse(await read('package.json'));
   const home = await read('index.html');
   const css = await read('assets/css/reconstruction.css');
@@ -24,10 +24,10 @@ test('the current release registers the Paper Editorial reconstruction layer', a
   assert.ok(build.startsWith(pkg.version + '-'), 'the build marker matches package.json');
   assert.ok(home.includes('reconstruction.css?v=' + build), 'the reconstruction stylesheet uses the current build marker');
   assert.match(home, /brand-refresh\.css/);
-  assert.match(css, /Paper Editorial design system/);
+  assert.match(css, /Aurora Editorial design system/);
   assert.match(css, /backdrop-filter:\s*blur/);
   assert.match(css, /linear-gradient/);
-  assert.match(css, /hairline-ruled surfaces/);
+  assert.match(css, /soft tactile controls/);
 });
 
 test('Google and Bing site ownership verification tokens are unchanged', async () => {

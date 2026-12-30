@@ -56,11 +56,11 @@ test('brand refresh contains no hidden priority declaration or stale explanatory
   assert.doesNotMatch(uncommented(brand), /!\s*important/i);
 });
 
-test('article links are terracotta and clickable without an underline, with keyboard focus', () => {
+test('article links are blue and clickable without an underline, with keyboard focus', () => {
   const articleLinks = reconstruction.slice(reconstruction.indexOf('/* Fetched article links'), reconstruction.indexOf('.wiki-prose sup'));
-  assert.match(articleLinks, /color:\s*#9a4a1f/);
-  assert.match(articleLinks, /color:\s*#8a4318/);
-  assert.match(articleLinks, /html\[data-theme="dark"\][^}]*color:\s*#f0c27a/);
+  assert.match(articleLinks, /color:\s*#315ed8/);
+  assert.match(articleLinks, /color:\s*#3f63cf/);
+  assert.match(articleLinks, /html\[data-theme="dark"\][^}]*color:\s*#9db6ff/);
   assert.match(articleLinks, /text-decoration:\s*none/);
   assert.match(articleLinks, /:focus-visible/);
 });

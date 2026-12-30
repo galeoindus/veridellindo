@@ -59,7 +59,7 @@ test('shared theme resolves system preference and cycles auto → light → dark
    * fallback when there is no layout to read it from (which is the case in this
    * sandbox). It used to be #0b1110 — the retired green palette, which no page
    * has been painted since the indigo redesign. */
-  assert.equal(env.meta.content, '#141413');
+  assert.equal(env.meta.content, '#070d1a');
 
   let prevented = false;
   env.documentHandlers.get('click')({

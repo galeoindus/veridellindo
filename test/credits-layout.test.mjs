@@ -145,8 +145,8 @@ test('shared card families receive the same subtle colourful corner treatment', 
     assert.ok(css.includes(selector), 'missing site-wide card accent for ' + selector);
   }
   /* Three pastel tiles, rotated, so a grid is never one flat colour. */
-  assert.match(css, /:nth-child\(3n\+2\)::before\s*\{[\s\S]{0,160}rgba\(180,83,9/);
-  assert.match(css, /:nth-child\(3n\)::before\s*\{[\s\S]{0,160}rgba\(47,107,69/);
+  assert.match(css, /:nth-child\(3n\+2\)::before\s*\{[\s\S]{0,160}rgba\(244,151,128/);
+  assert.match(css, /:nth-child\(3n\)::before\s*\{[\s\S]{0,160}rgba\(47,190,188/);
 });
 
 test('the legal pages are one card, numbered point by point', () => {

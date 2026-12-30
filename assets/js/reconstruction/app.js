@@ -94,7 +94,7 @@ function setTheme(mode, persist = true) {
   document.documentElement.dataset.theme = theme;
   document.documentElement.style.colorScheme = theme;
   if (persist) saveStorage(THEME_KEY, JSON.stringify(mode));
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#141413' : '#faf9f5');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#111827' : '#f4f6fc');
 }
 function notify(message) {
   if (!toastNode) return;

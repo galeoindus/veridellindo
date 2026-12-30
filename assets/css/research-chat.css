@@ -18,39 +18,39 @@ a.skip-link {
   --line: #e4dbcd;
   --line-strong: #d2c5b2;
   --text: #242824;
-  --muted: #5e5d59;
-  /* #8a887e measured 3.46:1 on this cream shell — under the 4.5:1 body text
+  --muted: #5c6259;
+  /* #81877d measured 3.46:1 on this cream shell — under the 4.5:1 body text
      needs. It now matches --muted, which clears it. */
-  --muted-2: #5e5d59;
-  --accent: #2f6b45;
+  --muted-2: #5c6259;
+  --accent: #398151;
   --accent-deep: #81462d;
   --accent-soft: #f2e2d7;
-  --teal: #2f6b45;
-  --green: #2f6b45;
+  --teal: #12aec8;
+  --green: #1f6a50;
   --green-soft: #e4f1e9;
-  --shadow: 0 18px 44px -26px rgba(47,107,69,.35), 0 2px 8px rgba(47,107,69,.06);
+  --shadow: 0 18px 44px -26px rgba(23, 59, 50, .35), 0 2px 8px rgba(23, 59, 50, .06);
   --rc-glass: color-mix(in srgb, var(--panel) 82%, transparent);
-  --rc-raised: 7px 8px 20px rgba(47,107,69,.09), -4px -4px 13px rgba(255, 255, 255, .74);
-  --rc-inset: inset 4px 4px 9px rgba(47,107,69,.085), inset -4px -4px 9px rgba(255, 255, 255, .72);
+  --rc-raised: 7px 8px 20px rgba(23, 59, 50, .09), -4px -4px 13px rgba(255, 255, 255, .74);
+  --rc-inset: inset 4px 4px 9px rgba(23, 59, 50, .085), inset -4px -4px 9px rgba(255, 255, 255, .72);
   color: var(--text);
   background: transparent;
 }
 
 #research-app[data-theme="dark"] {
-  --bg: #1a1917;
-  --panel: #1f3a2c;
-  --panel-soft: #1f3a2c;
-  --line: #2f6b45;
-  --line-strong: #3c5a48;
+  --bg: #141a17;
+  --panel: #1c2621;
+  --panel-soft: #202d26;
+  --line: #2b3b31;
+  --line-strong: #405447;
   --text: #edf1e9;
-  --muted: #b8bfae;
-  --muted-2: #9c9a90;
+  --muted: #b4beb3;
+  --muted-2: #8f9b8f;
   --accent: #d0926c;
   --accent-deep: #e0a783;
   --accent-soft: #38281f;
-  --teal: #9fd4b2;
-  --green: #9fd4b2;
-  --green-soft: #2f6b45;
+  --teal: #8cc7ae;
+  --green: #86d1aa;
+  --green-soft: #233c30;
   --shadow: 0 20px 44px -26px rgba(0, 0, 0, .72), 0 2px 8px rgba(0, 0, 0, .25);
   --rc-glass: color-mix(in srgb, var(--panel) 84%, transparent);
   --rc-raised: 7px 8px 20px rgba(0, 0, 0, .29), -3px -3px 10px rgba(255, 255, 255, .025);
@@ -65,7 +65,7 @@ a.skip-link {
   border-bottom: 1px solid var(--line);
   -webkit-backdrop-filter: saturate(140%) blur(18px);
   backdrop-filter: saturate(140%) blur(18px);
-  box-shadow: 0 4px 24px rgba(47,107,69,.035);
+  box-shadow: 0 4px 24px rgba(23, 59, 50, .035);
 }
 
 
@@ -92,8 +92,8 @@ a.skip-link {
 #research-app .right-rail { padding-top: 22px; }
 #research-app .primary-new {
   border-radius: 13px;
-  background: linear-gradient(135deg, #141413, #141413 68%, #141413);
-  box-shadow: 0 8px 18px rgba(47,107,69,.17), inset 0 1px 0 rgba(255, 255, 255, .22);
+  background: linear-gradient(135deg, #2f2b69, #2f2b69 68%, #2f2b69);
+  box-shadow: 0 8px 18px rgba(23, 59, 50, .17), inset 0 1px 0 rgba(255, 255, 255, .22);
 }
 #research-app .rail-link { border-radius: 11px; }
 #research-app .rail-link.is-active {
@@ -139,12 +139,12 @@ a.skip-link {
   margin-top: 23px;
 }
 #research-app .welcome-block h1 span {
-  background: linear-gradient(100deg, #141413 0%,#141413 52%,#141413 100%);
+  background: linear-gradient(100deg, #2f2b69 0%,#2f2b69 52%,#2f2b69 100%);
   -webkit-background-clip: text;
   background-clip: text;
 }
 #research-app[data-theme="dark"] .welcome-block h1 span {
-  background-image: linear-gradient(100deg, #d0e2d5 5%, #9fd4b2 52%, #d0926c 100%);
+  background-image: linear-gradient(100deg, #d0e2d5 5%, #8cc7ae 52%, #d0926c 100%);
 }
 #research-app .welcome-subtitle { max-width: 620px; font-size: 14px; line-height: 1.8; }
 
@@ -173,14 +173,14 @@ a.skip-link {
   border-radius: 21px;
   border: 1px solid var(--line-strong);
   background: var(--panel-soft);
-  box-shadow: var(--rc-inset), 0 10px 25px rgba(47,107,69,.055);
+  box-shadow: var(--rc-inset), 0 10px 25px rgba(23, 59, 50, .055);
   padding: 8px 9px 8px 17px;
 }
 /* Focus marks the well with its hairline, never with a ring: the accent halo
    bloomed outward from the middle of the field on every click. */
 #research-app .rc-composer-dock .search-box:focus-within {
   border-color: color-mix(in srgb, var(--text) 55%, var(--line-strong));
-  box-shadow: var(--rc-inset), 0 10px 25px rgba(47,107,69,.055);
+  box-shadow: var(--rc-inset), 0 10px 25px rgba(23, 59, 50, .055);
   outline: 0;
 }
 #research-app .rc-composer-dock .search-box input { font-size: 14px; }
@@ -188,8 +188,8 @@ a.skip-link {
   min-height: 44px;
   border-radius: 14px;
   padding: 0 15px;
-  background: linear-gradient(135deg, #141413, #141413 70%, #141413);
-  box-shadow: 0 5px 13px rgba(47,107,69,.18), inset 0 1px 0 rgba(255, 255, 255, .22);
+  background: linear-gradient(135deg, #2f2b69, #2f2b69 70%, #2f2b69);
+  box-shadow: 0 5px 13px rgba(23, 59, 50, .18), inset 0 1px 0 rgba(255, 255, 255, .22);
 }
 #research-app .rc-composer-hint {
   max-width: 850px;
@@ -215,15 +215,15 @@ a.skip-link {
   border-radius: 20px 20px 6px 20px;
   color: var(--text);
   background: color-mix(in srgb, var(--accent-soft) 73%, var(--panel));
-  box-shadow: 3px 4px 11px rgba(47,107,69,.045);
+  box-shadow: 3px 4px 11px rgba(23, 59, 50, .045);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
 #research-app .rc-assistant-turn { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; align-items: start; }
 #research-app .rc-assistant-mark {
   width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center;
-  color: #fff; background: linear-gradient(145deg, #141413 0%,#141413 52%,#141413 100%);
-  box-shadow: 0 5px 12px rgba(47,107,69,.15);
+  color: #fff; background: linear-gradient(145deg, #2f2b69 0%,#2f2b69 52%,#2f2b69 100%);
+  box-shadow: 0 5px 12px rgba(23, 59, 50, .15);
 }
 #research-app .rc-assistant-mark svg { width: 18px; height: 18px; }
 #research-app .rc-assistant-copy { min-width: 0; padding-top: 2px; }
@@ -251,9 +251,9 @@ a.skip-link {
   box-shadow: var(--rc-raised);
   transition: transform 170ms ease, box-shadow 170ms ease, border-color 170ms ease;
 }
-#research-app .source-card:hover { transform: translateY(-2px); box-shadow: 9px 12px 23px rgba(47,107,69,.11), -3px -3px 9px rgba(255,255,255,.4); border-color: var(--line-strong); }
+#research-app .source-card:hover { transform: translateY(-2px); box-shadow: 9px 12px 23px rgba(23, 59, 50, .11), -3px -3px 9px rgba(255,255,255,.4); border-color: var(--line-strong); }
 #research-app .source-card.is-selected { border-color: color-mix(in srgb, var(--accent) 58%, var(--line)); box-shadow: var(--rc-raised), 0 0 0 2px color-mix(in srgb, var(--accent) 12%, transparent); }
-#research-app .source-number { background: linear-gradient(145deg, #141413 0%,#141413 52%,#141413 100%); color: #fff; border-radius: 10px; }
+#research-app .source-number { background: linear-gradient(145deg, #2f2b69 0%,#2f2b69 52%,#2f2b69 100%); color: #fff; border-radius: 10px; }
 #research-app .source-title { letter-spacing: -.015em; line-height: 1.45; }
 #research-app .source-domain { color: var(--muted-2); }
 #research-app .source-excerpt { color: var(--muted); line-height: 1.75; }
@@ -273,20 +273,20 @@ a.skip-link {
    body text needs. The darker pair is declared here, with the same #id scope,
    because a class-only rule in research-desk.css loses to these — it did, and
    the labels stayed at the failing colour while the fix sat in the bundle. */
-#research-app .search-footnote { color: #5e5d59; }
-#research-app .welcome-kicker { color: #2f6b45; }
+#research-app .search-footnote { color: #5c6259; }
+#research-app .welcome-kicker { color: #0a6f83; }
 #research-app .suggestion-label,
 #research-app .compare-button,
 #research-app .selected-head h2 span,
-#research-app .segmented-options button { color: #2f6b45; }
+#research-app .segmented-options button { color: #0a6f83; }
 [data-theme=dark] #research-app .search-footnote,
 [data-theme=dark] #research-app .suggestion-label,
 [data-theme=dark] #research-app .welcome-kicker,
 [data-theme=dark] #research-app .compare-button,
 [data-theme=dark] #research-app .selected-head h2 span,
-[data-theme=dark] #research-app .segmented-options button { color: #9fd4b2; }
+[data-theme=dark] #research-app .segmented-options button { color: #8fd9e6; }
 #research-app .suggestion-card { border-radius: 16px; box-shadow: var(--rc-raised); }
-#research-app .suggestion-card:hover { transform: translateY(-2px); box-shadow: 9px 10px 20px rgba(47,107,69,.10); }
+#research-app .suggestion-card:hover { transform: translateY(-2px); box-shadow: 9px 10px 20px rgba(23, 59, 50, .10); }
 #research-app .honesty-note { border-radius: 14px; box-shadow: none; background: color-mix(in srgb, var(--green-soft) 52%, var(--panel)); }
 #research-app .right-info-card { padding: 14px; }
 #research-app .icon-button { border-radius: 12px; box-shadow: var(--rc-raised); }

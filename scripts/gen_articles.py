@@ -720,7 +720,7 @@ HEAD = """<!doctype html>
   <link rel="canonical" href="{canonical}">
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="robots" content="index,follow,max-image-preview:large">
-  <meta name="theme-color" content="#faf9f5">
+  <meta name="theme-color" content="#f4f6fc">
   <meta name="color-scheme" content="light dark">
   <meta property="og:type" content="article">
   <meta property="og:title" content="{seoTitle}">
@@ -1439,7 +1439,7 @@ def main():
   <meta name="description" content="Explore Veridellindo's curated, illustrated, source-linked articles and open the complete reading experience.">
   <link rel="canonical" href="{ORIGIN}/articles/">
   <meta name="robots" content="index,follow,max-image-preview:large">
-  <meta name="theme-color" content="#faf9f5">
+  <meta name="theme-color" content="#f4f6fc">
   <meta name="color-scheme" content="light dark">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Articles — Veridellindo">

@@ -1,29 +1,29 @@
 /* Veridellindo's identity, taken from the supplied knot: two crossed loops in
-   blue and amber, on warm ivory paper (Paper Editorial, 30 December 2026).
+   blue and amber, on a cool white field.
    Shared semantic tokens refresh the site surfaces without changing page layout
    or the user's light/dark, accent, reading-width and surface preferences. */
 /* The palette tokens live in reconstruction.css, which every page loads
    first and which set them as literals — so this block never won a
    single declaration and has been removed rather than left to mislead. */
 html[data-theme="dark"] {
-  /* The same Paper Editorial palette as reconstruction.css, in its dark form. */
-  --im-bg: #141413;
-  --im-surface: #1f1e1c;
-  --im-surface-2: #1f1e1c;
-  --im-text: #faf9f5;
-  --im-muted: #bcbab0;
-  --im-faint: #9c9a90;
-  --im-border: #34332f;
-  --im-border-strong: #4b4943;
-  --im-accent: #faf9f5;
-  --im-accent-soft: #262624;
-  --im-warm: #9fd4b2;
+  /* The same UIDAI palette as reconstruction.css, in its dark form. */
+  --im-bg: #0c0b1d;
+  --im-surface: #1d1c40;
+  --im-surface-2: #1b1a3c;
+  --im-text: #eef0ff;
+  --im-muted: #b9b7d8;
+  --im-faint: #9a98bf;
+  --im-border: #2c2a55;
+  --im-border-strong: #3a3870;
+  --im-accent: #cbc7ff;
+  --im-accent-soft: #26254f;
+  --im-warm: #8fd3a8;
   --im-shadow-sm: 0 2px 8px rgba(0,0,0,.24);
   --im-shadow: 0 14px 34px -20px rgba(0,0,0,.68), 0 2px 6px rgba(0,0,0,.3);
   --im-shadow-lg: 0 24px 64px -28px rgba(0,0,0,.78);
   --im-clay-shadow: 8px 8px 20px rgba(0,0,0,.34), -7px -7px 18px rgba(255,255,255,.025);
   --im-inset-shadow: inset 2px 2px 7px rgba(0,0,0,.3), inset -2px -2px 7px rgba(255,255,255,.025);
-  --im-glass: rgba(20,20,19,.82);
+  --im-glass: rgba(10,16,30,.82);
   --im-glass-border: rgba(255,255,255,.08);
   --bg: var(--im-bg); --surface: var(--im-surface); --surface-2: var(--im-surface-2);
   --panel: var(--im-surface); --panel-2: var(--im-surface-2); --panel-soft: var(--im-surface-2);
@@ -32,9 +32,9 @@ html[data-theme="dark"] {
   --border: var(--im-border); --border-2: var(--im-border-strong);
   --line: var(--im-border); --line-2: var(--im-border-strong);
   --accent: var(--im-accent); --primary: var(--im-accent); --focus: var(--im-accent);
-  --accent-2: #9fd4b2; --on-primary: #141413;
-  --forest: #faf9f5; --forest-ink: #faf9f5; --copper: #9fd4b2; --copper-ink: #9fd4b2;
-  --sage: #1f1e1c; --sand: #1f1e1c;
+  --accent-2: #8fd3a8; --on-primary: #191636;
+  --forest: #cbc7ff; --forest-ink: #cbc7ff; --copper: #8fd3a8; --copper-ink: #8fd3a8;
+  --sage: #1b1a3c; --sand: #1b1a3c;
   --shadow-sm: var(--im-shadow-sm); --shadow: var(--im-shadow); --shadow-lg: var(--im-shadow-lg);
 }
 /* The light defaults. Without them --im-accent was undefined until JS set
@@ -42,9 +42,9 @@ html[data-theme="dark"] {
    not load global-theme.js) and in any no-JS render: buttons went white on
    white. The data-accent blocks below still override these. */
 html[data-theme="light"] {
-  --im-accent: #141413; --im-accent-soft: #f0eee6;
+  --im-accent: #2f2b69; --im-accent-soft: #efeef8;
   --accent: var(--im-accent); --primary: var(--im-accent); --focus: var(--im-accent);
-  --on-primary: #faf9f5;
+  --on-primary: #fff;
 }
 
 /* User-selected accent families. The mark itself never changes; the accent
@@ -56,24 +56,24 @@ html[data-theme="light"] {
  * this file overrode every one of them — so the setting appeared to work and
  * changed nothing. Each foreground clears WCAG AA against the page surface it
  * is used on. */
-html[data-accent="forest"] { --im-accent: #2f5d43; --im-accent-soft: #e7eee4; --forest: #2f5d43; --forest-ink: #2f5d43; --accent-2: #2f6b45; }
-html[data-theme="dark"][data-accent="forest"] { --im-accent: #faf9f5; --im-accent-soft: #262624; --forest: #faf9f5; --forest-ink: #faf9f5; --accent-2: #9fd4b2; }
+html[data-accent="forest"] { --im-accent: #2f2b69; --im-accent-soft: #efeef8; --forest: #2f2b69; --forest-ink: #2f2b69; --accent-2: #398151; }
+html[data-theme="dark"][data-accent="forest"] { --im-accent: #cbc7ff; --im-accent-soft: #26254f; --forest: #cbc7ff; --forest-ink: #cbc7ff; --accent-2: #8fd3a8; }
 
-html[data-accent="ocean"] { --im-accent: #1d5a86; --im-accent-soft: #e6eef2; --forest: #1d5a86; --forest-ink: #1d5a86; --accent-2: #1d5a86; }
-html[data-theme="dark"][data-accent="ocean"] { --im-accent: #9cc8f0; --im-accent-soft: #1d3345; --forest: #9cc8f0; --forest-ink: #cfe4f7; --accent-2: #cfe4f7; }
+html[data-accent="ocean"] { --im-accent: #175ba6; --im-accent-soft: #e3eefb; --forest: #175ba6; --forest-ink: #175ba6; --accent-2: #286db8; }
+html[data-theme="dark"][data-accent="ocean"] { --im-accent: #83baff; --im-accent-soft: #193753; --forest: #83baff; --forest-ink: #acd1ff; --accent-2: #acd1ff; }
 
-html[data-accent="violet"] { --im-accent: #5a3f8a; --im-accent-soft: #efe8f3; --forest: #5a3f8a; --forest-ink: #5a3f8a; --accent-2: #6b4f9a; }
-html[data-theme="dark"][data-accent="violet"] { --im-accent: #c7b0f0; --im-accent-soft: #2a2438; --forest: #c7b0f0; --forest-ink: #d9c9f5; --accent-2: #d9c9f5; }
+html[data-accent="violet"] { --im-accent: #65409b; --im-accent-soft: #eee7f8; --forest: #65409b; --forest-ink: #65409b; --accent-2: #7652aa; }
+html[data-theme="dark"][data-accent="violet"] { --im-accent: #c3a4ff; --im-accent-soft: #30234b; --forest: #c3a4ff; --forest-ink: #ddcaff; --accent-2: #ddcaff; }
 
-html[data-accent="amber"] { --im-accent: #8a4a12; --im-accent-soft: #f5e9d6; --forest: #8a4a12; --forest-ink: #8a4a12; --accent-2: #a66018; }
-html[data-theme="dark"][data-accent="amber"] { --im-accent: #f0b67c; --im-accent-soft: #3a2a1a; --forest: #f0b67c; --forest-ink: #f5d3ae; --accent-2: #f5d3ae; }
+html[data-accent="amber"] { --im-accent: #94500e; --im-accent-soft: #f7eadb; --forest: #94500e; --forest-ink: #94500e; --accent-2: #a66018; }
+html[data-theme="dark"][data-accent="amber"] { --im-accent: #ffb979; --im-accent-soft: #3d2a1a; --forest: #ffb979; --forest-ink: #ffd2a8; --accent-2: #ffd2a8; }
 
 /* Reuse the provided logo in every shared assistant entry point. */
 .amigo-launcher {
   gap: 9px; padding: 10px 16px 10px 11px;
-  border: 1px solid var(--line); border-radius: 999px; color: var(--on-primary);
-  background: var(--accent);
-  box-shadow: 0 6px 18px rgba(20,20,19,.22);
+  border: 1px solid rgba(255,255,255,.22); border-radius: 999px; color: #fff;
+  background: linear-gradient(115deg,#4338ca 0%,#2f4bd8 52%,#1a63d8 100%);
+  box-shadow: 0 12px 28px rgba(47,75,216,.28);
 }
 .amigo-launcher img {
   display: block; width: 22px; height: 22px; flex: 0 0 22px;
@@ -82,15 +82,15 @@ html[data-theme="dark"][data-accent="amber"] { --im-accent: #f0b67c; --im-accent
 .amigo-launcher span { font-weight: 700; letter-spacing: -.015em; }
 /* `--launcher-y` is the drag offset (launcher-drag.js). A bare translateY(-2px)
    threw it away, so hovering a dragged launcher snapped it back to the bar. */
-.amigo-launcher:hover { transform: translateY(calc(var(--launcher-y, 0px) - 2px)); box-shadow: 0 10px 24px rgba(20,20,19,.28); }
-/* In ink, from the theme's own token: this was a literal #f0c27a, the one blue
+.amigo-launcher:hover { transform: translateY(calc(var(--launcher-y, 0px) - 2px)); box-shadow: 0 16px 34px rgba(47,75,216,.34); }
+/* In ink, from the theme's own token: this was a literal #5b8cff, the one blue
    focus ring left on the site and the only one that ignored `data-accent`. */
 .amigo-launcher:focus-visible { outline: 3px solid var(--focus, var(--im-text)); outline-offset: 3px; }
-.brand-mark { background: none; }
+.brand-mark { background: linear-gradient(140deg,rgba(67,56,202,.12),rgba(47,107,240,.10),rgba(180,83,9,.12)); }
 .brand-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .btn-primary, .search-submit, .primary-new {
-  background: var(--accent);
-  border-color: transparent; color: var(--on-primary);
+  background: linear-gradient(115deg,#4338ca 0%,#2f4bd8 52%,#1a63d8 100%);
+  border-color: transparent; color: #fff;
 }
 .btn-primary:hover, .search-submit:hover, .primary-new:hover { filter: brightness(1.05); }
 @media (prefers-reduced-motion: reduce) {
@@ -198,7 +198,7 @@ html[data-theme="dark"][data-accent="amber"] { --im-accent: #f0b67c; --im-accent
   place-items: center;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  background: var(--surface-2, #efede4);
+  background: var(--surface-2, #edf1fb);
 }
 .card-thumb img {
   display: block;

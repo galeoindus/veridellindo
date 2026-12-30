@@ -281,7 +281,7 @@ html[data-theme="dark"] .article-header { background:linear-gradient(112deg,rgba
    treatment and a visible keyboard focus ring provide additional cues. */
 .wiki-prose a,
 .article-page .article-document a {
-  color: #4267db;
+  color: #315ed8;
   font-weight: 650;
   text-decoration: none;
   text-decoration-line: none;
@@ -299,6 +299,13 @@ html[data-theme="dark"] .article-header { background:linear-gradient(112deg,rgba
   border-radius: 2px;
   text-decoration: none;
 }
+/* The blue has to hold 4.5:1 on the tinted --accent-soft chips as well as on
+   white: #4267db measured 4.35:1 on #efeef8 and failed the axe colour-contrast
+   sweep. On the dark theme a fixed blue is unreadable, so it takes a light one. */
+html[data-theme="dark"] .wiki-prose a,
+html[data-theme="dark"] .article-page .article-document a { color: #9db6ff; }
+html[data-theme="dark"] .wiki-prose a:hover,
+html[data-theme="dark"] .article-page .article-document a:hover { color: #c3d2ff; }
 
 /* Article chrome and tool links are controls rather than prose. */
 .article-page .article-toolbar a,

@@ -30,6 +30,11 @@ history table at the top of that file predates this repository and is in
   past the left edge of the dialog and cut it off.
 - The research warning no longer prints "1 source lookup(s) failed": the count
   is now pluralised ("1 source lookup failed", "2 source lookups failed").
+- **The new article link blue failed the axe colour-contrast sweep.** `#4267db`
+  measured 4.35:1 on the `#efeef8` related-topic chips (4.5:1 required) and the
+  colour was fixed for the light theme only. It is now `#315ed8` (4.9:1 on the
+  chip, 5.6:1 on white, 3.1:1 against the article ink) with a light-blue
+  `#9db6ff` variant for the dark theme.
 - Carried forward the conversation's Amigo welcome, composer, routing,
   multi-source research, source validation and privacy improvements while
   preserving the newer v7.2.6 source tree.

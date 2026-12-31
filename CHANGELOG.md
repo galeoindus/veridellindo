@@ -60,8 +60,11 @@ history table at the top of that file predates this repository and is in
   superseded vector `amigo-mascot.svg` is removed, and the dead 7.3.0 mascot
   CSS block in `amigo/redesign.css` is gone.
 - The Agent Studio search field now has an accessible name
-  (`aria-label="Search agents by name or task"`), and the header control's
-  label starts with the visible word "Agents" (label-in-name).
+  (`aria-label="Search agents by name or task"`). The header Agents control
+  takes its accessible name from its visible text ("Agents" + the current
+  choice) instead of an `aria-label` that broke label-in-name; the fuller
+  wording moved to its `title`. The composer is a labelled `region` again, so
+  the axe landmark check stays clean.
 - `sitemap.xml` keeps its 2026-12-31 lastmod dates; the build id is stamped
   from the repository commit by `npm run stamp:build`.
 

@@ -1250,7 +1250,10 @@ function updateAgentTrigger(){
   const label = $("#agentCurrent"), button = $("#btnAgents");
   const selected = settings.skill === "auto" ? "Auto" : ((SKILLS[settings.skill] || {}).name || "Auto");
   if (label) label.textContent = selected;
-  if (button) button.setAttribute("aria-label", "Agents: choose an Amigo agent. Current selection: " + selected);
+  /* The visible text ("Agents" + the current choice) is the button's
+     accessible name: an aria-label that did not start with it broke
+     label-in-name (axe label-content-name-mismatch). */
+  if (button) button.title = "Agents — current selection: " + selected + ". Choose the Amigo agent for new chats.";
 }
 
 function makeAgentCard(id, name, description, selected){

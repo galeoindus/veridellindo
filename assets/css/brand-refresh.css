@@ -1,5 +1,6 @@
-/* Veridellindo's identity, taken from the supplied knot: two crossed loops in
-   blue and amber, on a cool white field.
+/* Veridellindo's identity: the indigo snowflake — eight arms grown from one
+   crystal, drawn in the site's own #2f2b69 on the light ground and lifted to
+   #675fe7 by the dark-theme filter in reconstruction.css.
    Shared semantic tokens refresh the site surfaces without changing page layout
    or the user's light/dark, accent, reading-width and surface preferences. */
 /* The palette tokens live in reconstruction.css, which every page loads
@@ -91,7 +92,7 @@ html[data-theme="dark"][data-accent="amber"] { --im-accent: #ffb979; --im-accent
 }
 .amigo-launcher img {
   display: block; width: 22px; height: 22px; flex: 0 0 22px;
-  object-fit: contain; border-radius: 50%; background: rgba(255,255,255,.14);
+  object-fit: contain; border-radius: 50%; background: #fff;
 }
 .amigo-launcher span { font-weight: 700; letter-spacing: -.015em; }
 /* `--launcher-y` is the drag offset (launcher-drag.js). A bare translateY(-2px)
@@ -128,7 +129,7 @@ html body .brand-mark { overflow: hidden; }
    The brand mark, at the sizes the site actually uses
    ══════════════════════════════════════════════════════════════════════════
    The origami fox is gone, from every page and from every chat state. What
-   marks the assistant now is the site's own knot — and it is
+   marks the assistant now is the site's own snowflake — and it is
    deliberately small: 22px in a launcher, 26px in the chat header, 18px in a
    list row. It
    is an identifier, not an illustration, so nothing here is drawn larger than
@@ -141,10 +142,13 @@ html body .brand-mark { overflow: hidden; }
   flex: 0 0 22px;
   object-fit: contain;
   border-radius: 50%;
-  background: rgba(255, 255, 255, .16);
+  /* A white disc, not a 16% white wash: the launcher sits on a blue gradient
+     (#4338ca → #1a63d8) and the indigo mark measured 1.6:1 against it. On a
+     white disc the same mark is 12.6:1. */
+  background: #fff;
 }
 
-/* The chat header: the knot, 26px, no disc behind it. */
+/* The chat header: the snowflake, 26px, no disc behind it. */
 .brand .star .brand-mark {
   display: block;
   width: 26px;

@@ -25,7 +25,7 @@ used, never on page load.
 | Newsreader (Latin woff2 subsets: 400, 600, 700 upright and 400 italic) | 6.0.2 (Fontsource) | SIL Open Font License 1.1 | `assets/fonts/newsreader-latin-*.woff2`, declared in `assets/css/reconstruction.css` |
 
 Amigo's mascot (`assets/img/brand/amigo-agent-mascot.webp`) is drawn for this
-project in the site's own blue and amber palette; it is not a third-party asset.
+project in the site's own indigo palette; it is not a third-party asset.
 
 ## Loaded at runtime, on demand
 

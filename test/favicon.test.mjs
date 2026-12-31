@@ -33,16 +33,17 @@ test('the supplied brand mark exists at every declared size', () => {
 test('the favicon SVG uses the supplied brand artwork, drawn as paths', () => {
   const svg = read('assets/img/brand/favicon-mark.svg');
   // An SVG loaded as a favicon runs in secure static mode, and the browser will
-  // not fetch anything external from it. The mark is two traced paths, so the
-  // file is self-contained without embedding a bitmap.
+  // not fetch anything external from it. The snowflake is one traced path, so
+  // the file is self-contained without embedding a bitmap.
   assert.match(svg, /viewBox="0 0 1024 1024"/, 'the vector wrapper is not the square master');
-  assert.match(svg, /<path\b[^>]*fill="#1E3BB0"/, 'the blue figure is missing');
-  assert.match(svg, /<path\b[^>]*fill="#F59E11"/, 'the amber figure is missing');
+  assert.match(svg, /<path\b[^>]*fill="#2f2b69"/, 'the indigo mark is missing');
+  assert.match(svg, /fill-rule="evenodd"/, 'the snowflake lost its holes');
   assert.ok(!/<image\b/.test(svg), 'the favicon still wraps a bitmap');
-  // The retired V mark was a single stroked glyph. Two filled figures, each its
-  // own path, is what tells the current mark apart from it.
-  const paths = [...svg.matchAll(/<path\b[^>]*fill="#(?:1E3BB0|F59E11)"/g)];
-  assert.ok(paths.length >= 2, 'the favicon does not carry both figures');
+  // The retired marks were a stroked V and two filled figures. One filled
+  // path in the site's indigo is what tells the snowflake apart from them.
+  const paths = [...svg.matchAll(/<path\b[^>]*fill="#2f2b69"/g)];
+  assert.equal(paths.length, 1, 'the favicon does not carry the one snowflake path');
+  assert.ok(!/#(?:1E3BB0|F59E11)/i.test(svg), 'the retired blue and amber figures are still in the favicon');
 });
 
 test('every page declares the same favicon set', () => {

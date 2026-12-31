@@ -73,11 +73,12 @@ for (const size of [48, 96, 180, 192, 384, 512]) {
 }
 
 /* --- the maskable icon: the mark inside its 80% safe zone -----------------
-   The field is a fixed navy, not the mark's average colour. Averaging a blue
-   mark gives a blue field and the mark disappears into it, which is what the
-   previous icon did. The social card's field is the same navy, so the icon and
-   the card read as one identity. */
-const ICON_FIELD = { r: 11, g: 18, b: 32 };
+   The field is the page's own light ground, not the mark's average colour.
+   Averaging a dark indigo mark gives a dark indigo field and the mark
+   disappears into it, which is what an earlier icon did. The snowflake is
+   drawn dark on light, so its icon is a light tile: #f3f2f2 is --vd-bg and
+   the mark then measures 11.3:1 against it. */
+const ICON_FIELD = { r: 243, g: 242, b: 242 };
 const maskable = await sharp({
   create: { width: 512, height: 512, channels: 4, background: { ...ICON_FIELD, alpha: 1 } },
 })
@@ -140,7 +141,7 @@ const vectorBody = masterSvg
 await writeFile(join(BRAND, 'veridellindo-round.svg'), [
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${masterViewBox}" width="1024" height="1024" role="img" aria-labelledby="title desc">`,
   '<title id="title">Veridellindo</title>',
-  '<desc id="desc">Two figures in blue and amber, each reaching around the other: the clasp between them is the point — two sources meeting in one answer.</desc>',
+  '<desc id="desc">An indigo snowflake: eight arms grown from one crystal. Every arm carries the same pattern — one question, answered from many sources.</desc>',
   vectorBody.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').trim(),
   '</svg>',
   '',
@@ -183,10 +184,10 @@ const card = await sharp({
         <rect width="${W}" height="${H}" fill="url(#blueGlow)"/>
         <rect width="${W}" height="${H}" fill="url(#tealGlow)"/>
         <rect x="72" y="124" width="350" height="382" rx="42" fill="#ffffff" fill-opacity=".78" stroke="#dce5fb" stroke-width="2"/>
-        <path d="M500 146h76" stroke="#3558c8" stroke-width="5" stroke-linecap="round"/>
+        <path d="M500 146h76" stroke="#2f2b69" stroke-width="5" stroke-linecap="round"/>
         <text x="500" y="185" font-family="DejaVu Sans, Helvetica, sans-serif" font-size="17" font-weight="700" letter-spacing="3" fill="#52648e">SOURCE-FIRST KNOWLEDGE</text>
         <text x="500" y="292" font-family="DejaVu Serif, Georgia, serif" font-size="68" font-weight="700" fill="#172447">Veridellindo</text>
-        <text x="502" y="376" font-family="DejaVu Sans, Helvetica, sans-serif" font-size="34" font-weight="700" fill="#3156c7">Understand a question.</text>
+        <text x="502" y="376" font-family="DejaVu Sans, Helvetica, sans-serif" font-size="34" font-weight="700" fill="#2f2b69">Understand a question.</text>
         <text x="502" y="424" font-family="DejaVu Sans, Helvetica, sans-serif" font-size="34" font-weight="600" fill="#172447">Follow the evidence.</text>
         <path d="M502 464h540" stroke="#d6deef" stroke-width="2"/>
         <text x="502" y="510" font-family="DejaVu Sans, Helvetica, sans-serif" font-size="22" fill="#586987">Cited answers built from Wikipedia and Wikidata.</text>

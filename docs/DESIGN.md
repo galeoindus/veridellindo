@@ -8,21 +8,20 @@ Assistant: Amigo
 
 Veridellindo makes reliable knowledge easier to discover and read. Its homepage is the visual reference for the product: calm, open, modern and welcoming, with an indigo-led identity, clear typography, generous spacing and source-first content. The interface should feel polished without becoming loud or decorative.
 
-The supplied Veridellindo mark remains the single brand identity: two figures
-in blue and amber, each reaching around the other, drawn so the clasp between
-them is the point — two sources meeting in one answer. The field around the
-figures is transparent, so the mark sits on a surface without a plate behind
-it.
+The Veridellindo mark is the single brand identity: an indigo snowflake,
+eight arms grown from one crystal, each arm carrying the same pattern — one
+question, answered from many sources. The field around it is transparent, so
+the mark sits on a surface without a plate behind it.
 
-**The colours are the brand's own, and the measurement is stated as it is.**
-The mark is two paths in `#1E3BB0` (blue) and `#F59E11` (amber), as supplied,
-with nothing recoloured. Measured against the surfaces it sits on: the blue is
-9.1:1 on the white page and 2.1:1 on the dark one; the amber is 2.1:1 on white
-and 9.1:1 on dark. Each figure is therefore weak on exactly one surface, which
-is what a two-colour logo does — WCAG 1.4.11 exempts logotypes from its
-contrast minimum — and the dark theme lifts the artwork by one filter so the
-blue figure does not disappear. Nothing about the *text* palette is exempt:
-every text role still clears 4.5:1. Amigo is a first-party workspace within the library, not a separate product brand. It uses the same palette, typography, surfaces and interaction language.
+**One colour, one path, measured on both themes.** The mark is a single traced
+path in the site's own indigo `#2f2b69` (`--vd-accent`). It is 11.3:1 on the
+light page (`#f3f2f2`) and 1.5:1 on the dark one (`#0c0b1d`), so the dark theme
+lifts the artwork with one filter — `brightness(2.2)`, which lands on
+`#675fe7` at 4.0:1 — rather than swapping in a second file. Two surfaces
+cannot take the indigo directly, and both get a plate: the Amigo launcher's
+blue pill carries a white disc (12.6:1) and the maskable app icon is a light
+`#f3f2f2` tile. Nothing about the *text* palette is exempt: every text role
+still clears 4.5:1. Amigo is a first-party workspace within the library, not a separate product brand. It uses the same palette, typography, surfaces and interaction language.
 
 ## Design principles
 

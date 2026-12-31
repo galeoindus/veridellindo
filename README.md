@@ -53,12 +53,13 @@ The older `veridell.pages.dev` host resolves to nothing and is named nowhere in
 the shipped tree — `998a7ff` moved every canonical, sitemap and robots entry off
 it.
 
-**A unified mark.** The supplied Veridellindo mark — two figures in blue and
-amber, each reaching around the other so the clasp between them is the point —
-appears throughout the site and Amigo, including browser/app icons and the
-social card. It ships as the supplied vector, unchanged: two paths in the
-brand's own `#1E3BB0` and `#F59E11`, so it stays sharp at any size and any
-zoom, and nothing is recoloured on the way in. `scripts/brand-assets.mjs` is
+**A unified mark.** The Veridellindo mark is an indigo snowflake: eight arms
+grown from one crystal, each arm carrying the same pattern — one question,
+answered from many sources. It appears throughout the site and Amigo,
+including browser/app icons and the social card. It ships as one traced vector
+path in the site's own indigo `#2f2b69` (`--vd-accent`), so it stays sharp at
+any size and any zoom; the dark theme lifts it to `#675fe7` with one CSS
+filter rather than a second file. `scripts/brand-assets.mjs` is
 the only producer of the rasters — the 48/96/180/192/384/512 ladder, the
 maskable app icon, the multi-size `favicon.ico`, both self-contained SVG
 wrappers and the social card — and every one of them is rendered from that

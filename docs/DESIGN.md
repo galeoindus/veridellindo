@@ -13,8 +13,10 @@ eight arms grown from one crystal, each arm carrying the same pattern — one
 question, answered from many sources. The field around it is transparent, so
 the mark sits on a surface without a plate behind it.
 
-**One colour, one path, measured on both themes.** The mark is a single traced
-path in the site's own indigo `#2f2b69` (`--vd-accent`). It is 11.3:1 on the
+**One colour, one path, measured on both themes.** The mark is drawn in code:
+`scripts/build-brand-vector.py` computes eight identical arms and rotates them
+round a ring, and emits them as one path in the site's own indigo `#2f2b69`
+(`--vd-accent`). It is 11.3:1 on the
 light page (`#f3f2f2`) and 1.5:1 on the dark one (`#0c0b1d`), so the dark theme
 lifts the artwork with one filter — `brightness(2.2)`, which lands on
 `#675fe7` at 4.0:1 — rather than swapping in a second file. Two surfaces

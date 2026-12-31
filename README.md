@@ -56,10 +56,11 @@ it.
 **A unified mark.** The Veridellindo mark is an indigo snowflake: eight arms
 grown from one crystal, each arm carrying the same pattern — one question,
 answered from many sources. It appears throughout the site and Amigo,
-including browser/app icons and the social card. It ships as one traced vector
-path in the site's own indigo `#2f2b69` (`--vd-accent`), so it stays sharp at
-any size and any zoom; the dark theme lifts it to `#675fe7` with one CSS
-filter rather than a second file. `scripts/brand-assets.mjs` is
+including browser/app icons and the social card. It is drawn in code — `scripts/build-brand-vector.py` computes eight identical
+arms and rotates them round the ring, then emits one path in the site's own
+indigo `#2f2b69` (`--vd-accent`), so it is exactly symmetric, sharp at any size
+and any zoom, and the dark theme lifts it to `#675fe7` with one CSS filter
+rather than a second file. `scripts/brand-assets.mjs` is
 the only producer of the rasters — the 48/96/180/192/384/512 ladder, the
 maskable app icon, the multi-size `favicon.ico`, both self-contained SVG
 wrappers and the social card — and every one of them is rendered from that

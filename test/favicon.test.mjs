@@ -33,11 +33,12 @@ test('the supplied brand mark exists at every declared size', () => {
 test('the favicon SVG uses the supplied brand artwork, drawn as paths', () => {
   const svg = read('assets/img/brand/favicon-mark.svg');
   // An SVG loaded as a favicon runs in secure static mode, and the browser will
-  // not fetch anything external from it. The snowflake is one traced path, so
+  // not fetch anything external from it. The snowflake is one path, so
   // the file is self-contained without embedding a bitmap.
   assert.match(svg, /viewBox="0 0 1024 1024"/, 'the vector wrapper is not the square master');
   assert.match(svg, /<path\b[^>]*fill="#2f2b69"/, 'the indigo mark is missing');
-  assert.match(svg, /fill-rule="evenodd"/, 'the snowflake lost its holes');
+  assert.match(svg, /d="M[^"]*M[^"]*"/, 'the snowflake lost its ring hole');
+  assert.doesNotMatch(svg, /fill-rule="evenodd"/, 'evenodd would punch holes where the arms overlap');
   assert.ok(!/<image\b/.test(svg), 'the favicon still wraps a bitmap');
   // The retired marks were a stroked V and two filled figures. One filled
   // path in the site's indigo is what tells the snowflake apart from them.

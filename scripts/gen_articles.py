@@ -778,7 +778,7 @@ HEAD = """<!doctype html>
 FOOT = """  </main>
   <footer class="site-footer">
     <div class="footer-main">
-      <div class="footer-brand"><strong>Veridellindo</strong><p>An independent knowledge reader built around public Wikimedia sources.</p></div>
+      <div class="footer-brand"><img src="/assets/img/brand/logo-96.png?v={build}" alt="" aria-hidden="true" width="34" height="34"><strong>Veridellindo</strong><p>An independent knowledge reader built around public Wikimedia sources.</p></div>
       <div><strong>Discover</strong><a href="/articles/">Article library</a><a href="/topics/">Topics</a><a href="/research/">Research</a></div>
       <div><strong>Tools</strong><a href="/amigo/">Amigo assistant</a><a href="/help/">Help</a><a href="/how-it-works/">How it works</a></div>
       <div><strong>Project</strong><a href="/#/credits">Credits &amp; contributors</a><a href="/#/sources">Sources &amp; attribution</a><a href="/#/privacy">Privacy</a></div>
@@ -1510,7 +1510,7 @@ def main():
   </main>
   <footer class="site-footer">
     <div class="footer-main">
-      <div class="footer-brand"><strong>Veridellindo</strong><p>An independent knowledge reader built around public Wikimedia sources.</p></div>
+      <div class="footer-brand"><img src="/assets/img/brand/logo-96.png?v={build}" alt="" aria-hidden="true" width="34" height="34"><strong>Veridellindo</strong><p>An independent knowledge reader built around public Wikimedia sources.</p></div>
       <div><strong>Discover</strong><a href="/articles/">Article library</a><a href="/topics/">Topics</a><a href="/research/">Research</a></div>
       <div><strong>Tools</strong><a href="/amigo/">Amigo assistant</a><a href="/help/">Help</a><a href="/how-it-works/">How it works</a></div>
       <div><strong>Project</strong><a href="/#/credits">Credits &amp; contributors</a><a href="/#/sources">Sources &amp; attribution</a><a href="/#/privacy">Privacy</a></div>

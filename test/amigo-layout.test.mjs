@@ -89,13 +89,12 @@ test('the composer is in normal flow and replies never force focus back to it', 
 
 test('fetched article links stay blue and clickable without underlines', () => {
   const prose = articleCss.slice(articleCss.indexOf('/* Fetched article links'), articleCss.indexOf('.wiki-prose sup'));
-  assert.match(prose, /color: #315ed8/);
+  assert.match(prose, /color: #2f2b69/);
   assert.match(prose, /font-weight: 650/);
   assert.match(prose, /text-decoration: none/);
   assert.match(prose, /:focus-visible/);
-  /* #4267db measured 4.35:1 on the #efeef8 related-topic chips and failed the
-     axe colour-contrast sweep, so the link blue must stay at 4.5:1 or darker
-     and the dark theme needs its own light blue. */
+  /* The link colour must stay at 4.5:1 or darker on the tinted chips, and the
+     dark theme needs its own light tone. */
   assert.match(prose, /html\[data-theme="dark"\] \.wiki-prose a/);
 });
 

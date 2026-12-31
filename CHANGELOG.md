@@ -16,6 +16,53 @@ entry is a commit list was written up from `git log` by
 history table at the top of that file predates this repository and is in
 [`HISTORY.md`](HISTORY.md).
 
+## 7.3.2 — 2026-12-31
+
+### One indigo system, everywhere
+
+The palette had drifted: Amigo's token file, Amigo's chat skin, the Research
+Desk and a handful of leftover gradient colours still carried other indigos, a
+cream-and-green skin and an old teal. Everything now answers to the one indigo
+palette from `assets/css/reconstruction.css` — #2f2b69, #efeef8, #398151,
+#191636, #f3f2f2 (and the same family in the dark theme).
+
+- **Research Desk** (`assets/css/research-chat.css`): the `#research-app`
+  palette was a cream-and-green skin that overrode the shared mapping. It is
+  now the indigo palette in both themes, and the teal label colours moved to
+  indigo / dark lavender.
+- **Amigo** (`assets/css/design/tokens.css`, `amigo/redesign.css`): the `--vd-*`
+  tokens were the old 7.1 indigo (#315ed8 family, navy dark theme) and the
+  7.3.1 chat skin a third blue (#3847ad, #f6f7fc). Both now carry the site
+  palette, including the agent-card tints and the dark agent pill.
+- **Shared sheet** (`assets/css/reconstruction.css`): the retired Aurora
+  colours (#315ed8, #6950d7, #139d9d, #7252da, #9db6ff, #258eac, #7653e8) and
+  the old blue/teal card glows are mapped to indigo and green. Article links
+  are #2f2b69 (hover #398151, dark #cbc7ff).
+- **Home page dark buttons**: the dark theme now uses the system's dark accent
+  (#cbc7ff with #191636 text) instead of a separate purple (#5c55c4).
+- **Light theme tokens**: `brand-refresh.css` now declares the whole `--im-*`
+  family in the light theme too (the Research Desk only worked through inline
+  fallbacks before).
+
+### Brand mark and Amigo launcher on every page
+
+- Every page's footer now carries the brand mark (the 22 article pages, the
+  static info pages, the article library and the Research Desk; the article
+  generator template was updated too so a regeneration keeps it).
+- The Amigo launcher and `launcher-drag.js` were added to the four pages that
+  had neither: the home page, 404, the article library and the Research Desk.
+- `scripts/gen_articles.py` emits the footer mark for regenerated articles.
+
+### Motion
+
+- `assets/js/motion.js` re-arms the hero and the numbers-band counters when the
+  home app renders them after boot (they used to be wired once at load, before
+  the content existed), reveals article figures, the contents panel and the
+  reference list, and toggles `.is-scrolled` on the sticky masthead (a hairline
+  shadow appears once the page scrolls).
+- New `test/indigo-system.test.mjs` holds the palette, the footer mark, the
+  launcher and the motion wiring.
+
 ## 7.3.1 — 2026-12-31
 
 ### Added — Amigo Agent Studio and robot mascot

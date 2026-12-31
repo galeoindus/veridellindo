@@ -49,6 +49,16 @@ html[data-theme="light"] {
      rules below resolved var(--border) to nothing in the light theme. */
   --im-border: #e3e1f0; --im-border-strong: #d6d6e8;
   --border: var(--im-border); --border-2: var(--im-border-strong);
+  /* The rest of the --im-* family was also dark-only; the Research Desk maps
+     its surfaces to these names and only worked through inline fallbacks.
+     Declared here so one palette answers in both themes. */
+  --im-bg: #f3f2f2; --im-surface: #ffffff; --im-surface-2: #efeef8;
+  --im-text: #191636; --im-muted: #5a5776; --im-faint: #6b6884;
+  --im-warm: #398151;
+  --im-shadow-sm: 0 3px 10px rgba(40,58,108,.06);
+  --im-shadow: 0 9px 24px rgba(50,67,122,.09), 0 2px 5px rgba(50,67,122,.04);
+  --im-glass: rgba(255,255,255,.88);
+  --im-glass-border: rgba(47,43,105,.12);
 }
 
 /* User-selected accent families. The mark itself never changes; the accent

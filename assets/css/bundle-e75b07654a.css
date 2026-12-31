@@ -93,46 +93,48 @@ a.skip-link {
   color: var(--on-primary);
 }
 
+/* One indigo palette for the Research Desk too (the same tokens as the home
+   page and the article reader: #2f2b69, #efeef8, #398151, #191636, #f3f2f2).
+   This block used to be a separate cream-and-green skin, so the page did not
+   look like the rest of the site. */
 #research-app {
-  --bg: #f4efe6;
-  --panel: #fbf8f2;
-  --panel-soft: #f3eee5;
-  --line: #e4dbcd;
-  --line-strong: #d2c5b2;
-  --text: #242824;
-  --muted: #5c6259;
-  /* #81877d measured 3.46:1 on this cream shell — under the 4.5:1 body text
-     needs. It now matches --muted, which clears it. */
-  --muted-2: #5c6259;
-  --accent: #398151;
-  --accent-deep: #81462d;
-  --accent-soft: #f2e2d7;
-  --teal: #12aec8;
-  --green: #1f6a50;
-  --green-soft: #e4f1e9;
-  --shadow: 0 18px 44px -26px rgba(23, 59, 50, .35), 0 2px 8px rgba(23, 59, 50, .06);
+  --bg: #f3f2f2;
+  --panel: #ffffff;
+  --panel-soft: #efeef8;
+  --line: #e3e1f0;
+  --line-strong: #d6d6e8;
+  --text: #191636;
+  --muted: #5a5776;
+  --muted-2: #5a5776;
+  --accent: #2f2b69;
+  --accent-deep: #23205a;
+  --accent-soft: #efeef8;
+  --teal: #398151;
+  --green: #398151;
+  --green-soft: #edf7f2;
+  --shadow: 0 18px 44px -26px rgba(47, 43, 105, .32), 0 2px 8px rgba(47, 43, 105, .06);
   --rc-glass: color-mix(in srgb, var(--panel) 82%, transparent);
-  --rc-raised: 7px 8px 20px rgba(23, 59, 50, .09), -4px -4px 13px rgba(255, 255, 255, .74);
-  --rc-inset: inset 4px 4px 9px rgba(23, 59, 50, .085), inset -4px -4px 9px rgba(255, 255, 255, .72);
+  --rc-raised: 7px 8px 20px rgba(47, 43, 105, .09), -4px -4px 13px rgba(255, 255, 255, .74);
+  --rc-inset: inset 4px 4px 9px rgba(47, 43, 105, .085), inset -4px -4px 9px rgba(255, 255, 255, .72);
   color: var(--text);
   background: transparent;
 }
 
 #research-app[data-theme="dark"] {
-  --bg: #141a17;
-  --panel: #1c2621;
-  --panel-soft: #202d26;
-  --line: #2b3b31;
-  --line-strong: #405447;
-  --text: #edf1e9;
-  --muted: #b4beb3;
-  --muted-2: #8f9b8f;
-  --accent: #d0926c;
-  --accent-deep: #e0a783;
-  --accent-soft: #38281f;
-  --teal: #8cc7ae;
-  --green: #86d1aa;
-  --green-soft: #233c30;
+  --bg: #0c0b1d;
+  --panel: #1d1c40;
+  --panel-soft: #1b1a3c;
+  --line: #2c2a55;
+  --line-strong: #3a3870;
+  --text: #eef0ff;
+  --muted: #b9b7d8;
+  --muted-2: #9a98bf;
+  --accent: #cbc7ff;
+  --accent-deep: #a9a4ff;
+  --accent-soft: #26254f;
+  --teal: #8fd3a8;
+  --green: #8fd3a8;
+  --green-soft: #14251d;
   --shadow: 0 20px 44px -26px rgba(0, 0, 0, .72), 0 2px 8px rgba(0, 0, 0, .25);
   --rc-glass: color-mix(in srgb, var(--panel) 84%, transparent);
   --rc-raised: 7px 8px 20px rgba(0, 0, 0, .29), -3px -3px 10px rgba(255, 255, 255, .025);
@@ -226,7 +228,7 @@ a.skip-link {
   background-clip: text;
 }
 #research-app[data-theme="dark"] .welcome-block h1 span {
-  background-image: linear-gradient(100deg, #d0e2d5 5%, #8cc7ae 52%, #d0926c 100%);
+  background-image: linear-gradient(100deg, #cbc7ff 5%, #cbc7ff 52%, #8fd3a8 100%);
 }
 #research-app .welcome-subtitle { max-width: 620px; font-size: 14px; line-height: 1.8; }
 
@@ -355,18 +357,18 @@ a.skip-link {
    body text needs. The darker pair is declared here, with the same #id scope,
    because a class-only rule in research-desk.css loses to these — it did, and
    the labels stayed at the failing colour while the fix sat in the bundle. */
-#research-app .search-footnote { color: #5c6259; }
-#research-app .welcome-kicker { color: #0a6f83; }
+#research-app .search-footnote { color: #5a5776; }
+#research-app .welcome-kicker { color: #2f2b69; }
 #research-app .suggestion-label,
 #research-app .compare-button,
 #research-app .selected-head h2 span,
-#research-app .segmented-options button { color: #0a6f83; }
+#research-app .segmented-options button { color: #2f2b69; }
 [data-theme=dark] #research-app .search-footnote,
 [data-theme=dark] #research-app .suggestion-label,
 [data-theme=dark] #research-app .welcome-kicker,
 [data-theme=dark] #research-app .compare-button,
 [data-theme=dark] #research-app .selected-head h2 span,
-[data-theme=dark] #research-app .segmented-options button { color: #8fd9e6; }
+[data-theme=dark] #research-app .segmented-options button { color: #cbc7ff; }
 #research-app .suggestion-card { border-radius: 16px; box-shadow: var(--rc-raised); }
 #research-app .suggestion-card:hover { transform: translateY(-2px); box-shadow: 9px 10px 20px rgba(23, 59, 50, .10); }
 #research-app .honesty-note { border-radius: 14px; box-shadow: none; background: color-mix(in srgb, var(--green-soft) 52%, var(--panel)); }

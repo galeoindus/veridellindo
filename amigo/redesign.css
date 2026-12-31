@@ -527,30 +527,32 @@ body.amigo-chat .sSearch:focus { border-color: var(--amigo-accent); outline: 0; 
 }
 
 /* ── 7.3.1: Amigo agent studio and refreshed mascot ─────────────────────── */
+/* The chat workspace speaks the site's one indigo palette: #2f2b69, #efeef8,
+   #398151, #191636 and #f3f2f2, with the same dark forms. */
 body.amigo-chat {
-  --amigo-accent: #3847ad;
-  --amigo-accent-strong: #28378c;
-  --amigo-accent-soft: rgba(56, 71, 173, .09);
-  --amigo-cyan: #078b9d;
-  --amigo-page: #f6f7fc;
+  --amigo-accent: #2f2b69;
+  --amigo-accent-strong: #23205a;
+  --amigo-accent-soft: rgba(47, 43, 105, .09);
+  --amigo-cyan: #398151;
+  --amigo-page: #f3f2f2;
   --amigo-panel: #ffffff;
   --amigo-card: #ffffff;
-  --amigo-ink: #191a38;
-  --amigo-muted: #646681;
-  --amigo-line: #e2e4f1;
-  --amigo-shadow: 0 18px 48px rgba(34, 43, 105, .10);
+  --amigo-ink: #191636;
+  --amigo-muted: #5a5776;
+  --amigo-line: #e3e1f0;
+  --amigo-shadow: 0 18px 48px rgba(25, 22, 54, .10);
 }
 body.dark.amigo-chat {
-  --amigo-accent: #aebaff;
-  --amigo-accent-strong: #d0d7ff;
-  --amigo-accent-soft: rgba(174, 186, 255, .13);
-  --amigo-cyan: #6ed2df;
-  --amigo-page: #101326;
-  --amigo-panel: #171d35;
-  --amigo-card: #1b2340;
-  --amigo-ink: #f2f3ff;
-  --amigo-muted: #adb4d1;
-  --amigo-line: rgba(174, 186, 255, .18);
+  --amigo-accent: #cbc7ff;
+  --amigo-accent-strong: #e2e0ff;
+  --amigo-accent-soft: rgba(203, 199, 255, .13);
+  --amigo-cyan: #8fd3a8;
+  --amigo-page: #0c0b1d;
+  --amigo-panel: #1d1c40;
+  --amigo-card: #1b1a3c;
+  --amigo-ink: #eef0ff;
+  --amigo-muted: #b9b7d8;
+  --amigo-line: rgba(203, 199, 255, .18);
   --amigo-shadow: 0 20px 54px rgba(0, 0, 0, .34);
 }
 body.amigo-chat .amigo-chat-welcome {
@@ -573,16 +575,16 @@ body.amigo-chat .amigo-mascot-stage {
   flex: 0 0 auto;
   place-items: center;
   margin: -4px auto 0;
-  border: 1px solid rgba(111, 137, 236, .16);
+  border: 1px solid rgba(47, 43, 105, .16);
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(114, 145, 255, .16), rgba(114, 145, 255, .055) 58%, transparent 72%);
-  box-shadow: inset 0 0 28px rgba(111, 137, 236, .07);
+  background: radial-gradient(circle, rgba(47, 43, 105, .12), rgba(47, 43, 105, .04) 58%, transparent 72%);
+  box-shadow: inset 0 0 28px rgba(47, 43, 105, .07);
 }
 body.amigo-chat .amigo-mascot-stage::before,
 body.amigo-chat .amigo-mascot-stage::after {
   position: absolute;
   inset: 8px;
-  border: 1px solid rgba(90, 117, 220, .13);
+  border: 1px solid rgba(47, 43, 105, .13);
   border-radius: inherit;
   content: "";
   pointer-events: none;
@@ -820,17 +822,17 @@ body.amigo-chat .agent-card-avatar {
   height: 42px;
   flex: 0 0 auto;
   place-items: center;
-  border: 1px solid rgba(56, 71, 173, .12);
+  border: 1px solid rgba(47, 43, 105, .12);
   border-radius: 13px;
-  background: #eff1ff;
-  color: #3547a4;
+  background: #efeef8;
+  color: #2f2b69;
 }
-body.amigo-chat .agent-card-avatar.is-analytics { background: #e8f5f2; color: #176b67; border-color: rgba(23,107,103,.12); }
+body.amigo-chat .agent-card-avatar.is-analytics { background: #edf7f2; color: #2f6b45; border-color: rgba(57,129,81,.14); }
 body.amigo-chat .agent-card-avatar.is-amigo { border: 0; background: transparent; }
 body.amigo-chat .agent-card-avatar img { width: 42px; height: 42px; object-fit: contain; }
 body.amigo-chat .agent-card-avatar svg { display: block; }
-body.dark.amigo-chat .agent-card-avatar { background: #272f58; color: #c7d0ff; border-color: rgba(174,186,255,.16); }
-body.dark.amigo-chat .agent-card-avatar.is-analytics { background: #1d3b42; color: #a2e2dc; }
+body.dark.amigo-chat .agent-card-avatar { background: #26254f; color: #cbc7ff; border-color: rgba(203,199,255,.16); }
+body.dark.amigo-chat .agent-card-avatar.is-analytics { background: #14251d; color: #8fd3a8; }
 body.amigo-chat .agent-card-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 3px; }
 body.amigo-chat .agent-card-copy strong { color: var(--amigo-ink); font-size: .82rem; font-weight: 760; line-height: 1.25; }
 body.amigo-chat .agent-card-copy small {
@@ -887,7 +889,7 @@ body.amigo-chat .agent-modal-foot span:first-child { color: var(--amigo-accent-s
 @media (prefers-reduced-motion: reduce) {
   body.amigo-chat .amigo-mascot { animation: none; }
 }
-body.dark.amigo-chat .agent-card-state { background: #aebaff; color: #171d3c; }
+body.dark.amigo-chat .agent-card-state { background: #cbc7ff; color: #191636; }
 html[data-theme="dark"] :is(.topic-card, .result-row, .browse-row, .empty-message,
     .panel, .q-card, .card, .howstep, .source-attribution-card, .credit-fact-card,
     .credit-release-card, .credit-person-card, .credit-stack-card, .credit-identity,

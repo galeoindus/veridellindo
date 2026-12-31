@@ -117,9 +117,10 @@ html[data-theme="dark"] body.home-uidai .nav-tools .language-control select { ba
   min-height: 50px; padding: 0 28px; border: 0; border-radius: var(--u-pill);
   color: #ffffff; background: var(--u-primary); box-shadow: none; font-weight: 600; font-size: 15px;
 }
-.home-uidai .search-box button:hover { background: #3a3583; transform: none; box-shadow: none; }
+.home-uidai .search-box button:hover { background: #23205a; transform: none; box-shadow: none; }
 html[data-theme="dark"] body.home-uidai .search-box { background: var(--u-card); }
-html[data-theme="dark"] body.home-uidai .search-box button { background: #5c55c4; }
+html[data-theme="dark"] body.home-uidai .search-box button { background: #cbc7ff; color: #191636; }
+html[data-theme="dark"] body.home-uidai .search-box button:hover { background: #e2e0ff; }
 
 .home-uidai .search-hints { gap: 8px; margin: 0; color: var(--u-muted); font-size: 12px; }
 .home-uidai .search-hints > span { color: var(--u-muted); font-weight: 600; letter-spacing: 0; }
@@ -232,8 +233,8 @@ html[data-theme="dark"] body.home-uidai .site-footer { background: var(--u-grey)
    fills that carry a light indigo text colour are swapped for the card colour */
 html[data-theme="dark"] body.home-uidai .topic-chip { background: var(--u-lavender); border-color: var(--u-lavender-line); }
 html[data-theme="dark"] body.home-uidai .home-featured-link,
-html[data-theme="dark"] body.home-uidai .home-picture-source { background: #5c55c4; }
-html[data-theme="dark"] body.home-uidai .amigo-promo-mark { background: #5c55c4; }
+html[data-theme="dark"] body.home-uidai .home-picture-source { background: #cbc7ff; color: #191636; }
+html[data-theme="dark"] body.home-uidai .amigo-promo-mark { background: var(--u-lavender); }
 html[data-theme="dark"] body.home-uidai .u-stats-head a:hover { color: #2b6440; }
 
 /* ── responsive ──────────────────────────────────────────────────────────── */
@@ -278,7 +279,7 @@ html[data-theme="dark"] body.home-uidai .u-stats-head a:hover { color: #2b6440; 
 /* The two featured pills get the same hover and keyboard focus as every other
    control on the page. */
 .home-uidai .home-featured-link:hover,
-.home-uidai .home-picture-source:hover { background: #3a3583; text-decoration: none; }
+.home-uidai .home-picture-source:hover { background: #23205a; text-decoration: none; }
 .home-uidai .home-featured-link:focus-visible,
 .home-uidai .home-picture-source:focus-visible { outline: 2px solid var(--u-primary); outline-offset: 2px; }
 html[data-theme="dark"] body.home-uidai .home-featured-link:hover,

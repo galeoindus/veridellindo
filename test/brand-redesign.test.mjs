@@ -29,9 +29,9 @@ test('the supplied Veridellindo logo is the shared source for site and chat bran
   const chat = read('amigo/index.html');
   const app = read('amigo/app.js');
   assert.match(home, /brand-refresh\.css/, 'home launcher redesign is not loaded');
-  assert.match(home, /<img src="\/assets\/img\/brand\/logo-96\.png(?:\?v=[^"]*)?"/, 'home assistant launcher does not use the supplied logo');
+  assert.match(home, /class="vd-mark launcher-mark"[\s\S]{0,160}<use href="#vd-mark"/, 'home assistant launcher does not draw the brand mark');
   assert.match(chat, /redesign\.css/, 'chat redesign is not loaded');
-  assert.match(chat, /\/assets\/img\/brand\/logo-96\.png(?:\?v=[^"]*)?/, 'chat rail does not use the supplied logo');
+  assert.match(chat, /<use href="#vd-mark"/, 'chat rail does not draw the brand mark');
   assert.match(app, /AMIGO_BRAND_URI\s*=\s*"\/assets\/img\/brand\/logo-192\.png"/, 'chat application does not use the supplied brand asset');
 });
 
@@ -53,13 +53,13 @@ test('every assistant launcher across root and article pages uses the small bran
     const launcher = html.match(/<a\b[^>]*class="amigo-launcher"[^>]*>[\s\S]*?<\/a>/i)?.[0];
     if (!launcher) continue;
     launcherCount += 1;
-    const mark = launcher.match(/<img\b[^>]*class="launcher-mark"[^>]*>/)?.[0];
+    const mark = launcher.match(/<svg\b[^>]*class="vd-mark launcher-mark"[\s\S]*?<\/svg>/)?.[0];
     assert.ok(mark, `${page} launcher has no brand mark`);
-    assert.match(mark, /\bsrc="\/assets\/img\/brand\/logo-96\.png(?:\?v=[^"]*)?"/, `${page} launcher does not use the brand mark`);
+    assert.match(mark, /<use href="#vd-mark"/, `${page} launcher does not draw the shared mark`);
     assert.match(mark, /\bwidth="22"/, `${page} launcher mark must declare its width`);
     assert.match(mark, /\bheight="22"/, `${page} launcher mark must declare its height`);
     assert.doesNotMatch(launcher, /mascot/, `${page} launcher still carries the removed character`);
-    assert.doesNotMatch(launcher, /<svg/i, `${page} launcher still embeds the old bubble glyph`);
+    assert.doesNotMatch(launcher, /<img/i, `${page} launcher is a raster image again`);
     assert.match(html, /brand-refresh\.css/, `${page} does not load the shared brand system`);
   }
   assert.ok(launcherCount >= 20, `expected site-wide launchers, found ${launcherCount}`);

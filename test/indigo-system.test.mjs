@@ -75,7 +75,7 @@ test('every page carries the brand mark in its header and footer, and the Amigo 
     const html = read(page);
     if (page === 'amigo/index.html') continue;
     assert.match(html, /class="brand-mark"/, `${page} header has no brand mark`);
-    assert.match(html, /class="footer-brand"><img[^>]*logo-96\.png|main-footer"><span><img[^>]*logo-96\.png/, `${page} footer has no brand mark`);
+    assert.match(html, /class="footer-brand"><svg class="vd-mark"[\s\S]{0,200}<use href="#vd-mark"|main-footer"><span><svg class="vd-mark"[\s\S]{0,200}<use href="#vd-mark"/, `${page} footer has no brand mark`);
     assert.match(html, /class="amigo-launcher"/, `${page} has no Amigo launcher`);
     assert.match(html, /launcher-drag\.js/, `${page} does not load the launcher drag script`);
   }

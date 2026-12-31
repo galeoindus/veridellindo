@@ -16,6 +16,64 @@ entry is a commit list was written up from `git log` by
 history table at the top of that file predates this repository and is in
 [`HISTORY.md`](HISTORY.md).
 
+## [Unreleased]
+
+### One masthead, one design language, on every page
+
+The site had six different mastheads (home carried a theme toggle and a
+language select, the utility pages an empty tools row that JS filled in later,
+the article pages a search field, the 404 a lone text glyph) and two different
+mobile docks — the Research desk was not reachable from its own dock. The
+article library, the reader, the topic pages and the Amigo welcome still ran the
+old Aurora layer: gradient buttons, blurred colour blobs, glass panels and a
+different corner radius on every block.
+
+- **`scripts/unify-chrome.mjs`** (new, idempotent, wired into `npm run articles`
+  and `npm run check`) writes one masthead and one mobile dock into all 30 site
+  pages, keeping only `aria-current`. The markup is the home page's, plus the
+  header search the article pages carried, so every page now has search,
+  Wikipedia language, theme toggle and the display preferences control in the
+  same order.
+- **`assets/js/header-search.js`** (new) binds the masthead search once for the
+  whole site. The handler used to live in `article-tools.js`, which only the 22
+  article pages load.
+- **`assets/css/design/system.css`** (new, loaded last on every page) finishes
+  the flat indigo language: flat surfaces with one hairline and one soft shadow,
+  no gradient buttons or gradient text, no decorative colour blobs, one radius
+  scale (control 10 / card 16 / panel 24 / pill 999), Newsreader for every page
+  title (the Research Desk and Amigo welcome included), one eyebrow style, one
+  icon tile, and hover / pressed / focus-visible feedback on every control.
+- **`assets/css/design/tokens.css`** is now linked by every page (it was Amigo's
+  alone), so the `--vd-*` palette is the documented source for all routes.
+- **Amigo's welcome** is left-aligned with a serif title on a flat card; the
+  dashed mascot ring and the radial wash are gone.
+- **Mobile masthead**: the search field collapses to a 40px search button, the
+  wordmark and mark step down a size — the theme toggle no longer sits past the
+  right edge of a 360px phone.
+- In-text links in the utility pages are underlined, not colour-only.
+
+Checks: `npm run check`, `npm run test:core` (536/536), `site-smoke`,
+`interaction-check` and `axe-audit` (no violations on any page) all pass.
+
+### The two-figure mark is back, drawn in code and coloured by the theme
+
+The snowflake replaced the site's original mark on 31 December; the owner asked
+for the original back, drawn in code so it stays legible in either theme.
+
+- **`scripts/build-brand-vector.py`** now draws the two figures clasping one
+  another: one outline and one head, the second figure the same geometry turned
+  180°, so the halves cannot drift apart. `assets/img/brand/logo-vector.svg` and
+  every raster rebuilt from it (`scripts/brand-assets.mjs`) carry the mark again.
+- **The mark is inline code on every page**: `scripts/unify-chrome.mjs` lifts the
+  geometry into one `<symbol id="vd-mark">` per page, `<use>`d by the header, the
+  footer, the launcher and Amigo. Its fills are the theme tokens
+  `--vd-mark-1` / `--vd-mark-2` — blue `#1e3bb0` and amber `#c97a06` on the light
+  page (8.1:1 and 3.0:1 on `#f3f2f2`), `#8fa8ff` and `#ffb84d` on the dark one
+  (8.5:1 and 11.3:1 on `#0c0b1d`). The amber is one step deeper than the
+  artwork's `#F59E11`, which measured 1.9:1 on the page ground.
+- README, `docs/DESIGN.md` and `llms.txt` describe the mark again; the brand
+  tests assert the inline symbol and the token fills instead of an `<img>`.
+
 ## 7.3.2 — 2026-12-31
 
 ### One indigo system, everywhere

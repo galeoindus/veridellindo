@@ -28,6 +28,12 @@ html[data-theme='light'] {
   --vd-danger: #9b3e36;
   --vd-focus: #2f2b69;
 
+  /* The brand mark's two figures — blue leading, amber answering. The amber is
+     one step deeper than the artwork's #F59E11, which measured 1.9:1 on the
+     page ground; this one clears 3:1 on the page and on the surface. */
+  --vd-mark-1: #1e3bb0;
+  --vd-mark-2: #c97a06;
+
   --vd-shadow-1: 0 3px 10px rgba(40, 58, 108, .06);
   --vd-shadow-2: 0 9px 24px rgba(50, 67, 122, .09), 0 2px 5px rgba(50, 67, 122, .04);
   --vd-shadow-3: none;
@@ -86,6 +92,8 @@ html[data-theme='dark'] {
   --vd-warn: #f2ca78;
   --vd-danger: #ffab98;
   --vd-focus: #cbc7ff;
+  --vd-mark-1: #8fa8ff;
+  --vd-mark-2: #ffb84d;
   --vd-shadow-1: 0 1px 2px rgba(0, 0, 0, .18);
   --vd-shadow-2: 0 7px 18px -14px rgba(0, 0, 0, .5);
   --vd-shadow-3: none;

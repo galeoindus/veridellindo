@@ -118,14 +118,6 @@
      code that read as features. Removed. */
 })();
 
-/* The article header carries a search field with no action, so submitting it
-   reloaded the same article and the query went nowhere. It routes to the site's
-   own search now — one field, one destination. */
-document.addEventListener('submit', (event) => {
-  const form = event.target.closest?.('[data-wiki-search]');
-  if (!form) return;
-  event.preventDefault();
-  const field = form.querySelector('input[type="search"], input[name="q"]');
-  const q = (field?.value || '').trim();
-  window.location.href = q ? `/#/search?q=${encodeURIComponent(q)}` : '/#/search';
-});
+/* The masthead search field is bound once for the whole site in
+   assets/js/header-search.js — it used to be bound here, which meant only the
+   article pages had it. */

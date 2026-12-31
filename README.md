@@ -53,18 +53,23 @@ The older `veridell.pages.dev` host resolves to nothing and is named nowhere in
 the shipped tree — `998a7ff` moved every canonical, sitemap and robots entry off
 it.
 
-**A unified mark.** The Veridellindo mark is an indigo snowflake: eight arms
-grown from one crystal, each arm carrying the same pattern — one question,
-answered from many sources. It appears throughout the site and Amigo,
-including browser/app icons and the social card. It is drawn in code — `scripts/build-brand-vector.py` computes eight identical
-arms and rotates them round the ring, then emits one path in the site's own
-indigo `#2f2b69` (`--vd-accent`), so it is exactly symmetric, sharp at any size
-and any zoom, and the dark theme lifts it to `#675fe7` with one CSS filter
-rather than a second file. `scripts/brand-assets.mjs` is
-the only producer of the rasters — the 48/96/180/192/384/512 ladder, the
+**A unified mark.** The Veridellindo mark is the two figures clasping one
+another — one blue, one amber, each reaching round the other, so the clasp
+between them is the point: two sources meeting in one answer. It is the
+original symbol, restored on 31 December 2026. It appears throughout the site
+and Amigo, including browser/app icons and the social card.
+
+It is drawn in code and it follows the theme. `scripts/build-brand-vector.py`
+defines one outline and one head and turns the same geometry 180° for the
+second figure, so the two halves cannot drift apart; `scripts/brand-assets.mjs`
+is the only producer of the rasters — the 48/96/180/192/384/512 ladder, the
 maskable app icon, the multi-size `favicon.ico`, both self-contained SVG
-wrappers and the social card — and every one of them is rendered from that
-vector at its own size rather than resampled from one bitmap.
+wrappers and the social card. On the pages the mark is an inline `<symbol>`
+filled with the theme tokens `--vd-mark-1` / `--vd-mark-2` (blue `#1e3bb0` and
+amber `#c97a06` on the light page; `#8fa8ff` and `#ffb84d` on the dark one), so
+it is legible in both themes instead of relying on a filter over a bitmap.
+`scripts/unify-chrome.mjs` lifts the geometry out of the vector master into
+that symbol on every page.
 
 **Every page checked, not just the home page.** All 31 HTML entry points now
 carry a skip link that lands on a real landmark, a canonical address, and

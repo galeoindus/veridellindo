@@ -33,18 +33,18 @@ test('the supplied brand mark exists at every declared size', () => {
 test('the favicon SVG uses the supplied brand artwork, drawn as paths', () => {
   const svg = read('assets/img/brand/favicon-mark.svg');
   // An SVG loaded as a favicon runs in secure static mode, and the browser will
-  // not fetch anything external from it. The snowflake is one path, so
-  // the file is self-contained without embedding a bitmap.
+  // not fetch anything external from it. The mark is two figures, so the file
+  // is self-contained without embedding a bitmap.
   assert.match(svg, /viewBox="0 0 1024 1024"/, 'the vector wrapper is not the square master');
-  assert.match(svg, /<path\b[^>]*fill="#2f2b69"/, 'the indigo mark is missing');
-  assert.match(svg, /d="M[^"]*M[^"]*"/, 'the snowflake lost its ring hole');
-  assert.doesNotMatch(svg, /fill-rule="evenodd"/, 'evenodd would punch holes where the arms overlap');
+  assert.match(svg, /fill="#1E3BB0"/, 'the blue figure is missing');
+  assert.match(svg, /fill="#F59E11"/, 'the amber figure is missing');
   assert.ok(!/<image\b/.test(svg), 'the favicon still wraps a bitmap');
-  // The retired marks were a stroked V and two filled figures. One filled
-  // path in the site's indigo is what tells the snowflake apart from them.
-  const paths = [...svg.matchAll(/<path\b[^>]*fill="#2f2b69"/g)];
-  assert.equal(paths.length, 1, 'the favicon does not carry the one snowflake path');
-  assert.ok(!/#(?:1E3BB0|F59E11)/i.test(svg), 'the retired blue and amber figures are still in the favicon');
+  /* 31 December 2026: the original two-figure clasp is back as the mark — one
+   * outline and one head per figure, the second figure the first turned 180°. */
+  const figures = [...svg.matchAll(/<g\b[^>]*fill="#(?:1E3BB0|F59E11)"/g)];
+  assert.equal(figures.length, 2, 'the favicon does not carry the two figures');
+  assert.match(svg, /rotate\(180 512 512\)/, 'the second figure is not the first one turned round');
+  assert.ok(!/#2f2b69/i.test(svg), 'the retired indigo snowflake is still in the favicon');
 });
 
 test('every page declares the same favicon set', () => {

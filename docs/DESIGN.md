@@ -8,22 +8,25 @@ Assistant: Amigo
 
 Veridellindo makes reliable knowledge easier to discover and read. Its homepage is the visual reference for the product: calm, open, modern and welcoming, with an indigo-led identity, clear typography, generous spacing and source-first content. The interface should feel polished without becoming loud or decorative.
 
-The Veridellindo mark is the single brand identity: an indigo snowflake,
-eight arms grown from one crystal, each arm carrying the same pattern — one
-question, answered from many sources. The field around it is transparent, so
-the mark sits on a surface without a plate behind it.
+The Veridellindo mark is the single brand identity: two figures clasping one
+another, one blue and one amber, each reaching round the other — the clasp
+between them is the point, two sources meeting in one answer. The field around
+it is transparent, so the mark sits on a surface without a plate behind it.
 
-**One colour, one path, measured on both themes.** The mark is drawn in code:
-`scripts/build-brand-vector.py` computes eight identical arms and rotates them
-round a ring, and emits them as one path in the site's own indigo `#2f2b69`
-(`--vd-accent`). It is 11.3:1 on the
-light page (`#f3f2f2`) and 1.5:1 on the dark one (`#0c0b1d`), so the dark theme
-lifts the artwork with one filter — `brightness(2.2)`, which lands on
-`#675fe7` at 4.0:1 — rather than swapping in a second file. Two surfaces
-cannot take the indigo directly, and both get a plate: the Amigo launcher's
-blue pill carries a white disc (12.6:1) and the maskable app icon is a light
-`#f3f2f2` tile. Nothing about the *text* palette is exempt: every text role
-still clears 4.5:1. Amigo is a first-party workspace within the library, not a separate product brand. It uses the same palette, typography, surfaces and interaction language.
+**Drawn in code, coloured by the theme.** `scripts/build-brand-vector.py` defines
+one outline and one head and turns that same geometry 180° about the centre for
+the second figure, so the two halves are exact. On every page the mark is one
+inline `<symbol id="vd-mark">`, `<use>`d by the header, the footer, the launcher
+and Amigo, with its two figures filled from the theme tokens: `--vd-mark-1`
+`#1e3bb0` and `--vd-mark-2` `#c97a06` on the light page (8.1:1 and 3.0:1 against
+`#f3f2f2`), `#8fa8ff` and `#ffb84d` on the dark one (8.5:1 and 11.3:1 against
+`#0c0b1d`). The amber is one step deeper than the artwork's `#F59E11`, which
+measured 1.9:1 on the page ground. Because the fill is a token, the mark follows
+the reader's theme toggle — an `<img>` cannot. The maskable app icon is a light
+`#f3f2f2` tile so the blue figure never sinks into a dark field. Nothing about
+the *text* palette is exempt: every text role still clears 4.5:1. Amigo is a
+first-party workspace within the library, not a separate product brand. It uses
+the same palette, typography, surfaces and interaction language.
 
 ## Design principles
 

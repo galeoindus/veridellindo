@@ -1,0 +1,459 @@
+/* Veridellindo — the unified design layer (31 December 2026).
+ *
+ * One language for every route. The home page was the only page built in the
+ * flat indigo language; the article library, the reader, the topic pages and
+ * the Amigo welcome still carried the old "Aurora" layer — gradient buttons,
+ * blurred colour blobs, glass panels and a different corner radius on every
+ * block. This sheet is loaded last on every page and finishes the migration:
+ *
+ *   · surfaces are flat: one background, one hairline, one soft shadow
+ *   · no decorative gradients: no gradient text, no colour blobs, no washes
+ *   · one corner-radius scale (control 10, card 16, panel 24, pill 999)
+ *   · one type scale: Newsreader for titles, Inter for text, one eyebrow style
+ *   · one icon tile: 40px, lavender plate, indigo stroke
+ *   · one feedback model: hover, pressed, focus-visible on every control
+ *
+ * Everything here is a token, so a change in tokens.css moves the whole site.
+ */
+
+/* ── 1. the scale ─────────────────────────────────────────────────────────── */
+:root {
+  --ds-radius-control: 10px;
+  --ds-radius-card: 16px;
+  --ds-radius-panel: 24px;
+  --ds-radius-pill: 999px;
+  --ds-gap: 8px;                 /* the 8-point grid every gap is a multiple of */
+  --ds-ring: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+/* ── 2. the page ground: one flat colour, no corner glows ─────────────────── */
+html body {
+  background: var(--page);
+}
+html body.home-uidai {
+  background: var(--u-card, #ffffff);
+}
+html[data-theme="dark"] body.home-uidai {
+  background: #0c0b1d;
+}
+
+/* ── 3. the masthead: the home page's row, on every page ──────────────────── */
+html body .site-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html body .site-header.is-scrolled {
+  box-shadow: var(--vd-shadow-1);
+}
+html body .header-inner { gap: 20px; }
+html body .primary-nav { gap: 2px; }
+html body .primary-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--ds-radius-control);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+html body .primary-nav a::after { content: none; }
+html body .primary-nav a:hover,
+html body .primary-nav a[aria-current="page"] {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+html body .nav-tools,
+html body .header-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-gap);
+}
+html body .nav-tools .icon-button,
+html body .header-tools .icon-button {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: var(--ds-radius-control);
+  background: var(--surface);
+  box-shadow: none;
+  color: var(--accent);
+  font-size: 0;
+}
+html body .nav-tools .icon-button:hover,
+html body .header-tools .icon-button:hover {
+  background: var(--accent-soft);
+  border-color: var(--line-strong);
+  transform: none;
+}
+html body .nav-tools .language-control select,
+html body .header-tools .language-control select {
+  height: 40px;
+  min-width: 72px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--ds-radius-control);
+  background: var(--surface);
+  box-shadow: none;
+  color: var(--text);
+  font-size: 14px;
+}
+html body .nav-tools .language-control select:hover { border-color: var(--line-strong); }
+html body .site-header .header-search {
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: var(--ds-radius-control);
+  background: var(--surface);
+  box-shadow: none;
+}
+html body .site-header .header-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: var(--ds-ring);
+}
+html body .site-header .header-search input { height: 38px; font-size: 14px; }
+html body .skip-link {
+  color: var(--on-primary);
+  background: var(--accent);
+  border-radius: var(--ds-radius-control);
+}
+
+/* the masthead on a phone: the field collapses to one 40px search button so
+   the theme toggle and the language select stay on screen (they used to be
+   pushed past the right edge) */
+html body .header-search-link {
+  display: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: var(--ds-radius-control);
+  background: var(--surface);
+  color: var(--accent);
+}
+html body .header-search-link svg { width: 18px; height: 18px; }
+html body .header-search-link:hover { background: var(--accent-soft); border-color: var(--line-strong); }
+@media (max-width: 760px) {
+  html body .site-header .header-search { display: none; }
+  html body .header-search-link { display: grid; }
+  html body .nav-tools, html body .header-tools { gap: 6px; }
+  html body .brand > span:last-child small { display: none; }
+}
+@media (max-width: 520px) {
+  /* five 40px controls plus the wordmark did not fit a 360px phone, so the
+     mark and the wordmark step down a size instead of one of them vanishing */
+  html body .brand { gap: 8px; font-size: 18px; }
+  html body .brand img,
+  html body .brand-mark { width: 34px; height: 34px; }
+  html body .nav-tools .language-control select,
+  html body .header-tools .language-control select { min-width: 56px; }
+}
+
+/* ── 4. one button language: a solid indigo fill, no gradient, no glow ────── */
+html body .btn-primary,
+html body .primary-button,
+html body .search-box button,
+html body .search-submit,
+html body .article-library-actions .primary-button,
+html body .static-info-layout .btn-primary,
+html body body.page-article .article-actions .btn-primary,
+html body .home-featured-link,
+html body .home-picture-source {
+  color: var(--on-primary);
+  background: var(--accent);
+  background-image: none;
+  border: 1px solid transparent;
+  border-radius: var(--ds-radius-control);
+  box-shadow: none;
+  font-weight: 650;
+}
+html body .btn-primary:hover,
+html body .primary-button:hover,
+html body .search-box button:hover,
+html body .search-submit:hover,
+html body .article-library-actions .primary-button:hover,
+html body .static-info-layout .btn-primary:hover,
+html body body.page-article .article-actions .btn-primary:hover,
+html body .home-featured-link:hover,
+html body .home-picture-source:hover {
+  background: var(--accent-2, var(--accent));
+  color: var(--on-primary);
+  transform: none;
+  box-shadow: none;
+}
+html body .btn,
+html body .btn-ghost,
+html body .outline-button,
+html body .u-btn-outline,
+html body .article-toolbar a,
+html body .article-toolbar button {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--ds-radius-control);
+  background: var(--surface);
+  background-image: none;
+  box-shadow: none;
+  color: var(--text);
+  font-weight: 600;
+}
+html body .btn:hover,
+html body .btn-ghost:hover,
+html body .outline-button:hover,
+html body .u-btn-outline:hover,
+html body .article-toolbar a:hover,
+html body .article-toolbar button:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* ── 5. flat surfaces: no washes, no blobs, one hairline, one radius ──────── */
+html body .page-heading,
+html body .article-header,
+html body .article-head,
+html body .article-library-intro,
+html body .amigo-promo-card,
+html body .topic-card,
+html body .article-card,
+html body .panel,
+html body .legal-card,
+html body .legal-doc,
+html body .howstep,
+html body .source-card {
+  background: var(--surface);
+  background-image: none;
+  border: 1px solid var(--line);
+  border-radius: var(--ds-radius-card);
+  box-shadow: var(--vd-shadow-1);
+}
+html body .article-head,
+html body .article-library-intro,
+html body .page-heading { border-radius: var(--ds-radius-panel); }
+html body .topic-card:hover,
+html body .article-card:hover,
+html body .u-service:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--vd-shadow-2);
+}
+html body .article-header::after,
+html body .topic-card::before,
+html body .article-card::before,
+html body .home-layout::before,
+html body .u-hero::after,
+html body .article-card::after,
+html body .topic-card::after {
+  content: none;
+  display: none;
+  background: none;
+}
+html body .article-library-intro,
+html body .article-header,
+html body body.page-article .article-head { box-shadow: var(--vd-shadow-1); }
+
+/* the reader: one flat caption, one solid rule under a section heading */
+html body .wiki-prose .infobox caption,
+html body body.page-article .article-grid .infobox caption {
+  background: var(--accent);
+  background-image: none;
+  border-radius: var(--ds-radius-control) var(--ds-radius-control) 0 0;
+}
+html body .wiki-prose h2::after,
+html body body.page-article .article-grid .prose h2::after {
+  background: var(--accent);
+  border-radius: var(--ds-radius-pill);
+}
+html body .wiki-prose blockquote {
+  background: var(--accent-soft);
+  background-image: none;
+  border-radius: 0 var(--ds-radius-card) var(--ds-radius-card) 0;
+}
+
+/* ── 6. one type scale ────────────────────────────────────────────────────── */
+html body .home-title,
+html body .u-hero-title,
+html body .article-title,
+html body .article-head h1,
+html body .article-head .article-title,
+html body .page-heading h1,
+html body .article-library-intro .home-title {
+  font-family: var(--title-font);
+  font-weight: 600;
+  letter-spacing: -.02em;
+  line-height: 1.06;
+  color: var(--accent);
+}
+html body .home-title span {
+  color: inherit;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+html body .article-sub,
+html body .article-meta,
+html body .u-eyebrow,
+html body .home-kicker,
+html body .kicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--warm);
+}
+html body .article-sub {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* the research desk: the same serif title, flat tiles, one icon colour */
+html body #research-app .welcome-block h1 {
+  font-family: var(--title-font);
+  font-weight: 600;
+  letter-spacing: -.02em;
+  color: var(--accent);
+}
+html body #research-app .welcome-block h1 span {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: inherit;
+}
+html body #research-app .welcome-kicker { letter-spacing: .1em; font-size: 12px; font-weight: 700; }
+html body #research-app .suggestion-card {
+  border: 1px solid var(--line);
+  border-radius: var(--ds-radius-card);
+  background: var(--surface);
+  background-image: none;
+  box-shadow: none;
+}
+html body #research-app .suggestion-card:hover { border-color: var(--line-strong); box-shadow: var(--vd-shadow-1); transform: none; }
+html body #research-app .suggestion-icon,
+html body #research-app .icon-violet,
+html body #research-app .icon-saffron,
+html body #research-app .icon-cyan,
+html body #research-app .icon-green {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-radius: var(--ds-radius-control);
+}
+html body #research-app .kicker-icon { border-radius: var(--ds-radius-control); background: var(--accent-soft); color: var(--accent); }
+html body #research-app .search-box { border-radius: var(--ds-radius-card); }
+html body #research-app .source-card { border-radius: var(--ds-radius-card); }
+
+/* ── the brand mark, drawn inline ─────────────────────────────────────────
+   One <symbol id="vd-mark"> per page holds the two figures; the header, the
+   footer, the launcher and Amigo all <use> it. Its fills are the theme tokens
+   --vd-mark-1 / --vd-mark-2, so the mark is legible on the light page and on
+   the dark one — an <img> could not follow the site's theme attribute. */
+html body .vd-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+html body .vd-mark { display: block; width: 48px; height: 48px; flex: 0 0 auto; }
+html body .brand-mark .vd-mark { width: 48px; height: 48px; }
+html body .footer-brand .vd-mark { position: absolute; left: 0; top: 0; width: 40px; height: 40px; }
+html body .launcher-mark { width: 22px; height: 22px; }
+html body.amigo-chat .sBrand .vd-mark { width: 32px; height: 32px; }
+html body.amigo-chat .brand .star .vd-mark { width: 100%; height: 100%; }
+
+/* ── 7. one icon tile ─────────────────────────────────────────────────────── */
+html body .topic-card .ic,
+html body .u-service-icon,
+html body .suggestion-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--ds-radius-control);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+html body .topic-card .ic svg,
+html body .u-service-icon svg,
+html body .suggestion-icon svg { width: 20px; height: 20px; }
+
+/* ── 8. Amigo's welcome: left-aligned, flat, on the page ─────────────────── */
+html body.amigo-chat {
+  background: var(--vd-bg, #f3f2f2);
+}
+html body.amigo-chat .amigo-chat-welcome {
+  align-items: flex-start;
+  text-align: left;
+  background: var(--surface);
+  background-image: none;
+  border: 1px solid var(--line);
+  border-radius: var(--ds-radius-panel);
+  box-shadow: var(--vd-shadow-1);
+}
+html body.dark.amigo-chat .amigo-chat-welcome { background: var(--surface); box-shadow: var(--vd-shadow-1); }
+html body.amigo-chat .amigo-chat-copy { margin: 0; text-align: left; }
+html body.amigo-chat .amigo-chat-copy h2 {
+  font-family: var(--title-font);
+  font-weight: 600;
+  letter-spacing: -.02em;
+  color: var(--amigo-ink, var(--ink));
+}
+html body.amigo-chat .amigo-chat-copy p,
+html body.amigo-chat .amigo-chat-copy .amigo-chat-note { margin-left: 0; }
+html body.amigo-chat .amigo-chat-label {
+  border-radius: var(--ds-radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  letter-spacing: .1em;
+}
+html body.amigo-chat .amigo-mascot-stage {
+  margin: 0;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  background-image: none;
+  box-shadow: none;
+}
+html body.amigo-chat .amigo-mascot-stage::before,
+html body.amigo-chat .amigo-mascot-stage::after { content: none; display: none; }
+html body.amigo-chat .gcard-heading { margin: 20px 0 9px; }
+html body.amigo-chat .gcard {
+  border: 1px solid var(--line);
+  border-radius: var(--ds-radius-card);
+  background: var(--surface);
+  background-image: none;
+  box-shadow: none;
+  text-align: left;
+}
+html body.amigo-chat .gcard:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+/* a link inside running text carries an underline, not colour alone */
+html body .static-info-layout p a:not(.btn),
+html body .legal-doc p a:not(.btn),
+html body .wiki-prose p a:not(.btn) {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+}
+
+/* ── 9. feedback on every control ─────────────────────────────────────────── */
+html body a:focus-visible,
+html body button:focus-visible,
+html body select:focus-visible,
+html body input:focus-visible,
+html body textarea:focus-visible,
+html body [tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--ds-radius-control);
+}
+html body button:active,
+html body .btn:active,
+html body .btn-primary:active,
+html body .primary-button:active,
+html body .topic-card:active,
+html body .article-card:active,
+html body .u-service:active,
+html body .gcard:active {
+  transform: translateY(1px);
+}
+@media (prefers-reduced-motion: reduce) {
+  html body *,
+  html body *::before,
+  html body *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}

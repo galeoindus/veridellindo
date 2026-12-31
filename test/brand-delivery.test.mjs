@@ -53,13 +53,22 @@ test('no page offers the SVG wrapper as an image source', () => {
  * header loads the vector: it stays sharp at any zoom and any density, and the
  * PNG ladder is still generated for the icons, launchers and social card that
  * cannot take an SVG. */
-test('the header mark is the vector, and it declares its box', () => {
+test('the header mark is drawn inline from the shared symbol, in theme colours', () => {
+  /* 31 December 2026: the mark is the original two-figure clasp again, and it
+   * is code in the page — one <symbol> per page, <use>d by the header, the
+   * footer, the launcher and Amigo. Its fills are the theme tokens, so it
+   * stays legible on the light page and on the dark one, which an <img> could
+   * not do (an SVG loaded through <img> cannot read the page's theme). */
   const html = read('index.html');
   const mark = html.match(/<span class="brand-mark"[\s\S]*?<\/span>/)?.[0] || '';
-  assert.match(mark, /src="\/assets\/img\/brand\/logo-vector\.svg/, 'the header mark is not the vector');
+  assert.match(mark, /<svg class="vd-mark"/, 'the header mark is not the inline mark');
+  assert.match(mark, /<use href="#vd-mark"/, 'the header mark does not use the shared symbol');
   assert.match(mark, /width="\d+"/, 'the header mark has no width');
   assert.match(mark, /height="\d+"/, 'the header mark has no height');
-  assert.doesNotMatch(mark, /srcset="[^"]*\.svg/, 'an SVG in a srcset competes with itself');
+  assert.match(html, /<symbol id="vd-mark"/, 'the page carries no mark symbol');
+  assert.match(html, /fill="var\(--vd-mark-1\)"/, 'the first figure is not coloured from the theme');
+  assert.match(html, /fill="var\(--vd-mark-2\)"/, 'the second figure is not coloured from the theme');
+  assert.doesNotMatch(mark, /src="\/assets\/img\/brand\/logo-vector\.svg/, 'the header mark is an image again');
 });
 
 test('both SVG wrappers carry their artwork as paths, with nothing external', () => {

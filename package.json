@@ -19,14 +19,14 @@
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
   "scripts": {
-    "articles": "python3 scripts/gen_articles.py && python3 scripts/article_frame.py && node scripts/gen-library.mjs && node scripts/home-links.mjs && node scripts/stamp-build.mjs",
+    "articles": "python3 scripts/gen_articles.py && python3 scripts/article_frame.py && node scripts/gen-library.mjs && node scripts/home-links.mjs && node scripts/unify-chrome.mjs && node scripts/stamp-build.mjs",
     "frame": "python3 scripts/article_frame.py",
     "frame:check": "python3 scripts/article_frame.py --check",
     "brand-assets": "node scripts/brand-assets.mjs",
     "gen:library": "node scripts/gen-library.mjs",
     "audit:deep": "node scripts/deep-audit.mjs",
     "audit:site": "node scripts/audit-site.mjs",
-    "check": "node scripts/check.mjs && node scripts/audit-site.mjs && python3 scripts/article_frame.py --check",
+    "check": "node scripts/check.mjs && node scripts/unify-chrome.mjs --check && node scripts/audit-site.mjs && python3 scripts/article_frame.py --check",
     "check:browser": "node scripts/run-browser-check.mjs back-nav-check.mjs && node scripts/run-browser-check.mjs translate-check.mjs && node scripts/run-browser-check.mjs interaction-check.mjs && node scripts/run-browser-check.mjs site-smoke.mjs",
     "check:layout": "node scripts/run-browser-check.mjs amigo-layout-check.mjs",
     "check:site": "node scripts/run-browser-check.mjs site-sweep.mjs",

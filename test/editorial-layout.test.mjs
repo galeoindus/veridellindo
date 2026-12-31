@@ -37,7 +37,12 @@ test('article library uses the homepage card system and every card has an image'
   assert.match(html, /class="site-footer"/);
   assert.match(html, /class="mobile-nav"/);
   assert.doesNotMatch(html, /bundle-[a-f0-9]+\.css/);
-  assert.equal((html.match(/rel="stylesheet"/g) || []).length, 2);
+  /* 31 December 2026: the shared design layer is four sheets on every page —
+     the tokens, the brand refresh, the site sheet and the unified system layer
+     that finishes the flat indigo language (see assets/css/design/system.css). */
+  assert.equal((html.match(/rel="stylesheet"/g) || []).length, 4);
+  assert.match(html, /assets\/css\/design\/tokens\.css/);
+  assert.match(html, /assets\/css\/design\/system\.css/);
 });
 
 test('all 22 static article readers use the shared responsive shell', async () => {
@@ -60,7 +65,8 @@ test('all 22 static article readers use the shared responsive shell', async () =
     assert.match(html, /class="mobile-nav"/, name);
     assert.doesNotMatch(html, /<nav\b[^>]*\bclass=["'][^"']*\bbottom-nav\b/, name);
     assert.doesNotMatch(html, /bundle-[a-f0-9]+\.css/, name);
-    assert.equal((html.match(/rel="stylesheet"/g) || []).length, 2, name);
+    assert.equal((html.match(/rel="stylesheet"/g) || []).length, 4, name);
+    assert.match(html, /assets\/css\/design\/system\.css/, name);
   }
 });
 
@@ -72,7 +78,8 @@ test('public information pages share the same header, footer and two-sheet desig
     assert.match(html, /class="[^"]*\bstatic-info-layout\b[^"]*"/, route);
     assert.match(html, /class="mobile-nav"/, route);
     assert.doesNotMatch(html, /bundle-[a-f0-9]+\.css/, route);
-    assert.equal((html.match(/rel="stylesheet"/g) || []).length, 2, route);
+    assert.equal((html.match(/rel="stylesheet"/g) || []).length, 4, route);
+    assert.match(html, /assets\/css\/design\/system\.css/, route);
   }
 });
 
@@ -124,7 +131,10 @@ test('credits contributors have a separate, shrinkable text column', async () =>
 test('Amigo loads one deliberate stylesheet stack and shows its welcome', async () => {
   const html = await read('amigo', 'index.html');
   const css = await read('amigo', 'redesign.css');
-  assert.equal((html.match(/rel="stylesheet"/g) || []).length, 5);
+  /* Amigo: tokens + brand refresh + site sheet + its own two sheets + the
+     shared system layer that flattens its welcome card. */
+  assert.equal((html.match(/rel="stylesheet"/g) || []).length, 6);
+  assert.match(html, /assets\/css\/design\/system\.css/);
   assert.match(html, /What would you like to understand\?/);
   assert.match(html, /id="chatMessages"/);
   assert.match(html, /assets\/js\/global-theme\.js/);

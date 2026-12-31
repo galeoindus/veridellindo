@@ -108,13 +108,14 @@ test('no page asks for the retired SVG mark', () => {
   }
 });
 
-test('every page shows the mark as an image, at a size the header can use', () => {
+test('every page shows the mark, drawn inline at a size the header can use', () => {
   for (const page of pages) {
     const html = readFileSync(page, 'utf8');
-    // The header carries the vector now; the raster ladder still appears in the
-    // footer, the launchers and the icons. Either is a brand mark here.
-    const marks = [...html.matchAll(/<img[^>]*assets\/img\/brand\/(?:logo-[0-9]+\.png|logo-vector\.svg)[^>]*>/g)];
+    /* 31 December 2026: the mark is inline SVG on every page — one symbol, used
+     * by the header, the footer and the launcher — so it follows the theme. */
+    const marks = [...html.matchAll(/<svg[^>]*class="vd-mark[^"]*"[^>]*>/g)];
     assert.ok(marks.length >= 1, `${rel(page)} shows no brand mark`);
+    assert.match(html, /<symbol id="vd-mark"/, `${rel(page)} has no mark symbol`);
     for (const tag of marks) {
       assert.match(tag[0], /width="\d+"/, `${rel(page)}: the mark has no width`);
       assert.match(tag[0], /height="\d+"/, `${rel(page)}: the mark has no height`);

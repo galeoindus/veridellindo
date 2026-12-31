@@ -75,9 +75,9 @@ for (const size of [48, 96, 180, 192, 384, 512]) {
 /* --- the maskable icon: the mark inside its 80% safe zone -----------------
    The field is the page's own light ground, not the mark's average colour.
    Averaging a dark indigo mark gives a dark indigo field and the mark
-   disappears into it, which is what an earlier icon did. The snowflake is
+   disappears into it, which is what an earlier icon did. The blue figure is
    drawn dark on light, so its icon is a light tile: #f3f2f2 is --vd-bg and
-   the mark then measures 11.3:1 against it. */
+   the blue then measures 8.1:1 against it. */
 const ICON_FIELD = { r: 243, g: 242, b: 242 };
 const maskable = await sharp({
   create: { width: 512, height: 512, channels: 4, background: { ...ICON_FIELD, alpha: 1 } },
@@ -141,7 +141,7 @@ const vectorBody = masterSvg
 await writeFile(join(BRAND, 'veridellindo-round.svg'), [
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${masterViewBox}" width="1024" height="1024" role="img" aria-labelledby="title desc">`,
   '<title id="title">Veridellindo</title>',
-  '<desc id="desc">An indigo snowflake: eight arms grown from one crystal. Every arm carries the same pattern — one question, answered from many sources.</desc>',
+  '<desc id="desc">Two figures, one blue and one amber, each reaching around the other: the clasp between them is the point — two sources meeting in one answer.</desc>',
   vectorBody.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').trim(),
   '</svg>',
   '',

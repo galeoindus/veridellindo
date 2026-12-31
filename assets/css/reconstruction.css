@@ -2621,3 +2621,45 @@ html[data-theme="dark"] body .home-title span {
 }
 html body .wiki-prose .infobox caption,
 html body.page-article .article-grid .infobox caption { background: var(--accent) ; color: var(--on-primary) ; }
+
+/* 7.3.1 — a calmer card system. Keep the brand colour in the border, not in
+   oversized pastel tiles behind every panel. Images and content stay primary. */
+:is(.topic-card, .result-row, .browse-row, .empty-message, .panel, .q-card,
+    .card, .howstep, .source-attribution-card, .credit-fact-card,
+    .credit-release-card, .credit-person-card, .credit-stack-card,
+    .credit-identity, .credit-maker, .credit-sarvam-card, .credit-stat,
+    .legal-card, .crisis-line, .state, .home-editorial-panel)::before {
+  top: -62px;
+  right: -52px;
+  width: 112px;
+  height: 112px;
+  border-radius: 34px;
+  transform: rotate(20deg);
+  opacity: .30;
+  background: radial-gradient(circle at 45% 50%, rgba(118,139,250,.24), rgba(71,207,195,.10) 60%, transparent 78%);
+  box-shadow: none;
+  filter: blur(1px);
+}
+:is(.topic-card, .result-row, .browse-row, .empty-message, .panel, .q-card,
+    .card, .howstep, .source-attribution-card, .credit-fact-card,
+    .credit-release-card, .credit-person-card, .credit-stack-card,
+    .credit-identity, .credit-maker, .credit-sarvam-card, .credit-stat,
+    .legal-card, .crisis-line, .state):nth-child(3n+2)::before,
+:is(.topic-card, .result-row, .browse-row, .empty-message, .panel, .q-card,
+    .card, .howstep, .source-attribution-card, .credit-fact-card,
+    .credit-release-card, .credit-person-card, .credit-stack-card,
+    .credit-identity, .credit-maker, .credit-sarvam-card, .credit-stat,
+    .legal-card, .crisis-line, .state):nth-child(3n)::before {
+  background: radial-gradient(circle at 45% 50%, rgba(118,139,250,.24), rgba(71,207,195,.10) 60%, transparent 78%);
+}
+.article-card::before {
+  right: -16%;
+  bottom: -38%;
+  width: 52%;
+  opacity: .24;
+  background: radial-gradient(circle at 50% 50%, rgba(118,139,250,.23), rgba(71,207,195,.10) 60%, transparent 76%);
+}
+.article-card:nth-child(3n+2)::before,
+.article-card:nth-child(3n)::before {
+  background: radial-gradient(circle at 50% 50%, rgba(118,139,250,.23), rgba(71,207,195,.10) 60%, transparent 76%);
+}

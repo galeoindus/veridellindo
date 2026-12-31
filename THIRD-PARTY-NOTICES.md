@@ -24,8 +24,8 @@ used, never on page load.
 | GSAP + ScrollTrigger | 3.15.1 | GreenSock standard "no charge" licence — https://gsap.com/standard-license | `assets/js/vendor/gsap/`, loaded by every page for `assets/js/motion.js` |
 | Newsreader (Latin woff2 subsets: 400, 600, 700 upright and 400 italic) | 6.0.2 (Fontsource) | SIL Open Font License 1.1 | `assets/fonts/newsreader-latin-*.woff2`, declared in `assets/css/reconstruction.css` |
 
-Amigo's mascot (`assets/img/brand/amigo-mascot.svg`) is drawn for this project
-from the site's own blue and amber knot; it is not a third-party asset.
+Amigo's mascot (`assets/img/brand/amigo-agent-mascot.webp`) is drawn for this
+project in the site's own blue and amber palette; it is not a third-party asset.
 
 ## Loaded at runtime, on demand
 

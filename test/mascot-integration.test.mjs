@@ -1,12 +1,6 @@
-/* The chat interface carries no character.
- *
- * Amigo used to greet every reader with a botanical companion — nine pose
- * assets, an avatar on every assistant turn and a mood map from request state
- * to pose. The owner asked for it to go: the assistant is identified by name
- * and a signature line now, and the waiting state is three dots, which report
- * progress rather than a personality.
- *
- * These tests fail if the character creeps back in.
+/* Amigo has one branded mascot in the welcome and agent-picker surfaces.
+ * It is not repeated beside every answer or used as a typing indicator: chat
+ * content remains the focus, and progress is still represented by the dots.
  */
 
 import test from 'node:test';
@@ -29,12 +23,13 @@ test('no pose artwork ships any more', () => {
   }
 });
 
-test('the chat application has no avatar, mood map or pose table', () => {
+test('the mascot stays in the welcome/picker surfaces, not on individual messages', () => {
   const app = read('amigo/app.js');
   assert.doesNotMatch(app, /AMIGO_ASSETS/, 'the pose table is back');
   assert.doesNotMatch(app, /setAmigoMood/, 'the mood setter is back');
   assert.doesNotMatch(app, /amigo-chat-avatar/, 'the per-message avatar is back');
-  assert.doesNotMatch(app, /img\/mascot/, 'the chat still loads mascot art');
+  assert.match(app, /AMIGO_MASCOT_URI/, 'the welcome hero no longer uses the branded mascot');
+  assert.doesNotMatch(app, /amigo-chat-avatar/, 'the per-message avatar is back');
   assert.doesNotMatch(app, /class="who/, 'the empty author column is back');
 });
 

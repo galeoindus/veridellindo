@@ -127,12 +127,12 @@ function iconFor(value, size){
 }
 
 const SKILLS = {"design-critique": {"icon": "🎨", "name": "Design Critique", "tag": "Rigorous, structured design critique — quick and deep modes", "chips": ["Give my design a tough critique", "Top issues on my landing page", "Review in quick mode", "Check against my design system"], "hero": "generic", "analytics": false, "helpline": false}, "presentation-agent": {"icon": "🎤", "name": "Presentation Agent", "tag": "Narrative-driven decks — presentations that stand on their own", "chips": ["Build an investor pitch narrative", "Suggest a board deck structure", "Plan a QBR presentation flow", "Review my slides' story arc"], "hero": "generic", "analytics": false, "helpline": false}, "pptx-master": {"icon": "📽️", "name": "PPTX Master", "tag": "Professional PowerPoint decks — build, edit, QA", "chips": ["Structure a 10-slide sales deck", "Give me a deck QA checklist", "Write slide copy and speaker notes", "Review my deck's visual hierarchy"], "hero": "generic", "analytics": false, "helpline": false}, "skill-creator": {"icon": "🛠️", "name": "Skill Creator", "tag": "Create, improve and test new skills", "chips": ["Help me build a new skill", "Create an evals set for my skill", "Improve my skill's description", "Review my skill's structure"], "hero": "generic", "analytics": false, "helpline": false}, "mixpanel-analyst": {"icon": "📈", "name": "Mixpanel Analyst", "tag": "Product data analyst — retention, activation, data-dictionary thinking", "chips": ["Explain why retention dropped", "How should we define the activation metric", "What does my event data say", "Pick metrics for a KPI dashboard"], "hero": "generic", "analytics": true, "helpline": false}, "product-analytics": {"icon": "🔍", "name": "Product Analytics", "tag": "Funnel, retention, cohort, activation, adoption, churn", "chips": ["Run a funnel analysis — CSV already uploaded", "How do I read cohort retention", "What are early churn signals", "How do we measure activation"], "hero": "generic", "analytics": true, "helpline": false}, "metric-reasoning": {"icon": "📐", "name": "Metric Reasoning", "tag": "The right KPI/metric definition — identity, grain, rate vs count", "chips": ["DAU dropped — write the identity first", "Give me the right conversion-rate definition", "Why does revenue differ across two sources", "Read this KPI's numerator/denominator"], "hero": "generic", "analytics": true, "helpline": false}, "descriptive-stats": {"icon": "📊", "name": "Descriptive Statistics", "tag": "Distributions, outliers, missing data — and when not to say mean", "chips": ["Profile my data — CSV uploaded", "Mean or median — which is right", "How do I spot outliers", "How do I report skewed data"], "hero": "generic", "analytics": true, "helpline": false}, "file-organizer": {"icon": "🗂️", "name": "File Organizer", "tag": "A trusted system for files and folders — taxonomy + naming", "chips": ["Plan how to organize my Drive", "Suggest a file naming convention", "Build a taxonomy for my folders", "Review my existing structure"], "hero": "generic", "analytics": false, "helpline": false}, "time-series": {"icon": "⏱️", "name": "Time Series", "tag": "Trend, baseline, anomaly, change point — answering \"when did it start\"", "chips": ["I see a WoW drop — fix the baseline first", "Is this spike an anomaly or a trend", "When did it start — find the change point", "CSV uploaded — pull the trend"], "hero": "generic", "analytics": true, "helpline": false}, "analytical-planning": {"icon": "🧭", "name": "Analytical Planning", "tag": "Hard business question → investigation plan first, analysis second", "chips": ["Revenue dropped — build an investigation plan", "Structure this KPI question", "I need a plan before starting an RCA", "Turn this vague question analysis-ready"], "hero": "generic", "analytics": true, "helpline": false}, "analysis-validation": {"icon": "✅", "name": "Analysis Validation", "tag": "The last gate before the final answer — baseline, denominator, Simpson", "chips": ["Critique my analysis hard", "Where is this conclusion weak?", "Run the validation checklist", "Challenge this KPI claim"], "hero": "generic", "analytics": true, "helpline": false}, "data-dictionary": {"icon": "📖", "name": "Data Dictionary", "tag": "Governed metric definitions — entities, grains, joins, source of truth", "chips": ["Show the governed definition of this metric", "Explain the entities and joins", "I need to define a new metric — review it", "Two definitions clash — which is right?"], "hero": "generic", "analytics": true, "helpline": false}, "schema-crawler": {"icon": "🕸️", "name": "Data Schema Crawler", "tag": "A method for understanding data sources and building semantic schemas", "chips": ["Help me understand my data source", "Help me build a semantic schema", "How to explore the warehouse", "The crawl protocol for schemas"], "hero": "generic", "analytics": false, "helpline": false}, "dashboard-design": {"icon": "📺", "name": "Dashboard Design", "tag": "KPI narrative and hierarchy — a story, not a pile of charts", "chips": ["Build the KPI hierarchy for an exec dashboard", "Design a weekly digest board", "Improve my dashboard's narrative", "How to surface anomalies on a dashboard"], "hero": "generic", "analytics": false, "helpline": false}, "changelog": {"icon": "📝", "name": "Changelog Reporter", "tag": "Branded changelogs from GitHub activity for non-technical readers", "chips": ["Write a changelog from my merged PRs", "Release notes in non-technical language", "Review my changelog format", "Help write a user-facing entry"], "hero": "generic", "analytics": false, "helpline": false}, "deck-standards": {"icon": "🏗️", "name": "Deck Build Standards", "tag": "Content contract → checkable build rules — consistent decks every time", "chips": ["Give me the deck build-rules checklist", "Keep decks consistent across runs", "Make the content contract checkable", "Explain the deck review rules"], "hero": "generic", "analytics": false, "helpline": false}, "brand-pptx": {"icon": "🖌️", "name": "Brand for PPTX", "tag": "Sarvam AI brand guidelines — everything for on-brand presentations", "chips": ["Build a deck in Sarvam brand", "Rules for on-brand slides", "Run brand QA on my deck", "Explain the brand colours and layout"], "hero": "generic", "analytics": false, "helpline": false}, "root-cause": {"icon": "🔎", "name": "Root Cause Analysis", "tag": "Why it happened — build, rank and test hypotheses with evidence", "chips": ["Revenue dropped — find the cause", "Build and rank hypotheses", "What moved this metric", "Say it in evidence language"], "hero": "generic", "analytics": true, "helpline": false}, "visualization": {"icon": "🖼️", "name": "Visualization", "tag": "One result = one right chart — chart selection and quality", "chips": ["Which chart fits this result?", "Suggest a funnel chart", "How do I show a retention curve", "Run a quality check on my chart"], "hero": "generic", "analytics": true, "helpline": false}, "stat-inference": {"icon": "🎲", "name": "Statistical Inference", "tag": "A/B tests, significance, confidence intervals, effect size — the math lives here", "chips": ["Is this A/B test result valid?", "Is this lift real or noise?", "Explain confidence intervals", "Comparing two rates — significant?"], "hero": "generic", "analytics": true, "helpline": false}, "metabase": {"icon": "🗄️", "name": "Metabase MCP", "tag": "Protocol for Metabase MCP tools — query, MBQL, execute", "chips": ["How do I build a Metabase query", "Explain MBQL", "How do I search tables", "The query execution protocol"], "hero": "generic", "analytics": false, "helpline": false}, "ui-critique": {"icon": "🪞", "name": "UI Design Critique", "tag": "UI and design screenshot review — Apple HIG + UX writing", "chips": ["Critique my UI hard", "Review against Apple HIG", "Improve my UX writing", "Review my landing page"], "hero": "generic", "analytics": false, "helpline": false}, "segmentation": {"icon": "🧩", "name": "Segmentation Drilldown", "tag": "Which segment moved the metric — contribution, Pareto, Simpson's", "chips": ["Which segment drove the drop?", "Run a contribution analysis", "Build a Pareto ranking of causes", "Check for Simpson's paradox"], "hero": "generic", "analytics": true, "helpline": false}, "sarvam-presentation": {"icon": "🎞️", "name": "Sarvam Presentation", "tag": "Professional .pptx decks — consulting, report and bold pitch looks", "chips": ["Build a 10-slide investor deck", "Make it a consulting-style deck", "A bold big-type pitch deck", "Edit my existing .pptx"], "hero": "generic", "analytics": false, "helpline": false}, "sarvam-html-presentation": {"icon": "🖥️", "name": "HTML Presentation", "tag": "Self-contained HTML slide decks you can open in any browser", "chips": ["Make an HTML deck on AI in India", "Turn my report into slides", "Convert my PPTX to HTML", "An executive briefing deck"], "hero": "generic", "analytics": false, "helpline": false}, "sarvam-doc-coauthoring": {"icon": "✍️", "name": "Doc Co-Authoring", "tag": "Ask first, plan as todos, then write — specs, proposals, PRDs, RFCs", "chips": ["Help me write a PRD", "Draft a project proposal", "Write a technical spec", "Co-author a decision doc"], "hero": "generic", "analytics": false, "helpline": false}, "sarvam-pdf": {"icon": "📄", "name": "PDF Studio", "tag": "Create, read and edit PDFs — extract text, merge, split, watermark", "chips": ["Extract the text from a PDF", "Create a PDF report", "Merge or split my PDFs", "Add a watermark"], "hero": "generic", "analytics": false, "helpline": false}, "sarvam-xlsx": {"icon": "📗", "name": "Excel & CSV", "tag": "Build and fix spreadsheets — formulas, formatting, cleaning", "chips": ["Build a budget spreadsheet", "Fix my formula errors", "Clean up this messy table", "Convert CSV to Excel"], "hero": "generic", "analytics": false, "helpline": false}, "sarvam-slides": {"icon": "🎨", "name": "Sarvam Slides", "tag": "Standalone HTML decks — five design systems, or your own brand", "chips": ["Build a pitch deck as HTML", "Make it in the Tatva style", "A deck in our brand colours", "Turn my report into slides"], "hero": "generic", "analytics": false, "helpline": false}, "assistant": {"icon": "💬", "name": "General Assistant", "tag": "Professional help with anything — clear, precise, to the point", "chips": ["Ask me anything", "Help me write or edit something", "Explain this clearly", "Compare my options", "Plan this out for me"], "hero": "generic", "analytics": false, "helpline": false}};
-/* Original Amigo companion — embedded so the app stays one-file portable. */
-/* The mark is versioned with the build, like every other brand URL: the
- * file name never changes, so without the query a browser or the CDN edge
- * keeps serving the previous artwork. */
+/* The product mark and the separate Amigo character are locally hosted.
+ * Both URLs carry the build id so a stable filename cannot leave stale art in
+ * a browser cache after a release. */
 const BUILD_ID = (document.querySelector('meta[name="veridell-build"]') || {}).content || "";
 const AMIGO_BRAND_URI = "/assets/img/brand/logo-192.png" + (BUILD_ID ? "?v=" + BUILD_ID : "");
+const AMIGO_MASCOT_URI = "/assets/img/brand/amigo-agent-mascot.webp" + (BUILD_ID ? "?v=" + BUILD_ID : "");
 function darkNow(){ return document.body.classList.contains("dark"); }
 
 /* The chat's own icon set — one stroke weight, one join, one place.
@@ -165,9 +165,8 @@ function dharmaHTML(){ return '<span class="typing-dots" aria-label="Amigo is th
 const AMP = String.fromCharCode(38);
 const $ = s => document.querySelector(s);
 
-/* The chat companion uses the lightweight Amigo pose assets above. Nothing here
- * depends on it: the welcome shows the brand mark and the waiting state shows
- * the typing dots, which report progress rather than a character. */
+/* The mascot is a welcome/agent-picker illustration only. Message rendering
+ * and request progress do not depend on character poses or per-turn avatars. */
 
 /* A swallowed error is a bug nobody can see later. These are not fatal paths —
  * a blocked storage write, a failed optional fetch — but they are recorded so a
@@ -1206,7 +1205,7 @@ function showHero(){
   const d = document.createElement("div"); d.className = "hero";
   d.innerHTML =
     '<section class="amigo-chat-welcome" aria-labelledby="amigoChatGreeting">' +
-      '<img class="amigo-mascot" src="/assets/img/brand/amigo-mascot.svg" alt="" width="92" height="92" decoding="async" aria-hidden="true" aria-hidden="true">' +
+      '<div class="amigo-mascot-stage" aria-hidden="true"><img class="amigo-mascot" src="' + AMIGO_MASCOT_URI + '" alt="" width="148" height="148" decoding="async" aria-hidden="true"></div>' +
       '<div class="amigo-chat-copy"><span class="amigo-chat-label">Ask · understand · explore</span>' +
         '<h2 id="amigoChatGreeting">What would you like to understand?</h2>' +
         '<p>Ask in your own words. I’ll answer directly and bring in reference material or current web sources when they add value.</p>' +
@@ -1244,6 +1243,74 @@ function updateEngineStatus(){
   if (!workerConfigured()){ el.textContent = "Connect Cloudflare"; return; }
   const route = selectedAiRoute();
   el.textContent = route.provider === "auto" ? "AI · Auto" : engineLabel(route.provider, route.model);
+}
+
+/* ---------------- visible specialist / agent picker ---------------- */
+function updateAgentTrigger(){
+  const label = $("#agentCurrent"), button = $("#btnAgents");
+  const selected = settings.skill === "auto" ? "Auto" : ((SKILLS[settings.skill] || {}).name || "Auto");
+  if (label) label.textContent = selected;
+  if (button) button.setAttribute("aria-label", "Agents: choose an Amigo agent. Current selection: " + selected);
+}
+
+function makeAgentCard(id, name, description, selected){
+  const card = document.createElement("button");
+  card.type = "button";
+  card.className = "agent-card" + (selected ? " is-selected" : "");
+  card.dataset.agentId = id;
+  card.setAttribute("aria-pressed", String(!!selected));
+  const avatar = document.createElement("span");
+  avatar.className = "agent-card-avatar" + (id === "auto" ? " is-amigo" : ((SKILLS[id] || {}).analytics ? " is-analytics" : ""));
+  if (id === "auto") {
+    const img = document.createElement("img");
+    img.src = AMIGO_MASCOT_URI; img.alt = ""; img.width = 38; img.height = 38; img.setAttribute("aria-hidden", "true");
+    avatar.append(img);
+  } else {
+    avatar.innerHTML = iconFor(id, 19);
+  }
+  const copy = document.createElement("span"); copy.className = "agent-card-copy";
+  const title = document.createElement("strong"); title.textContent = name;
+  const detail = document.createElement("small"); detail.textContent = description;
+  copy.append(title, detail);
+  const state = document.createElement("span"); state.className = "agent-card-state";
+  state.setAttribute("aria-hidden", "true"); state.textContent = selected ? "✓" : "";
+  card.append(avatar, copy, state);
+  card.addEventListener("click", () => selectAgent(id));
+  return card;
+}
+
+function renderAgentPicker(){
+  const grid = $("#agentGrid"), search = $("#agentSearch"), empty = $("#agentEmpty"), count = $("#agentCount");
+  if (!grid) return;
+  const query = String(search && search.value || "").trim().toLocaleLowerCase();
+  const active = settings.skill === "auto" ? "auto" : curSkill;
+  grid.replaceChildren();
+  const autoTerms = "automatic auto smart routing all purpose general assistant";
+  if (!query || autoTerms.includes(query) || "automatic smart routing".includes(query)) {
+    grid.append(makeAgentCard("auto", "Smart routing", "Amigo chooses the best specialist for each new conversation.", active === "auto"));
+  }
+  const matches = Object.entries(SKILLS).filter(([id, skill]) => {
+    const haystack = (id + " " + (skill.name || "") + " " + (skill.tag || "") + " " + (skill.chips || []).join(" ")).toLocaleLowerCase();
+    return !query || haystack.includes(query);
+  });
+  for (const [id, skill] of matches) {
+    grid.append(makeAgentCard(id, skill.name || id, skill.tag || "Specialist agent", active === id));
+  }
+  const visible = grid.children.length;
+  if (empty) empty.hidden = visible > 0;
+  if (count) count.textContent = query ? (matches.length + (visible > matches.length ? 1 : 0)) + " matching agents" : (Object.keys(SKILLS).length + 1) + " ways to work with Amigo";
+}
+
+async function selectAgent(id){
+  if (busy || (id !== "auto" && !Object.prototype.hasOwnProperty.call(SKILLS, id))) return;
+  try { await historyReady; } catch (e) { noteError(e, "agent selection"); }
+  settings.skill = id;
+  curSkill = id === "auto" ? "assistant" : id;
+  saveAllSettings();
+  dataState = null;
+  updateAgentTrigger(); updateHeader(); renderAll(); chatListRender();
+  closeAgentPicker();
+  if (typeof matchMedia === "function" && matchMedia("(max-width: 860px)").matches) closeDrawer();
 }
 
 
@@ -3028,8 +3095,54 @@ $("#btnNew").addEventListener("click", async () => {
   if (h.length && !confirm("Start a new chat? The current conversation will be cleared.")) return;
   _histories[curSkill] = []; await histSave(); dataState = null;
   if (settings.skill === "auto") curSkill = "assistant";
-  updateHeader(); renderAll();
+  updateAgentTrigger(); updateHeader(); renderAll();
 });
+
+/* Agent picker: a real dialog with search, keyboard containment and focus return. */
+const agentOverlay = $("#agentOverlay");
+let _agentReturnFocus = null;
+let _agentBackgroundState = [];
+function agentFocusables(){
+  if (!agentOverlay) return [];
+  return [...agentOverlay.querySelectorAll('button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+    .filter(el => el.offsetParent !== null || el === document.activeElement);
+}
+function openAgentPicker(trigger){
+  if (!agentOverlay) return;
+  _agentReturnFocus = trigger || document.activeElement;
+  renderAgentPicker();
+  _agentBackgroundState = [document.querySelector(".app"), document.querySelector("#side")]
+    .filter(Boolean).map(el => ({ el, inert: el.hasAttribute("inert") }));
+  _agentBackgroundState.forEach(({el}) => el.setAttribute("inert", ""));
+  agentOverlay.classList.add("open");
+  agentOverlay.setAttribute("aria-hidden", "false");
+  document.body.classList.add("agent-picker-open");
+  const search = $("#agentSearch"); if (search) search.focus();
+}
+function closeAgentPicker(){
+  if (!agentOverlay || !agentOverlay.classList.contains("open")) return;
+  agentOverlay.classList.remove("open");
+  agentOverlay.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("agent-picker-open");
+  _agentBackgroundState.forEach(({el, inert}) => { if (inert) el.setAttribute("inert", ""); else el.removeAttribute("inert"); });
+  _agentBackgroundState = [];
+  const back = _agentReturnFocus; _agentReturnFocus = null;
+  if (back && typeof back.focus === "function") back.focus();
+}
+if (agentOverlay) {
+  $("#btnAgents").addEventListener("click", event => openAgentPicker(event.currentTarget));
+  $("#agentClose").addEventListener("click", closeAgentPicker);
+  $("#agentSearch").addEventListener("input", renderAgentPicker);
+  agentOverlay.addEventListener("click", event => { if (event.target === agentOverlay) closeAgentPicker(); });
+  agentOverlay.addEventListener("keydown", event => {
+    if (event.key === "Escape"){ event.preventDefault(); closeAgentPicker(); return; }
+    if (event.key !== "Tab") return;
+    const items = agentFocusables(); if (!items.length) return;
+    const first = items[0], last = items[items.length - 1];
+    if (event.shiftKey && document.activeElement === first){ event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last){ event.preventDefault(); first.focus(); }
+  });
+}
 
 /* settings modal */
 const overlay = $("#overlay");
@@ -3075,8 +3188,7 @@ $("#btnSave").addEventListener("click", () => {
   const _ib = $("#btnImg"); settings.imageMode = !!(_ib && _ib.classList.contains("on"));
   settings.aiModel = $("#inAiModel").value || "auto";
   settings.voiceLang = $("#inVoiceLang") ? $("#inVoiceLang").value : "auto";
-  settings.skill = "auto";
-  saveAllSettings(); closeOverlay(); updateEngineStatus();
+  saveAllSettings(); closeOverlay(); updateEngineStatus(); updateAgentTrigger();
 });
 $("#btnClear").addEventListener("click", async () => {
   await historyReady;
@@ -3137,7 +3249,7 @@ function sideListRender(){
     open.type = "button";
     open.className = "sopen";
     if (id === curSkill) open.setAttribute("aria-current", "true");
-    open.innerHTML = '<span class="si"><img class="triMark" alt="Amigo" src="' + AMIGO_BRAND_URI + '"></span><span class="sn">' + esc(chatTitle(id)) + '</span>';
+    open.innerHTML = '<span class="si agent-side-icon">' + iconFor(id, 16) + '</span><span class="sn">' + esc(chatTitle(id)) + '</span>';
     open.addEventListener("click", () => openChat(id));
     /* Deleting belongs where the chats are, not two taps away in Settings. */
     const del = document.createElement("button");
@@ -3185,7 +3297,7 @@ async function openChat(id){
   if (busy) return;
   if (!_histories[id]) return;
   curSkill = id; settings.skill = id; saveAllSettings();
-  dataState = null; updateHeader(); renderAll(); chatListRender(); closeDrawer();
+  dataState = null; updateAgentTrigger(); updateHeader(); renderAll(); chatListRender(); closeDrawer();
 }
 function chatListRender(){
   const box = $("#chatList"); if (!box) return;
@@ -3273,10 +3385,9 @@ $("#btnTest").addEventListener("click", async () => {
       settings = Object.assign({}, DEFAULTS, s);
     }
   } catch(e){ noteError(e, "silent path"); }
-  /* One statement, one intent: the skill is auto-selected on every load. The
-     line above it was dead — overwritten immediately — and read as if a saved
-     choice were being preserved. */
-  settings.skill = "auto";
+  /* Keep an explicit agent choice across reloads. Auto-routing remains the
+     default for new users and can be restored from the agent picker at any time. */
+  if (settings.skill !== "auto" && !Object.prototype.hasOwnProperty.call(SKILLS, settings.skill)) settings.skill = "auto";
   // Cloudflare retired Llama 3.2 3B on 2026-11-20. Preserve an existing
   // explicit choice by migrating it to Cloudflare’s recommended replacement.
   if (settings.aiModel === "@cf/meta/llama-3.2-3b-instruct") settings.aiModel = "@cf/google/gemma-4-26b-a4b-it";
@@ -3285,7 +3396,7 @@ $("#btnTest").addEventListener("click", async () => {
   // server-side AI gateway and intent-aware research endpoint are active.
   Object.keys(settings).filter(k => /^(?:apiKeys?|openRouterKey|provider|baseUrl|model|connectors)$/i.test(k)).forEach(k => { try { delete settings[k]; } catch(e){ noteError(e, "silent path"); } });
   try { localStorage.setItem("amigo2_settings", JSON.stringify(settings)); } catch(e){ noteError(e, "silent path"); }
-  curSkill = "assistant";
+  curSkill = settings.skill === "auto" ? "assistant" : settings.skill;
   const historyIds = Object.keys(SKILLS);
   /* Paint the local snapshot synchronously, then block mutations until every
    * IndexedDB read/migration has settled. This prevents a first-send overwrite. */
@@ -3322,14 +3433,15 @@ $("#btnTest").addEventListener("click", async () => {
     noteError(err, "history initialisation");
     storageProblem("Existing chats could not be loaded from IndexedDB. Do not start a new chat until you have exported any important local data.");
   });
+  updateAgentTrigger();
   updateHeader();
   syncNoAiBtn();
   syncImgBtn();
   syncLiveBtn();
   renderAttBar();
   sideListRender();
-  /* The header mark is the site's own mark, at a small size — the
-     character that used to sit here is gone. */
+  /* Keep the product mark in the brand lockup; the robot has its own
+     dedicated control and Agent Studio surfaces. */
   renderAll();
   updateEngineStatus();
 })();

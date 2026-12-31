@@ -243,7 +243,7 @@ async function renderHome(token) {
     '<section class="u-panel u-panel-mint" aria-labelledby="homeAmigoTitle">' +
       '<div class="u-panel-head"><h2 id="homeAmigoTitle">Go beyond the article</h2><small>Research, writing and ideas</small></div>' +
       '<a class="amigo-promo-card" href="/amigo/">' +
-        '<span class="amigo-promo-mark" aria-hidden="true"><img src="/assets/img/brand/amigo-mascot.svg" alt="" width="46" height="46" loading="lazy" decoding="async"></span>' +
+        '<span class="amigo-promo-mark" aria-hidden="true"><img src="/assets/img/brand/amigo-agent-mascot.webp" alt="" width="46" height="46" loading="lazy" decoding="async"></span>' +
         '<span class="amigo-promo-copy"><strong>Ask a question. Follow the evidence.</strong><span>Research a topic, shape an idea or get a clear explanation with sources you can open.</span></span>' +
         '<span class="amigo-promo-action">Start a chat</span>' +
       '</a>' +

@@ -16,6 +16,66 @@ entry is a commit list was written up from `git log` by
 history table at the top of that file predates this repository and is in
 [`HISTORY.md`](HISTORY.md).
 
+## 7.3.1 — 2026-12-31
+
+### Added — Amigo Agent Studio and robot mascot
+
+- Added an original, self-hosted robot mascot asset at
+  `assets/img/brand/amigo-agent-mascot.webp`, optimized as a transparent 640px
+  WebP. It appears in the welcome panel, the header agent control and the
+  searchable Agent Studio dialog.
+- Added a searchable Agent Studio over the existing 31-skill catalogue, with
+  Smart routing and explicit specialist selection. The existing skill router
+  and backend endpoints remain the source of agent behaviour.
+- Manual agent selection is retained in local settings across reloads. The
+  picker includes Escape/Tab handling, focus return and an inert background.
+
+### Changed — quieter, more consistent surfaces
+
+- Brought Amigo's UI accent closer to the site's indigo identity, with a clean
+  welcome panel, more deliberate mascot framing, improved prompt cards, and
+  compact responsive agent controls. The dark theme and reduced-motion
+  preferences remain supported.
+- Replaced the repeated large pastel corner tiles across shared cards with a
+  softer, smaller brand glow so the card content and article images carry the
+  visual hierarchy.
+- The Amigo chat rail now uses the selected skill's icon, making saved
+  specialist chats easier to distinguish. No mascot is repeated beside each
+  answer.
+
+### Fixed — welcome markup and persistence
+
+- Removed the duplicate `aria-hidden` attribute from the JS-rendered welcome
+  image and aligned its image dimensions, cache-busting and accessible
+  treatment with the static welcome state.
+- Settings Save no longer silently resets a manually selected agent to Auto.
+- Updated design, product and maintenance documentation to describe the shipped
+  mascot and Agent Studio rather than the older no-character implementation.
+
+### Applied to the repository (31 December)
+
+- The v7.3.1 snapshot from the delivered archive is applied on top of 7.3.0.
+- One Amigo character everywhere: the home page's Amigo promo card now shows
+  the same robot (`amigo-agent-mascot.webp`) as the chat and Agent Studio; the
+  superseded vector `amigo-mascot.svg` is removed, and the dead 7.3.0 mascot
+  CSS block in `amigo/redesign.css` is gone.
+- The Agent Studio search field now has an accessible name
+  (`aria-label="Search agents by name or task"`), and the header control's
+  label starts with the visible word "Agents" (label-in-name).
+- `sitemap.xml` keeps its 2026-12-31 lastmod dates; the build id is stamped
+  from the repository commit by `npm run stamp:build`.
+
+### Scope notes
+
+- This project contains no shopping-cart, basket or checkout subsystem. The
+  existing card UI was cleaned up; no e-commerce flow, payments or inventory
+  were invented for a knowledge-reading site.
+- The Pages Functions and optional `amigo-worker` were reviewed and left intact;
+  they already enforce request limits, origin checks, model allowlists and
+  upstream timeouts.
+- This is a source snapshot, not a live deployment. The live Pages site still
+  reports v7.2.6; this archive carries v7.3.1. See the dated audit report.
+
 ## 7.3.0 — 2026-12-30
 
 ### Reverted — the 8.0.0 Paper Editorial repaint

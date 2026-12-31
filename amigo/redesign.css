@@ -192,18 +192,6 @@ body.amigo-chat .amigo-chat-welcome {
   background: var(--amigo-panel);
   box-shadow: var(--amigo-shadow);
 }
-/* Amigo's mascot: the brand's blue and amber knot as a small face, in the
-   welcome panel only — never over the conversation text. */
-body.amigo-chat .amigo-mascot {
-  display: block;
-  width: 92px;
-  height: 92px;
-  flex: 0 0 auto;
-  filter: drop-shadow(0 8px 16px rgba(30, 59, 176, .18));
-}
-@media (max-width: 560px) {
-  body.amigo-chat .amigo-mascot { width: 72px; height: 72px; }
-}
 body.amigo-chat .amigo-chat-copy { width: 100%; max-width: 660px; margin: 0 auto; }
 body.amigo-chat .amigo-chat-label {
   display: inline-flex;
@@ -537,3 +525,372 @@ body.amigo-chat .sSearch:focus { border-color: var(--amigo-accent); outline: 0; 
     transition: none;
   }
 }
+
+/* ── 7.3.1: Amigo agent studio and refreshed mascot ─────────────────────── */
+body.amigo-chat {
+  --amigo-accent: #3847ad;
+  --amigo-accent-strong: #28378c;
+  --amigo-accent-soft: rgba(56, 71, 173, .09);
+  --amigo-cyan: #078b9d;
+  --amigo-page: #f6f7fc;
+  --amigo-panel: #ffffff;
+  --amigo-card: #ffffff;
+  --amigo-ink: #191a38;
+  --amigo-muted: #646681;
+  --amigo-line: #e2e4f1;
+  --amigo-shadow: 0 18px 48px rgba(34, 43, 105, .10);
+}
+body.dark.amigo-chat {
+  --amigo-accent: #aebaff;
+  --amigo-accent-strong: #d0d7ff;
+  --amigo-accent-soft: rgba(174, 186, 255, .13);
+  --amigo-cyan: #6ed2df;
+  --amigo-page: #101326;
+  --amigo-panel: #171d35;
+  --amigo-card: #1b2340;
+  --amigo-ink: #f2f3ff;
+  --amigo-muted: #adb4d1;
+  --amigo-line: rgba(174, 186, 255, .18);
+  --amigo-shadow: 0 20px 54px rgba(0, 0, 0, .34);
+}
+body.amigo-chat .amigo-chat-welcome {
+  position: relative;
+  gap: 10px;
+  padding: clamp(24px, 4.5vw, 44px) clamp(18px, 4vw, 40px) 28px;
+  border-radius: 28px;
+  background: linear-gradient(145deg, var(--amigo-panel), color-mix(in srgb, var(--amigo-accent-soft) 45%, var(--amigo-panel)) 100%);
+  box-shadow: 0 20px 56px rgba(34, 43, 105, .075), inset 0 1px 0 rgba(255,255,255,.82);
+}
+body.dark.amigo-chat .amigo-chat-welcome {
+  background: linear-gradient(145deg, var(--amigo-panel), #1a2140 100%);
+  box-shadow: 0 20px 56px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.035);
+}
+body.amigo-chat .amigo-mascot-stage {
+  position: relative;
+  display: grid;
+  width: 158px;
+  height: 158px;
+  flex: 0 0 auto;
+  place-items: center;
+  margin: -4px auto 0;
+  border: 1px solid rgba(111, 137, 236, .16);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(114, 145, 255, .16), rgba(114, 145, 255, .055) 58%, transparent 72%);
+  box-shadow: inset 0 0 28px rgba(111, 137, 236, .07);
+}
+body.amigo-chat .amigo-mascot-stage::before,
+body.amigo-chat .amigo-mascot-stage::after {
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(90, 117, 220, .13);
+  border-radius: inherit;
+  content: "";
+  pointer-events: none;
+}
+body.amigo-chat .amigo-mascot-stage::after {
+  inset: -5px;
+  border-style: dashed;
+  border-color: rgba(241, 169, 64, .28);
+}
+body.amigo-chat .amigo-mascot {
+  width: 146px;
+  height: 146px;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 16px rgba(20, 43, 130, .20));
+  animation: amigoWelcomeFloat 4.6s ease-in-out infinite;
+}
+@keyframes amigoWelcomeFloat {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-4px) rotate(1deg); }
+}
+body.amigo-chat .amigo-chat-copy h2 { margin-top: 7px; }
+body.amigo-chat .amigo-chat-label { letter-spacing: .09em; }
+body.amigo-chat .gcard {
+  min-height: 78px;
+  border-radius: 17px;
+  box-shadow: 0 6px 18px rgba(34, 43, 105, .045);
+}
+body.amigo-chat .gcard:focus-visible,
+body.amigo-chat .agent-card:focus-visible,
+body.amigo-chat .agent-trigger:focus-visible { outline: 3px solid var(--amigo-accent); outline-offset: 3px; }
+
+/* The agent control is deliberately a compact, named control in the app bar. */
+body.amigo-chat .agent-trigger {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 42px;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 11px 5px 7px;
+  border: 1px solid var(--amigo-line);
+  border-radius: 14px;
+  background: var(--amigo-panel);
+  color: var(--amigo-ink);
+  font: inherit;
+  font-size: .78rem;
+  font-weight: 720;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(34, 43, 105, .045);
+  transition: border-color .16s ease, background .16s ease, box-shadow .16s ease;
+}
+body.amigo-chat .agent-trigger:hover {
+  border-color: color-mix(in srgb, var(--amigo-accent) 44%, var(--amigo-line));
+  background: var(--amigo-accent-soft);
+  box-shadow: 0 7px 18px rgba(34, 43, 105, .08);
+}
+body.amigo-chat .agent-trigger > img {
+  display: block;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+body.amigo-chat .agent-trigger-mode {
+  max-width: 118px;
+  overflow: hidden;
+  padding: 4px 7px;
+  border-radius: 8px;
+  background: var(--amigo-accent-soft);
+  color: var(--amigo-accent-strong);
+  font-size: .68rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.amigo-chat .agent-trigger > svg { width: 14px; height: 14px; flex: 0 0 auto; color: var(--amigo-muted); }
+body.amigo-chat .agent-side-icon {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--amigo-line);
+  border-radius: 9px;
+  background: var(--amigo-accent-soft);
+  color: var(--amigo-accent-strong);
+}
+body.amigo-chat .agent-side-icon svg { display: block; }
+
+/* Agent studio dialog. */
+body.amigo-chat.agent-picker-open { overflow: hidden; }
+body.amigo-chat .agent-overlay {
+  z-index: 90;
+  padding: clamp(10px, 3vw, 28px);
+  background: rgba(9, 13, 31, .62);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+body.amigo-chat .agent-modal {
+  display: flex;
+  width: min(100%, 980px);
+  max-width: 980px;
+  max-height: min(90dvh, 900px);
+  flex-direction: column;
+  gap: 16px;
+  overflow: hidden;
+  padding: clamp(16px, 2.6vw, 28px);
+  border: 1px solid var(--amigo-line);
+  border-radius: 25px;
+  background: var(--amigo-panel);
+  color: var(--amigo-ink);
+  box-shadow: 0 32px 96px rgba(0, 0, 0, .34);
+}
+body.amigo-chat .agent-modal-head,
+body.amigo-chat .agent-modal-intro { display: flex; align-items: center; min-width: 0; }
+body.amigo-chat .agent-modal-head { justify-content: space-between; gap: 14px; }
+body.amigo-chat .agent-modal-intro { gap: 14px; }
+body.amigo-chat .agent-dialog-mascot {
+  display: block;
+  width: 68px;
+  height: 68px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  filter: drop-shadow(0 7px 12px rgba(20, 43, 130, .16));
+}
+body.amigo-chat .agent-eyebrow {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--amigo-accent-strong);
+  font-size: .64rem;
+  font-weight: 800;
+  letter-spacing: .11em;
+}
+body.amigo-chat .agent-modal h2 {
+  margin: 0;
+  color: var(--amigo-ink);
+  font-size: clamp(1.2rem, 2.8vw, 1.65rem);
+  font-weight: 780;
+  letter-spacing: -.045em;
+}
+body.amigo-chat .agent-modal-intro p {
+  max-width: 62ch;
+  margin: 4px 0 0;
+  color: var(--amigo-muted);
+  font-size: .82rem;
+  line-height: 1.5;
+}
+body.amigo-chat .agent-close {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--amigo-line);
+  border-radius: 12px;
+  background: var(--amigo-page);
+  color: var(--amigo-muted);
+  cursor: pointer;
+}
+body.amigo-chat .agent-close:hover { background: var(--amigo-accent-soft); color: var(--amigo-ink); }
+body.amigo-chat .agent-close svg { width: 19px; height: 19px; }
+body.amigo-chat .agent-search-wrap {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border: 1px solid var(--amigo-line);
+  border-radius: 13px;
+  background: var(--amigo-page);
+  color: var(--amigo-muted);
+}
+body.amigo-chat .agent-search-wrap:focus-within {
+  border-color: var(--amigo-accent);
+  box-shadow: 0 0 0 3px var(--amigo-accent-soft);
+}
+body.amigo-chat .agent-search-wrap svg { width: 18px; height: 18px; flex: 0 0 auto; }
+body.amigo-chat .agent-search-wrap input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--amigo-ink);
+  font: inherit;
+  font-size: .88rem;
+  box-shadow: none;
+}
+body.amigo-chat .agent-search-wrap input::placeholder { color: var(--amigo-muted); opacity: .9; }
+body.amigo-chat .agent-grid {
+  display: grid;
+  min-height: 0;
+  flex: 1 1 auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 2px 4px 4px 2px;
+  scrollbar-color: var(--amigo-line) transparent;
+}
+body.amigo-chat .agent-card {
+  display: flex;
+  min-width: 0;
+  min-height: 76px;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 12px;
+  border: 1px solid var(--amigo-line);
+  border-radius: 15px;
+  background: var(--amigo-card);
+  color: var(--amigo-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: transform .14s ease, border-color .14s ease, background .14s ease, box-shadow .14s ease;
+}
+body.amigo-chat .agent-card:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--amigo-accent) 44%, var(--amigo-line));
+  background: var(--amigo-accent-soft);
+  box-shadow: 0 8px 20px rgba(34, 43, 105, .07);
+}
+body.amigo-chat .agent-card.is-selected {
+  border-color: var(--amigo-accent);
+  background: var(--amigo-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--amigo-accent);
+}
+body.amigo-chat .agent-card[data-agent-id="auto"] {
+  grid-column: 1 / -1;
+  min-height: 84px;
+  border-color: color-mix(in srgb, var(--amigo-accent) 32%, var(--amigo-line));
+  background: linear-gradient(110deg, var(--amigo-accent-soft), var(--amigo-panel) 78%);
+}
+body.amigo-chat .agent-card-avatar {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgba(56, 71, 173, .12);
+  border-radius: 13px;
+  background: #eff1ff;
+  color: #3547a4;
+}
+body.amigo-chat .agent-card-avatar.is-analytics { background: #e8f5f2; color: #176b67; border-color: rgba(23,107,103,.12); }
+body.amigo-chat .agent-card-avatar.is-amigo { border: 0; background: transparent; }
+body.amigo-chat .agent-card-avatar img { width: 42px; height: 42px; object-fit: contain; }
+body.amigo-chat .agent-card-avatar svg { display: block; }
+body.dark.amigo-chat .agent-card-avatar { background: #272f58; color: #c7d0ff; border-color: rgba(174,186,255,.16); }
+body.dark.amigo-chat .agent-card-avatar.is-analytics { background: #1d3b42; color: #a2e2dc; }
+body.amigo-chat .agent-card-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 3px; }
+body.amigo-chat .agent-card-copy strong { color: var(--amigo-ink); font-size: .82rem; font-weight: 760; line-height: 1.25; }
+body.amigo-chat .agent-card-copy small {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--amigo-muted);
+  font-size: .7rem;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+body.amigo-chat .agent-card-state {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--amigo-accent);
+  color: #fff;
+  font-size: .72rem;
+  font-weight: 800;
+}
+body.amigo-chat .agent-card:not(.is-selected) .agent-card-state { visibility: hidden; }
+body.amigo-chat .agent-empty { margin: 18px 0; color: var(--amigo-muted); text-align: center; font-size: .86rem; }
+body.amigo-chat .agent-modal-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--amigo-line);
+  color: var(--amigo-muted);
+  font-size: .68rem;
+  line-height: 1.45;
+}
+body.amigo-chat .agent-modal-foot span:first-child { color: var(--amigo-accent-strong); font-weight: 750; white-space: nowrap; }
+
+@media (max-width: 700px) {
+  body.amigo-chat .agent-modal { max-height: 92dvh; gap: 12px; padding: 16px; border-radius: 20px; }
+  body.amigo-chat .agent-grid { grid-template-columns: minmax(0, 1fr); }
+  body.amigo-chat .agent-card[data-agent-id="auto"] { grid-column: auto; }
+  body.amigo-chat .agent-modal-foot { flex-direction: column; gap: 3px; }
+}
+@media (max-width: 560px) {
+  body.amigo-chat .agent-trigger { min-height: 36px; gap: 2px; padding: 4px 6px; border-radius: 11px; }
+  body.amigo-chat .agent-trigger > img { width: 24px; height: 24px; }
+  body.amigo-chat .agent-trigger-label,
+  body.amigo-chat .agent-trigger-mode { display: none; }
+  body.amigo-chat .agent-trigger > svg { width: 12px; height: 12px; }
+  body.amigo-chat .amigo-mascot-stage { width: 126px; height: 126px; }
+  body.amigo-chat .amigo-mascot { width: 118px; height: 118px; }
+  body.amigo-chat .amigo-chat-welcome { gap: 8px; padding: 20px 14px 23px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.amigo-chat .amigo-mascot { animation: none; }
+}
+body.dark.amigo-chat .agent-card-state { background: #aebaff; color: #171d3c; }
+html[data-theme="dark"] :is(.topic-card, .result-row, .browse-row, .empty-message,
+    .panel, .q-card, .card, .howstep, .source-attribution-card, .credit-fact-card,
+    .credit-release-card, .credit-person-card, .credit-stack-card, .credit-identity,
+    .credit-maker, .credit-sarvam-card, .credit-stat, .legal-card, .crisis-line,
+    .state, .home-editorial-panel)::before { opacity: .27; }
+html[data-theme="dark"] .article-card::before { opacity: .19; }

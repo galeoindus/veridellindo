@@ -36,12 +36,20 @@ under `veridell:theme`, resolves `auto`, and paints `html[data-theme]`. For this
 page only it mirrors the resolved theme onto `body.dark`, because the page
 stylesheet still reads that class. `amigo/boot.js` does not own theme state.
 
-## The character
+## Mascot and agent selection
 
-There is none. The mascot and its pose set were removed by the owner's
-decision; the chat identifies the assistant with its name and a signature
-line, and the waiting state is three dots. `test/mascot-integration.test.mjs`
-fails if a mascot is reintroduced. See `docs/DESIGN.md`, **No character**.
+Amigo uses one locally hosted robot mascot (`assets/img/brand/amigo-agent-mascot.webp`)
+in the welcome screen, header agent control and Agent Studio dialog. It is a
+static, decorative illustration with an empty alt text and `aria-hidden`; it is
+not repeated beside assistant messages and it does not replace the typing dots.
+
+The header's **Agents** control opens a searchable list generated from the
+existing `SKILLS` catalogue in `amigo/app.js`. A reader can select a specialist
+or choose **Smart routing**. Manual selections are stored in the existing
+settings record and survive reloads. Smart routing remains the default for a
+new installation and chooses a specialist on the first message of a new
+conversation. The picker traps keyboard focus, makes the page behind it inert,
+and returns focus to the triggering control when closed.
 
 ## CSS
 
@@ -117,8 +125,9 @@ a question gets the evidence that was found, quoted, instead of a dead end.
 ## Welcome and composer behaviour
 
 The welcome state presents a small set of example questions, not a duplicate
-feature catalogue. The same actions are not repeated in both the welcome cards
-and the composer menu. Replies remain in the chat log; the application does not
+feature catalogue. Specialist selection lives in the separate Agent Studio,
+not in the welcome cards. The same actions are not repeated in both the
+welcome cards and the composer menu. Replies remain in the chat log; the application does not
 force focus back to the textarea after a response or on initial page load. The
 reader chooses when to focus the composer, avoiding mobile keyboard/viewport
 jumps. The chat redesign is in `amigo/redesign.css`; existing IDs and event

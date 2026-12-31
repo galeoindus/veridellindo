@@ -73,6 +73,7 @@ They are kept as written — a later release does not rewrite an earlier finding
 | [AUDIT-2026-12-29-AMIGO-RESEARCH-REDESIGN.md](AUDIT-2026-12-29-AMIGO-RESEARCH-REDESIGN.md) | Amigo conversation design and intent-aware research, 29 December 2026, v7.2.4 |
 | [AUDIT-2026-12-30-V7.2.7-INTEGRATED.md](AUDIT-2026-12-30-V7.2.7-INTEGRATED.md) | Integration of the full chat-history improvements into the uploaded v7.2.6 source, CSS priority cleanup, content consistency and validation, 30 December 2026, v7.2.7 |
 | [AUDIT-2026-12-30-V7.2.7-INTEGRATED.md](AUDIT-2026-12-30-V7.2.7-INTEGRATED.md) | Integration of the complete chat history improvements into the uploaded v7.2.6 repository, CSS cleanup, content consistency, and validation, 30 December 2026, v7.2.7 |
+| [DEEP-AUDIT-2026-12-31-V7.3.1.md](DEEP-AUDIT-2026-12-31-V7.3.1.md) | Source, Amigo Agent Studio, mascot, card-system, backend and deployment review for the delivered 7.3.1 snapshot, 31 December 2026 |
 
 ## How this folder is kept honest
 

@@ -141,17 +141,21 @@ it loads everywhere is, and this table is what replaced those comments.
 - `scripts/stamp-build.mjs` — consistent HTML, asset and build identifiers.
 - `scripts/doctor.mjs` — consolidated code, metadata, health and drift checks.
 
-## Amigo's mascot
+## Amigo's mascot and agent studio
 
-`assets/img/brand/amigo-mascot.svg` is Amigo's face: the brand's blue body with
-the amber loop of the knot behind it as a halo and a small amber sprout on top.
-It is a self-contained SVG (no raster image, no external request) with two CSS
-animations — a slow bob and a blink — that stop under
-`prefers-reduced-motion: reduce`. It appears in exactly three places: the Amigo
-welcome panel (static markup and the JS-rendered hero), the home page's Amigo
-promo card, and nowhere else. Where it is decorative it carries `alt=""` and
-`aria-hidden="true"`; it is never the only thing that names Amigo. The
-launcher keeps the brand mark, as `test/brand-redesign.test.mjs` requires.
+`assets/img/brand/amigo-agent-mascot.webp` is the chat character: a friendly,
+blue-and-cyan robot with a warm amber antenna accent. The optimized transparent
+WebP is self-hosted and used in the Amigo welcome panel, compact header agent
+control, Agent Studio dialog and the home page's Amigo promo card — one
+character everywhere (the earlier vector `amigo-mascot.svg` was retired in
+7.3.1). It is decorative wherever it is shown and carries empty alt text plus
+`aria-hidden="true"`. The robot does not appear beside every assistant message
+and does not replace the typing/status indicator.
+
+The Agent Studio is a searchable view over the existing specialist `SKILLS`
+catalogue. It offers Smart routing and the named specialist skills without
+creating a second source of truth for agent definitions. A manual choice is
+persisted in Amigo settings; Auto remains the default for new users.
 
 ## Motion and the reading serif
 

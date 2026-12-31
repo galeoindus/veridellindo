@@ -6,15 +6,17 @@ Veridellindo is a source-first knowledge and discovery platform. Ask a question,
 
 It is a **static single-page application** — plain HTML, CSS and ES modules with no frontend bundler — plus Cloudflare Pages Functions for Amigo chat and image generation. Amigo classifies the request before retrieval: writing, coding, translation and other transformation tasks are handled directly; factual questions use the same-origin research endpoint, which selects relevant Wikimedia references, optional Brave web search, Crossref scholarly metadata and Europe PMC biomedical records. Provider calls run server-side; the browser does not hold search credentials. Cloudflare Pages runs a small Node build step to stamp each deployment and bundle the stylesheets. The reader also fetches Wikipedia and Wikidata content from public Wikimedia APIs. Text generation can use an optional OpenRouter secret or the Cloudflare Workers AI binding declared by the Pages project.
 
-### A note on the 6.11.0 mascot
+### A note on the mascot history
 
-The 6.11.0 release briefly shipped **Veri**, a pose-based mascot on the home
-page and in Amigo. It was removed by the owner's decision: the assistant reads
-better without a character standing next to it, and `docs/DESIGN.md` now
-records that no mascot, pose set or avatar column comes back —
-`test/mascot-integration.test.mjs` fails if one does. This is history, not a
-feature. See [`docs/DEEP-AUDIT-6.11.0.md`](docs/DEEP-AUDIT-6.11.0.md) for the
-audit that release was measured against.
+The 6.11.0 release briefly shipped **Veri**, a pose-based character with
+per-message avatars and nine expression assets. That pose system was removed.
+The 7.3.0 line later introduced a single small Amigo welcome illustration, and
+this 7.3.1 update adds the robot mascot to the welcome and Agent Studio
+surfaces only. No per-message avatar, pose table or mood controller is used;
+assistant replies remain the focus and the typing dots remain the progress
+indicator. See [`docs/DEEP-AUDIT-6.11.0.md`](docs/DEEP-AUDIT-6.11.0.md) for the
+historical Veri audit and [`docs/AMIGO.md`](docs/AMIGO.md) for the current
+implementation.
 
 ---
 

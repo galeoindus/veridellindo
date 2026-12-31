@@ -1,9 +1,9 @@
 {
   "name": "veridellindo",
-  "version": "7.3.0",
+  "version": "7.3.1",
   "private": true,
   "type": "module",
-  "description": "Veridellindo — a privacy-first, intent-aware multi-source research and discovery platform with Amigo multi-turn AI conversation, cited answers and local chat history.",
+  "description": "Veridellindo \u2014 a privacy-first, intent-aware multi-source research and discovery platform with Amigo multi-turn AI conversation, cited answers and local chat history.",
   "homepage": "https://veridellindo.pages.dev/",
   "license": "MIT",
   "keywords": [

@@ -23,34 +23,22 @@ function pages(dir = ROOT, out = []) {
   return out;
 }
 
-test('the Amigo mascot is a small self-contained SVG', () => {
-  const path = join(ROOT, 'assets/img/brand/amigo-mascot.svg');
-  assert.ok(existsSync(path), 'the mascot SVG is missing');
-  const svg = readFileSync(path, 'utf8');
-  assert.ok(svg.length < 20000, 'the mascot SVG is too heavy to ship inline');
-  assert.match(svg, /viewBox="0 0 120 120"/);
-  assert.match(svg, /role="img"/);
-  assert.match(svg, /aria-label="Amigo/);
-  assert.doesNotMatch(svg, /<image\b/, 'the mascot must not embed a raster image');
-  assert.doesNotMatch(svg, /href="https?:/, 'the mascot must not load anything external');
-  assert.match(svg, /prefers-reduced-motion:\s*reduce/, 'the mascot animation has no reduced-motion guard');
-  assert.match(svg, /@keyframes amigo-bob/);
-});
-
-test('the mascot is used in the Amigo welcome panel and the home promo card', () => {
+test('one Amigo mascot — the robot — appears in the chat, the agent picker and the home promo card', () => {
   const chat = read('amigo/index.html');
   const app = read('amigo/app.js');
   const home = read('assets/js/reconstruction/app.js');
-  for (const [name, source] of [['amigo/index.html', chat], ['amigo/app.js', app], ['home app.js', home]]) {
-    assert.match(source, /\/assets\/img\/brand\/amigo-mascot\.svg/, `${name} does not use the mascot`);
-  }
-  for (const tag of (chat.match(/<img\b[^>]*amigo-mascot[^>]*>/g) || [])) {
+  assert.ok(existsSync(join(ROOT, 'assets/img/brand/amigo-agent-mascot.webp')), 'the robot mascot asset is missing');
+  assert.match(chat, /\/assets\/img\/brand\/amigo-agent-mascot\.webp/);
+  assert.match(app, /amigo-agent-mascot\.webp/);
+  assert.match(home, /\/assets\/img\/brand\/amigo-agent-mascot\.webp/);
+  assert.equal(existsSync(join(ROOT, 'assets/img/brand/amigo-mascot.svg')), false, 'the superseded vector mascot is back');
+  for (const tag of (chat.match(/<img\b[^>]*amigo-agent-mascot[^>]*>/g) || [])) {
     assert.match(tag, /\balt=""/, 'the decorative mascot needs an empty alt');
     assert.match(tag, /\baria-hidden="true"/, 'the decorative mascot needs aria-hidden');
     assert.match(tag, /\bwidth="\d+"/, 'the mascot needs an explicit width');
     assert.match(tag, /\bheight="\d+"/, 'the mascot needs an explicit height');
   }
-  assert.match(read('amigo/redesign.css'), /\.amigo-mascot\s*\{[^}]*width:\s*92px/s);
+  assert.match(read('amigo/redesign.css'), /\.amigo-mascot\s*\{[^}]*width:\s*146px/s);
 });
 
 test('the reading serif is self-hosted and declared with font-display', () => {

@@ -18,6 +18,53 @@ history table at the top of that file predates this repository and is in
 
 ## [Unreleased]
 
+### Phone layouts measured, and every overflow fixed
+
+A pass over all 30 routes at 320, 360, 390, 414, 480, 560, 768, 980, 1024, 1280
+and 1440px in Chromium, measuring element boxes rather than eyeballing
+screenshots. Seven layout faults came out of it; each is fixed where it is
+produced, not patched per page.
+
+- **The masthead overflowed every page under 400px** — four controls (search,
+  language, theme, display preferences) plus the wordmark measured 410px on a
+  360px screen, so the last button sat off the right edge and the page scrolled
+  sideways. `design/system.css` now steps the tools to 36px (32px at 320–360px),
+  fixes the language select at 54px instead of the width of its widest option,
+  and the home page's own UIDAI masthead in `home-uidai.css` repeats the same
+  step-down — its two-class selectors outranked the shared rule.
+- **The brand mark was sliced** — a 48px glyph inside the 34px phone plate, cut
+  by the plate's `overflow:hidden`. The mark now fills its plate at every size.
+- **The display-preferences gear** (injected by `global-theme.js` with its own
+  class list) kept the old gradient face and a 40px box beside 36px neighbours;
+  it is the same flat control as the rest of the row.
+- **Amigo's title was covered by the agent picker** on phones: the picker sat at
+  131–183px over the title at 95–148px. Under 430px the title yields its space
+  and stays in the document for screen readers.
+- **The legal pages' corner blob** (`.legal-doc::before`, the last Aurora
+  decoration the design layer had not switched off) overlapped the first
+  paragraph; it is now part of the decoration kill-list.
+- **The credits fact cards clipped their text** — the "Content licences" card
+  cut its paragraph at the card edge, because a flex column with
+  `align-items:flex-start` sizes children to min-content and one URL is 201px
+  in a 165px card. The children now stretch and the paragraph wraps.
+- **Chandrayaan-3 scrolled sideways on a phone.** Its wide table is inside the
+  `.table-scroll` scroller, but the `sr-only` spans in the "N/a" cells are
+  absolutely positioned with the viewport as their containing block, so they
+  escaped the scroller at x≈417px and widened the page. The scroller is now a
+  containing block (`position:relative`).
+- **The mobile dock was a 37px strip of 17px text**; each link is now a 44px
+  touch target (dock 54px) and the page reserves 76px for it.
+- **Home grid alignment**: the "Start here" row of three cards sat in its own
+  three-column grid and never lined up with the four cards above it — it now
+  shares that grid, with the green help card spanning two columns; and the eight
+  subject tiles fill two rows of four at ≥1180px instead of 3+3+2.
+
+Checks: `npm run check`, `npm run doctor`, `npm test` on Node 22 (536/536),
+`site-sweep` (30 routes), `amigo-layout-check` (6 viewports), `site-smoke`,
+`back-nav-check`, `translate-check`, `interaction-check` and `axe-audit` (no
+violations) all pass; a scripted sweep of 30 routes × 6 viewports reports no
+horizontal overflow, no clipped text and no duplicate ids.
+
 ### One masthead, one design language, on every page
 
 The site had six different mastheads (home carried a theme toggle and a

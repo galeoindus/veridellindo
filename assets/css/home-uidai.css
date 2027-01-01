@@ -145,7 +145,11 @@ html[data-theme="dark"] body.home-uidai .u-btn-outline:hover { color: #191636; }
 
 /* ── service cards: white 12px cards with a round arrow, UIDAI's main card ─ */
 .home-uidai .u-card-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.home-uidai .u-card-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+/* The second row holds three cards. In its own three-column grid its edges did
+   not line up with the four-column grid above it, so it now shares that grid
+   and the green help card takes the last two columns. */
+.home-uidai .u-card-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.home-uidai .u-card-row .u-service-green { grid-column: span 2; }
 .home-uidai .u-service {
   display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 196px; padding: 22px;
   border: 1px solid transparent; border-radius: var(--u-radius); background: var(--u-card); color: var(--u-ink);
@@ -240,6 +244,7 @@ html[data-theme="dark"] body.home-uidai .u-stats-head a:hover { color: #2b6440; 
 /* ── responsive ──────────────────────────────────────────────────────────── */
 @media (max-width: 1080px) {
   .home-uidai .u-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-uidai .u-card-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 820px) {
   .home-uidai .header-inner { gap: 12px; }
@@ -247,6 +252,7 @@ html[data-theme="dark"] body.home-uidai .u-stats-head a:hover { color: #2b6440; 
   .home-uidai .primary-nav { display: none; }
 
   .home-uidai .u-card-row { grid-template-columns: minmax(0, 1fr); }
+  .home-uidai .u-card-row .u-service-green { grid-column: auto; }
   .home-uidai .topic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .home-uidai .article-grid-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .home-uidai .u-stats-row { grid-template-columns: minmax(0, 1fr); gap: 18px; }
@@ -256,6 +262,24 @@ html[data-theme="dark"] body.home-uidai .u-stats-head a:hover { color: #2b6440; 
   .home-uidai .amigo-promo-action { grid-column: 1 / -1; }
   .home-uidai .u-hero { padding: 24px 20px; }
   .home-uidai .u-panel { padding: 20px 16px; }
+}
+@media (max-width: 520px) {
+  /* The home masthead carries its own UIDAI sizing, which outranks the shared
+     phone rules in design/system.css — so it repeated the overflow: brand 161px
+     + three 70px tools measured 343px on a 320px screen. Same step-down here. */
+  .home-uidai .header-inner { gap: 10px; }
+  .home-uidai .brand { gap: 7px; font-size: 17px; }
+  .home-uidai .brand-mark { width: 32px; height: 32px; }
+  .home-uidai .nav-tools { gap: 4px; }
+  .home-uidai .nav-tools .icon-button { width: 36px; height: 36px; }
+  .home-uidai .nav-tools .language-control select { width: 54px; min-width: 0; height: 36px; padding: 0 4px 0 8px; font-size: 13px; }
+}
+@media (max-width: 360px) {
+  .home-uidai .header-inner { gap: 8px; }
+  .home-uidai .brand { gap: 6px; font-size: 15px; }
+  .home-uidai .brand-mark { width: 28px; height: 28px; }
+  .home-uidai .nav-tools .icon-button { width: 32px; height: 32px; }
+  .home-uidai .nav-tools .language-control select { width: 46px; height: 32px; font-size: 12px; }
 }
 @media (max-width: 560px) {
   .home-uidai .header-inner, .home-uidai .home-articles { width: calc(100% - 32px); }
@@ -270,6 +294,13 @@ html[data-theme="dark"] body.home-uidai .u-stats-head a:hover { color: #2b6440; 
   .home-uidai .search-box input { font-size: 16px; padding: 0 14px; }
   .home-uidai .footer-legal { padding: 14px 16px 18px; }
   .home-uidai .page-frame { width: calc(100% - 32px); margin: 14px auto 28px; }
+}
+
+/* Eight subjects in a three-column grid left the last row two-thirds full;
+   four columns make two complete rows, the same four columns as the Start
+   here cards directly above them. */
+@media (min-width: 1180px) {
+  .home-uidai .topic-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 /* A licence link inside the picture credit is a link in a block of text: it

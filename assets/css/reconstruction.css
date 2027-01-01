@@ -366,7 +366,11 @@ html[data-theme="dark"] .article-page .article-document a:hover { color: #cbc7ff
 .wiki-prose .thumbcaption,.wiki-prose figcaption { padding:8px 4px 1px; color:var(--faint); font-size:11px; line-height:1.45; text-align:left; }
 .wiki-prose .gallery,.wiki-prose .gallerybox,.wiki-prose .gallery.mw-gallery-traditional { display:flex; flex-wrap:wrap; gap:13px; clear:both; margin:21px 0; }
 .wiki-prose .gallery .thumb,.wiki-prose .gallerybox .thumb { float:none; width:auto; max-width:100%; margin:0; }
-.wiki-prose .table-scroll { max-width:100%; margin:18px 0; overflow-x:auto; overscroll-behavior-inline:contain; border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow-xs); }
+/* position:relative keeps the absolutely positioned .sr-only spans inside the
+   table (every "N/a" cell has one) contained by this scroller. Without it
+   their containing block was the viewport, so a wide table pushed them out to
+   x≈417 and the whole Chandrayaan-3 page scrolled sideways on a phone. */
+.wiki-prose .table-scroll { position:relative; max-width:100%; margin:18px 0; overflow-x:auto; overscroll-behavior-inline:contain; border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow-xs); }
 .wiki-prose table:not(.infobox) { max-width:100%; border-collapse:collapse; font-size:13px; }
 .wiki-prose table:not(.infobox) th,.wiki-prose table:not(.infobox) td { padding:9px 12px; border:1px solid var(--line); vertical-align:top; }
 .wiki-prose table:not(.infobox) th { color:var(--text); background:var(--surface-soft); }
@@ -416,7 +420,7 @@ body.page-article .article-grid .infobox caption { padding:12px; color:#fff; bac
 body.page-article .article-grid .thumb,body.page-article .article-grid figure.floatright { float:right; clear:right; width:min(310px,35%); margin:5px 0 20px 26px; }
 body.page-article .article-grid .thumbinner { padding:8px; border:1px solid var(--line); border-radius:15px; background:var(--surface); box-shadow:var(--shadow-sm); }
 body.page-article .article-grid .thumb img,body.page-article .article-grid figure img { border-radius:9px; }
-body.page-article .article-grid .table-scroll { max-width:100%; overflow-x:auto; border:1px solid var(--line); border-radius:13px; }
+body.page-article .article-grid .table-scroll { position:relative; max-width:100%; overflow-x:auto; border:1px solid var(--line); border-radius:13px; }
 body.page-article .article-grid .prose table:not(.infobox) { max-width:100%; border-collapse:collapse; font-size:13px; }
 body.page-article .article-grid .prose table:not(.infobox) th,body.page-article .article-grid .prose table:not(.infobox) td { padding:9px 12px; border:1px solid var(--line); }
 body.page-article .article-grid .prose table:not(.infobox) th { background:var(--surface-soft); }
@@ -447,10 +451,12 @@ body.page-article .article-grid + .sec { margin-top:42px; }
   .footer-main { width:calc(100% - 36px); grid-template-columns:repeat(2,minmax(0,1fr)); gap:26px 20px; }
   .footer-brand { grid-column:1/-1; }
   .footer-legal { width:calc(100% - 36px); }
-  .mobile-nav { position:fixed; z-index:60; bottom:0; left:12px; right:12px; display:flex; justify-content:space-around; padding:9px 8px calc(9px + env(safe-area-inset-bottom)); border:1px solid rgba(113,131,190,.22); border-radius:19px 19px 0 0; background:var(--surface-glass); box-shadow:0 -8px 28px rgba(52,68,126,.1); backdrop-filter:blur(22px) saturate(1.4); }
-  .mobile-nav a { color:var(--muted); font-size:11px; font-weight:750; }
+  .mobile-nav { position:fixed; z-index:60; bottom:0; left:12px; right:12px; display:flex; justify-content:space-around; padding:4px 8px calc(4px + env(safe-area-inset-bottom)); border:1px solid rgba(113,131,190,.22); border-radius:19px 19px 0 0; background:var(--surface-glass); box-shadow:0 -8px 28px rgba(52,68,126,.1); backdrop-filter:blur(22px) saturate(1.4); }
+  /* The links were 17px tall text with no padding — a 37px dock, under the 44px
+     touch target. Each link now fills a 44px row. */
+  .mobile-nav a { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 6px; color:var(--muted); font-size:12px; font-weight:750; }
   /* Only pages with the mobile dock reserve its height. Amigo is a full-height workspace. */
-  body:not(.amigo-chat) { padding-bottom:65px; }
+  body:not(.amigo-chat) { padding-bottom:76px; }
   /* the launcher sits at bottom:78px on a phone; the toast goes above it */
   .toast { bottom:calc(78px + 60px); }
   .reader-layout { display:block; }
@@ -1755,7 +1761,12 @@ img.image-fallback {
   color: var(--muted);
   font-size: 12px;
   line-height: 1.55;
+  /* The card is a flex column with align-items:flex-start, so each child is
+     sized to its min-content. One unbreakable URL in this paragraph measured
+     201px inside a 165px card and was cut off by the card's overflow:hidden. */
+  overflow-wrap: anywhere;
 }
+.credits-page .credit-fact-card > * { align-self: stretch; }
 
 .credits-page .credit-timeline-grid {
   display: grid;

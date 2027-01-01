@@ -886,6 +886,23 @@ body.amigo-chat .agent-modal-foot span:first-child { color: var(--amigo-accent-s
   body.amigo-chat .amigo-mascot { width: 118px; height: 118px; }
   body.amigo-chat .amigo-chat-welcome { gap: 8px; padding: 20px 14px 23px; }
 }
+@media (max-width: 430px) {
+  /* At 360px the header carries the menu button, the mark, the title, the agent
+     picker and four action buttons: the picker was drawn on top of the "Amigo"
+     title (title 95..148px, picker 131..183px). The title keeps its place in the
+     document for screen readers and gives its space to the controls. */
+  body.amigo-chat .brand h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   body.amigo-chat .amigo-mascot { animation: none; }
 }

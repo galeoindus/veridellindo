@@ -50,7 +50,14 @@ lines.push('|---|---|---|---|');
 for (const date of [...days.keys()].sort().reverse()) {
   const list = days.get(date);
   const versions = list.length === 1 ? `v${list[0].version}` : `v${list[list.length - 1].version} … v${list[0].version} (${list.length})`;
-  const note = list[0].note.replace(/\|/g, '\\|').slice(0, 220);
+  /* A table cell breaks on `|`, and an escape of its own needs escaping first:
+   * a note ending in `\` would otherwise swallow the pipe that closes the
+   * cell. Newlines go too, so one row stays one row. */
+  const note = list[0].note
+    .replace(/\\/g, '\\\\')
+    .replace(/\|/g, '\\|')
+    .replace(/[\r\n]+/g, ' ')
+    .slice(0, 220);
   lines.push(`| ${date} | ${versions} | ${commitsOn(date)} | ${note} |`);
 }
 lines.push('');

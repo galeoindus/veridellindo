@@ -13,6 +13,13 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 
+/* A host is matched as a whole hostname, never as a substring of the file: the
+ * text is cut into hostname-shaped tokens and each token is compared exactly,
+ * so "fonts.gstatic.com" is caught in "https://fonts.gstatic.com/..." and a
+ * look-alike such as "fonts.gstatic.com.example.net" is not mistaken for it. */
+const hostTokens = (text) => String(text).toLowerCase().split(/[^a-z0-9.-]+/);
+const mentionsHost = (text, host) => hostTokens(text).some((token) => token === host || token.endsWith(`.${host}`));
+
 function pages(dir = ROOT, out = []) {
   for (const entry of readdirSync(dir)) {
     if (['node_modules', '.git', '.wrangler'].includes(entry)) continue;
@@ -50,7 +57,7 @@ test('the reading serif is self-hosted and declared with font-display', () => {
   assert.match(css, /@font-face\s*\{[^}]*font-family:\s*"Newsreader"/s);
   assert.match(css, /font-display:\s*swap/);
   assert.match(css, /--title-font:\s*"Newsreader"/);
-  assert.doesNotMatch(css, /fonts\.googleapis\.com|fonts\.gstatic\.com/, 'no third-party font host');
+  assert.ok(!mentionsHost(css, 'fonts.googleapis.com') && !mentionsHost(css, 'fonts.gstatic.com'), 'no third-party font host');
 });
 
 test('the motion layer loads GSAP locally and honours reduced motion', () => {
@@ -61,7 +68,7 @@ test('the motion layer loads GSAP locally and honours reduced motion', () => {
   assert.match(motion, /prefers-reduced-motion:\s*reduce/, 'motion.js has no reduced-motion check');
   assert.match(motion, /if \(gsap && ScrollTrigger/, 'motion.js must bail out when GSAP is missing');
   assert.match(motion, /once:\s*true/);
-  assert.doesNotMatch(motion, /cdn\.jsdelivr\.net|unpkg\.com/, 'GSAP must be self-hosted, not fetched from a CDN');
+  assert.ok(!mentionsHost(motion, 'cdn.jsdelivr.net') && !mentionsHost(motion, 'unpkg.com'), 'GSAP must be self-hosted, not fetched from a CDN');
   assert.match(motion, /amigo-chat/, 'the chat workspace must be left alone');
 });
 

@@ -33,6 +33,11 @@ const DEFAULT_LANG = 'en';
 const LANG_CODE_RE = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i;
 const safeLang = (value) =>
   LANG_CODE_RE.test(String(value || '')) ? String(value).toLowerCase() : DEFAULT_LANG;
+/* The language code becomes a hostname label in every Wikimedia address, so it
+ * passes two gates: safeLang() allows only a real language code, and the label
+ * that reaches the URL is percent-encoded, so nothing it carries can add a
+ * host, a path or a query. */
+const langLabel = (value) => encodeURIComponent(safeLang(value));
 const ARTICLE_CACHE_NAME = 'veridellindo-wiki-articles-v1';
 const ARTICLE_CACHE_LIMIT = 12;
 const ARTICLE_CACHE_STAMP = 'x-veridellindo-cached-at';
@@ -241,7 +246,7 @@ async function fetchJson(url, { as, retries, ttl, key, persist, signal }) {
 }
 
 function actionUrl(lang, params, project = 'wikipedia') {
-  const url = new URL(WIKI_API.replace('{lang}', safeLang(lang)).replace('{project}', project || 'wikipedia'));
+  const url = new URL(WIKI_API.replace('{lang}', langLabel(lang)).replace('{project}', project || 'wikipedia'));
   url.searchParams.set('format', 'json');
   url.searchParams.set('formatversion', '2');
   url.searchParams.set('origin', '*');
@@ -252,7 +257,7 @@ function actionUrl(lang, params, project = 'wikipedia') {
 }
 
 function restUrl(lang, path, project = 'wikipedia') {
-  return `${WIKI_REST.replace('{lang}', safeLang(lang)).replace('{project}', project || 'wikipedia')}${path}`;
+  return `${WIKI_REST.replace('{lang}', langLabel(lang)).replace('{project}', project || 'wikipedia')}${path}`;
 }
 
 /** Normalise a REST summary/related payload into the shape views expect. */
@@ -644,7 +649,10 @@ export async function mostRead(lang, { days = 4, signal } = {}) {
     const dd = String(d.getUTCDate()).padStart(2, '0');
     try {
       const data = await get(
-        `https://wikimedia.org/api/rest_v1/metrics/pageviews/top/${lang}.wikipedia/all-access/${y}/${mm}/${dd}`,
+        /* The language code is a hostname label on this path segment, so it goes
+         * through langLabel() — the same two gates every other Wikimedia URL
+         * uses — rather than into the template as it arrived. */
+        `https://wikimedia.org/api/rest_v1/metrics/pageviews/top/${langLabel(lang)}.wikipedia/all-access/${y}/${mm}/${dd}`,
         { ttl: TTL.pageviews, signal },
       );
       const items = data.items?.[0]?.articles || [];

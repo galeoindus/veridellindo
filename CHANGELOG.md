@@ -18,6 +18,69 @@ history table at the top of that file predates this repository and is in
 
 ## [Unreleased]
 
+### Security review: every open CodeQL alert closed, and the defects behind them
+
+The Security tab had sixteen open code-scanning alerts and three Dependabot
+alerts on `ws`. All sixteen and all three are gone; where an alert pointed at
+a real fault the fault is fixed rather than the alert hidden.
+
+- **`api.js` put an unvalidated language code into a Wikimedia URL** —
+  `mostRead()` interpolated `lang` straight into the pageviews path while every
+  other URL in the module passed through `safeLang()`. Both URL builders and
+  the pageviews path now go through `langLabel()`: the allow-list first, then
+  `encodeURIComponent`. This is what the two `js/client-side-request-forgery`
+  alerts were about.
+- **The IndexNow ping's suppression comment sat on the wrong line** — the alert
+  is reported on the request body, so `// codeql[js/file-access-to-http]` one
+  line above the `fetch` did nothing; it is now on the body line. The other two
+  comments (probe.mjs, axe-audit.mjs) already suppressed correctly.
+- **`release-days.mjs` escaped `|` without escaping the backslash first**, so a
+  note ending in `\` swallowed the pipe that closes its table cell.
+- **`unify-chrome.mjs` replaced `<ellipse` with itself** — a no-op left over
+  from an earlier edit.
+- **Eight test assertions could never fail** (unanchored host regexes and a URL
+  substring check): the tests now compare whole hostname tokens and exact URL
+  tokens, so a look-alike host is not mistaken for the real one.
+- **`ws` is 8.23.4 in both lockfiles** (root devDependency, and the transitive
+  copy under wrangler via an `overrides` entry), closing three high-severity
+  DoS advisories. `npm audit` reports 0 in both projects.
+
+### Defects found by the file-by-file audit
+
+- **The article generator could not run** — `FOOT.format()` was missing
+  `build=BUILD` (KeyError on the first article) and the articles index f-string
+  rendered the `build()` function object into the logo URL. Both fixed.
+- **116 in-article links carried a percent-encoded section fragment in the
+  title** (`/#/article/Chandrayaan-2%23Vikram_lander`), so every one of them
+  asked Wikipedia for a page that does not exist. The generator drops the
+  fragment now, and the route parser strips a stray `#…` from the title too.
+- **11,809 in-body links to published articles still used the hash route**;
+  they now use the page URL (`/articles/Chandrayaan-2/`), which is what
+  `article_frame.py`'s rewrite was written for and `--check` never verified.
+- **`articles/Periodic_table` had three stray `</div>` and a stray
+  `</td></tr></tbody></table>`**, which closed the article container two
+  thousand lines early. Removed; every article page is tag-balanced again.
+- **`build-watch.js` emptied all of CacheStorage** on a reader who had ever
+  opened an article (deleting the app's own article cache) and then forced a
+  reload. Only caches an old service worker wrote are removed now.
+- **`launcher-drag.js` applied a saved offset unclamped** on first load, so the
+  Amigo button could land off-screen with no way back.
+- **The MyMemory fallback sent `langpair=auto|hi`** and never checked
+  `responseStatus`, so its error sentence could be written into the article as
+  the translation. The page now states its language and the status is checked.
+- **`/api/wiki` copied the upstream Content-Type**, so a Wikimedia endpoint
+  answering `text/html` rendered as a document on this site's origin; it is
+  always `application/json` now. `rvtoken` escaped the token guard
+  (`/token/i` now), and a relative redirect was answered 502 instead of being
+  resolved against the target.
+- **Rate-limit buckets came from the first `X-Forwarded-For` entry**, which is
+  the client's own; Cloudflare appends the address it saw to the end.
+- **`--warm` was never defined**, so the kicker colour declaration was dropped;
+  it is `--vd-warm`.
+- **`article_frame.py --check` passed silently without beautifulsoup4** (no
+  groups → nothing to insert → nothing behind). It fails loudly now, and CI
+  installs `requirements.txt` before `verify`.
+
 ### Phone layouts measured, and every overflow fixed
 
 A pass over all 30 routes at 320, 360, 390, 414, 480, 560, 768, 980, 1024, 1280

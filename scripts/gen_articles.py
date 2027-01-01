@@ -481,7 +481,11 @@ def clean_document(html_text):
             href = node.get("href", "")
             node.attrs.pop("class", None)
             if href.startswith("/wiki/"):
-                title = urllib.parse.unquote(href[len("/wiki/"):]).replace("_", " ")
+                # A section link (/wiki/Title#Section) names the article, not
+                # a title that contains "#Section": the fragment is dropped
+                # here, or the route asked for a page that does not exist.
+                target = href[len("/wiki/"):].split("#", 1)[0]
+                title = urllib.parse.unquote(target).replace("_", " ")
                 if re.match(r"^(File|Special|Help|Category|Portal|Wikipedia|Template|Talk|Draft):", title):
                     node.unwrap()
                     continue
@@ -1125,7 +1129,7 @@ def page_html(art, related, article_map=None):
         out.append(f'    <div class="langbar"><div class="langbar-inner"><span>Also available in:</span>'
                    f'<div class="pill-row">{pills}</div></div></div>\n')
 
-    out.append(FOOT.format(wikiUrl=art["wikiUrl"], lang=LANG, version=VERSION, points=POINTS_SCRIPT))
+    out.append(FOOT.format(wikiUrl=art["wikiUrl"], lang=LANG, version=VERSION, points=POINTS_SCRIPT, build=BUILD))
     return strip_media_query(prune_broken_anchors(ensure_image_alt("".join(out), art["title"])))
 
 
@@ -1510,7 +1514,7 @@ def main():
   </main>
   <footer class="site-footer">
     <div class="footer-main">
-      <div class="footer-brand"><img src="/assets/img/brand/logo-96.png?v={build}" alt="" aria-hidden="true" width="34" height="34"><strong>Veridellindo</strong><p>An independent knowledge reader built around public Wikimedia sources.</p></div>
+      <div class="footer-brand"><img src="/assets/img/brand/logo-96.png?v={BUILD}" alt="" aria-hidden="true" width="34" height="34"><strong>Veridellindo</strong><p>An independent knowledge reader built around public Wikimedia sources.</p></div>
       <div><strong>Discover</strong><a href="/articles/">Article library</a><a href="/topics/">Topics</a><a href="/research/">Research</a></div>
       <div><strong>Tools</strong><a href="/amigo/">Amigo assistant</a><a href="/help/">Help</a><a href="/how-it-works/">How it works</a></div>
       <div><strong>Project</strong><a href="/#/credits">Credits &amp; contributors</a><a href="/#/sources">Sources &amp; attribution</a><a href="/#/privacy">Privacy</a></div>

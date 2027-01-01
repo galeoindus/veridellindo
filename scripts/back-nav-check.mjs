@@ -215,7 +215,7 @@ await send('Network.enable');
 await send('Fetch.enable', {
   patterns: [
     { urlPattern: 'https://*.wikipedia.org/*', requestStage: 'Request' },
-    { urlPattern: 'http://127.0.0.1:4173/api/*', requestStage: 'Request' },
+    { urlPattern: `${BASE}/api/*`, requestStage: 'Request' },
   ],
 });
 

@@ -231,9 +231,14 @@ if (await exists(sitemapFile)) {
   if ((xml.match(/<url>/g) || []).length !== (xml.match(/<\/url>/g) || []).length) add('xml', 'sitemap.xml: unbalanced <url>');
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   if (!locs.length) add('xml', 'sitemap.xml: no <loc> entries');
+  /* Parsed once here, guarded: the second pass below used to call new URL(loc)
+   * again unguarded, so one malformed <loc> ended the whole audit with an
+   * uncaught ERR_INVALID_URL and no report at all. */
+  const sitemapPaths = new Set();
   for (const loc of locs) {
     let path;
     try { path = new URL(loc).pathname; } catch { add('xml', `sitemap.xml: bad URL ${loc}`); continue; }
+    sitemapPaths.add(path);
     let target = join(ROOT, path);
     let ok = await exists(target);
     if (!ok && path.endsWith('/')) ok = await exists(join(target, 'index.html'));
@@ -243,7 +248,7 @@ if (await exists(sitemapFile)) {
     const r = rel(file);
     if (!r.endsWith('index.html')) continue;
     const path = `/${r.slice(0, -'index.html'.length)}`;
-    if (!locs.some((loc) => new URL(loc).pathname === path)) warn('xml', `page not in sitemap: ${path}`);
+    if (!sitemapPaths.has(path)) warn('xml', `page not in sitemap: ${path}`);
   }
 } else {
   add('xml', 'sitemap.xml is missing');

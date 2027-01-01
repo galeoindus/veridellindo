@@ -28,6 +28,6 @@ test('route-scoped body classes are cleared when leaving Credits, Support or Fee
 
 test('the standalone Help page does not render the obsolete oversized legacy bottom navigation', () => {
   const help = readFileSync(new URL('../help/index.html', import.meta.url), 'utf8');
-  assert.doesNotMatch(help, /<nav\\b[^>]*class=["'][^"']*\\bbottom-nav\\b/);
+  assert.doesNotMatch(help, /<nav\b[^>]*class=["'][^"']*\bbottom-nav\b/);
   assert.match(help, /<nav class=["']mobile-nav["']/);
 });

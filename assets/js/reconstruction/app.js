@@ -65,7 +65,11 @@ function routeNow() {
   const path = (qAt < 0 ? raw : raw.slice(0, qAt)).replace(/\/+$/, '') || '/';
   const query = new URLSearchParams(qAt < 0 ? '' : raw.slice(qAt + 1));
   let route;
-  if (path.startsWith('/article/')) route = { name: 'article', title: decode(path.slice('/article/'.length)).replace(/_/g, ' '), lang: safeLang(query.get('lang'), language), query };
+  /* A section link that reached the route as part of the title (a percent-encoded
+   * #fragment, as 116 article links used to carry) names the article, not a
+   * title with "#…" in it: the remainder is dropped, so the link still opens
+   * the page instead of asking Wikipedia for a title that does not exist. */
+  if (path.startsWith('/article/')) route = { name: 'article', title: decode(path.slice('/article/'.length)).split('#')[0].replace(/_/g, ' '), lang: safeLang(query.get('lang'), language), query };
   else if (path === '/ask') route = { name: 'ask', query };
   else if (path === '/search') route = { name: 'search', query };
   else route = { name: path.slice(1) || 'home', query };

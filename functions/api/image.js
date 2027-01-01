@@ -12,6 +12,7 @@
  * limit in front of /api/* if this ever gets real traffic.
  */
 import { json, clientMessage, sameOrigin, readJsonLimited } from './_http.js';
+import { callerKey } from './_limit.js';
 
 const MODEL = '@cf/black-forest-labs/flux-1-schnell';
 const MAX_PROMPT = 1800;
@@ -47,9 +48,7 @@ const clean = (value, max) => String(value || '')
 const dayKey = () => new Date().toISOString().slice(0, 10);
 
 function callerId(request) {
-  return request.headers.get('cf-connecting-ip')
-    || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-    || 'unknown';
+  return callerKey(request);
 }
 
 function throttle(request, perCallerDaily = PER_CALLER_DAILY, minInterval = PER_CALLER_MS) {

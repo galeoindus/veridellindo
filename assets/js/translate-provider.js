@@ -260,16 +260,25 @@ async function googleSingle(text, source, target, signal, budget) {
  * paragraph can never be silently shortened.
  */
 async function myMemory(text, source, target, signal, budget) {
+  /* MyMemory has no auto-detect: a langpair of `auto|hi` is rejected, and the
+   * rejection body carries a sentence in translatedText that would otherwise be
+   * written into the article as the translation. So the source language has to
+   * be stated, and the response status is checked before the text is used. */
+  const from = String(source || '').split('-')[0].toLowerCase();
+  if (!from || from === 'auto') throw new Error('mymemory needs a source language');
   const pieces = splitByBytes(text, MEMORY_MAX_BYTES);
   const out = [];
   for (const piece of pieces) {
     const url = new URL(MEMORY);
     url.searchParams.set('q', piece);
-    url.searchParams.set('langpair', `${String(source || 'en').split('-')[0]}|${String(target).split('-')[0]}`);
+    url.searchParams.set('langpair', `${from}|${String(target).split('-')[0]}`);
     const res = await request(url.toString(), signal, budget);
     const data = await res.json();
     const value = data?.responseData?.translatedText;
-    if (!value || /MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(value)) throw new Error('mymemory refused');
+    const status = Number(data?.responseStatus);
+    if (!value || (Number.isFinite(status) && status !== 200) || /MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID LANGUAGE PAIR/i.test(value)) {
+      throw new Error('mymemory refused');
+    }
     out.push(value);
   }
   return out.join(' ');

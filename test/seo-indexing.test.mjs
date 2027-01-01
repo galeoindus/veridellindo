@@ -116,7 +116,7 @@ test('the sitemap lists every published page, and no image URL carries a trackin
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   assert.equal(new Set(locs).size, locs.length, 'duplicate <loc>');
   for (const slug of slugs) assert.ok(locs.includes(`https://veridellindo.pages.dev/articles/${slug}/`), `sitemap misses ${slug}`);
-  assert.ok(locs.includes('https://veridellindo.pages.dev/'), 'sitemap misses the home page');
+  assert.ok(locs.some((loc) => loc === 'https://veridellindo.pages.dev/'), 'sitemap misses the home page');
   assert.ok(!/utm_source/.test(xml), 'sitemap image URL carries the API tracking query');
   const lastmods = [...xml.matchAll(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/g)].map((m) => m[1]);
   for (const date of lastmods) assert.ok(date <= new Date().toISOString().slice(0, 10), `lastmod in the future: ${date}`);

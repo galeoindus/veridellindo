@@ -13,12 +13,14 @@
  * quota. A Cloudflare WAF rate limit in front of /api/* is still the real cap.
  */
 
-/** The caller's address. The first X-Forwarded-For entry is the client; the
- *  rest are proxies. Using the whole header let a client mint a fresh bucket
- *  by sending its own chain. */
+/** The caller's address. Cloudflare appends the address it saw to the END of
+ *  X-Forwarded-For and keeps anything the client sent in front of it, so the
+ *  first entry is caller-supplied and the last one is the real client. Bucketing
+ *  on the first entry let a script mint a fresh bucket per request by sending
+ *  its own chain. */
 export function callerKey(request) {
   return request.headers.get('cf-connecting-ip')
-    || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
+    || request.headers.get('x-forwarded-for')?.split(',').pop()?.trim()
     || 'unknown';
 }
 

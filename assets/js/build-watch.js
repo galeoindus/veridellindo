@@ -17,6 +17,11 @@
    * build registers one, so any registration found here is a leftover: remove
    * it and empty the caches it filled, once per browser. */
   const RESCUE_KEY = 'veridell:cache-rescue:v1';
+  /* The current build keeps one cache of its own: api.js stores article
+   * responses in it so a reload does not refetch them (ARTICLE_CACHE_NAME).
+   * Emptying CacheStorage wholesale deleted that store on the next visit and
+   * then forced a reload, so only the caches an old worker wrote go. */
+  const OWN_CACHES = new Set(['veridellindo-wiki-articles-v1']);
   async function rescueFromOldWorker() {
     let done = '';
     try { done = localStorage.getItem(RESCUE_KEY) || ''; } catch { /* blocked */ }
@@ -37,6 +42,7 @@
       if ('caches' in window) {
         const keys = await caches.keys();
         for (const key of keys) {
+          if (OWN_CACHES.has(key)) continue;
           await caches.delete(key);
           cleaned = true;
         }

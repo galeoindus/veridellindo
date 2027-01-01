@@ -23,6 +23,12 @@ function wireLauncherDrag(doc = document, win = window) {
   launcher.dataset.dragReady = 'true';
 
   let offset = 0;
+  /* The offset currently written to --launcher-y. apply() reads the button's
+   * live rect and subtracts this to find where it sits with no offset at all;
+   * using `offset` there was wrong on the first call, before anything had been
+   * written, so a saved position from a taller window was applied unclamped and
+   * the button could land off-screen with no way back. */
+  let applied = 0;
   try {
     const saved = Number(win.localStorage.getItem(KEY));
     if (Number.isFinite(saved)) offset = saved;
@@ -36,11 +42,12 @@ function wireLauncherDrag(doc = document, win = window) {
 
   const apply = (value) => {
     const rect = launcher.getBoundingClientRect();
-    const base = rect.top - offset;                 // where it sits with no offset
+    const base = rect.top - applied;                // where it sits with no offset
     const height = rect.height;
     const min = EDGE - base;                        // keep the top edge on screen
     const max = win.innerHeight - EDGE - height - base;  // keep the bottom edge on screen
     offset = Math.min(Math.max(value, min), Math.max(min, max));
+    applied = offset;
     launcher.style.setProperty('--launcher-y', `${offset}px`);
     launcher.classList.toggle('is-moved', Math.abs(offset) > 1);
     return offset;

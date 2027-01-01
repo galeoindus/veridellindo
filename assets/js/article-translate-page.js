@@ -183,6 +183,9 @@ function build(actions, body) {
 
     try {
       const result = await translateFragment(clone, code, {
+        /* The page states the language it is written in; the fallback provider
+         * needs it (MyMemory has no auto-detect). */
+        source: document.documentElement.lang || 'en',
         signal,
         onProgress: (done, total) => {
           const pct = total ? Math.round((done / total) * 100) : 100;

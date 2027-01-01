@@ -10,6 +10,14 @@ const source = read('assets/js/site-knowledge.js');
 const app = read('amigo/app.js');
 const chatPage = read('amigo/index.html');
 
+/* The repository address is looked for as one whole token: the text is split on
+ * whitespace, each token is stripped of the punctuation a sentence or markdown
+ * puts around it, and it is compared exactly. A substring search would also
+ * accept a look-alike address that merely contains the repository path. */
+const REPO_URL = 'https://github.com/quietdune/veridellindo';
+const urlTokens = (text) => String(text).split(/\s+/).map((token) => token.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''));
+const mentionsUrl = (text, url) => urlTokens(text).some((token) => token === url);
+
 function loadSite(meta = {}) {
   const document = {
     querySelector(selector) {
@@ -32,7 +40,7 @@ test('the record names the maker and licence, and points at the public repositor
   // The repository is public (github.com/quietdune/veridellindo, MIT): the
   // record names it, and still carries no route under the old account name.
   assert.doesNotMatch(source, /galeoindus\/veridellindo/);
-  assert.match(source, /https:\/\/github\.com\/quietdune\/veridellindo/);
+  assert.ok(mentionsUrl(source, REPO_URL));
   /* The licence record names the content licences a reader can reuse — the
    * same claim the Credits page makes. */
   assert.match(site.facts.licence, /CC BY-SA 4\.0/);
@@ -63,10 +71,10 @@ test('maker, launch date, price model and source-code facts are answerable', () 
   assert.equal(site.answer('What licence is the code under?')?.id, 'licence');
   assert.equal(site.answer('Where is the source code?')?.id, 'code');
   const code = site.answer('Where is the source code?');
-  assert.match(code.text, /github\.com\/quietdune\/veridellindo/);
+  assert.ok(mentionsUrl(code.text, REPO_URL));
   assert.doesNotMatch(code.text, /not published publicly|repository is private/);
   // The Hindi twin answers when the reader writes in Devanagari.
-  assert.match(site.answer('source code कहाँ है?')?.text || '', /github\.com\/quietdune\/veridellindo/);
+  assert.ok(mentionsUrl(site.answer('source code कहाँ है?')?.text || '', REPO_URL));
   assert.doesNotMatch(site.answer('Is this site free?').text, /open source/);
   assert.equal(site.answer('What does Amigo do?')?.id, 'amigo');
 });

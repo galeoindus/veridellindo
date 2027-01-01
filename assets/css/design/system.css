@@ -357,7 +357,10 @@ html body .kicker {
   font-weight: 700;
   letter-spacing: .1em;
   text-transform: uppercase;
-  color: var(--warm);
+  /* --warm was never defined, so this colour declaration was dropped at
+   * computed-value time and the kicker fell back to inherited body text. The
+   * token the palette actually declares is --vd-warm. */
+  color: var(--vd-warm);
 }
 html body .article-sub {
   text-transform: none;

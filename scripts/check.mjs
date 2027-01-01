@@ -241,7 +241,9 @@ for (const file of files) {
   for (const page of htmlPages()) {
     const html = readFileSync(page, 'utf8');
     const label = relative(ROOT, page);
-    const queries = [...html.matchAll(/\?v=([^"'\s<>]+)/g)].map((m) => m[1]);
+    /* Only the site's own asset URLs: a third-party address that carries ?v=
+     * (an embedded YouTube video, say) is not this site's build stamp. */
+    const queries = [...html.matchAll(/(?:src|href)="\/[^"]*?[?&]v=([^"&\s<>]+)/g)].map((m) => m[1]);
     queries.forEach((q) => stamps.add(q));
     const stale = [...new Set(queries)].filter((q) => q !== version && !q.startsWith(`${version}-`));
     if (stale.length) problems.push(`version: ${label} asks for ?v=${stale.join(', ?v=')}, package.json says ${version}`);

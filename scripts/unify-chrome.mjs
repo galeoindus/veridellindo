@@ -39,9 +39,7 @@ async function readMark() {
   const body = svg.match(/<path[^>]*\bd="([^"]+)"/)?.[1];
   const ellipse = svg.match(/<ellipse[^>]*>/)?.[0];
   if (!body || !ellipse) throw new Error('logo-vector.svg no longer carries the figure outline and head');
-  const head = ellipse
-    .replace(/\s+fill="[^"]*"/g, '')
-    .replace(/^<ellipse/, '<ellipse');
+  const head = ellipse.replace(/\s+fill="[^"]*"/g, '');
   return { body, head };
 }
 

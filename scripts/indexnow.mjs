@@ -58,11 +58,13 @@ if (dryRun) {
 try {
   /* The key file's contents and the sitemap's URLs are the payload IndexNow
      requires — the key is how the engine proves the submitter controls the
-     host — and the endpoint is IndexNow's own. Nothing else from disk is sent. */
-  // codeql[js/file-access-to-http]
+     host — and the endpoint is IndexNow's own. Nothing else from disk is sent.
+     The suppression below sits on the line the alert is reported on (the body
+     of the request): one line above the fetch call it is ignored. */
   const response = await fetch(ENDPOINT, {
     method: 'POST',
     headers: { 'content-type': 'application/json; charset=utf-8' },
+    // codeql[js/file-access-to-http]
     body: JSON.stringify(payload),
   });
   if (response.status >= 500 || response.status === 429) {

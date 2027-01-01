@@ -43,6 +43,12 @@ jobs:
       # dependency step was simply missing.
       - name: Install dependencies
         run: npm ci
+      # article_frame.py --check imports gen_articles.GROUPS to build the
+      # Related-articles block; without beautifulsoup4 it used to return [] and
+      # pass every page as up to date. It now fails loudly, so the Python
+      # requirements are installed here.
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
       - name: Stamp every page and verify the repository
         env:
           BUILD_COMMIT: ${{ github.sha }}

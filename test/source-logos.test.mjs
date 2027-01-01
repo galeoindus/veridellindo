@@ -20,12 +20,20 @@ const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 
 const RENDERERS = ['assets/js/reconstruction/app.js', 'assets/js/views/pages.js'];
 
+/* The host is looked for as a whole hostname, not as a substring of the file:
+ * the text is cut into hostname-shaped tokens and each token is compared
+ * exactly. So "cdn.simpleicons.org" is found inside
+ * "https://cdn.simpleicons.org/wikimedia", and never inside a longer name
+ * such as "cdn.simpleicons.org.example.com". */
+const hostTokens = (text) => String(text).toLowerCase().split(/[^a-z0-9.-]+/);
+const mentionsHost = (text, host) => hostTokens(text).some((token) => token === host || token.endsWith(`.${host}`));
+
 test('no shipped file loads a brand mark from cdn.simpleicons.org', () => {
   for (const file of RENDERERS) {
-    assert.ok(!/cdn\.simpleicons\.org/.test(read(file)), `${file} still points at the CDN`);
+    assert.ok(!mentionsHost(read(file), 'cdn.simpleicons.org'), `${file} still points at the CDN`);
   }
-  assert.ok(!/cdn\.simpleicons\.org/.test(read('_headers')), '_headers CSP still allows the host');
-  assert.ok(!/cdn\.simpleicons\.org/.test(read('functions/_middleware.js')), 'middleware CSP still allows the host');
+  assert.ok(!mentionsHost(read('_headers'), 'cdn.simpleicons.org'), '_headers CSP still allows the host');
+  assert.ok(!mentionsHost(read('functions/_middleware.js'), 'cdn.simpleicons.org'), 'middleware CSP still allows the host');
 });
 
 test('every local credit mark the pages name exists on disk', () => {

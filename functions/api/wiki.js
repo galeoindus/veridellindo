@@ -117,7 +117,11 @@ export function readTarget(raw) {
     const actions = url.searchParams.getAll('action').map((value) => value.toLowerCase());
     if (!actions.length || actions.some((value) => !READ_ACTIONS.has(value))) return '';
     for (const name of url.searchParams.keys()) {
-      if (/intoken/i.test(name)) return '';
+      /* Any parameter whose name mentions a token: token, intoken and
+       * MediaWiki's rvtoken (revision tokens) all name one. Matching the
+       * exact word left rvtoken through, and this proxy would then fetch a
+       * rollback token on this deployment's User-Agent and hand it back. */
+      if (/token/i.test(name)) return '';
     }
     for (const name of WRITE_PARAMS) {
       const values = url.searchParams.getAll(name);
@@ -174,7 +178,13 @@ export async function onRequestGet({ request }) {
       cf: { cacheTtl: TTL, cacheEverything: true },
     });
     if (upstream.status >= 300 && upstream.status < 400) {
-      const location = readTarget(upstream.headers.get('location') || '');
+      /* A same-host redirect from MediaWiki is a relative reference; it is
+       * resolved against the target before the same test is applied, so a
+       * legitimate hop is not answered with 502 bad_redirect. */
+      const raw = upstream.headers.get('location') || '';
+      let resolved = raw;
+      try { resolved = new URL(raw, target).href; } catch { /* readTarget refuses it */ }
+      const location = readTarget(resolved);
       if (!location) {
         return json({ error: 'bad_redirect', message: 'The source redirected somewhere this reader will not go.' }, 502);
       }
@@ -240,7 +250,11 @@ export async function onRequestGet({ request }) {
   const response = new Response(buffer, {
     status: 200,
     headers: {
-      'content-type': upstream.headers.get('content-type') || 'application/json; charset=utf-8',
+      /* The client reads JSON only, so the answer is always typed as JSON
+       * whatever the source said. Passing the upstream type through let a
+       * Wikimedia endpoint that answers text/html (the REST page/html route,
+       * or format=jsonfm) render as a document on this site's own origin. */
+      'content-type': 'application/json; charset=utf-8',
       'cache-control': `public, max-age=${TTL}`,
       /* No access-control-allow-origin: this route exists so the site's own
        * pages can read Wikimedia without a third-party request, and a wildcard

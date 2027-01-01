@@ -57,6 +57,10 @@ def article_titles() -> dict[str, str]:
     return titles
 
 
+# Set when gen_articles (and so its beautifulsoup4 import) cannot be read.
+GROUPS_ERROR: list[str] = []
+
+
 def related_slugs(slug: str, titles: dict[str, str]) -> list[str]:
     """Three siblings from the same subject group, as real /articles/ URLs.
 
@@ -68,7 +72,11 @@ def related_slugs(slug: str, titles: dict[str, str]) -> list[str]:
     try:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         from gen_articles import GROUPS
-    except Exception:
+    except Exception as error:  # noqa: BLE001 - reported by main(), not swallowed
+        # Returning [] here used to make --check report every page as up to
+        # date while the Related-articles block was missing everywhere: with no
+        # siblings there is nothing to insert, so nothing counts as behind.
+        GROUPS_ERROR.append(f"{type(error).__name__}: {error}")
         return []
     title = titles.get(slug, slug.replace("_", " "))
     group = next((members for members in GROUPS.values() if title in members), None)
@@ -544,6 +552,11 @@ def pages() -> list[Path]:
 
 
 def main() -> int:
+    if GROUPS_ERROR:
+        print("cannot read the article groups from scripts/gen_articles.py, so the", file=sys.stderr)
+        print("Related-articles block cannot be checked (pip install -r requirements.txt):", file=sys.stderr)
+        print("  " + GROUPS_ERROR[0], file=sys.stderr)
+        return 1
     changed, behind, broken = 0, [], []
     for path in pages():
         source = path.read_text(encoding="utf-8")

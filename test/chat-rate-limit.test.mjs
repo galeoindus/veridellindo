@@ -78,8 +78,9 @@ test('a caller cannot pick its own rate-limit bucket through X-Forwarded-For', a
     env: {},
   });
   let last = null;
-  // Same caller, a different forged chain each time: the bucket is the first
-  // entry, so all thirteen land in one count.
-  for (let i = 0; i < 13; i += 1) last = await send(`203.0.113.7, 10.0.0.${i}`);
+  // Same caller, a different forged prefix each time. Cloudflare appends the
+  // address it saw to the END of X-Forwarded-For, so the last entry is the
+  // bucket and every one of these thirteen lands in it.
+  for (let i = 0; i < 13; i += 1) last = await send(`203.0.113.${i}, 198.51.100.9`);
   assert.equal(last.status, 429);
 });

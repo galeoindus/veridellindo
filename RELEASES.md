@@ -1,6 +1,6 @@
 # Releases
 
-Every version this project has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 188 versions between 2026-11-14 and 2026-12-30. Do not edit by hand; run the script.
+Every version this project has published, newest first. Generated from `git log` by `scripts/release-index.mjs` — 191 versions between 2026-11-14 and 2026-12-31. Do not edit by hand; run the script.
 
 ## Before this repository — 20 October to 14 November 2026
 
@@ -24,6 +24,9 @@ The full lineage, with what is verifiable from this repository and what is the o
 
 | Version | Date | Commit | Notes |
 |---|---|---|---|
+| [v7.3.2](https://github.com/quietdune/veridellindo/releases/tag/v7.3.2) | 2026-12-31 | `396add1c` | The palette had drifted: Amigo's token file, Amigo's chat skin, the Research Desk and a handful of leftover gradient colours still carried other indig |
+| [v7.3.1](https://github.com/quietdune/veridellindo/releases/tag/v7.3.1) | 2026-12-31 | `74867b46` | Added an original, self-hosted robot mascot asset at `assets/img/brand/amigo-agent-mascot.webp`, optimized as a transparent 640px WebP. |
+| [v7.3.0](https://github.com/quietdune/veridellindo/releases/tag/v7.3.0) | 2026-12-30 | `3190826f` | The 8.0.0 redesign (warm ivory "Paper Editorial", the Anthropic-style DESIGN.md direction) is reverted in full: the indigo/UIDAI design the owner buil |
 | [v7.2.8](https://github.com/quietdune/veridellindo/releases/tag/v7.2.8) | 2026-12-30 | `ca2c1779` | **The reference numbers were CSS generated content whose counter never existed.** `.wiki-prose .reference-list { counter-reset: ref }` and its `counte |
 | [v7.2.7](https://github.com/quietdune/veridellindo/releases/tag/v7.2.7) | 2026-12-30 | `aa86de21` | **The settings dialog icon was a 310px graphic.** The heading's inline SVG (`svg.modal-ic`) had no width or height rule anywhere, so a viewBox-only SV |
 | [v7.2.6](https://github.com/quietdune/veridellindo/releases/tag/v7.2.6) | 2026-12-29 | `43486828` | The 3px read-progress bar is gone. |

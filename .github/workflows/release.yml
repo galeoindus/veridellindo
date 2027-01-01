@@ -125,7 +125,12 @@ jobs:
         if: steps.index.outputs.changed == 'true'
         uses: peter-evans/create-pull-request@v7
         with:
-          branch: release-index
+          # A branch per run. The fixed `release-index` branch was re-used and
+          # force-pushed on every run, and the repository ruleset forbids a
+          # force-push there — so the job failed every time RELEASES.md was
+          # behind and the pull request never opened. A fresh branch is an
+          # ordinary push; delete-branch cleans it up when it is merged.
+          branch: release-index-${{ github.run_id }}
           delete-branch: true
           commit-message: "docs: refresh the release index and the sitemap"
           title: "docs: refresh the release index and the sitemap"

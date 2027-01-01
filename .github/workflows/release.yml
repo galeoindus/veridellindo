@@ -123,7 +123,7 @@ jobs:
 
       - name: Open a pull request for the release index
         if: steps.index.outputs.changed == 'true'
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@v8
         with:
           # A branch per run. The fixed `release-index` branch was re-used and
           # force-pushed on every run, and the repository ruleset forbids a

@@ -33,6 +33,15 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           queries: security-extended
+          # The `// codeql[query-id]` comments in scripts/probe.mjs,
+          # scripts/indexnow.mjs and scripts/axe-audit.mjs suppress three
+          # intentional file-to-socket flows (Chromium's DevTools socket on
+          # 127.0.0.1 and the IndexNow ping). No standard suite runs the query
+          # that reads those comments, so the comments did nothing and the
+          # three alerts stayed open. The language's AlertSuppression query is
+          # the one query that has to run alongside the suite for a suppression
+          # comment to be recorded in the SARIF output.
+          packs: codeql/${{ matrix.language == 'javascript-typescript' && 'javascript' || 'python' }}-queries:AlertSuppression.ql
       - name: Analyze source
         uses: github/codeql-action/analyze@v4
         with:

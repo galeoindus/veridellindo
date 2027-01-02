@@ -18,6 +18,32 @@ history table at the top of that file predates this repository and is in
 
 ## [Unreleased]
 
+### CodeQL suppressions take effect, the release job goes green, one search box everywhere
+
+- **The three open CodeQL alerts (`js/file-access-to-http`) could never be
+  suppressed.** `scripts/probe.mjs`, `scripts/indexnow.mjs` and
+  `scripts/axe-audit.mjs` each carry a `// codeql[js/file-access-to-http]`
+  comment on the line before the flagged statement, but a suppression comment
+  only counts when the language's `AlertSuppression` query runs beside the
+  alert queries — and `security-extended` does not include it. The CodeQL
+  workflow now adds `codeql/javascript-queries:AlertSuppression.ql` (and the
+  Python equivalent) through the `packs` input, so the comments are read and
+  the three intentional local flows (Chromium's DevTools socket on 127.0.0.1
+  and the IndexNow ping) are recorded as suppressed instead of staying open.
+- **The `release` workflow failed on every push.** Its `index` job opened a
+  pull request with `peter-evans/create-pull-request`, and the repository does
+  not allow GitHub Actions to create pull requests, so every run ended with
+  "GitHub Actions is not permitted to create or approve pull requests". The
+  job now commits the regenerated `RELEASES.md` and `sitemap.xml` straight to
+  main (the main ruleset blocks only deletion and force-push, so an ordinary
+  push is allowed).
+- **The search box is the same everywhere.** The home page's search box has a
+  "Try exploring" row of suggested topics under it; the search page (`#/search`)
+  and the ask page (`#/ask`) showed the same box with nothing under it. Both
+  now render the same hint strip, built by one shared helper
+  (`searchHints()` in `assets/js/reconstruction/app.js`), so every search entry
+  point looks and behaves the same on every screen size.
+
 ### Security review: every open CodeQL alert closed, and the defects behind them
 
 The Security tab had sixteen open code-scanning alerts and three Dependabot

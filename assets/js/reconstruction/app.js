@@ -164,6 +164,13 @@ function toggleBookmark(title, lang) {
 function searchForm(value = '', placeholder = 'Search Wikipedia articles') {
   return `<form class="search-box" data-search-form><input name="q" value="${esc(value)}" type="search" autocomplete="off" aria-label="Search Wikipedia" placeholder="${esc(placeholder)}" required><button type="submit">Search</button></form>`;
 }
+/* The hint strip that sits under the home page's search box. It is built once
+ * and used wherever a search box is shown, so the search page and the ask page
+ * carry the same row of suggested topics the home page does instead of an
+ * empty box with nothing to start from. */
+function searchHints() {
+  return '<div class="search-hints"><span>Try exploring</span>' + QUICK_CHIPS.slice(0, 7).map((q) => '<a class="topic-chip" href="' + articleHref(q) + '">' + esc(q) + '</a>').join('') + '</div>';
+}
 
 /* The home page's service cards are whole-card links with one icon, a title
  * and one line of supporting copy. No detached arrow control is needed. */
@@ -189,7 +196,7 @@ async function renderHome(token) {
       '<h1 class="u-hero-title">Read Wikipedia articles, <span>with every sentence sourced.</span></h1>' +
       '<p class="u-hero-lead">Every article keeps its original text, pictures and references. Follow a source, open a connected topic, or ask Amigo when you want a deeper explanation.</p>' +
       searchForm('', 'Search a person, place, event, science or idea') +
-      '<div class="search-hints"><span>Try exploring</span>' + QUICK_CHIPS.slice(0, 7).map((q) => '<a class="topic-chip" href="' + articleHref(q) + '">' + esc(q) + '</a>').join('') + '</div>' +
+      searchHints() +
     '</section>' +
 
     '<section class="u-panel u-panel-lavender" aria-labelledby="homeStartTitle">' +
@@ -390,7 +397,7 @@ async function renderHomePictureOfDay(mount, token) {
 async function renderSearch(route, token) {
   const query = (route.query.get('q') || '').trim();
   updateMetadata(query ? `Search: ${query}` : 'Search Wikipedia', `Wikipedia search results for ${query || 'your topic'}. Open the complete source article in Veridellindo.`);
-  main.innerHTML = `<section class="search-page"><div class="page-heading"><div class="eyebrow">Wikimedia article search</div><h1>Search the encyclopaedia</h1><p>Search titles and excerpts, then open the original article in a responsive reading layout.</p></div>${searchForm(query)}<div id="searchResults" aria-live="polite"><p class="loading-state">${query ? 'Searching Wikipedia…' : 'Enter a topic to search.'}</p></div></section>`;
+  main.innerHTML = `<section class="search-page"><div class="page-heading"><div class="eyebrow">Wikimedia article search</div><h1>Search the encyclopaedia</h1><p>Search titles and excerpts, then open the original article in a responsive reading layout.</p></div>${searchForm(query)}${searchHints()}<div id="searchResults" aria-live="polite"><p class="loading-state">${query ? 'Searching Wikipedia…' : 'Enter a topic to search.'}</p></div></section>`;
   if (!query) return;
   const resultsNode = document.getElementById('searchResults');
   try {
@@ -1081,7 +1088,7 @@ function renderAsk(route) {
   const q = route.query.get('q') || '';
   updateMetadata('Ask Amigo', 'Ask Amigo to research a question and provide a source-linked explanation.');
   shellPage('Research assistant', 'Ask Amigo', 'For an explanation or multi-step research, continue to the Amigo assistant. The article reader remains focused on the complete source document.');
-  main.insertAdjacentHTML('beforeend', `${searchForm(q, 'Write your question')}<p style="margin-top:14px"><a class="primary-button" href="/amigo/${q ? `?q=${encodeURIComponent(q)}` : ''}">Continue with Amigo</a></p>`);
+  main.insertAdjacentHTML('beforeend', `${searchForm(q, 'Write your question')}${searchHints()}<p style="margin-top:14px"><a class="primary-button" href="/amigo/${q ? `?q=${encodeURIComponent(q)}` : ''}">Continue with Amigo</a></p>`);
 }
 /* The four legal pages carry their real text, not a one-line summary. These
  * paragraphs are the ones the site published before this frontend: the same
